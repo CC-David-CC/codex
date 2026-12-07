@@ -366,7 +366,7 @@ def catalog_payload(models: list[dict]) -> dict:
         "context_window": m["context_window"], "max_context_window": m["max_context_window"],
         "auto_compact_token_limit": m["auto_compact_token_limit"],
         "effective_context_window_percent": 95,
-        "input_modalities": ["text"], "experimental_supported_tools": [],
+        "input_modalities": m.get("input_modalities", ["text"]), "experimental_supported_tools": [],
     } for i, m in enumerate(models)]}
 
 
@@ -650,6 +650,7 @@ def help_text() -> str:
 
   qcodex                         Start Codex with the saved default tier
   qcodex -m xfast                Select a tier for this session
+  qcodex -m xfast -i photo.png   Start a chat with an image attachment
   qcodex default fast            Change the saved default
   qcodex models                  List the four available model aliases
   qcodex settings [MODEL]        Inspect context and output settings

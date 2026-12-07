@@ -6,6 +6,7 @@ Qcodex runs this fork's Codex CLI against the WebOS Qwen fleet. It starts an aut
 
 ```sh
 qcodex -m fast --thinking high
+qcodex -m xfast -i screenshot.png -- "What does this screenshot show?"
 qcodex -m xfast --thinking xhigh --compact-at 320k --yolo
 qcodex settings
 qcodex resume

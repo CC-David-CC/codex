@@ -181,6 +181,12 @@ def verify_gateway_auth(base: str, token: str, models: list[dict], calls: list[d
 def check_runtime(venv: Path, models: list[dict], codex_binary: str | None = None,
                   compaction: bool = False) -> None:
     """Test actual installed gateway with synthetic messages; no external inference."""
+    modalities = {m["slug"]: m["input_modalities"] for m in qcodex.catalog_payload(models)["models"]}
+    for tier in ("xslow", "slow", "fast", "xfast"):
+        expected = ["text", "image"] if tier == "xfast" else ["text"]
+        if modalities.get(f"qwen4-{tier}") != expected:
+            raise RuntimeError(f"Incorrect catalog input modalities for qwen4-{tier}")
+    print("PASS: the Qwen4 catalog enables image attachments only on xfast.")
     # Exercise omission AND an explicit per-model allowance in the same bridge.
     models = copy.deepcopy(models)
     for m in models:
