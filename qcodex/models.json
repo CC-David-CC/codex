@@ -1,0 +1,208 @@
+{
+  "schema": 1,
+  "reviewed_on": "2026-11-13",
+  "default_model": "qwen4-fast",
+  "context_note": "400000-token fleet worker context",
+  "models": [
+    {
+      "id": "qwen4-xslow",
+      "alias": "xslow",
+      "roles": [],
+      "label": "Qwen4 xslow",
+      "description": "WebOS Qwen4 xslow tier",
+      "context_window": 400000,
+      "max_context_window": 400000,
+      "auto_compact_token_limit": 320000,
+      "output_tokens": null,
+      "tool_output_tokens": 10000,
+      "max_output_tokens": 32768,
+      "provider_output_default": 4096,
+      "context_status": "400000 configured on fleet",
+      "context_source": "https://api.ksu.codes/v1/models",
+      "api_source": "https://api.ksu.codes/v1",
+      "thinking": {
+        "evidence": "Public API accepts off, low, high and xhigh.",
+        "budget_range": null,
+        "sources": [],
+        "modes": {
+          "none": {
+            "parameters": {
+              "reasoning_effort": "off"
+            },
+            "description": "Thinking off"
+          },
+          "low": {
+            "parameters": {
+              "reasoning_effort": "low"
+            },
+            "description": "Reasoning effort low"
+          },
+          "high": {
+            "parameters": {
+              "reasoning_effort": "high"
+            },
+            "description": "Reasoning effort high"
+          },
+          "xhigh": {
+            "parameters": {
+              "reasoning_effort": "xhigh"
+            },
+            "description": "Reasoning effort xhigh"
+          }
+        }
+      },
+      "thinking_mode": "none",
+      "reasoning_budget": null
+    },
+    {
+      "id": "qwen4-slow",
+      "alias": "slow",
+      "roles": [],
+      "label": "Qwen4 slow",
+      "description": "WebOS Qwen4 slow tier",
+      "context_window": 400000,
+      "max_context_window": 400000,
+      "auto_compact_token_limit": 320000,
+      "output_tokens": null,
+      "tool_output_tokens": 10000,
+      "max_output_tokens": 32768,
+      "provider_output_default": 4096,
+      "context_status": "400000 configured on fleet",
+      "context_source": "https://api.ksu.codes/v1/models",
+      "api_source": "https://api.ksu.codes/v1",
+      "thinking": {
+        "evidence": "Public API accepts off, low, high and xhigh.",
+        "budget_range": null,
+        "sources": [],
+        "modes": {
+          "none": {
+            "parameters": {
+              "reasoning_effort": "off"
+            },
+            "description": "Thinking off"
+          },
+          "low": {
+            "parameters": {
+              "reasoning_effort": "low"
+            },
+            "description": "Reasoning effort low"
+          },
+          "high": {
+            "parameters": {
+              "reasoning_effort": "high"
+            },
+            "description": "Reasoning effort high"
+          },
+          "xhigh": {
+            "parameters": {
+              "reasoning_effort": "xhigh"
+            },
+            "description": "Reasoning effort xhigh"
+          }
+        }
+      },
+      "thinking_mode": "none",
+      "reasoning_budget": null
+    },
+    {
+      "id": "qwen4-fast",
+      "alias": "fast",
+      "roles": [],
+      "label": "Qwen4 fast",
+      "description": "WebOS Qwen4 fast tier",
+      "context_window": 400000,
+      "max_context_window": 400000,
+      "auto_compact_token_limit": 320000,
+      "output_tokens": null,
+      "tool_output_tokens": 10000,
+      "max_output_tokens": 32768,
+      "provider_output_default": 4096,
+      "context_status": "400000 configured on fleet",
+      "context_source": "https://api.ksu.codes/v1/models",
+      "api_source": "https://api.ksu.codes/v1",
+      "thinking": {
+        "evidence": "Public API accepts off, low, high and xhigh.",
+        "budget_range": null,
+        "sources": [],
+        "modes": {
+          "none": {
+            "parameters": {
+              "reasoning_effort": "off"
+            },
+            "description": "Thinking off"
+          },
+          "low": {
+            "parameters": {
+              "reasoning_effort": "low"
+            },
+            "description": "Reasoning effort low"
+          },
+          "high": {
+            "parameters": {
+              "reasoning_effort": "high"
+            },
+            "description": "Reasoning effort high"
+          },
+          "xhigh": {
+            "parameters": {
+              "reasoning_effort": "xhigh"
+            },
+            "description": "Reasoning effort xhigh"
+          }
+        }
+      },
+      "thinking_mode": "none",
+      "reasoning_budget": null
+    },
+    {
+      "id": "qwen4-xfast",
+      "alias": "xfast",
+      "roles": [],
+      "label": "Qwen4 xfast",
+      "description": "WebOS Qwen4 xfast tier",
+      "context_window": 400000,
+      "max_context_window": 400000,
+      "auto_compact_token_limit": 320000,
+      "output_tokens": null,
+      "tool_output_tokens": 10000,
+      "max_output_tokens": 32768,
+      "provider_output_default": 4096,
+      "context_status": "400000 configured on fleet",
+      "context_source": "https://api.ksu.codes/v1/models",
+      "api_source": "https://api.ksu.codes/v1",
+      "thinking": {
+        "evidence": "Public API accepts off, low, high and xhigh.",
+        "budget_range": null,
+        "sources": [],
+        "modes": {
+          "none": {
+            "parameters": {
+              "reasoning_effort": "off"
+            },
+            "description": "Thinking off"
+          },
+          "low": {
+            "parameters": {
+              "reasoning_effort": "low"
+            },
+            "description": "Reasoning effort low"
+          },
+          "high": {
+            "parameters": {
+              "reasoning_effort": "high"
+            },
+            "description": "Reasoning effort high"
+          },
+          "xhigh": {
+            "parameters": {
+              "reasoning_effort": "xhigh"
+            },
+            "description": "Reasoning effort xhigh"
+          }
+        }
+      },
+      "thinking_mode": "none",
+      "reasoning_budget": null
+    }
+  ]
+}

@@ -1,0 +1,814 @@
+#!/usr/bin/env python3
+"""Curated WebOS adapter for Codex. All protocol translation belongs to LiteLLM."""
+from __future__ import annotations
+
+import argparse
+from contextlib import contextmanager
+import fcntl
+import getpass
+import json
+import os
+import re
+import copy
+import thinking_policy as thinking
+from pathlib import Path
+import secrets
+import shutil
+import signal
+import socket
+import stat
+import subprocess
+import sys
+import tempfile
+import time
+from urllib import error, request
+
+VERSION = "0.174.0"
+LITELLM_VERSION = "1.109.1"
+BASE = "https://api.ksu.codes/v1"
+# Keep the provider ID recorded in existing WebOS sessions for resume.
+PROVIDER = "ncodex_webos"
+ROOT = Path(__file__).resolve().parent
+OUTPUT_TOKENS = None  # Absence means provider default, not an invented numeric ceiling.
+TIMEOUT = 600
+
+
+def say(message: str) -> None:
+    print(message, file=sys.stderr, flush=True)
+
+
+def config_dir() -> Path:
+    return Path(os.environ.get("XDG_CONFIG_HOME", str(Path.home() / ".config"))) / "qcodex"
+
+
+def data_dir() -> Path:
+    return Path(os.environ.get("XDG_DATA_HOME", str(Path.home() / ".local/share"))) / "qcodex"
+
+
+def cache_dir() -> Path:
+    return Path(os.environ.get("XDG_CACHE_HOME", str(Path.home() / ".cache"))) / "qcodex"
+
+
+def private_dir(path: Path) -> Path:
+    if path.is_symlink():
+        raise RuntimeError(f"Refusing a symlink for a private Qcodex directory: {path}")
+    path.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if not path.is_dir() or path.stat().st_uid != os.getuid():
+        raise RuntimeError(f"Private directory is not owned by this user: {path}")
+    path.chmod(0o700)
+    return path
+
+
+def atomic_write(path: Path, content: bytes, mode: int = 0o600) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, name = tempfile.mkstemp(prefix=f".{path.name}-", dir=path.parent)
+    try:
+        os.fchmod(fd, mode)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(content)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(name, path)
+    finally:
+        if os.path.lexists(name):
+            os.unlink(name)
+
+
+def write_json(path: Path, value: object) -> None:
+    atomic_write(path, (json.dumps(value, indent=2) + "\n").encode())
+
+
+def load_registry() -> dict:
+    registry = json.loads((ROOT / "models.json").read_text())
+    items = registry["models"]
+    if registry.get("schema") != 1 or not items:
+        raise RuntimeError("Invalid model registry")
+    ids = [m["id"] for m in items]
+    names = [name for m in items for name in [m["id"], m["alias"], *m["roles"]]]
+    if len(ids) != len(set(ids)) or len(names) != len(set(names)):
+        raise RuntimeError("Duplicate model or alias in registry")
+    if registry["default_model"] not in ids:
+        raise RuntimeError("Default model has no route")
+    return registry
+
+
+def resolve_model(value: str, registry: dict) -> str:
+    for model in registry["models"]:
+        if value in [model["id"], model["alias"], *model["roles"]]:
+            return model["id"]
+    raise RuntimeError(f"Model {value!r} is not in the curated registry. Run: qcodex models")
+
+
+def defaults(registry: dict) -> dict:
+    return {"schema": 1, "default_model": registry["default_model"]}
+
+
+def load_settings(registry: dict) -> dict:
+    path = config_dir() / "webos-settings.json"
+    if not path.exists():
+        return defaults(registry)
+    if path.is_symlink():
+        raise RuntimeError(f"Refusing symlink settings file: {path}")
+    obj = json.loads(path.read_text())
+    if obj.get("schema") != 1:
+        raise RuntimeError(f"Unsupported settings schema: {path}")
+    obj["default_model"] = resolve_model(obj["default_model"], registry)
+    overrides = obj.get("model_settings", {})
+    if not isinstance(overrides, dict):
+        raise RuntimeError("model_settings must be a JSON object")
+    for model_id in overrides:
+        if resolve_model(model_id, registry) != model_id:
+            raise RuntimeError("Saved model_settings keys must be canonical model IDs")
+    reasoning_settings = obj.get("reasoning_settings", {})
+    if not isinstance(reasoning_settings, dict):
+        raise RuntimeError("reasoning_settings must be an object")
+    for model_id, options in reasoning_settings.items():
+        if resolve_model(model_id, registry) != model_id or not isinstance(options, dict):
+            raise RuntimeError("Reasoning settings require canonical model IDs and objects")
+        if set(options) - set(THINKING_FIELDS):
+            raise RuntimeError("Unknown saved reasoning setting")
+    return obj
+
+
+def set_default(value: str, registry: dict) -> None:
+    chosen = resolve_model(value, registry)
+    folder = private_dir(config_dir())
+    with (folder / "settings.lock").open("a") as lock:
+        os.chmod(lock.name, 0o600)
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        current = load_settings(registry)
+        current["default_model"] = chosen
+        write_json(folder / "webos-settings.json", current)
+    print(f"Qcodex default: {chosen}")
+
+
+def key_path() -> Path:
+    return config_dir() / "webos-api-key"
+
+
+def read_key_file(path: Path) -> str:
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+    fd = os.open(path, flags)
+    with os.fdopen(fd, "r", encoding="utf-8") as stream:
+        info = os.fstat(stream.fileno())
+        if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
+            raise RuntimeError(f"Key must be a user-owned private file. Run: chmod 600 {path}")
+        key = stream.read(8193).strip()
+    if not key or len(key) > 8192 or any(c.isspace() for c in key):
+        raise RuntimeError(f"Invalid or empty key file: {path}")
+    return key
+
+
+def get_key() -> str:
+    path = key_path()
+    if os.path.lexists(path):
+        return read_key_file(path)
+    if not sys.stdin.isatty():
+        raise RuntimeError("No WebOS key. Run qcodex key in a terminal first.")
+    say("Enter your WebOS API key. It is not displayed in the terminal.")
+    value = getpass.getpass("WebOS API key (saved privately): ").strip()
+    if not value or any(c.isspace() for c in value):
+        raise RuntimeError("An API key without whitespace is required")
+    private_dir(config_dir())
+    # A concurrent launch must never overwrite a newly saved key.
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "w") as stream:
+        stream.write(value + "\n")
+        stream.flush()
+        os.fsync(stream.fileno())
+    say(f"Saved key: {path} (0600)")
+    return value
+
+
+def bridge_venv() -> Path:
+    return data_dir() / "venv"
+
+
+def codex_binary() -> str:
+    binary = data_dir() / "runtime" / "bin" / "codex"
+    if not os.access(binary, os.X_OK):
+        raise RuntimeError(f"Qcodex executable is missing: {binary}")
+    return str(binary)
+
+
+def codex_home() -> Path:
+    # An actual product boundary: native Codex selection persistence must not
+    # modify the regular OpenAI Codex configuration or authentication.
+    return data_dir() / "codex-home"
+
+
+def prepare_codex_home() -> Path:
+    home = private_dir(codex_home())
+    file = home / "config.toml"
+    if not os.path.lexists(file):
+        try:
+            fd = os.open(file, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(fd, "w") as out:
+                out.write('# Qcodex-only preferences. Ordinary ~/.codex is untouched.\n'
+                          'approval_policy = "on-request"\n'
+                          'sandbox_mode = "workspace-write"\n')
+        except FileExistsError:
+            pass
+    return home
+
+
+RESOURCE_FIELDS = ("context_window", "auto_compact_token_limit", "output_tokens", "tool_output_tokens")
+THINKING_FIELDS = ("thinking_mode", "reasoning_budget")
+POLICY_FIELDS = RESOURCE_FIELDS + THINKING_FIELDS
+
+
+def token_count(value: str) -> int:
+    """Decimal k/m; explicit Ki/Mi for binary. Never silently round fractions."""
+    match = re.fullmatch(r"([0-9]+(?:[_,][0-9]+)*)(k|m|ki|mi)?", str(value).strip(), re.I)
+    if not match:
+        raise RuntimeError(f"Invalid token count {value!r}; use 400000, 400k, 1m, or 256Ki")
+    number = int(match[1].replace("_", "").replace(",", ""))
+    number *= {None: 1, "k": 1000, "m": 1000000, "ki": 1024, "mi": 1048576}[
+        match[2].lower() if match[2] else None]
+    if not 0 < number < 2**63:
+        raise RuntimeError("A positive token count fitting a signed 64-bit integer is required")
+    return number
+
+
+def resolve_policy(model: dict, overrides: dict | None = None) -> dict:
+    """One policy per canonical model, consumed by BOTH catalog and routes."""
+    changes = overrides or {}
+    unknown = set(changes) - set(POLICY_FIELDS)
+    if unknown:
+        raise RuntimeError(f"Unknown model settings: {sorted(unknown)}")
+    resolved = copy.deepcopy(model)
+    for key in ("context_window", "auto_compact_token_limit", "tool_output_tokens"):
+        if key in changes and (type(changes[key]) is not int or changes[key] <= 0):
+            raise RuntimeError(f"{key} must be a positive integer")
+    context = changes.get("context_window", model["context_window"])
+    if context > model["max_context_window"]:
+        raise RuntimeError(f"{model['alias']}: requested context {context:,} exceeds the published "
+                           f"WebOS-hosted profile of {model['max_context_window']:,}. "
+                           "See qcodex settings for the configured context window.")
+    # When changing only the context window, select a useful compaction trigger
+    # within it. An explicitly chosen trigger is NEVER silently clamped.
+    compact = changes.get("auto_compact_token_limit", min(model["auto_compact_token_limit"], context * 8 // 10))
+    native_max = context * 9 // 10
+    if not 0 < compact <= native_max:
+        raise RuntimeError(f"{model['alias']}: --compact-at must be between 1 and {native_max:,} "
+                           f"for context {context:,}. Codex itself clamps this threshold at 90% "
+                           "of context; choose an earlier trigger rather than a misleading value.")
+    output = changes.get("output_tokens", model.get("output_tokens"))
+    if output is not None:
+        if type(output) is not int or output <= 0:
+            raise RuntimeError("output_tokens must be null (provider) or a positive integer")
+        if output > model["max_output_tokens"]:
+            raise RuntimeError(f"{model['alias']}: WebOS documents an output maximum of "
+                               f"{model['max_output_tokens']:,}, not {output:,}")
+        if output >= context:
+            raise RuntimeError("Output must leave room for input within this model's context")
+    tool_output = changes.get("tool_output_tokens", model.get("tool_output_tokens", 10000))
+    if tool_output >= context:
+        raise RuntimeError("An individual tool-output allowance must be smaller than context")
+    resolved.update(context_window=context, auto_compact_token_limit=compact,
+                    output_tokens=output, tool_output_tokens=tool_output)
+    mode, budget = thinking.validate(model, changes.get("thinking_mode", model.get("thinking_mode", "provider")),
+                                     changes.get("reasoning_budget", model.get("reasoning_budget")))
+    resolved.update(thinking_mode=mode, reasoning_budget=budget)
+    return resolved
+
+
+def resolved_models(registry: dict, settings: dict | None = None,
+                    selected: str | None = None, overrides: dict | None = None) -> list[dict]:
+    saved = (settings or {}).get("model_settings", {})
+    result = []
+    for model in registry["models"]:
+        changes = dict(saved.get(model["id"], {}))
+        changes.update((settings or {}).get("reasoning_settings", {}).get(model["id"], {}))
+        if model["id"] == selected:
+            changes.update(overrides or {})
+        result.append(resolve_policy(model, changes))
+    return result
+
+
+def configure_model(registry: dict, selected: str, changes: dict, reset: bool = False) -> None:
+    folder = private_dir(config_dir())
+    with (folder / "settings.lock").open("a") as lock:
+        os.chmod(lock.name, 0o600)
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        settings = load_settings(registry)
+        model_settings = settings.setdefault("model_settings", {})
+        reasoning_settings = settings.setdefault("reasoning_settings", {})
+        new = {} if reset else dict(model_settings.get(selected, {}))
+        if not reset:
+            new.update(reasoning_settings.get(selected, {}))
+        new.update(changes)
+        model = next(m for m in registry["models"] if m["id"] == selected)
+        resolve_policy(model, new)  # Validate BEFORE committing.
+        # Resource policy and reasoning policy are different domains; both are
+        # resolved once into a model policy. v4/v5 can ignore reasoning_settings
+        # on rollback without losing the original context/output preferences.
+        for group, fields in ((model_settings, RESOURCE_FIELDS), (reasoning_settings, THINKING_FIELDS)):
+            subset = {k: v for k, v in new.items() if k in fields}
+            if subset:
+                group[selected] = subset
+            else:
+                group.pop(selected, None)
+        write_json(folder / "webos-settings.json", settings)
+    print("Saved for new Qcodex sessions; already-running sessions are unchanged.")
+    display_settings(registry, selected)
+
+
+def display_settings(registry: dict, selected: str | None = None) -> None:
+    settings = load_settings(registry)
+    print("Alias       Context       Compact at    Output (per request)    Tool output")
+    for m in resolved_models(registry, settings):
+        if selected and m["id"] != selected:
+            continue
+        output = "provider (omitted)" if m["output_tokens"] is None else f"{m['output_tokens']:,}"
+        print(f"{m['alias']:11} {m['context_window']:>11,}   {m['auto_compact_token_limit']:>11,}    "
+              f"{output:22} {m['tool_output_tokens']:>10,}")
+        if selected:
+            default = m.get("provider_output_default")
+            print(f"  WebOS output default: {default if default is not None else 'not documented'}; "
+                  f"documented output maximum: {m['max_output_tokens']:,}")
+            print(f"  Context source: {m['context_source']}")
+            print(f"  Context qualification: {m['context_status']}")
+            print(f"  Thinking: {thinking.encode(*thinking.effective(m))}; {m['thinking']['evidence']}")
+            print("  WebOS thinking fields: " + json.dumps(thinking.parameters(m), sort_keys=True))
+    print("Context is capacity metadata; compaction is a trigger, NOT the output limit.")
+    print("Hosted long-context acceptance remains unmeasured. k=1000, Ki=1024, m=1000000.")
+
+
+def check_codex_config() -> None:
+    """Do not let saved global context settings silently defeat model switching."""
+    file = codex_home() / "config.toml"
+    if not file.exists():
+        return
+    import tomllib
+    config = tomllib.loads(file.read_text())
+    forbidden = {"model_context_window", "model_auto_compact_token_limit", "model_catalog_json"}
+    clashes = sorted(set(config) & forbidden)
+    if clashes:
+        raise RuntimeError(f"Global overrides in {file} conflict with per-model settings: "
+                           f"{', '.join(clashes)}. Move your desired values to 'qcodex configure MODEL' "
+                           "and remove those top-level keys. The file has not been changed.")
+
+
+def catalog_payload(models: list[dict]) -> dict:
+    return {"models": [{
+        "slug": m["id"], "display_name": m["label"], "description": m["description"],
+        "base_instructions": (
+            "You are an assistant for software engineering and writing. Follow the user's goal and "
+            "repository instructions. Inspect before changing files, use tools when needed, preserve "
+            "existing work, and verify changes with relevant tests. Report unverified results honestly."
+        ),
+        "default_reasoning_level": thinking.encode(*thinking.effective(m)),
+        "supported_reasoning_levels": thinking.selectors(m),
+        "shell_type": "shell_command", "visibility": "list",
+        "supported_in_api": True, "priority": i, "support_verbosity": False,
+        "supports_reasoning_summary_parameter": False,
+        "truncation_policy": {"mode": "tokens", "limit": m.get("tool_output_tokens", 10000)},
+        "context_window": m["context_window"], "max_context_window": m["max_context_window"],
+        "auto_compact_token_limit": m["auto_compact_token_limit"],
+        "effective_context_window_percent": 95,
+        "input_modalities": ["text"], "experimental_supported_tools": [],
+    } for i, m in enumerate(models)]}
+
+
+def bridge_payload(models: list[dict], timeout: int = TIMEOUT, upstream: str = BASE) -> dict:
+    routes = []
+    for model in models:
+        params = {"model": "custom_openai/" + model["id"], "api_base": upstream,
+                  "api_key": "os.environ/WEBOS_API_KEY", "timeout": timeout,
+                  "stream_timeout": timeout, "max_retries": 0}
+        # Do NOT send null, zero, 8192, or a LiteLLM-generated fallback.
+        # Runtime checks inspect the ACTUAL outgoing HTTP JSON for omission.
+        if model.get("output_tokens") is not None:
+            params["max_tokens"] = model["output_tokens"]
+        routes.append({"model_name": model["id"], "litellm_params": params})
+    return {
+        "model_list": routes,
+        "general_settings": {"master_key": "os.environ/QCODEX_LOCAL_TOKEN"},
+        "router_settings": {"num_retries": 0, "timeout": timeout},
+        "litellm_settings": {"request_timeout": timeout, "num_retries": 0,
+                             "turn_off_message_logging": True,
+                             "callbacks": ["webos_hook.proxy_handler_instance"]},
+    }
+
+
+def check_registry(models: list[dict]) -> None:
+    for model in models:
+        resolve_policy(model)
+    ids = [m["id"] for m in models]
+    cat = [m["slug"] for m in catalog_payload(models)["models"]]
+    routes = [m["model_name"] for m in bridge_payload(models)["model_list"]]
+    if not ids or len(ids) != len(set(ids)) or ids != cat or ids != routes:
+        raise RuntimeError("Registry invariant failed: catalog and routes must be identical")
+
+
+def local_opener():
+    # Loopback credentials must not be sent through a configured corporate proxy.
+    return request.build_opener(request.ProxyHandler({}))
+
+
+def http_json(url: str, token: str | None, payload: dict | None = None, timeout: float = 3) -> tuple[int, dict]:
+    headers = {"Content-Type": "application/json"}
+    if token is not None:
+        headers["Authorization"] = "Bearer " + token
+    req = request.Request(url, data=None if payload is None else json.dumps(payload).encode(),
+                          headers=headers)
+    opener = local_opener() if url.startswith("http://127.0.0.1:") else request.build_opener()
+    try:
+        with opener.open(req, timeout=timeout) as response:
+            return response.status, json.loads(response.read(8_000_000))
+    except error.HTTPError as exc:
+        raw = exc.read(16000).decode("utf-8", "replace")
+        try:
+            body = json.loads(raw)
+        except ValueError:
+            body = {"error": raw}
+        return exc.code, body
+
+
+def free_port() -> int:
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        return sock.getsockname()[1]
+
+
+def stop_process(proc: subprocess.Popen, group: bool = False) -> None:
+    if proc.poll() is not None:
+        return
+    try:
+        if group:
+            os.killpg(proc.pid, signal.SIGTERM)
+        else:
+            proc.terminate()
+        proc.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        if group:
+            os.killpg(proc.pid, signal.SIGKILL)
+        else:
+            proc.kill()
+        proc.wait(timeout=5)
+    except ProcessLookupError:
+        pass
+
+
+def clean_bridge_env(key: str, token: str) -> dict:
+    env = os.environ.copy()
+    for name in ("PYTHONPATH", "PYTHONHOME", "OPENAI_API_KEY", "OPENAI_BASE_URL", "NVIDIA_API_KEY", "NVIDIA_NIM_API_KEY"):
+        env.pop(name, None)
+    env.update(WEBOS_API_KEY=key, QCODEX_LOCAL_TOKEN=token, LITELLM_LOG="ERROR",
+               LITELLM_LOCAL_MODEL_COST_MAP="True", DO_NOT_TRACK="true", PYTHONNOUSERSITE="1")
+    no_proxy = env.get("NO_PROXY", env.get("no_proxy", ""))
+    env["NO_PROXY"] = env["no_proxy"] = no_proxy + ",127.0.0.1,localhost"
+    return env
+
+
+@contextmanager
+def bridge(models: list[dict], key: str, directory: Path, venv: Path,
+           timeout: int = TIMEOUT,
+           upstream: str = BASE):
+    check_registry(models)
+    exe = venv / "bin/litellm"
+    if not exe.is_file():
+        raise RuntimeError(f"LiteLLM executable missing from the Qcodex environment: {exe}")
+    # The official LiteLLM pre-call hook is the only model-specific adaptation.
+    # All Responses/Chat translation remains inside LiteLLM.
+    write_json(directory / "thinking-models.json", models)
+    for module in ("thinking_policy.py", "webos_hook.py"):
+        shutil.copyfile(ROOT / module, directory / module)
+    write_json(directory / "bridge.json", bridge_payload(models, timeout, upstream))
+    token = "sk-qcodex-" + secrets.token_hex(32)
+    port = free_port()
+    log = directory / "bridge.log"
+    # The tiny bind/release window cannot be made atomic for a separate CLI.
+    # Readiness requires our unguessable auth token and exact registry; another
+    # process on that port must never be mistaken for our gateway.
+    with log.open("wb") as stream:
+        log.chmod(0o600)
+        proc = subprocess.Popen([str(venv / "bin/python"), str(exe), "--config", str(directory / "bridge.json"),
+                                 "--host", "127.0.0.1", "--port", str(port)],
+                                stdin=subprocess.DEVNULL, stdout=stream, stderr=subprocess.STDOUT,
+                                cwd=directory, env=clean_bridge_env(key, token), start_new_session=True)
+    try:
+        end = time.monotonic() + 90
+        while time.monotonic() < end:
+            if proc.poll() is not None:
+                raise RuntimeError(f"LiteLLM exited during startup with code {proc.returncode}")
+            try:
+                status, body = http_json(f"http://127.0.0.1:{port}/v1/models", token)
+                ids = {m.get("id") for m in body.get("data", [])}
+                if status == 200 and ids == {m["id"] for m in models}:
+                    break
+            except (OSError, ValueError, TypeError, AttributeError):
+                pass
+            time.sleep(0.2)
+        else:
+            raise RuntimeError("Local bridge did not become ready within 90 seconds")
+        yield port, token
+    except (RuntimeError, OSError, ValueError):
+        text = log.read_text(errors="replace")[-8000:]
+        text = text.replace(key, "[WebOS KEY REDACTED]").replace(token, "[LOCAL TOKEN REDACTED]")
+        if text.strip():
+            folder = private_dir(cache_dir())
+            atomic_write(folder / "last-bridge-error.log", text.encode())
+            say(f"Redacted startup diagnostics: {folder / 'last-bridge-error.log'}")
+        raise
+    finally:
+        stop_process(proc, group=True)
+
+
+def codex_command(binary: str, port: int, catalog: Path, selected: str,
+                  forwarded: list[str], timeout: int) -> list[str]:
+    provider = (f'model_providers.{PROVIDER} = {{ name = "WebOS Qcodex", '
+                f'base_url = "http://127.0.0.1:{port}/v1", env_key = "QCODEX_LOCAL_TOKEN", '
+                f'wire_api = "responses", requires_openai_auth = false, request_max_retries = 0, '
+                f'stream_max_retries = 0, stream_idle_timeout_ms = {timeout * 1000}, '
+                'capabilities = { remote_compaction = "unsupported" } }')
+    # Context and compaction belong to the MODEL CATALOG, not global -c flags:
+    # switching models in /model must also switch their context policies.
+    return [binary, "-c", provider, "-c", f"model_provider={PROVIDER}",
+            "-c", "model_catalog_json=" + json.dumps(str(catalog)),
+            "-c", 'web_search="disabled"', "-c", "show_raw_agent_reasoning=true",
+            "-c", "hide_agent_reasoning=false", "-c", 'model_reasoning_summary="none"',
+            "-m", selected, *forwarded]
+
+
+def validate_forwarded(args: list[str]) -> None:
+    # Preserve native arguments verbatim, but prohibit inconsistent routing.
+    reserved = ("model", "model_provider", "model_providers", "model_catalog_json",
+                "model_context_window", "model_auto_compact_token_limit", "model_reasoning_effort")
+    for index, value in enumerate(args):
+        if value == "--":
+            break
+        if value in ("-m", "--model") or value.startswith("--model="):
+            raise RuntimeError("Place Qcodex -m MODEL before native commands: qcodex -m fast exec ...")
+        if value in ("--oss", "--local-provider") or value.startswith("--local-provider="):
+            raise RuntimeError("Use ordinary codex for another provider; qcodex routes only to WebOS.")
+        conf = None
+        if value in ("-c", "--config") and index + 1 < len(args):
+            conf = args[index + 1]
+        elif value.startswith("--config="):
+            conf = value.split("=", 1)[1]
+        elif value.startswith("-c") and len(value) > 2 and "=" in value:
+            conf = value[2:]
+        if conf:
+            key = conf.split("=", 1)[0].strip()
+            if any(key == name or key.startswith(name + ".") for name in reserved):
+                raise RuntimeError("Use Qcodex --model/--context-window/--compact-at/--thinking options, not conflicting global -c overrides.")
+
+
+def terminate_launcher(*_):
+    raise SystemExit(143)
+
+
+def launch(registry: dict, selected: str, forwarded: list[str], models: list[dict], timeout: int) -> int:
+    binary = codex_binary()
+    validate_forwarded(forwarded)
+    key = get_key()
+    home = prepare_codex_home()
+    check_codex_config()
+    with tempfile.TemporaryDirectory(prefix="qcodex-") as name:
+        directory = Path(name)
+        catalog = directory / "models.json"
+        write_json(catalog, catalog_payload(models))
+        with bridge(models, key, directory, bridge_venv(), timeout) as (port, token):
+            env = os.environ.copy()
+            for var in ("WEBOS_API_KEY", "NVIDIA_API_KEY", "NVIDIA_NIM_API_KEY", "OPENAI_API_KEY"):
+                env.pop(var, None)
+            env.update(QCODEX_LOCAL_TOKEN=token, CODEX_HOME=str(home))
+            policy = next(m for m in models if m["id"] == selected)
+            effort = thinking.encode(*thinking.effective(policy))
+            command = codex_command(binary, port, catalog, selected,
+                ["-c", "model_reasoning_effort=" + json.dumps(effort), *forwarded], timeout)
+            say(f"Qcodex {VERSION} | {selected}")
+            policy = next(m for m in models if m["id"] == selected)
+            output_label = "provider default (no max_tokens field)" if policy.get("output_tokens") is None else f"{policy['output_tokens']:,} tokens"
+            say(f"Context {policy['context_window']:,} | compact at {policy['auto_compact_token_limit']:,} | output: {output_label}")
+            say(f"Thinking selection: {effort}; {policy['thinking']['evidence']}")
+            say("WebOS thinking fields: " + json.dumps(thinking.parameters(policy), sort_keys=True))
+            budget = policy.get("reasoning_budget")
+            output = policy.get("output_tokens") or policy.get("provider_output_default")
+            if budget is not None and output is not None and (budget == -1 or budget >= output):
+                say("Note: total output may stop generation before this reasoning budget; no output cap was raised automatically.")
+            say("Native /model choices change the controls per request. Public routing can use a faster tier when capacity is full.")
+            if policy.get("output_tokens") and policy["auto_compact_token_limit"] + policy["output_tokens"] >= policy["context_window"]:
+                say("Warning: selected output allowance leaves little headroom near compaction; compact earlier for large generations.")
+            say(f"Qcodex-only settings/sessions: {home}")
+            proc = subprocess.Popen(command, env=env)
+            # Ctrl-C belongs to Codex's interactive task cancellation. Do not
+            # terminate the bridge just because the user cancels a model turn.
+            old_int = signal.signal(signal.SIGINT, lambda *_: None)
+            old_term = signal.signal(signal.SIGTERM, terminate_launcher)
+            try:
+                return proc.wait()
+            finally:
+                signal.signal(signal.SIGINT, old_int)
+                signal.signal(signal.SIGTERM, old_term)
+                stop_process(proc)
+
+
+def live_probe(models: list[dict], model: str, timeout: int) -> int:
+    key = get_key()
+    say(f"One WebOS inference request through LiteLLM: {model}. A completed probe costs 1 CC.")
+    with tempfile.TemporaryDirectory(prefix="qcodex-live-") as name:
+        with bridge(models, key, Path(name), bridge_venv(), timeout) as (port, token):
+            status, body = http_json(f"http://127.0.0.1:{port}/v1/responses", token,
+                {"model": model, "input": 'Reply with exactly connected.', "stream": False}, timeout + 10)
+            if status != 200:
+                text = json.dumps(body).replace(key, "[REDACTED]").replace(token, "[REDACTED]")
+                raise RuntimeError(f"Live probe HTTP {status}: {text[:1600]}")
+            text = "".join(c.get("text", "") for item in body.get("output", [])
+                           if item.get("type") == "message" for c in item.get("content", [])
+                           if c.get("type") == "output_text").strip()
+            if text != "connected":
+                raise RuntimeError(f"Live bridge returned HTTP 200, but not the requested complete answer: {text[:200]!r}")
+    print("PASS: WebOS text inference through the Responses bridge. Use qcodex exec to run a task with tools.")
+    return 0
+
+
+def doctor(registry: dict, compaction: bool = False) -> int:
+    binary = codex_binary()
+    result = subprocess.run([binary, "--version"], capture_output=True, text=True, timeout=15)
+    if result.returncode:
+        raise RuntimeError("codex --version failed")
+    print(result.stdout.strip())
+    print(f"Qcodex {VERSION}; LiteLLM runtime: {bridge_venv()}")
+    print(f"Default model: {load_settings(registry)['default_model']}")
+    if key_path().exists():
+        read_key_file(key_path())
+        print(f"Saved WebOS key: present and private ({key_path()})")
+    else:
+        print("Saved WebOS key: not present; run qcodex key to supply it")
+    check_codex_config()
+    display_settings(registry)
+    from runtime_check import check_runtime
+    check_runtime(bridge_venv(), registry["models"], binary, compaction=compaction)
+    print("PASS: local gateway startup, authentication and four-model routing. No WebOS inference requests made.")
+    return 0
+
+
+def help_text() -> str:
+    return """Qcodex for the WebOS Qwen4 fleet at https://api.ksu.codes/v1
+
+  qcodex                         Start Codex with the saved default tier
+  qcodex -m xfast                Select a tier for this session
+  qcodex default fast            Change the saved default
+  qcodex models                  List the four available model aliases
+  qcodex settings [MODEL]        Inspect context and output settings
+  qcodex thinking [MODEL]        List supported reasoning levels
+  qcodex --thinking high         Set reasoning for this launch
+  qcodex -m fast --thinking high --compact-at 320k --yolo
+  Click Thinking to expand or collapse a reply, or press F4 and Enter.
+  qcodex configure fast --thinking low
+  qcodex doctor --live           Send one connectedness test (1 CC)
+  qcodex exec 'your prompt'      Run one non-interactive task
+  qcodex resume                  Resume an Qcodex session
+
+Tier names are xslow, slow, fast and xfast. Full qwen4-* IDs also work.
+Launch options go before native Codex subcommands.
+"""
+
+
+def parse_launch(args: list[str]) -> tuple[dict, list[str]]:
+    values = {"model": None, "timeout": TIMEOUT}
+    names = {"-m": "model", "--model": "model", "--output-tokens": "output_tokens",
+             "--timeout": "timeout", "--context-window": "context_window",
+             "--compact-at": "auto_compact_token_limit", "--tool-output-tokens": "tool_output_tokens",
+             "--thinking": "thinking_mode", "--reasoning-budget": "reasoning_budget"}
+    i = 0
+    while i < len(args):
+        arg = args[i]
+        if arg == "--":
+            return values, args[i + 1:]
+        key, eq, inline = arg.partition("=")
+        if key not in names:
+            break
+        if eq:
+            value = inline
+        else:
+            i += 1
+            if i >= len(args):
+                raise RuntimeError(f"Missing value for {key}")
+            value = args[i]
+        field = names[key]
+        if field == "model":
+            values[field] = value
+        elif field == "thinking_mode":
+            values[field] = thinking.normalize_mode(value)
+        elif field == "reasoning_budget":
+            if value in ("provider", "default"):
+                values[field] = None
+            elif value in ("-1", "unlimited"):
+                values[field] = -1
+            elif value == "0":
+                values[field] = 0
+            else:
+                values[field] = token_count(value)
+        elif field == "output_tokens" and value == "provider":
+            values[field] = None
+        elif field == "timeout":
+            try:
+                seconds = int(value)
+            except ValueError:
+                raise RuntimeError("--timeout must be positive whole seconds") from None
+            if seconds <= 0:
+                raise RuntimeError("--timeout must be positive whole seconds")
+            values[field] = seconds
+        else:
+            values[field] = token_count(value)
+        i += 1
+    return values, args[i:]
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = sys.argv[1:] if argv is None else argv
+    if args == ["--version"]:
+        print(f"qcodex {VERSION}")
+        return 0
+    if args in (["--help"], ["-h"]):
+        print(help_text())
+        return 0
+    registry = load_registry()
+    if args == ["models"]:
+        selected = load_settings(registry)["default_model"]
+        for model in registry["models"]:
+            print(f"{'*' if model['id'] == selected else ' '} {model['alias']:10} {model['id']}")
+            print(f"    {model['label']}")
+        display_settings(registry)
+        return 0
+    if args and args[0] == "probe-thinking":
+        from thinking_probe import main as probe_main
+        return probe_main(args[1:])
+    if args and args[0] == "thinking":
+        if len(args) > 2:
+            raise RuntimeError("Usage: qcodex thinking [MODEL]")
+        selected = resolve_model(args[1], registry) if len(args) == 2 else None
+        for model in resolved_models(registry, load_settings(registry)):
+            if selected and model["id"] != selected:
+                continue
+            print(f"\n{model['alias']}: {model['id']}\n  {model['thinking']['evidence']}")
+            print("  Current: " + thinking.encode(*thinking.effective(model)))
+            for choice in thinking.selectors(model):
+                print(f"  {choice['effort']:18} {choice['description']}")
+            if model['thinking'].get('budget_range'):
+                print("  ANY integer -1..32768 is supported by --reasoning-budget (not just picker shortcuts).")
+            else:
+                print("  No separate numeric reasoning-budget control documented for this endpoint.")
+        return 0
+    if args and args[0] == "settings":
+        if len(args) > 2:
+            raise RuntimeError("Usage: qcodex settings [MODEL]")
+        display_settings(registry, resolve_model(args[1], registry) if len(args) == 2 else None)
+        return 0
+    if args and args[0] == "configure":
+        if len(args) < 2:
+            raise RuntimeError("Usage: qcodex configure MODEL --compact-at N | --output-tokens provider|N | --reset")
+        selected = resolve_model(args[1], registry)
+        if args[2:] == ["--reset"]:
+            configure_model(registry, selected, {}, reset=True)
+            return 0
+        values, extra = parse_launch(args[2:])
+        if extra or values.get("model") is not None or any(a.split("=")[0] == "--timeout" for a in args[2:]):
+            raise RuntimeError("configure accepts per-model resource and thinking options; put --timeout on a launch instead")
+        changes = {k: values[k] for k in POLICY_FIELDS if k in values}
+        if not changes:
+            display_settings(registry, selected)
+        else:
+            configure_model(registry, selected, changes)
+        return 0
+    if args and args[0] == "default":
+        if len(args) != 2:
+            raise RuntimeError("Usage: qcodex default MODEL_OR_ALIAS")
+        set_default(args[1], registry)
+        return 0
+    if args == ["key"]:
+        get_key()
+        print("WebOS key available. No inference request made.")
+        return 0
+    if args and args[0] == "doctor":
+        parser = argparse.ArgumentParser(prog="qcodex doctor")
+        mode = parser.add_mutually_exclusive_group()
+        mode.add_argument("--live", action="store_true")
+        mode.add_argument("--compaction", action="store_true")
+        parser.add_argument("-m", "--model")
+        opt = parser.parse_args(args[1:])
+        if opt.live:
+            settings = load_settings(registry)
+            selected = resolve_model(opt.model or settings["default_model"], registry)
+            return live_probe(resolved_models(registry, settings), selected, TIMEOUT)
+        return doctor(registry, compaction=opt.compaction)
+    values, forwarded = parse_launch(args)
+    settings = load_settings(registry)
+    selected = resolve_model(values["model"] or settings["default_model"], registry)
+    changes = {k: values[k] for k in POLICY_FIELDS if k in values}
+    models = resolved_models(registry, settings, selected, changes)
+    return launch(registry, selected, forwarded, models, values["timeout"])
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except KeyboardInterrupt:
+        raise SystemExit(130)
+    except (RuntimeError, OSError, ValueError, subprocess.SubprocessError) as exc:
+        say(f"qcodex: {exc}")
+        raise SystemExit(1)

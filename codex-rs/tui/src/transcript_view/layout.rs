@@ -35,10 +35,16 @@ pub(super) fn activity_layout(
         .then(|| TextLayout::new(lines.activity.clone(), width).text().len());
     lines.activity.extend(lines.auxiliary);
     let layout = TextLayout::new(bidi::session_lines(lines.activity, bidi_layout), width);
-    if !has_details {
-        return layout;
-    }
     let label = match (expanded, lines.disclosure) {
+        (_, Some(ActivityDisclosure::Reasoning)) => {
+            let label = if expanded {
+                "▾ Thinking"
+            } else {
+                "▸ Thinking"
+            };
+            return layout.with_disclosure_control_at(label.to_owned(), /*source_offset*/ 0);
+        }
+        _ if !has_details => return layout,
         (true, Some(ActivityDisclosure::OutputLines(_))) => "− Show less".to_owned(),
         (true, Some(ActivityDisclosure::Generic) | None) => "− Hide details".to_owned(),
         (false, Some(ActivityDisclosure::OutputLines(count))) => {

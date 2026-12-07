@@ -1,5 +1,5 @@
 //! User, assistant, reasoning, and streaming message history cells.
-//! Completed reasoning is retained in the expanded transcript, not compact scrollback.
+//! The fullscreen chat can disclose completed reasoning in place.
 
 use super::markdown_render_cache::MarkdownRenderCache;
 use super::*;
@@ -479,6 +479,17 @@ impl ReasoningSummaryCell {
 }
 
 impl HistoryCell for ReasoningSummaryCell {
+    fn activity_ids(&self) -> Vec<String> {
+        self.source_item_id()
+            .filter(|_| !self.content.trim().is_empty())
+            .map(|id| vec![format!("reasoning:{id}")])
+            .unwrap_or_default()
+    }
+
+    fn activity_disclosure(&self, _width: u16) -> Option<ActivityDisclosure> {
+        Some(ActivityDisclosure::Reasoning)
+    }
+
     fn display_lines(&self, width: u16) -> Vec<Line<'static>> {
         visible_lines(self.display_hyperlink_lines(width))
     }

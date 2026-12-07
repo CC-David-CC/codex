@@ -74,6 +74,53 @@ pub(super) fn text(buffer: &Buffer) -> String {
 }
 
 #[test]
+fn standalone_reasoning_toggles_independently_above_each_answer() {
+    use crate::history_cell::ReasoningSummaryCell;
+
+    fn reasoning(id: &str, body: &str) -> Arc<dyn HistoryCell> {
+        let mut reason = ReasoningSummaryCell::new(
+            String::new(),
+            body.to_owned(),
+            std::path::Path::new("/"),
+            /*transcript_only*/ true,
+        );
+        reason.set_source_item_id(id.to_owned());
+        Arc::new(reason)
+    }
+
+    let cells = [
+        reasoning("empty", ""),
+        reasoning("whitespace", " \n\t "),
+        reasoning("one", "First reason"),
+        cell("First answer"),
+        reasoning("two", "Second reason"),
+        cell("Second answer"),
+    ];
+    let mut view = TranscriptView::default();
+    let mut screen = text(&render(&mut view, &cells, 80, 22));
+    assert_eq!(screen.matches("▸ Thinking").count(), 2);
+    assert!(!screen.contains("First reason"));
+    assert!(!screen.contains("Second reason"));
+    for (label, first_open) in [("▸ Thinking", true), ("▾ Thinking", false)] {
+        let (row, line) = screen
+            .lines()
+            .enumerate()
+            .find(|(_, line)| line.contains(label))
+            .unwrap();
+        let column = line.find(label).unwrap();
+        assert!(view.toggle_disclosure_at(&cells, column as u16, row as u16));
+        screen = text(&render(&mut view, &cells, 80, 22));
+        assert_eq!(screen.contains("First reason"), first_open);
+        assert!(!screen.contains("Second reason"));
+        assert!(screen.contains("First answer"));
+        assert!(screen.contains("Second answer"));
+        if first_open {
+            assert!(screen.find("First reason").unwrap() < screen.find("First answer").unwrap());
+        }
+    }
+}
+
+#[test]
 fn document_scroll_indicators_use_visible_rows_without_laying_out_the_tail() {
     let tail_renders = Arc::<AtomicUsize>::default();
     let cells = vec![
