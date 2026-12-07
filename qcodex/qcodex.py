@@ -574,7 +574,7 @@ def launch(registry: dict, selected: str, forwarded: list[str], models: list[dic
             env = os.environ.copy()
             for var in ("WEBOS_API_KEY", "NVIDIA_API_KEY", "NVIDIA_NIM_API_KEY", "OPENAI_API_KEY"):
                 env.pop(var, None)
-            env.update(QCODEX_LOCAL_TOKEN=token, CODEX_HOME=str(home))
+            env.update(QCODEX_LOCAL_TOKEN=token, QCODEX_LAUNCHER="qcodex", CODEX_HOME=str(home))
             policy = next(m for m in models if m["id"] == selected)
             effort = thinking.encode(*thinking.effective(policy))
             command = codex_command(binary, port, catalog, selected,

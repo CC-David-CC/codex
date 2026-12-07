@@ -393,9 +393,11 @@ impl LayoutCache {
         presentation: CellPresentation,
         render: impl FnOnce() -> TextLayout,
     ) -> Arc<TextLayout> {
-        // Transcript-only reasoning takes no rows in compact mode. A run of
-        // these entries should not displace layouts for the surrounding text.
-        if !presentation.detailed && crate::thread_transcript::is_hidden_activity_detail(cell) {
+        // Hidden entries with no disclosure control need no cached compact layout.
+        if !presentation.detailed
+            && !presentation.disclosure
+            && crate::thread_transcript::is_hidden_activity_detail(cell)
+        {
             return Arc::new(TextLayout::new(Vec::new(), width));
         }
         let source = Arc::downgrade(cell);
