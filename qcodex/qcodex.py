@@ -324,9 +324,8 @@ def display_settings(registry: dict, selected: str | None = None) -> None:
         print(f"{m['alias']:11} {m['context_window']:>11,}   {m['auto_compact_token_limit']:>11,}    "
               f"{output:22} {m['tool_output_tokens']:>10,}")
         if selected:
-            default = m.get("provider_output_default")
-            print(f"  WebOS output default: {default if default is not None else 'not documented'}; "
-                  f"documented output maximum: {m['max_output_tokens']:,}")
+            print(f"  WebOS leaves the output budget to the worker by default. "
+                  f"An explicit cap can be up to {m['max_output_tokens']:,} tokens.")
             print(f"  Context source: {m['context_source']}")
             print(f"  Context qualification: {m['context_status']}")
             print(f"  Thinking: {thinking.encode(*thinking.effective(m))}; {m['thinking']['evidence']}")
