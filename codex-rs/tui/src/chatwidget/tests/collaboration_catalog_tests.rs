@@ -4,6 +4,38 @@ use super::*;
 use pretty_assertions::assert_eq;
 
 #[tokio::test]
+async fn plan_uses_supported_effort_for_display_and_submission() {
+    let (mut chat, _events, _ops) = make_chatwidget_manual(Some("custom")).await;
+    let model = &mut Arc::make_mut(&mut chat.model_catalog).models_mut()[0];
+    model.model = "custom".into();
+    model.default_reasoning_effort = ReasoningEffortConfig::Low;
+    model.supported_reasoning_efforts = [ReasoningEffortConfig::Low, ReasoningEffortConfig::XHigh]
+        .into_iter()
+        .map(|effort| ReasoningEffortPreset {
+            effort,
+            description: String::new(),
+        })
+        .collect();
+    chat.set_reasoning_effort(Some(ReasoningEffortConfig::XHigh));
+    chat.cycle_collaboration_mode();
+    let assert_plan = |chat: &ChatWidget, expected: ReasoningEffortConfig| {
+        let mode = chat.effective_collaboration_mode();
+        assert_eq!(mode.mode, ModeKind::Plan);
+        assert_eq!(mode.reasoning_effort(), Some(expected.clone()));
+        assert_eq!(chat.effective_reasoning_effort(), Some(expected));
+    };
+    assert_plan(&chat, ReasoningEffortConfig::XHigh);
+    chat.set_plan_mode_reasoning_effort(Some(ReasoningEffortConfig::Low));
+    assert_plan(&chat, ReasoningEffortConfig::Low);
+    chat.set_plan_mode_reasoning_effort(None);
+    assert_plan(&chat, ReasoningEffortConfig::XHigh);
+    chat.set_reasoning_effort(Some(ReasoningEffortConfig::Medium));
+    assert_plan(&chat, ReasoningEffortConfig::Low);
+    chat.cycle_collaboration_mode();
+    assert_eq!(chat.active_mode_kind(), ModeKind::Default);
+}
+
+#[tokio::test]
 async fn collaboration_catalog_selection_clears_restored_prompt_and_survives_model_refresh() {
     let (mut chat, _events, _ops) = make_chatwidget_manual(Some("gpt-5.2")).await;
     let restored = CollaborationMode {

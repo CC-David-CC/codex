@@ -473,10 +473,34 @@ impl ChatWidget {
             return self.current_collaboration_mode.reasoning_effort();
         }
         let current_effort = self.current_collaboration_mode.reasoning_effort();
-        self.active_collaboration_mask
+        let effort = self
+            .active_collaboration_mask
             .as_ref()
             .and_then(|mask| mask.reasoning_effort.clone())
-            .unwrap_or(current_effort)
+            .unwrap_or_else(|| current_effort.clone());
+        // The built-in Plan preset requests medium even for providers that don't offer it.
+        if self.active_mode_kind() == ModeKind::Plan
+            && let Some(requested) = effort.as_ref()
+            && let Some(model) = self
+                .model_catalog
+                .models()
+                .iter()
+                .find(|m| m.model == self.current_model())
+            && !model.supported_reasoning_efforts.is_empty()
+        {
+            let supports = |level: &ReasoningEffortConfig| {
+                model
+                    .supported_reasoning_efforts
+                    .iter()
+                    .any(|option| &option.effort == level)
+            };
+            if !supports(requested) {
+                return current_effort
+                    .filter(supports)
+                    .or_else(|| Some(model.default_reasoning_effort.clone()));
+            }
+        }
+        effort
     }
 
     pub(crate) fn effective_collaboration_mode(&self) -> CollaborationMode {
@@ -485,7 +509,13 @@ impl ChatWidget {
         }
         self.active_collaboration_mask.as_ref().map_or_else(
             || self.current_collaboration_mode.clone(),
-            |mask| self.current_collaboration_mode.apply_mask(mask),
+            |mask| {
+                let mut mode = self.current_collaboration_mode.apply_mask(mask);
+                if mode.mode == ModeKind::Plan {
+                    mode.settings.reasoning_effort = self.effective_reasoning_effort();
+                }
+                mode
+            },
         )
     }
 
