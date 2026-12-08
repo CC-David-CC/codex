@@ -1,10 +1,17 @@
 # Qcodex
 
-Qcodex runs this fork's Codex CLI against the WebOS Qwen fleet. It sends Responses API requests directly to `https://api.ksu.codes/v1/responses` using your WebOS account key. A shared service on the gateway translates the request. Shell and file tools run on the machine running Qcodex. The four tier names are `xslow`, `slow`, `fast`, and `xfast`.
+Qcodex runs this fork's Codex CLI against the WebOS Qwen fleet. It sends Responses API requests directly to `https://api.ksu.codes/v1/responses` using your WebOS account key. A shared service on the gateway translates the request. Shell and file tools run on the machine running Qcodex.
 
 Start with the [Linux quickstart](../README.md#build-qcodex-in-ubuntu) or [Windows 11 / WSL 2 quickstart](../README.md#set-up-ubuntu-with-wsl-2) to build the CLI, connect your WebOS key and run a first session. If you already have the command, run `qcodex key` and then `qcodex -m slow`.
 
 ## Run
+
+| Qcodex tier (`-m`) | Public API model | Accepted input |
+| --- | --- | --- |
+| `xslow` | `qwen4-xslow` | Text only |
+| `slow` | `qwen4-slow` | Text and images |
+| `fast` | `qwen4-fast` | Text and images |
+| `xfast` | `qwen4-xfast` | Text and images |
 
 ```sh
 qcodex -m fast --thinking high
@@ -16,7 +23,7 @@ qcodex resume
 
 Each tier advertises a 400,000-token context and defaults to auto-compaction at 320,000 tokens. Put launcher settings before native Codex flags such as `--yolo`. YOLO gives shell commands full local user access and skips approval prompts.
 
-For a screenshot on Linux, choose `-m slow`, `-m fast` or `-m xfast`, copy the image, and press **Ctrl+V** in the Qcodex prompt. The composer shows `[Image #1]` before you send. Xfce Terminal uses **Ctrl+Shift+V** for its own text paste. The `xslow` tier accepts text only. Qcodex loads its model catalog at launch, so reopen sessions started before image support was installed.
+To paste a screenshot on Linux, select a tier with image support, copy the image, and press **Ctrl+V** in the Qcodex prompt. The composer shows `[Image #1]` before you send. Xfce Terminal uses **Ctrl+Shift+V** for its own text paste. Qcodex loads its model catalog at launch, so reopen sessions started before image support was installed.
 
 Press **Shift+Tab** to switch between Plan and Default. Plan uses your selected Qwen reasoning level unless you set a Plan-specific preference. To set one, open `/model` while in Plan, choose a tier and reasoning level, then choose **Apply to Plan mode override** when prompted.
 

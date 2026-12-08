@@ -2,6 +2,21 @@
 
 Qcodex is a terminal coding assistant. Start it in a project directory to ask questions, edit files, or run commands. The model runs at `https://api.ksu.codes/v1`. File and shell tools run on your machine.
 
+## Speed tiers and image support
+
+| Qcodex tier (`-m`) | Public API model | Accepted input |
+| --- | --- | --- |
+| `xslow` | `qwen4-xslow` | Text only |
+| `slow` | `qwen4-slow` | Text and images |
+| `fast` | `qwen4-fast` | Text and images |
+| `xfast` | `qwen4-xfast` | Text and images |
+
+Select the tier with `-m`. Image support is automatic on the three tiers that accept images. To ask about a screenshot on the slow tier, run:
+
+```bash
+qcodex -m slow -i screenshot.png -- "What does this screenshot show?"
+```
+
 ## Install Qcodex
 
 These steps build the interactive CLI on **Intel or AMD 64-bit PCs**.
@@ -90,7 +105,7 @@ At the **Qcodex prompt**, type `Create a README.md with the heading "My first Qc
 | From your shell | What it does |
 | --- | --- |
 | `qcodex` | Start a chat using the saved default tier (initially `fast`) |
-| `qcodex -m fast --thinking high` | Start with high reasoning. Tier choices are `xslow`, `slow`, `fast`, and `xfast` |
+| `qcodex -m fast --thinking high` | Start on the fast tier with high reasoning |
 | `qcodex resume` | Reopen a previous session |
 
 Inside a session, use `/model` to change the tier or reasoning level. See the [Qcodex guide](qcodex/README.md) for screenshots, Plan mode, and context settings.
