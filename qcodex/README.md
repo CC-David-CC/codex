@@ -2,7 +2,7 @@
 
 Qcodex runs this fork's Codex CLI against the WebOS Qwen fleet. It sends Responses API requests directly to `https://api.ksu.codes/v1/responses` using your WebOS account key. A shared service on the gateway translates the request. Shell and file tools run on the machine running Qcodex. The four tier names are `xslow`, `slow`, `fast`, and `xfast`.
 
-Start with the [Qcodex installation guide](../README.md#install-qcodex) to build the CLI, connect your WebOS key and run a first session. If you already have the command, run `qcodex key` and then `qcodex -m slow`.
+Start with the [Linux quickstart](../README.md#build-qcodex-in-ubuntu) or [Windows 11 / WSL 2 quickstart](../README.md#set-up-ubuntu-with-wsl-2) to build the CLI, connect your WebOS key and run a first session. If you already have the command, run `qcodex key` and then `qcodex -m slow`.
 
 ## Run
 

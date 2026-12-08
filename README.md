@@ -4,7 +4,36 @@ Qcodex is a terminal coding assistant. Start it in a project directory to ask qu
 
 ## Install Qcodex
 
-These steps install the interactive CLI from source on **x86-64 Ubuntu 24.04 or newer**. You need Python 3.11+ for the build. The first build downloads and compiles the fork. If you already have the `qcodex` command, [start at the key step](#connect-your-webos-account).
+These steps build the interactive CLI on **Intel or AMD 64-bit PCs**.
+
+- **Ubuntu Linux 24.04 or newer** — open Terminal and go to [Build Qcodex in Ubuntu](#build-qcodex-in-ubuntu).
+- **Windows 11** — start with [Set up Ubuntu with WSL 2](#set-up-ubuntu-with-wsl-2).
+- **Qcodex already installed** — [connect your WebOS account](#connect-your-webos-account).
+
+### Set up Ubuntu with WSL 2
+
+On a new Windows PC, open **PowerShell as Administrator** and run:
+
+```powershell
+wsl --install -d Ubuntu-26.04
+```
+
+Restart Windows if prompted. On first launch, Ubuntu asks you to create a Linux username and password. You will use that password for `sudo` during the build. [Microsoft’s WSL installation guide](https://learn.microsoft.com/en-us/windows/wsl/install)
+
+From **PowerShell**, you can check the installation and open Ubuntu:
+
+```powershell
+wsl -l -v
+wsl -d Ubuntu-26.04
+```
+
+Look for **2** in the `VERSION` column for Ubuntu. If you already have Ubuntu 24.04 or newer, use its name from that list in the launch command. If it shows version 1, follow [Microsoft’s WSL 2 conversion instructions](https://learn.microsoft.com/en-us/windows/wsl/install#upgrade-version-from-wsl-1-to-wsl-2).
+
+Continue in the **Ubuntu terminal**. The commands below keep the build and demo project in your Linux home directory, which also improves build performance under WSL. [Working with files in WSL](https://learn.microsoft.com/en-us/windows/wsl/filesystems)
+
+### Build Qcodex in Ubuntu
+
+Use Bash in your Ubuntu terminal for the remaining steps. The build uses Python 3.11+ and downloads the Rust dependencies on its first run.
 
 **1. Install the build tools.** Run this in Bash. If you already use Rust through `rustup`, skip the `sh.rustup.rs` line.
 
@@ -33,7 +62,7 @@ ln -s "$PWD/qcodex/qcodex.py" "$HOME/.local/bin/qcodex"
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
-If a new Bash terminal says `qcodex: command not found`, add the `export PATH` line above to `~/.bashrc`.
+If a new Ubuntu terminal says `qcodex: command not found`, add the `export PATH` line above to `~/.bashrc`. On Windows, reopen the same Ubuntu distribution whenever you want to use Qcodex.
 
 ## Connect your WebOS account
 
@@ -44,7 +73,7 @@ qcodex key
 qcodex doctor
 ```
 
-Paste the key at the hidden prompt and press **Enter**. The first command verifies and saves it. The second checks the installed CLI and confirms access to all four tiers. Both checks are free. To change keys later, run `qcodex key --replace`.
+Paste the key at the hidden prompt and press **Enter**. The first command verifies and saves it. The second checks the installed CLI and confirms access to all four tiers. Both checks are free. For a first paid test, run `qcodex doctor --live -m slow` with at least **1 CC** on the account. A successful test prints `qwen4-slow replied 'connected'`. To change keys later, run `qcodex key --replace`.
 
 ## Start your first session
 
@@ -63,7 +92,6 @@ At the **Qcodex prompt**, type `Create a README.md with the heading "My first Qc
 | `qcodex` | Start a chat using the saved default tier (initially `fast`) |
 | `qcodex -m fast --thinking high` | Start with high reasoning. Tier choices are `xslow`, `slow`, `fast`, and `xfast` |
 | `qcodex resume` | Reopen a previous session |
-| `qcodex doctor --live -m slow` | Send a one-reply API test. Expect `qwen4-slow replied 'connected'` (1 CC) |
 
 Inside a session, use `/model` to change the tier or reasoning level. See the [Qcodex guide](qcodex/README.md) for screenshots, Plan mode, and context settings.
 
