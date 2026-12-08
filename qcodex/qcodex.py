@@ -159,17 +159,36 @@ def read_key_file(path: Path) -> str:
     return key
 
 
-def get_key() -> str:
+def check_models(key: str) -> None:
+    status, listing = http_json(BASE + "/models", key, timeout=10)
+    if status == 401:
+        raise RuntimeError("WebOS rejected the key (HTTP 401). Check the key or run qcodex key --replace.")
+    if status != 200:
+        raise RuntimeError(f"WebOS model discovery returned HTTP {status}.")
+    available = {m["id"] for m in listing.get("data", [])}
+    missing = [m["id"] for m in load_registry()["models"] if m["id"] not in available]
+    if missing:
+        raise RuntimeError("WebOS model discovery is missing: " + ", ".join(missing))
+
+
+def get_key(*, verify: bool = False, replace: bool = False) -> str:
     path = key_path()
-    if os.path.lexists(path):
-        return read_key_file(path)
+    if not replace and os.path.lexists(path):
+        key = read_key_file(path)
+        if verify:
+            check_models(key)
+        return key
     if not sys.stdin.isatty():
-        raise RuntimeError("No WebOS key. Run qcodex key in a terminal first.")
+        raise RuntimeError("Enter the WebOS key in an interactive terminal.")
     say("Enter your WebOS API key. It is not displayed in the terminal.")
     value = getpass.getpass("WebOS API key (saved privately): ").strip()
-    if not value or any(c.isspace() for c in value):
-        raise RuntimeError("An API key without whitespace is required")
+    if not value or len(value) > 8192 or any(c.isspace() for c in value):
+        raise RuntimeError("Invalid or empty WebOS API key.")
+    check_models(value)
     private_dir(config_dir())
+    if replace:
+        atomic_write(path, (value + "\n").encode())
+        return value
     # A concurrent launch must never overwrite a newly saved key.
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     with os.fdopen(fd, "w") as stream:
@@ -627,7 +646,7 @@ def live_probe(model: str, timeout: int) -> int:
                    if c.get("type") == "output_text").strip()
     if text != "connected":
         raise RuntimeError(f"Live bridge returned HTTP 200, but not the requested complete answer: {text[:200]!r}")
-    print("PASS: WebOS text inference through the Responses bridge. Use qcodex exec to run a task with tools.")
+    print(f"PASS: {model} replied {text!r} through the WebOS Responses API.")
     return 0
 
 
@@ -649,10 +668,7 @@ def doctor(registry: dict, compaction: bool = False) -> int:
     if compaction:
         from runtime_check import check_runtime
         check_runtime(bridge_venv(), registry["models"], binary, compaction=True)
-    status, listing = http_json(BASE + "/models", get_key(), timeout=10)
-    expected = {model["id"] for model in registry["models"]}
-    if status != 200 or not expected.issubset({m["id"] for m in listing.get("data", [])}):
-        raise RuntimeError("WebOS model discovery failed.")
+    get_key(verify=True)
     print("PASS: authenticated WebOS model discovery. No inference credits used.")
     return 0
 
@@ -671,9 +687,11 @@ def help_text() -> str:
   qcodex -m fast --thinking high --compact-at 320k --yolo
   Click Thinking to expand or collapse a reply, or press F4 and Enter.
   qcodex configure fast --thinking low
+  qcodex key                     Save or verify a WebOS key (free)
+  qcodex key --replace           Verify and save a different key
   qcodex doctor --live           Send one connectedness test (1 CC)
   qcodex exec 'your prompt'      Run one non-interactive task
-  qcodex resume                  Resume an Qcodex session
+  qcodex resume                  Resume a Qcodex session
 
 Tier names are xslow, slow, fast and xfast. Full qwen4-* IDs also work.
 Launch options go before native Codex subcommands.
@@ -797,9 +815,11 @@ def main(argv: list[str] | None = None) -> int:
             raise RuntimeError("Usage: qcodex default MODEL_OR_ALIAS")
         set_default(args[1], registry)
         return 0
-    if args == ["key"]:
-        get_key()
-        print("WebOS key available. No inference request made.")
+    if args and args[0] == "key":
+        parser = argparse.ArgumentParser(prog="qcodex key")
+        parser.add_argument("--replace", action="store_true", help="prompt for a new key")
+        get_key(verify=True, replace=parser.parse_args(args[1:]).replace)
+        print("PASS: WebOS accepted the key and listed all four tiers. No inference credits used.")
         return 0
     if args and args[0] == "doctor":
         parser = argparse.ArgumentParser(prog="qcodex doctor")

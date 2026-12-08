@@ -1,3 +1,29 @@
+# Qcodex 0.174.0 for WebOS
+
+Qcodex connects this fork of Codex to the four Qwen tiers at `https://api.ksu.codes/v1`. You can test a WebOS key from a Linux or macOS terminal with Git and Python 3.10+ before installing the interactive CLI.
+
+**1. Get a key.** Use the test key you received privately, or sign in and open **System Tools → Account Management → API keys** to create your own. [WebOS](https://ksu.codes/)
+
+**2. Verify it for free.** Paste the key at the hidden prompt. Qcodex checks it against the live model list and saves it for subsequent runs.
+
+```sh
+git clone --depth 1 --branch qcodex/inline-reasoning https://github.com/CC-David-CC/codex.git qcodex-src
+cd qcodex-src
+python3 qcodex/qcodex.py key
+```
+
+**3. Send a test request.** One completed reply costs **1 CC** on the account that owns the key.
+
+```sh
+python3 qcodex/qcodex.py doctor --live -m slow
+```
+
+Expected output: `PASS: qwen4-slow replied 'connected' through the WebOS Responses API.` To switch keys, run `python3 qcodex/qcodex.py key --replace`.
+
+To start an interactive coding session, follow the [Qcodex installation and usage guide](qcodex/README.md#install-from-this-branch-on-linux).
+
+## Upstream OpenAI Codex
+
 <p align="center"><strong>Codex CLI</strong> is a coding agent from OpenAI that runs locally on your computer.
 <p align="center">
   <img src="https://github.com/openai/codex/blob/main/.github/codex-cli-splash.png" alt="Codex CLI splash" width="80%" />

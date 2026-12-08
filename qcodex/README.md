@@ -2,6 +2,8 @@
 
 Qcodex runs this fork's Codex CLI against the WebOS Qwen fleet. It sends Responses API requests directly to `https://api.ksu.codes/v1/responses` using your WebOS account key. A shared service on the gateway translates the request. Shell and file tools run on the machine running Qcodex. The four tier names are `xslow`, `slow`, `fast`, and `xfast`.
 
+For a first API test, follow the [three steps on the branch home page](../README.md#qcodex-01740-for-webos). They run with Python alone after checkout. If Qcodex is already installed, use `qcodex key` for the free credential check and `qcodex doctor --live -m slow` for a 1 CC reply.
+
 ## Run
 
 ```sh
@@ -22,16 +24,18 @@ Click **▸ Thinking** above a reply to read its reasoning, then click **▾ Thi
 
 ## Install from this branch on Linux
 
-From the repository root, build the fork with the [Codex package builder](../scripts/codex_package/README.md) and install the Python launcher. The client uses Python’s standard library:
+For the interactive CLI on x86-64 GNU/Linux, set up the [Rust build prerequisites](../docs/install.md#build-from-source). From the repository root, build the fork and link the launcher from this checkout. Keep the checkout in place. The launcher uses Python’s standard library. [Codex package builder](../scripts/codex_package/README.md)
 
 ```sh
 data_dir="${XDG_DATA_HOME:-$HOME/.local/share}/qcodex"
 mkdir -p "$data_dir" "$HOME/.local/bin"
 just assemble-codex-package --target x86_64-unknown-linux-gnu --package-dir "$data_dir/runtime"
 ln -s "$PWD/qcodex/qcodex.py" "$HOME/.local/bin/qcodex"
+export PATH="$HOME/.local/bin:$PATH"
 qcodex key
+qcodex -m slow
 ```
 
-The key prompt stores the WebOS API key in a user-only file under `$XDG_CONFIG_HOME/qcodex` (default `~/.config/qcodex`). Qcodex keeps its Codex session home under the Qcodex data directory.
+The key prompt stores a verified WebOS API key in a user-only file under `$XDG_CONFIG_HOME/qcodex` (default `~/.config/qcodex`). Use `qcodex key --replace` to switch accounts or replace a revoked key. Qcodex keeps its Codex session home under the Qcodex data directory.
 
 `qcodex doctor` checks authenticated model discovery for free. `qcodex doctor --live` tests a completed reply for 1 CC. The optional developer fixture commands `doctor --compaction` and `probe-thinking` still use a separate LiteLLM test environment.
