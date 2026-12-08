@@ -1,28 +1,86 @@
 # Qcodex 0.174.0 for WebOS
 
-Qcodex connects this fork of Codex to the four Qwen tiers at `https://api.ksu.codes/v1`. You can test a WebOS key from a Linux or macOS terminal with Git and Python 3.10+ before installing the interactive CLI.
+Qcodex is a terminal coding assistant. Start it in a project directory to ask questions, edit files, or run commands. The model runs at `https://api.ksu.codes/v1`. File and shell tools run on your machine.
 
-**1. Get a key.** Use the test key you received privately, or sign in and open **System Tools → Account Management → API keys** to create your own. [WebOS](https://ksu.codes/)
+## Install Qcodex
 
-**2. Verify it for free.** Paste the key at the hidden prompt. Qcodex checks it against the live model list and saves it for subsequent runs.
+These steps install the interactive CLI from source on **x86-64 Ubuntu 24.04 or newer**. You need Python 3.11+ for the build. The first build downloads and compiles the fork. If you already have the `qcodex` command, [start at the key step](#connect-your-webos-account).
 
-```sh
-git clone --depth 1 --branch qcodex/inline-reasoning https://github.com/CC-David-CC/codex.git qcodex-src
-cd qcodex-src
-python3 qcodex/qcodex.py key
+**1. Install the build tools.** Run this in Bash. If you already use Rust through `rustup`, skip the `sh.rustup.rs` line.
+
+```bash
+sudo apt update
+sudo apt install git curl ca-certificates python3 build-essential cmake pkg-config libssl-dev libbz2-dev libcap-dev libasound2-dev
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+. "$HOME/.cargo/env"
 ```
 
-**3. Send a test request.** One completed reply costs **1 CC** on the account that owns the key.
+**2. Clone and build this branch.** Keep the checkout in place. The installed launcher reads its model settings from this directory.
+
+```bash
+git clone --depth 1 --branch qcodex/inline-reasoning https://github.com/CC-David-CC/codex.git "$HOME/qcodex-src"
+cd "$HOME/qcodex-src"
+data_dir="${XDG_DATA_HOME:-$HOME/.local/share}/qcodex"
+CODEX_REPO_ROOT="$PWD" python3 scripts/build_codex_package.py \
+  --target x86_64-unknown-linux-gnu --package-dir "$data_dir/runtime"
+```
+
+**3. Put `qcodex` on your PATH.** After the build succeeds, run these commands from the same checkout.
+
+```bash
+mkdir -p "$HOME/.local/bin"
+ln -s "$PWD/qcodex/qcodex.py" "$HOME/.local/bin/qcodex"
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+If a new Bash terminal says `qcodex: command not found`, add the `export PATH` line above to `~/.bashrc`.
+
+## Connect your WebOS account
+
+Use the key you received privately, or sign in to WebOS and open **System Tools → Account Management → API keys** to create one. [Open WebOS](https://ksu.codes/)
+
+```bash
+qcodex key
+qcodex doctor
+```
+
+Paste the key at the hidden prompt and press **Enter**. The first command verifies and saves it. The second checks the installed CLI and confirms access to all four tiers. Both checks are free. To change keys later, run `qcodex key --replace`.
+
+## Start your first session
+
+Open a terminal in the folder you want to work on. To try Qcodex in a new folder, run:
+
+```bash
+mkdir -p "$HOME/qcodex-demo"
+cd "$HOME/qcodex-demo"
+qcodex -m slow
+```
+
+At the **Qcodex prompt**, type `Create a README.md with the heading "My first Qcodex project".` and press **Enter**. Review any approval prompt it shows. Type `/quit` to return to your shell, then run `cat README.md` to see the result. WebOS charges **1 CC per completed model reply**. A task that uses tools can take several replies.
+
+| From your shell | What it does |
+| --- | --- |
+| `qcodex` | Start a chat using the saved default tier (initially `fast`) |
+| `qcodex -m fast --thinking high` | Start with high reasoning. Tier choices are `xslow`, `slow`, `fast`, and `xfast` |
+| `qcodex resume` | Reopen a previous session |
+| `qcodex doctor --live -m slow` | Send a one-reply API test. Expect `qwen4-slow replied 'connected'` (1 CC) |
+
+Inside a session, use `/model` to change the tier or reasoning level. See the [Qcodex guide](qcodex/README.md) for screenshots, Plan mode, and context settings.
+
+<details>
+<summary>Test just the WebOS API before building the CLI</summary>
+
+With Git and Python 3.10+ on Linux or macOS, clone the branch as shown above, then run these commands from its root. The first verifies your key for free. The second sends one request for 1 CC.
 
 ```sh
+python3 qcodex/qcodex.py key
 python3 qcodex/qcodex.py doctor --live -m slow
 ```
 
-Expected output: `PASS: qwen4-slow replied 'connected' through the WebOS Responses API.` To switch keys, run `python3 qcodex/qcodex.py key --replace`.
+</details>
 
-To start an interactive coding session, follow the [Qcodex installation and usage guide](qcodex/README.md#install-from-this-branch-on-linux).
-
-## Upstream OpenAI Codex
+<details>
+<summary>Original upstream OpenAI Codex README</summary>
 
 <p align="center"><strong>Codex CLI</strong> is a coding agent from OpenAI that runs locally on your computer.
 <p align="center">
@@ -103,5 +161,7 @@ You can also use Codex with an API key, but this requires [additional setup](htt
 - [**Contributing**](./docs/contributing.md)
 - [**Installing & building**](./docs/install.md)
 - [**Open source fund**](./docs/open-source-fund.md)
+
+</details>
 
 This repository is licensed under the [Apache-2.0 License](LICENSE).
