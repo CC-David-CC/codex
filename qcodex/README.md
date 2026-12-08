@@ -1,6 +1,6 @@
 # Qcodex
 
-Qcodex runs this fork's Codex CLI against the WebOS Qwen fleet. It starts an authenticated loopback LiteLLM bridge for the session and sends inference requests to `https://api.ksu.codes/v1`. The four tier names are `xslow`, `slow`, `fast`, and `xfast`.
+Qcodex runs this fork's Codex CLI against the WebOS Qwen fleet. It sends Responses API requests directly to `https://api.ksu.codes/v1/responses` using your WebOS account key. A shared service on the gateway translates the request. Shell and file tools run on the machine running Qcodex. The four tier names are `xslow`, `slow`, `fast`, and `xfast`.
 
 ## Run
 
@@ -22,16 +22,16 @@ Click **▸ Thinking** above a reply to read its reasoning, then click **▾ Thi
 
 ## Install from this branch on Linux
 
-From the repository root, build the fork with the [Codex package builder](../scripts/codex_package/README.md) and install the launcher and its Python dependency:
+From the repository root, build the fork with the [Codex package builder](../scripts/codex_package/README.md) and install the Python launcher. The client uses Python’s standard library:
 
 ```sh
 data_dir="${XDG_DATA_HOME:-$HOME/.local/share}/qcodex"
 mkdir -p "$data_dir" "$HOME/.local/bin"
 just assemble-codex-package --target x86_64-unknown-linux-gnu --package-dir "$data_dir/runtime"
-python3 -m venv "$data_dir/venv"
-"$data_dir/venv/bin/python" -m pip install 'litellm[proxy]==1.109.1'
 ln -s "$PWD/qcodex/qcodex.py" "$HOME/.local/bin/qcodex"
 qcodex key
 ```
 
 The key prompt stores the WebOS API key in a user-only file under `$XDG_CONFIG_HOME/qcodex` (default `~/.config/qcodex`). Qcodex keeps its Codex session home under the Qcodex data directory.
+
+`qcodex doctor` checks authenticated model discovery for free. `qcodex doctor --live` tests a completed reply for 1 CC. The optional developer fixture commands `doctor --compaction` and `probe-thinking` still use a separate LiteLLM test environment.

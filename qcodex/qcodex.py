@@ -515,10 +515,19 @@ def bridge(models: list[dict], key: str, directory: Path, venv: Path,
         stop_process(proc, group=True)
 
 
-def codex_command(binary: str, port: int, catalog: Path, selected: str,
-                  forwarded: list[str], timeout: int) -> list[str]:
+def codex_command(binary: str, port: int | None, catalog: Path, selected: str,
+                  forwarded: list[str], timeout: int, output_limits: dict | None = None) -> list[str]:
+    if port is None:
+        endpoint = BASE
+        auth = f'auth = {{ command = {json.dumps(str(ROOT / "qcodex.py"))}, args = ["_provider-token"] }}'
+    else:
+        endpoint = f"http://127.0.0.1:{port}/v1"
+        auth = 'env_key = "QCODEX_LOCAL_TOKEN"'
+    if output_limits:
+        value = json.dumps(output_limits, separators=(",", ":"))
+        auth += ', http_headers = { "X-Qcodex-Output-Limits" = ' + json.dumps(value) + ' }'
     provider = (f'model_providers.{PROVIDER} = {{ name = "WebOS Qcodex", '
-                f'base_url = "http://127.0.0.1:{port}/v1", env_key = "QCODEX_LOCAL_TOKEN", '
+                f'base_url = {json.dumps(endpoint)}, {auth}, '
                 f'wire_api = "responses", requires_openai_auth = false, request_max_retries = 0, '
                 f'stream_max_retries = 0, stream_idle_timeout_ms = {timeout * 1000}, '
                 'capabilities = { remote_compaction = "unsupported" } }')
@@ -562,64 +571,62 @@ def terminate_launcher(*_):
 def launch(registry: dict, selected: str, forwarded: list[str], models: list[dict], timeout: int) -> int:
     binary = codex_binary()
     validate_forwarded(forwarded)
-    key = get_key()
+    get_key()
     home = prepare_codex_home()
     check_codex_config()
     with tempfile.TemporaryDirectory(prefix="qcodex-") as name:
         directory = Path(name)
         catalog = directory / "models.json"
         write_json(catalog, catalog_payload(models))
-        with bridge(models, key, directory, bridge_venv(), timeout) as (port, token):
-            env = os.environ.copy()
-            for var in ("WEBOS_API_KEY", "NVIDIA_API_KEY", "NVIDIA_NIM_API_KEY", "OPENAI_API_KEY"):
-                env.pop(var, None)
-            env.update(QCODEX_LOCAL_TOKEN=token, QCODEX_LAUNCHER="qcodex", CODEX_HOME=str(home))
-            policy = next(m for m in models if m["id"] == selected)
-            effort = thinking.encode(*thinking.effective(policy))
-            command = codex_command(binary, port, catalog, selected,
-                ["-c", "model_reasoning_effort=" + json.dumps(effort), *forwarded], timeout)
-            say(f"Qcodex {VERSION} | {selected}")
-            policy = next(m for m in models if m["id"] == selected)
-            output_label = "provider default (no max_tokens field)" if policy.get("output_tokens") is None else f"{policy['output_tokens']:,} tokens"
-            say(f"Context {policy['context_window']:,} | compact at {policy['auto_compact_token_limit']:,} | output: {output_label}")
-            say(f"Thinking selection: {effort}; {policy['thinking']['evidence']}")
-            say("WebOS thinking fields: " + json.dumps(thinking.parameters(policy), sort_keys=True))
-            budget = policy.get("reasoning_budget")
-            output = policy.get("output_tokens") or policy.get("provider_output_default")
-            if budget is not None and output is not None and (budget == -1 or budget >= output):
-                say("Note: total output may stop generation before this reasoning budget; no output cap was raised automatically.")
-            say("Native /model choices change the controls per request. Public routing can use a faster tier when capacity is full.")
-            if policy.get("output_tokens") and policy["auto_compact_token_limit"] + policy["output_tokens"] >= policy["context_window"]:
-                say("Warning: selected output allowance leaves little headroom near compaction; compact earlier for large generations.")
-            say(f"Qcodex-only settings/sessions: {home}")
-            proc = subprocess.Popen(command, env=env)
-            # Ctrl-C belongs to Codex's interactive task cancellation. Do not
-            # terminate the bridge just because the user cancels a model turn.
-            old_int = signal.signal(signal.SIGINT, lambda *_: None)
-            old_term = signal.signal(signal.SIGTERM, terminate_launcher)
-            try:
-                return proc.wait()
-            finally:
-                signal.signal(signal.SIGINT, old_int)
-                signal.signal(signal.SIGTERM, old_term)
-                stop_process(proc)
+        env = os.environ.copy()
+        for var in ("WEBOS_API_KEY", "NVIDIA_API_KEY", "NVIDIA_NIM_API_KEY", "OPENAI_API_KEY"):
+            env.pop(var, None)
+        env.pop("QCODEX_LOCAL_TOKEN", None)
+        env.update(QCODEX_LAUNCHER="qcodex", CODEX_HOME=str(home))
+        policy = next(m for m in models if m["id"] == selected)
+        effort = thinking.encode(*thinking.effective(policy))
+        limits = {m["id"]: m["output_tokens"] for m in models if m.get("output_tokens") is not None}
+        command = codex_command(binary, None, catalog, selected,
+            ["-c", "model_reasoning_effort=" + json.dumps(effort), *forwarded], timeout, limits)
+        say(f"Qcodex {VERSION} | {selected}")
+        output_label = "provider default (no max_tokens field)" if policy.get("output_tokens") is None else f"{policy['output_tokens']:,} tokens"
+        say(f"Context {policy['context_window']:,} | compact at {policy['auto_compact_token_limit']:,} | output: {output_label}")
+        say(f"Thinking selection: {effort}; {policy['thinking']['evidence']}")
+        say("WebOS thinking fields: " + json.dumps(thinking.parameters(policy), sort_keys=True))
+        budget = policy.get("reasoning_budget")
+        output = policy.get("output_tokens") or policy.get("provider_output_default")
+        if budget is not None and output is not None and (budget == -1 or budget >= output):
+            say("Note: total output may stop generation before this reasoning budget; no output cap was raised automatically.")
+        say("Native /model choices change the controls per request. Public routing can use a faster tier when capacity is full.")
+        if policy.get("output_tokens") and policy["auto_compact_token_limit"] + policy["output_tokens"] >= policy["context_window"]:
+            say("Warning: selected output allowance leaves little headroom near compaction; compact earlier for large generations.")
+        say(f"Qcodex-only settings/sessions: {home}")
+        proc = subprocess.Popen(command, env=env)
+        # Ctrl-C belongs to Codex's interactive task cancellation. Do not
+        # terminate the client just because the user cancels a model turn.
+        old_int = signal.signal(signal.SIGINT, lambda *_: None)
+        old_term = signal.signal(signal.SIGTERM, terminate_launcher)
+        try:
+            return proc.wait()
+        finally:
+            signal.signal(signal.SIGINT, old_int)
+            signal.signal(signal.SIGTERM, old_term)
+            stop_process(proc)
 
 
-def live_probe(models: list[dict], model: str, timeout: int) -> int:
+def live_probe(model: str, timeout: int) -> int:
     key = get_key()
     say(f"One WebOS inference request through LiteLLM: {model}. A completed probe costs 1 CC.")
-    with tempfile.TemporaryDirectory(prefix="qcodex-live-") as name:
-        with bridge(models, key, Path(name), bridge_venv(), timeout) as (port, token):
-            status, body = http_json(f"http://127.0.0.1:{port}/v1/responses", token,
-                {"model": model, "input": 'Reply with exactly connected.', "stream": False}, timeout + 10)
-            if status != 200:
-                text = json.dumps(body).replace(key, "[REDACTED]").replace(token, "[REDACTED]")
-                raise RuntimeError(f"Live probe HTTP {status}: {text[:1600]}")
-            text = "".join(c.get("text", "") for item in body.get("output", [])
-                           if item.get("type") == "message" for c in item.get("content", [])
-                           if c.get("type") == "output_text").strip()
-            if text != "connected":
-                raise RuntimeError(f"Live bridge returned HTTP 200, but not the requested complete answer: {text[:200]!r}")
+    status, body = http_json(BASE + "/responses", key,
+        {"model": model, "input": 'Reply with exactly connected.', "stream": False}, timeout + 10)
+    if status != 200:
+        text = json.dumps(body).replace(key, "[REDACTED]")
+        raise RuntimeError(f"Live probe HTTP {status}: {text[:1600]}")
+    text = "".join(c.get("text", "") for item in body.get("output", [])
+                   if item.get("type") == "message" for c in item.get("content", [])
+                   if c.get("type") == "output_text").strip()
+    if text != "connected":
+        raise RuntimeError(f"Live bridge returned HTTP 200, but not the requested complete answer: {text[:200]!r}")
     print("PASS: WebOS text inference through the Responses bridge. Use qcodex exec to run a task with tools.")
     return 0
 
@@ -630,7 +637,7 @@ def doctor(registry: dict, compaction: bool = False) -> int:
     if result.returncode:
         raise RuntimeError("codex --version failed")
     print(result.stdout.strip())
-    print(f"Qcodex {VERSION}; LiteLLM runtime: {bridge_venv()}")
+    print(f"Qcodex {VERSION}; shared Responses endpoint: {BASE}/responses")
     print(f"Default model: {load_settings(registry)['default_model']}")
     if key_path().exists():
         read_key_file(key_path())
@@ -639,9 +646,14 @@ def doctor(registry: dict, compaction: bool = False) -> int:
         print("Saved WebOS key: not present; run qcodex key to supply it")
     check_codex_config()
     display_settings(registry)
-    from runtime_check import check_runtime
-    check_runtime(bridge_venv(), registry["models"], binary, compaction=compaction)
-    print("PASS: local gateway startup, authentication and four-model routing. No WebOS inference requests made.")
+    if compaction:
+        from runtime_check import check_runtime
+        check_runtime(bridge_venv(), registry["models"], binary, compaction=True)
+    status, listing = http_json(BASE + "/models", get_key(), timeout=10)
+    expected = {model["id"] for model in registry["models"]}
+    if status != 200 or not expected.issubset({m["id"] for m in listing.get("data", [])}):
+        raise RuntimeError("WebOS model discovery failed.")
+    print("PASS: authenticated WebOS model discovery. No inference credits used.")
     return 0
 
 
@@ -721,6 +733,11 @@ def parse_launch(args: list[str]) -> tuple[dict, list[str]]:
 
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
+    if args == ["_provider-token"]:
+        if sys.stdout.isatty():
+            raise RuntimeError("The credential helper requires a pipe.")
+        print(read_key_file(key_path()))
+        return 0
     if args == ["--version"]:
         print(f"qcodex {VERSION}")
         return 0
@@ -794,7 +811,7 @@ def main(argv: list[str] | None = None) -> int:
         if opt.live:
             settings = load_settings(registry)
             selected = resolve_model(opt.model or settings["default_model"], registry)
-            return live_probe(resolved_models(registry, settings), selected, TIMEOUT)
+            return live_probe(selected, TIMEOUT)
         return doctor(registry, compaction=opt.compaction)
     values, forwarded = parse_launch(args)
     settings = load_settings(registry)
