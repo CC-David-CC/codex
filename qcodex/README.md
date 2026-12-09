@@ -23,6 +23,8 @@ qcodex resume
 
 Each tier advertises a 400,000-token context and defaults to auto-compaction at 320,000 tokens. Put launcher settings before native Codex flags such as `--yolo`. YOLO gives shell commands full local user access and skips approval prompts.
 
+To inspect a source file, ask “Read GameRenderer.kt and list its imports.” QCodex offers each tier a built-in `read_file(path)` tool. It resolves relative paths in the selected working directory, respects session read permissions, and supplies the next byte offset for long files. After updating the CLI, relaunch QCodex to load the reader.
+
 To paste a screenshot on Linux, select a tier with image support, copy the image, and press **Ctrl+V** in the Qcodex prompt. The composer shows `[Image #1]` before you send. Xfce Terminal uses **Ctrl+Shift+V** for its own text paste. Qcodex loads its model catalog at launch, so reopen sessions started before image support was installed.
 
 Press **Shift+Tab** to switch between Plan and Default. Plan uses your selected Qwen reasoning level unless you set a Plan-specific preference. To set one, open `/model` while in Plan, choose a tier and reasoning level, then choose **Apply to Plan mode override** when prompted.

@@ -374,7 +374,8 @@ def catalog_payload(models: list[dict]) -> dict:
         "base_instructions": (
             "You are an assistant for software engineering and writing. Follow the user's goal and "
             "repository instructions. Inspect before changing files, use tools when needed, preserve "
-            "existing work, and verify changes with relevant tests. Report unverified results honestly."
+            "existing work, and verify changes with relevant tests. Use read_file for known local "
+            "text or source paths when it is available. Report unverified results honestly."
         ),
         "default_reasoning_level": thinking.encode(*thinking.effective(m)),
         "supported_reasoning_levels": thinking.selectors(m),
@@ -385,7 +386,7 @@ def catalog_payload(models: list[dict]) -> dict:
         "context_window": m["context_window"], "max_context_window": m["max_context_window"],
         "auto_compact_token_limit": m["auto_compact_token_limit"],
         "effective_context_window_percent": 95,
-        "input_modalities": m.get("input_modalities", ["text"]), "experimental_supported_tools": [],
+        "input_modalities": m.get("input_modalities", ["text"]), "experimental_supported_tools": ["read_file"],
     } for i, m in enumerate(models)]}
 
 
