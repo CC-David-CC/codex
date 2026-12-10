@@ -1,18 +1,18 @@
 {
   "schema": 1,
-  "reviewed_on": "2026-11-13",
-  "default_model": "qwen4-fast",
+  "reviewed_on": "2026-12-10",
+  "default_model": "qwen4-llm-49-gpu",
   "context_note": "400000-token fleet worker context",
   "worker_groups": [
-    {"host": "llm-49", "processor": "cpu", "hardware": "Ryzen 5 7600X3D", "tier": "xslow", "slots": 1},
     {"host": "llm-49", "processor": "gpu", "hardware": "RTX 4090", "tier": "fast", "slots": 1},
-    {"host": "llm-60", "processor": "cpu", "hardware": "Ryzen 9 7950X", "tier": "xslow", "slots": 1},
+    {"host": "llm-49", "processor": "cpu", "hardware": "Ryzen 5 7600X3D", "tier": "xslow", "slots": 1},
     {"host": "llm-60", "processor": "gpu", "hardware": "RTX PRO 6000", "tier": "xfast", "slots": 1},
-    {"host": "llm-79", "processor": "cpu", "hardware": "Ryzen 7 2700", "tier": "xslow", "slots": 1},
+    {"host": "llm-60", "processor": "cpu", "hardware": "Ryzen 9 7950X", "tier": "xslow", "slots": 1},
     {"host": "llm-79", "processor": "gpu", "hardware": "RX 7900 XTX", "tier": "slow", "slots": 1},
+    {"host": "llm-79", "processor": "cpu", "hardware": "Ryzen 7 2700", "tier": "xslow", "slots": 1},
     {"host": "monitor-middle", "processor": "gpu", "hardware": "RTX 3070", "tier": "slow", "slots": 1},
-    {"host": "r730", "processor": "cpu", "hardware": "dual Xeon E5-2697 v3", "tier": "xslow", "slots": 4},
-    {"host": "r730", "processor": "gpu", "hardware": "Tesla P4", "tier": "xslow", "slots": 3}
+    {"host": "r730", "processor": "gpu", "hardware": "Tesla P4", "tier": "xslow", "slots": 3},
+    {"host": "r730", "processor": "cpu", "hardware": "dual Xeon E5-2697 v3", "tier": "xslow", "slots": 4}
   ],
   "models": [
     {

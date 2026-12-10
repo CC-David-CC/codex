@@ -93,6 +93,15 @@ impl ChatWidget {
                 }
             }
             ServerNotification::ThreadGoalUpdated(notification) => {
+                if replay_kind.is_none()
+                    && notification.goal.status == AppThreadGoalStatus::Complete
+                    && self
+                        .thread_id()
+                        .is_some_and(|id| id.to_string() == notification.goal.thread_id)
+                    && let Some(turn_id) = notification.turn_id.as_deref()
+                {
+                    self.queue_webos_goal_receipt(turn_id);
+                }
                 self.on_thread_goal_updated(notification.goal, notification.turn_id);
             }
             ServerNotification::ThreadGoalCleared(notification) => {
@@ -501,6 +510,12 @@ impl ChatWidget {
         let mut question_drafts = None;
         let live_turn =
             replay_kind.is_none() && self.last_turn_id() == Some(notification.turn.id.as_str());
+        if live_turn
+            && self.turn_lifecycle.pending_webos_goal_receipt.as_deref()
+                == Some(&notification.turn.id)
+        {
+            self.request_webos_goal_receipt(&notification.turn.id);
+        }
         let mut recourse = self.safety_recourse.take_if(|_| live_turn);
         let was_replaying_turn_completion = self.thread_usage.replaying_turn_completion;
         self.thread_usage.replaying_turn_completion = replay_kind.is_some();

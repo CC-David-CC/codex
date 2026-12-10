@@ -179,6 +179,7 @@ pub(crate) struct TurnMetadataState {
     parent_turn_id: OnceLock<String>,
     initiating_agent_path: OnceLock<AgentPath>,
     root_turn_id: OnceLock<String>,
+    webos_goal_id: Mutex<Option<String>>,
     subagent_header: Option<String>,
     subagent_kind: Option<String>,
     thread_source: Option<ThreadSource>,
@@ -267,6 +268,7 @@ impl TurnMetadataState {
             parent_turn_id: OnceLock::new(),
             initiating_agent_path: OnceLock::new(),
             root_turn_id: OnceLock::new(),
+            webos_goal_id: Mutex::new(None),
             subagent_header: subagent_header_value(session_source),
             subagent_kind: subagent_metadata_kind(session_source),
             thread_source,
@@ -409,6 +411,21 @@ impl TurnMetadataState {
             return;
         }
         let _ = self.turn_trigger.set(turn_trigger);
+    }
+
+    pub(crate) fn webos_goal_for_request(&self, goal: codex_state::ThreadGoal) -> Option<String> {
+        let mut previously_active = self
+            .webos_goal_id
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if goal.status == codex_state::ThreadGoalStatus::Active {
+            *previously_active = Some(goal.goal_id.clone());
+        }
+        // The request after update_goal can deliver the goal's final reply.
+        previously_active
+            .as_ref()
+            .filter(|id| **id == goal.goal_id)
+            .cloned()
     }
 
     pub(crate) fn current_turn_trigger(&self) -> Option<String> {

@@ -691,6 +691,21 @@ impl Session {
         Arc::clone(&state.session_configuration.dynamic_tools)
     }
 
+    async fn webos_goal_for_request(&self, turn: &TurnContext) -> Option<String> {
+        if turn.config.model_provider_id != "ncodex_webos"
+            || !turn.config.features.enabled(Feature::Goals)
+        {
+            return None;
+        }
+        let db = self.services.state_db.as_ref()?;
+        let goal = db
+            .thread_goals()
+            .get_thread_goal(self.thread_id)
+            .await
+            .ok()??;
+        turn.turn_metadata_state.webos_goal_for_request(goal)
+    }
+
     pub(crate) async fn responses_metadata(
         &self,
         step_context: &StepContext,
@@ -705,6 +720,7 @@ impl Session {
             request_kind,
         );
         ExecutionMetadata::from_settings(&step_context.settings).apply_to(&mut responses_metadata);
+        responses_metadata.webos_goal_id = self.webos_goal_for_request(&step_context.turn).await;
         responses_metadata.request_country = step_context.settings.request_country().clone();
         responses_metadata.guardian_recorded_items = self.parent_observer_event_tx.get().is_some();
         if responses_metadata.subagent_header.as_deref()
@@ -750,9 +766,10 @@ impl Session {
             compaction_metadata,
             self.current_window().await,
         )
+        .await
     }
 
-    pub(crate) fn compaction_responses_metadata_for_window(
+    pub(crate) async fn compaction_responses_metadata_for_window(
         &self,
         step_context: &StepContext,
         compaction_metadata: CompactionTurnMetadata,
@@ -765,6 +782,7 @@ impl Session {
             CodexResponsesRequestKind::Compaction(compaction_metadata),
         );
         responses_metadata.request_country = step_context.settings.request_country().clone();
+        responses_metadata.webos_goal_id = self.webos_goal_for_request(turn_context).await;
         self.with_window_and_fork_metadata(
             turn_context,
             responses_metadata,

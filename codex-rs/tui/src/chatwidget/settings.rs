@@ -789,6 +789,59 @@ impl ChatWidget {
         self.update_collaboration_mode_indicator();
     }
 
+    pub(super) fn queue_webos_goal_receipt(&mut self, turn_id: &str) {
+        if !self.current_model().starts_with("qwen4-")
+            || std::env::var_os("QCODEX_PLACEMENT_HELPER").is_none()
+        {
+            return;
+        }
+        if self.last_turn_id() == Some(turn_id) && !self.turn_lifecycle.agent_turn_running {
+            self.request_webos_goal_receipt(turn_id);
+        } else {
+            self.turn_lifecycle.pending_webos_goal_receipt = Some(turn_id.to_owned());
+        }
+    }
+
+    pub(super) fn request_webos_goal_receipt(&mut self, turn_id: &str) {
+        self.turn_lifecycle.pending_webos_goal_receipt = None;
+        if self.turn_lifecycle.last_webos_goal_receipt.as_deref() == Some(turn_id) {
+            return;
+        }
+        let (Some(thread_id), Some(helper)) = (
+            self.thread_id(),
+            std::env::var_os("QCODEX_PLACEMENT_HELPER"),
+        ) else {
+            return;
+        };
+        self.turn_lifecycle.last_webos_goal_receipt = Some(turn_id.to_owned());
+        let turn = turn_id.to_owned();
+        let tx = self.app_event_tx.clone();
+        tokio::spawn(async move {
+            let mut command = tokio::process::Command::new(helper);
+            command
+                .args([
+                    "goal-usage",
+                    "--thread",
+                    &thread_id.to_string(),
+                    "--turn",
+                    &turn,
+                    "--summary",
+                ])
+                .kill_on_drop(true);
+            let output =
+                tokio::time::timeout(std::time::Duration::from_secs(25), command.output()).await;
+            let summary = match output {
+                Ok(Ok(result)) if result.status.success() => {
+                    String::from_utf8_lossy(&result.stdout).trim().to_owned()
+                }
+                _ => format!(
+                    "Goal receipt unavailable. Retry with qcodex goal-usage --thread {thread_id} --turn {turn}"
+                ),
+            };
+            tx.send(AppEvent::WebosGoalReceipt { thread_id, summary });
+        });
+    }
+
     /// Cycle to the next collaboration mode variant (Plan -> Default -> Plan).
     pub(super) fn cycle_collaboration_mode(&mut self) {
         if !self.collaboration_modes_enabled() {

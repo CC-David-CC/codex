@@ -85,6 +85,7 @@ def load_registry() -> dict:
     if registry.get("schema") != 1 or not items:
         raise RuntimeError("Invalid model registry")
     tiers = {m["alias"]: m for m in items}
+    workers = []
     for group in registry.get("worker_groups", []):
         host, processor = group["host"], group["processor"]
         if processor not in ("cpu", "gpu") or group["tier"] not in tiers or group["slots"] < 1:
@@ -92,10 +93,11 @@ def load_registry() -> dict:
         model = dict(tiers[group["tier"]])
         alias = f"{host}-{processor}"
         slots = group["slots"]
-        model.update(id=f"qwen4-{alias}", alias=alias, label=f"{host} {processor.upper()}",
-                     description=f"{group['hardware']} · {slots} {'slot' if slots == 1 else 'slots'} · {group['tier']}",
+        model.update(id=f"qwen4-{alias}", alias=alias, label=f"qwen4-{alias}",
+                     description=f"{group['hardware']} · {slots} {'slot' if slots == 1 else 'slots'}",
                      roles=[], worker_group=group)
-        items.append(model)
+        workers.append(model)
+    items[:0] = workers
     ids = [m["id"] for m in items]
     names = [name for m in items for name in [m["id"], m["alias"], *m["roles"]]]
     if len(ids) != len(set(ids)) or len(names) != len(set(names)):
@@ -382,17 +384,20 @@ def check_codex_config() -> None:
 
 
 def catalog_payload(models: list[dict]) -> dict:
+    named = any("worker_group" in m for m in models)
     return {"models": [{
         "slug": m["id"], "display_name": m["label"], "description": m["description"],
         "base_instructions": (
             "You are an assistant for software engineering and writing. Follow the user's goal and "
             "repository instructions. Inspect before changing files, use tools when needed, preserve "
             "existing work, and verify changes with relevant tests. Use read_file for known local "
-            "text or source paths when it is available. Report unverified results honestly."
+            "text or source paths when it is available. Report unverified results honestly. "
+            "When a goal finishes, report the result of the work. QCodex displays the settled "
+            "worker token counts and CC charge after the turn ends."
         ),
         "default_reasoning_level": thinking.encode(*thinking.effective(m)),
         "supported_reasoning_levels": thinking.selectors(m),
-        "shell_type": "shell_command", "visibility": "list",
+        "shell_type": "shell_command", "visibility": "list" if not named or "worker_group" in m else "hide",
         "supported_in_api": True, "priority": i, "support_verbosity": False,
         "supports_reasoning_summary_parameter": False,
         "truncation_policy": {"mode": "tokens", "limit": m.get("tool_output_tokens", 10000)},
@@ -631,7 +636,7 @@ def launch(registry: dict, selected: str, forwarded: list[str], models: list[dic
         output = policy.get("output_tokens") or policy.get("provider_output_default")
         if budget is not None and output is not None and (budget == -1 or budget >= output):
             say("Note: total output may stop generation before this reasoning budget; no output cap was raised automatically.")
-        say("Use /model to select a speed or a host and processor. A named worker group stays on that host.")
+        say("Use /model to choose a host and its CPU or GPU. Use /btw to ask a side question.")
         if policy.get("output_tokens") and policy["auto_compact_token_limit"] + policy["output_tokens"] >= policy["context_window"]:
             say("Warning: selected output allowance leaves little headroom near compaction; compact earlier for large generations.")
         say(f"Qcodex-only settings/sessions: {home}")
@@ -650,9 +655,10 @@ def launch(registry: dict, selected: str, forwarded: list[str], models: list[dic
 
 def live_probe(model: str, timeout: int) -> int:
     key = get_key()
-    say(f"One WebOS inference request through LiteLLM: {model}. A completed probe costs 1 CC.")
+    say(f"Sending one billable WebOS inference request using {model}.")
     status, body = http_json(BASE + "/responses", key,
-        {"model": model, "input": 'Reply with exactly connected.', "stream": False}, timeout + 10)
+        {"model": model, "input": 'Reply with exactly connected.', "stream": False,
+         "max_output_tokens": 32}, timeout + 10)
     if status != 200:
         text = json.dumps(body).replace(key, "[REDACTED]")
         raise RuntimeError(f"Live probe HTTP {status}: {text[:1600]}")
@@ -691,24 +697,27 @@ def doctor(registry: dict, compaction: bool = False) -> int:
 def help_text() -> str:
     return """Qcodex for the WebOS Qwen4 fleet at https://api.ksu.codes/v1
 
-  qcodex                         Start Codex with the saved default tier
-  qcodex -m xfast                Select a tier for this session
-  qcodex -m xfast -i photo.png   Start a chat with an image attachment
-  qcodex default fast            Change the saved default
-  qcodex models                  List the four available model aliases
+  qcodex                         Start Codex with the saved default
+  qcodex -m qwen4-llm-60-cpu     Work on llm-60's CPU
+  qcodex -m llm-60-gpu -i photo.png   Ask about an image on llm-60's GPU
+  qcodex default llm-49-gpu      Change the saved default
+  qcodex models [--json]         List the nine named worker groups
+  qcodex models --include-aliases   Also list the four speed shortcuts
+  qcodex goal-usage --goal UUID  Read the goal's settled CC and worker token counts
   qcodex settings [MODEL]        Inspect context and output settings
   qcodex thinking [MODEL]        List supported reasoning levels
   qcodex --thinking high         Set reasoning for this launch
-  qcodex -m fast --thinking high --compact-at 320k --yolo
+  qcodex -m llm-49-gpu --thinking high --compact-at 320k --yolo
   Click Thinking to expand or collapse a reply, or press F4 and Enter.
-  qcodex configure fast --thinking low
+  qcodex configure llm-49-gpu --thinking low
   qcodex key                     Save or verify a WebOS key (free)
   qcodex key --replace           Verify and save a different key
-  qcodex doctor --live           Send one connectedness test (1 CC)
+  qcodex doctor --live           Send one billable inference request
   qcodex exec 'your prompt'      Run one non-interactive task
   qcodex resume                  Resume a Qcodex session
 
-Tier names are xslow, slow, fast and xfast. Full qwen4-* IDs also work.
+Use the same qwen4-HOST-cpu or qwen4-HOST-gpu ID in the terminal or over a socket.
+Existing speed shortcuts xslow, slow, fast and xfast still work.
 Launch options go before native Codex subcommands.
 """
 
@@ -778,6 +787,36 @@ def main(argv: list[str] | None = None) -> int:
         print(help_text())
         return 0
     registry = load_registry()
+    if args and args[0] == "goal-usage":
+        parser = argparse.ArgumentParser(prog="qcodex goal-usage")
+        lookup = parser.add_mutually_exclusive_group(required=True)
+        lookup.add_argument("--goal", type=UUID)
+        lookup.add_argument("--thread", type=UUID)
+        parser.add_argument("--turn", type=UUID)
+        parser.add_argument("--summary", action="store_true")
+        options = parser.parse_args(args[1:])
+        if bool(options.thread) != bool(options.turn):
+            parser.error("--thread and --turn must be supplied together")
+        query = f"goal={options.goal}" if options.goal else f"thread={options.thread}&turn={options.turn}"
+        token = get_key()
+        for attempt in range(5 if options.summary else 1):
+            status, receipt = http_json(f"{BASE}/goal-usage?{query}", token, timeout=4)
+            if status != 200:
+                raise RuntimeError(f"Goal receipt unavailable (HTTP {status}).")
+            if not options.summary or not receipt["pending"] or attempt == 4:
+                break
+            time.sleep(0.5)
+        if options.summary:
+            text = (f"Goal usage · {receipt['cc']:,} CC settled · {receipt['requests']:,} requests\n"
+                    f"Input tokens · {receipt['resident']:,} already on the processor · "
+                    f"{receipt['host_ram']:,} restored from RAM · {receipt['local_disk']:,} from disk · "
+                    f"{receipt['evaluated']:,} read\nOutput · {receipt['accepted']:,} accepted tokens")
+            if receipt["pending"]:
+                text += f"\n{receipt['pending']} requests still awaiting settlement."
+            print(text)
+        else:
+            print(json.dumps(receipt))
+        return 0
     if args and args[0] == "placement":
         parser = argparse.ArgumentParser(prog="qcodex placement")
         parser.add_argument("thread", type=UUID)
@@ -798,15 +837,21 @@ def main(argv: list[str] | None = None) -> int:
         else:
             print(json.dumps(row))
         return 0
-    if args == ["models", "--json"]:
-        print(json.dumps([{"id": m["id"], "label": m["label"], "alias": m["alias"],
-                           "worker_group": m.get("worker_group")} for m in registry["models"]]))
-        return 0
-    if args == ["models"]:
+    if args and args[0] == "models":
+        parser = argparse.ArgumentParser(prog="qcodex models")
+        parser.add_argument("--json", action="store_true")
+        parser.add_argument("--include-aliases", action="store_true")
+        options = parser.parse_args(args[1:])
+        models = [m for m in registry["models"] if "worker_group" in m or options.include_aliases]
+        if options.json:
+            print(json.dumps([{"id": m["id"], "label": m["label"], "alias": m["alias"],
+                               "worker_group": m.get("worker_group")} for m in models]))
+            return 0
         selected = load_settings(registry)["default_model"]
-        for model in registry["models"]:
-            print(f"{'*' if model['id'] == selected else ' '} {model['alias']:10} {model['id']}")
-            print(f"    {model['label']}")
+        for model in models:
+            print(f"{'*' if model['id'] == selected else ' '} {model['id']:26} {model['description']}")
+        if not options.include_aliases and selected not in {m["id"] for m in models}:
+            print(f"Saved default speed shortcut: {selected}")
         return 0
     if args and args[0] == "probe-thinking":
         from thinking_probe import main as probe_main

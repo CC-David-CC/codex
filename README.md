@@ -2,19 +2,12 @@
 
 Qcodex is a terminal coding assistant. Start it in a project directory to ask questions, edit files, or run commands. The model runs at `https://api.ksu.codes/v1`. File and shell tools run on your machine.
 
-## Speed tiers and image support
+## Choose a Qwen worker
 
-| Qcodex tier (`-m`) | Public API model | Accepted input |
-| --- | --- | --- |
-| `xslow` | `qwen4-xslow` | Text only |
-| `slow` | `qwen4-slow` | Text and images |
-| `fast` | `qwen4-fast` | Text and images |
-| `xfast` | `qwen4-xfast` | Text and images |
-
-Select the tier with `-m`. Image support is automatic on the three tiers that accept images. To ask about a screenshot on the slow tier, run:
+Run `qcodex models` to see the nine host and processor groups. A new installation defaults to `qwen4-llm-49-gpu`. Use the same model ID to start a terminal session or a thread on an app-server socket. The four earlier speed shortcuts remain available for existing scripts. [Worker list and side-question commands](qcodex/README.md#run)
 
 ```bash
-qcodex -m slow -i screenshot.png -- "What does this screenshot show?"
+qcodex -m qwen4-llm-60-gpu -i screenshot.png -- "What does this screenshot show?"
 ```
 
 ## Install Qcodex
@@ -62,7 +55,7 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profil
 **2. Clone and build this branch.** Keep the checkout in place. The installed launcher reads its model settings from this directory.
 
 ```bash
-git clone --depth 1 --branch qcodex/inline-reasoning https://github.com/CC-David-CC/codex.git "$HOME/qcodex-src"
+git clone --depth 1 --branch qcodex/worker-placement https://github.com/CC-David-CC/codex.git "$HOME/qcodex-src"
 cd "$HOME/qcodex-src"
 data_dir="${XDG_DATA_HOME:-$HOME/.local/share}/qcodex"
 CODEX_REPO_ROOT="$PWD" python3 scripts/build_codex_package.py \
@@ -88,7 +81,7 @@ qcodex key
 qcodex doctor
 ```
 
-Paste the key at the hidden prompt and press **Enter**. The first command verifies and saves it. The second checks the installed CLI and confirms access to all four tiers. Both checks are free. For a first paid test, run `qcodex doctor --live -m slow` with at least **1 CC** on the account. A successful test prints `qwen4-slow replied 'connected'`. To change keys later, run `qcodex key --replace`.
+Paste the key at the hidden prompt and press **Enter**. The first command verifies and saves it. The second checks the installed CLI and checks the model catalog against the gateway. Both checks are free. For a first paid test, run `qcodex doctor --live -m llm-49-gpu` from a funded account. A successful test prints `qwen4-llm-49-gpu replied 'connected'`. To change keys later, run `qcodex key --replace`.
 
 ## Start your first session
 
@@ -97,18 +90,18 @@ Open a terminal in the folder you want to work on. To try Qcodex in a new folder
 ```bash
 mkdir -p "$HOME/qcodex-demo"
 cd "$HOME/qcodex-demo"
-qcodex -m slow
+qcodex -m qwen4-llm-49-gpu
 ```
 
-At the **Qcodex prompt**, type `Create a README.md with the heading "My first Qcodex project".` and press **Enter**. Review any approval prompt it shows. Type `/quit` to return to your shell, then run `cat README.md` to see the result. WebOS charges **1 CC per completed model reply**. A task that uses tools can take several replies.
+At the **Qcodex prompt**, type `Create a README.md with the heading "My first Qcodex project".` and press **Enter**. Review any approval prompt it shows. Type `/quit` to return to your shell, then run `cat README.md` to see the result. A task that uses tools can make several billable requests.
 
 | From your shell | What it does |
 | --- | --- |
-| `qcodex` | Start a chat using the saved default tier (initially `fast`) |
-| `qcodex -m fast --thinking high` | Start on the fast tier with high reasoning |
+| `qcodex` | Start a chat using the saved default group |
+| `qcodex -m llm-49-gpu --thinking high` | Start on the llm-49 GPU with high reasoning |
 | `qcodex resume` | Reopen a previous session |
 
-Inside a session, use `/model` to change the tier or reasoning level. See the [Qcodex guide](qcodex/README.md) for screenshots, Plan mode, and context settings.
+Inside a session, use `/model` to change the worker or reasoning level. See the [Qcodex guide](qcodex/README.md) for screenshots, Plan mode, and context settings.
 
 <details>
 <summary>Test just the WebOS API before building the CLI</summary>
@@ -117,7 +110,7 @@ With Git and Python 3.10+ on Linux or macOS, clone the branch as shown above, th
 
 ```sh
 python3 qcodex/qcodex.py key
-python3 qcodex/qcodex.py doctor --live -m slow
+python3 qcodex/qcodex.py doctor --live -m llm-49-gpu
 ```
 
 </details>

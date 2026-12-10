@@ -1264,6 +1264,11 @@ impl App {
                 self.prepare_collab_history(app_server, cell.as_mut());
                 self.insert_history_cell(tui, cell);
             }
+            AppEvent::WebosGoalReceipt { thread_id, summary } => {
+                if self.chat_widget.thread_id() == Some(thread_id) {
+                    self.insert_history_cell(tui, Box::new(history_cell::new_info_event(summary, None)));
+                }
+            }
             AppEvent::CompleteBackgroundCommand(cell) => self.complete_background_command(tui, cell),
             AppEvent::TurnTipReady { thread_id, turn_id } => {
                 self.turn_tips.ready(thread_id, &turn_id, self.transcript_cells.last());

@@ -245,6 +245,7 @@ pub struct CodexResponsesMetadata {
     pub(crate) thread_id: String,
     pub(crate) agent_name: Option<String>,
     pub(crate) turn_id: Option<String>,
+    pub(crate) webos_goal_id: Option<String>,
     pub(crate) routing_hint: Option<HeaderValue>,
     pub(crate) window_id: String,
     pub(crate) window_number: Option<u64>,
@@ -317,6 +318,7 @@ impl CodexResponsesMetadata {
             thread_id,
             agent_name: None,
             turn_id: None,
+            webos_goal_id: None,
             routing_hint: None,
             window_id,
             window_number: None,
@@ -370,6 +372,9 @@ impl CodexResponsesMetadata {
         ]);
         if let Some(turn_id) = &self.turn_id {
             client_metadata.insert(TURN_ID_KEY.to_string(), turn_id.clone());
+            if let Some(goal_id) = &self.webos_goal_id {
+                client_metadata.insert("webos_goal_id".to_string(), goal_id.clone());
+            }
         }
         if let Some(subagent_header) = &self.subagent_header {
             client_metadata.insert(
