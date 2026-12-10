@@ -38,3 +38,18 @@ Follow the [branch quickstart](../README.md#install-qcodex) for prerequisites, t
 The key prompt stores a verified WebOS API key in a user-only file under `$XDG_CONFIG_HOME/qcodex` (default `~/.config/qcodex`). Use `qcodex key --replace` to switch accounts or replace a revoked key. Qcodex keeps its Codex session home under the Qcodex data directory.
 
 `qcodex doctor` checks authenticated model discovery for free. `qcodex doctor --live` tests a completed reply for 1 CC. The optional developer fixture commands `doctor --compaction` and `probe-thinking` still use a separate LiteLLM test environment.
+
+
+## Choose a speed or a host
+
+Use `/model` to choose Xslow, Slow, Fast or Xfast. **Choose a worker** opens the host and processor list. A named group stays on that host. R730 has four CPU slots and three GPU slots. Each named group elsewhere has one slot. Run `qcodex models --json` for the same IDs available to app-server clients through `model/list`.
+
+```sh
+qcodex -m fast
+qcodex -m llm-60-cpu
+qcodex -m qwen4-llm-49-gpu
+```
+
+From a Qwen conversation, `/btw What did we decide?` uses the selected worker or tier. Use `/btw --cpu What did we decide?` or `/btw --gpu What did we decide?` to ask a side question on the same host. QCodex creates a child with its own model setting. For a speed shortcut it looks up the actual serving host for your last completed request. An older conversation can lack a recorded host. A new completed turn records one. Monitor-middle currently has a GPU only.
+
+For socket control, `qcodex placement THREAD_ID --turn TURN_ID --processor cpu` prints the verified target group. Supply that full ID in the app server's `thread/fork` request, then use `turn/start` on the child. Omitting `--processor` prints the worker, request ID and available CPU/GPU choices. A different account cannot retrieve these records. Compatible checkpoints can save computation. A working side conversation can also replay its saved text.

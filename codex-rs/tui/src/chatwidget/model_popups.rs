@@ -132,16 +132,26 @@ impl ChatWidget {
             .map(|preset| preset.display_name.clone())
             .unwrap_or_else(|| self.model_display_name().to_string());
 
-        let (mut auto_presets, other_presets): (Vec<ModelPreset>, Vec<ModelPreset>) = presets
-            .into_iter()
-            .partition(|preset| Self::is_auto_model(&preset.model));
+        let worker_picker = presets
+            .iter()
+            .any(|preset| Self::is_qwen_worker(&preset.model))
+            && presets.iter().all(|preset| {
+                Self::is_qwen_worker(&preset.model) || Self::is_qwen_speed(&preset.model)
+            });
+        let (mut auto_presets, other_presets): (Vec<ModelPreset>, Vec<ModelPreset>) =
+            presets.into_iter().partition(|preset| {
+                Self::is_auto_model(&preset.model)
+                    || (worker_picker && Self::is_qwen_speed(&preset.model))
+            });
 
         if auto_presets.is_empty() {
             self.open_all_models_popup_with_view_id(other_presets, MODEL_SELECTION_VIEW_ID);
             return;
         }
 
-        auto_presets.sort_by_key(|preset| Self::auto_model_order(&preset.model));
+        if !worker_picker {
+            auto_presets.sort_by_key(|preset| Self::auto_model_order(&preset.model));
+        }
         let mut model_ids: Vec<String> = auto_presets
             .iter()
             .map(|preset| preset.model.clone())
@@ -199,19 +209,26 @@ impl ChatWidget {
             .collect();
 
         if !other_presets.is_empty() {
-            model_ids.push("All models".to_string());
+            let browse = if worker_picker {
+                "Choose a worker"
+            } else {
+                "All models"
+            };
+            model_ids.push(browse.to_string());
             let scoped = self.scope_model_picker_event();
             let actions: Vec<SelectionAction> = vec![Box::new(move |tx| {
                 tx.send(scoped(AppEvent::OpenAllModelsPopup));
             })];
 
             let is_current = !items.iter().any(|item| item.is_current);
-            let description = Some(format!(
-                "Choose a specific model and reasoning level (current: {current_label})"
-            ));
+            let description = Some(if worker_picker {
+                format!("Choose a host and its CPU or GPU (current: {current_label})")
+            } else {
+                format!("Choose a specific model and reasoning level (current: {current_label})")
+            });
 
             items.push(SelectionItem {
-                name: "All models".to_string(),
+                name: browse.to_string(),
                 description,
                 is_current,
                 actions,
@@ -222,7 +239,11 @@ impl ChatWidget {
 
         let header = self.model_menu_header(
             "Select Model",
-            "Pick a quick auto mode or browse all models.",
+            if worker_picker {
+                "Pick a speed or a specific worker."
+            } else {
+                "Pick a quick auto mode or browse all models."
+            },
         );
         self.show_model_selection_view(
             model_ids,
@@ -233,6 +254,17 @@ impl ChatWidget {
                 ..SelectionViewParams::picker()
             },
         );
+    }
+
+    pub(crate) fn is_qwen_worker(model: &str) -> bool {
+        model.starts_with("qwen4-") && (model.ends_with("-cpu") || model.ends_with("-gpu"))
+    }
+
+    fn is_qwen_speed(model: &str) -> bool {
+        matches!(
+            model,
+            "qwen4-xslow" | "qwen4-slow" | "qwen4-fast" | "qwen4-xfast"
+        )
     }
 
     pub(super) fn is_auto_model(model: &str) -> bool {
@@ -256,12 +288,20 @@ impl ChatWidget {
             );
             return;
         }
-        let presets = self
-            .model_catalog
-            .try_list_models()
-            .unwrap_or_default()
+        let models = self.model_catalog.try_list_models().unwrap_or_default();
+        let visible = models
             .into_iter()
-            .filter(|preset| preset.show_in_picker && !Self::is_auto_model(&preset.model))
+            .filter(|p| p.show_in_picker)
+            .collect::<Vec<_>>();
+        let worker_picker = visible.iter().any(|p| Self::is_qwen_worker(&p.model))
+            && visible
+                .iter()
+                .all(|p| Self::is_qwen_worker(&p.model) || Self::is_qwen_speed(&p.model));
+        let presets = visible
+            .into_iter()
+            .filter(|p| {
+                !Self::is_auto_model(&p.model) && !(worker_picker && Self::is_qwen_speed(&p.model))
+            })
             .collect();
         self.open_all_models_popup_with_view_id(presets, ALL_MODELS_SELECTION_VIEW_ID);
     }

@@ -21,6 +21,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from uuid import UUID
 from urllib import error, request
 
 VERSION = "0.174.0"
@@ -83,6 +84,18 @@ def load_registry() -> dict:
     items = registry["models"]
     if registry.get("schema") != 1 or not items:
         raise RuntimeError("Invalid model registry")
+    tiers = {m["alias"]: m for m in items}
+    for group in registry.get("worker_groups", []):
+        host, processor = group["host"], group["processor"]
+        if processor not in ("cpu", "gpu") or group["tier"] not in tiers or group["slots"] < 1:
+            raise RuntimeError("Invalid Qwen worker group")
+        model = dict(tiers[group["tier"]])
+        alias = f"{host}-{processor}"
+        slots = group["slots"]
+        model.update(id=f"qwen4-{alias}", alias=alias, label=f"{host} {processor.upper()}",
+                     description=f"{group['hardware']} · {slots} {'slot' if slots == 1 else 'slots'} · {group['tier']}",
+                     roles=[], worker_group=group)
+        items.append(model)
     ids = [m["id"] for m in items]
     names = [name for m in items for name in [m["id"], m["alias"], *m["roles"]]]
     if len(ids) != len(set(ids)) or len(names) != len(set(names)):
@@ -602,7 +615,8 @@ def launch(registry: dict, selected: str, forwarded: list[str], models: list[dic
         for var in ("WEBOS_API_KEY", "NVIDIA_API_KEY", "NVIDIA_NIM_API_KEY", "OPENAI_API_KEY"):
             env.pop(var, None)
         env.pop("QCODEX_LOCAL_TOKEN", None)
-        env.update(QCODEX_LAUNCHER="qcodex", CODEX_HOME=str(home))
+        env.update(QCODEX_LAUNCHER="qcodex", QCODEX_PLACEMENT_HELPER=str(ROOT / "qcodex.py"),
+                   CODEX_HOME=str(home))
         policy = next(m for m in models if m["id"] == selected)
         effort = thinking.encode(*thinking.effective(policy))
         limits = {m["id"]: m["output_tokens"] for m in models if m.get("output_tokens") is not None}
@@ -617,7 +631,7 @@ def launch(registry: dict, selected: str, forwarded: list[str], models: list[dic
         output = policy.get("output_tokens") or policy.get("provider_output_default")
         if budget is not None and output is not None and (budget == -1 or budget >= output):
             say("Note: total output may stop generation before this reasoning budget; no output cap was raised automatically.")
-        say("Native /model choices change the controls per request. Public routing can use a faster tier when capacity is full.")
+        say("Use /model to select a speed or a host and processor. A named worker group stays on that host.")
         if policy.get("output_tokens") and policy["auto_compact_token_limit"] + policy["output_tokens"] >= policy["context_window"]:
             say("Warning: selected output allowance leaves little headroom near compaction; compact earlier for large generations.")
         say(f"Qcodex-only settings/sessions: {home}")
@@ -764,12 +778,35 @@ def main(argv: list[str] | None = None) -> int:
         print(help_text())
         return 0
     registry = load_registry()
+    if args and args[0] == "placement":
+        parser = argparse.ArgumentParser(prog="qcodex placement")
+        parser.add_argument("thread", type=UUID)
+        parser.add_argument("--turn", type=UUID)
+        parser.add_argument("--processor", choices=("cpu", "gpu"))
+        options = parser.parse_args(args[1:])
+        url = f"{BASE}/worker-placement?thread={options.thread}"
+        if options.turn:
+            url += f"&turn={options.turn}"
+        status, row = http_json(url, get_key(), timeout=5)
+        if status != 200:
+            raise RuntimeError(f"No verified placement for this conversation (HTTP {status}).")
+        if options.processor:
+            target = row.get(options.processor)
+            if not target or resolve_model(target, registry) != target:
+                raise RuntimeError(f"No {options.processor.upper()} worker for this host.")
+            print(target)
+        else:
+            print(json.dumps(row))
+        return 0
+    if args == ["models", "--json"]:
+        print(json.dumps([{"id": m["id"], "label": m["label"], "alias": m["alias"],
+                           "worker_group": m.get("worker_group")} for m in registry["models"]]))
+        return 0
     if args == ["models"]:
         selected = load_settings(registry)["default_model"]
         for model in registry["models"]:
             print(f"{'*' if model['id'] == selected else ' '} {model['alias']:10} {model['id']}")
             print(f"    {model['label']}")
-        display_settings(registry)
         return 0
     if args and args[0] == "probe-thinking":
         from thinking_probe import main as probe_main
@@ -820,7 +857,7 @@ def main(argv: list[str] | None = None) -> int:
         parser = argparse.ArgumentParser(prog="qcodex key")
         parser.add_argument("--replace", action="store_true", help="prompt for a new key")
         get_key(verify=True, replace=parser.parse_args(args[1:]).replace)
-        print("PASS: WebOS accepted the key and listed all four tiers. No inference credits used.")
+        print("WebOS accepted the key and listed every configured model.")
         return 0
     if args and args[0] == "doctor":
         parser = argparse.ArgumentParser(prog="qcodex doctor")

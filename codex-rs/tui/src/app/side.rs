@@ -21,6 +21,51 @@ const SIDE_NO_STARTED_CONVERSATION_MESSAGE: &str = concat!(
 );
 const SIDE_ALREADY_OPEN_MESSAGE: &str =
     "A side conversation is already open. Press ctrl + c to return before starting another.";
+// A placement flag applies only to the first message of a Qwen side fork.
+fn placement_flag(text: &str) -> Option<(&'static str, usize)> {
+    let trimmed = text.trim_start();
+    let token = trimmed.split_whitespace().next()?;
+    let processor = match token {
+        "--cpu" => "cpu",
+        "--gpu" => "gpu",
+        _ => return None,
+    };
+    let rest = trimmed.strip_prefix(token)?.trim_start();
+    Some((processor, text.len() - rest.len()))
+}
+
+async fn side_worker_model(
+    parent: ThreadId,
+    model: &str,
+    processor: &str,
+) -> Result<String, String> {
+    if ChatWidget::is_qwen_worker(model) {
+        let (host, _) = model
+            .rsplit_once('-')
+            .expect("worker model includes processor");
+        return Ok(format!("{host}-{processor}"));
+    }
+    let helper = std::env::var_os("QCODEX_PLACEMENT_HELPER")
+        .ok_or("Launch this terminal with qcodex to look up its serving host.")?;
+    let mut command = tokio::process::Command::new(helper);
+    command
+        .args(["placement", &parent.to_string(), "--processor", processor])
+        .kill_on_drop(true);
+    let output = tokio::time::timeout(std::time::Duration::from_secs(7), command.output())
+        .await
+        .map_err(|_| "Timed out looking up this conversation's worker.")?
+        .map_err(|_| "Could not run the QCodex placement helper.")?;
+    if !output.status.success() {
+        return Err("No matching worker was recorded for this conversation. Select a host in /model, then send a turn.".into());
+    }
+    let target = String::from_utf8(output.stdout).map_err(|_| "Invalid worker placement.")?;
+    let target = target.trim();
+    if !ChatWidget::is_qwen_worker(target) || !target.ends_with(&format!("-{processor}")) {
+        return Err("Invalid worker placement.".into());
+    }
+    Ok(target.to_owned())
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum SideParentStatus {
     NeedsInput,
@@ -872,6 +917,46 @@ impl App {
             return Ok(AppRunControl::Continue);
         }
 
+        let parent_model = self.chat_widget.current_model().to_string();
+        let placement = user_message
+            .as_ref()
+            .and_then(|message| placement_flag(&message.text))
+            .filter(|_| parent_model.starts_with("qwen4-"));
+        let mut target_model = None;
+        if let Some((processor, skipped)) = placement {
+            let message = user_message
+                .as_ref()
+                .expect("placement comes from a message");
+            let selection = if message.text.len() == skipped
+                && message.local_images.is_empty()
+                && message.remote_image_urls.is_empty()
+            {
+                Err(format!("Add your question after --{processor}."))
+            } else {
+                side_worker_model(parent_thread_id, &parent_model, processor)
+                    .await
+                    .and_then(|target| {
+                        if self
+                            .model_catalog
+                            .models()
+                            .iter()
+                            .any(|p| p.model == target)
+                        {
+                            Ok(target)
+                        } else {
+                            Err(format!("This host has no registered {processor} worker."))
+                        }
+                    })
+            };
+            match selection {
+                Ok(target) => target_model = Some(target),
+                Err(message) => {
+                    self.restore_side_user_message(user_message);
+                    self.chat_widget.add_error_message(message);
+                    return Ok(AppRunControl::Continue);
+                }
+            }
+        }
         let save_chat =
             (workspace || scrollback) && app_server.can_list_saved_side_chats(parent_thread_id);
         let existing = self.side_thread_for_parent(parent_thread_id).filter(|id| {
@@ -883,7 +968,9 @@ impl App {
                             .get(id)
                             .is_some_and(|side| side.storage == SideChatStorage::Temporary)))
         });
-        if let Some(side_thread_id) = existing {
+        if let Some(side_thread_id) = existing
+            && target_model.is_none()
+        {
             self.select_agent_thread(tui, app_server, side_thread_id)
                 .await?;
             if self.active_thread_id == Some(side_thread_id) {
@@ -924,9 +1011,13 @@ impl App {
         self.refresh_in_memory_config_from_disk_best_effort("starting a side conversation")
             .await;
 
+        let mut config = self.side_fork_config();
+        if let Some(model) = target_model {
+            config.model = Some(model);
+        }
         let fork = app_server.sidebar_fork(
             self.local_settings.clone(),
-            self.side_fork_config(),
+            config,
             Some(self.chat_widget.session_workspace_roots().to_vec()),
             parent_thread_id,
             self.selected_server_profile(parent_thread_id),
@@ -1051,6 +1142,20 @@ impl App {
                         self.chat_widget.add_error_message(message);
                     }
                     return;
+                }
+                // Keep the original command for Retry until the fork and its boundary have succeeded.
+                if ChatWidget::is_qwen_worker(&forked.session.model)
+                    && let Some(message) = user_message.as_mut()
+                    && let Some((_, skipped)) = placement_flag(&message.text)
+                {
+                    message.text.drain(..skipped);
+                    message
+                        .text_elements
+                        .retain(|elem| elem.byte_range.end > skipped);
+                    for elem in &mut message.text_elements {
+                        elem.byte_range.start = elem.byte_range.start.saturating_sub(skipped);
+                        elem.byte_range.end -= skipped;
+                    }
                 }
                 let already_selected = self.active_thread_id == Some(child_thread_id);
                 let enter = enter || already_selected;
@@ -1179,5 +1284,25 @@ pub(super) async fn interrupt_for_close(
             Ok(())
         }
         result => result,
+    }
+}
+
+#[cfg(test)]
+mod worker_placement_tests {
+    use super::placement_flag;
+
+    #[test]
+    fn consumes_only_standalone_flags_and_keeps_the_question() {
+        for (input, processor, question) in [
+            (" --cpu  сколько?", "cpu", "сколько?"),
+            ("--gpu\t42?", "gpu", "42?"),
+            ("--cpu", "cpu", ""),
+        ] {
+            let (parsed, removed) = placement_flag(input).unwrap();
+            assert_eq!(parsed, processor);
+            assert_eq!(&input[removed..], question);
+        }
+        assert!(placement_flag("--cpus question").is_none());
+        assert!(placement_flag("What is --gpu?").is_none());
     }
 }
