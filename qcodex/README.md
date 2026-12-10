@@ -53,10 +53,17 @@ From a Qwen conversation, `/btw What did we decide?` uses the selected worker or
 
 To keep a project starting point, wait for a reply to finish and type `/save-tip WebOS logs`. QCodex creates a named fork through that exact turn on the same worker and sends one billable preparation turn. When Qwen replies `READY`, type `/btw What did the logs show?`. Return to the named parent before asking a sibling question. Side answers stay in their own conversations. You can keep working in the original chat.
 
-On a Surface with the lab app server, reopen the named copy with `qcodex -m fast --remote "unix://$XDG_RUNTIME_DIR/qcodex-lab/app.sock" resume "WebOS logs"`. Use the same model you saved. The resume picker also lists named chats. When more than one chat has the same name, use the resume ID printed by `/save-tip`. The app server keeps the conversation text. A compatible local worker checkpoint can save a reread after a restart.
+On a Surface with the lab app server, reopen the named copy with `qcodex -m qwen4-llm-49-gpu --remote "unix://$XDG_RUNTIME_DIR/qcodex-lab/app.sock" resume "WebOS logs"`. Use the same model you saved. The resume picker also lists named chats. When more than one chat has the same name, use the resume ID printed by `/save-tip`. The app server keeps the conversation text. A compatible local worker checkpoint can save a reread after a restart.
 
 A second client on the same app-server socket can reopen a saved tip with `thread/resume` and its thread ID. Use `thread/read` with `includeTurns: true` to retrieve the completed preparation turn. A controller that needs an independent conversation can pass that turn's ID as `lastTurnId` to `thread/fork` and send its question with `turn/start` on the returned child. The interactive `/btw` command also sets up the side-conversation instructions used for checkpoint reuse.
 
 In a second terminal, run `qcodex tip-queue --watch` to see which worker your side question is waiting for. A busy worker keeps its place as the selected destination. You can interrupt the question in the first terminal. Ctrl+C in the second terminal closes the queue display. A controller can run `qcodex tip-queue --json` for one snapshot. Gateways that report request, thread and turn IDs include them in each entry. A snapshot runs a read-only account query.
 
 For socket control, `qcodex placement THREAD_ID --turn TURN_ID --processor cpu` prints the verified target group. Supply that full ID in the app server's `thread/fork` request, then use `turn/start` on the child. Omitting `--processor` prints the worker, request ID and available CPU/GPU choices. A different account cannot retrieve these records. Compatible checkpoints can save computation. A working side conversation can also replay its saved text.
+
+
+Give each durable fork a distinct title with `/fork Descriptive name`. A socket client can name a new child using `thread/name/set` and reopen it using its thread ID.
+
+## Read the cost of a goal
+
+Run `qcodex goal-usage --goal UUID` to see settled CC, request count and the worker’s token counts. Add `--json` for a controller. Already resident input is free. The API distinguishes verified RAM restores, disk restores, newly evaluated input and accepted output. The first side question on a different processor can reread the saved chat. Later questions can reuse that processor’s copy. [Live worker rates and measured side-question costs](https://github.com/CC-David-CC/WebOS/blob/webos/public-inference-api/deploy/INFERENCE-PRICING.md)

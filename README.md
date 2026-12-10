@@ -106,7 +106,7 @@ Inside a session, use `/model` to change the worker or reasoning level. See the 
 <details>
 <summary>Test just the WebOS API before building the CLI</summary>
 
-With Git and Python 3.10+ on Linux or macOS, clone the branch as shown above, then run these commands from its root. The first verifies your key for free. The second sends one request for 1 CC.
+With Git and Python 3.10+ on Linux or macOS, clone the branch as shown above, then run these commands from its root. The first verifies your key for free. The second sends one metered request. Its charge depends on the serving worker and verified token counts. [Worker rates and measured speeds](https://github.com/CC-David-CC/WebOS/blob/webos/public-inference-api/deploy/INFERENCE-PRICING.md)
 
 ```sh
 python3 qcodex/qcodex.py key
