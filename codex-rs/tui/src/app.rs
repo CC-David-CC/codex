@@ -280,6 +280,7 @@ pub(crate) use right_click_paste::PasteEnvironment;
 mod pane_motion;
 mod safety_buffering;
 mod safety_recourse;
+mod saved_tip;
 mod server_version_notice;
 mod session_lifecycle;
 mod session_picker;

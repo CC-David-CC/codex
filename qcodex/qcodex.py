@@ -219,7 +219,11 @@ def bridge_venv() -> Path:
 
 
 def codex_binary() -> str:
-    binary = data_dir() / "runtime" / "bin" / "codex"
+    # A versioned launcher and its native runtime are released together.
+    root = data_dir()
+    if ROOT.name == "launcher" and (ROOT.parent / "runtime").is_dir():
+        root = ROOT.parent
+    binary = root / "runtime" / "bin" / "codex"
     if not os.access(binary, os.X_OK):
         raise RuntimeError(f"Qcodex executable is missing: {binary}")
     return str(binary)
