@@ -232,6 +232,7 @@ impl App {
                     | AppEvent::OpenSidebarAgent { .. }
                     | AppEvent::StartSide { .. }
                     | AppEvent::ForkCurrentSession { .. }
+                    | AppEvent::SaveProjectTip { .. }
                     | AppEvent::StartManagedWorktree {
                         mode: crate::app_event::ManagedWorktreeMode::Fork,
                         ..
@@ -842,6 +843,12 @@ impl App {
             }
             AppEvent::DeleteCurrentThread => {
                 return self.delete_current_thread(tui, app_server).await;
+            }
+            AppEvent::SaveProjectTip { thread_id, displayed_turn, name } => {
+                if let Err(err) = Box::pin(super::saved_tip::save(self, tui, app_server, thread_id, displayed_turn, name)).await {
+                    self.chat_widget.add_error_message(format!("Could not prepare the saved tip. {err}"));
+                }
+                tui.frame_requester().schedule_frame();
             }
             AppEvent::ForkCurrentSession { name } => {
                 let from_locked_thread = self.chat_widget.is_external_writer_view();

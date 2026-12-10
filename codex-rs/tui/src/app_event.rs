@@ -895,6 +895,11 @@ pub(crate) enum AppEvent {
     ForkCurrentSession {
         name: Option<String>,
     },
+    SaveProjectTip {
+        thread_id: ThreadId,
+        displayed_turn: Option<String>,
+        name: String,
+    },
 
     /// Revert before a selected prompt, retaining its identity across queued history pages.
     RevertSessionForPromptEdit {

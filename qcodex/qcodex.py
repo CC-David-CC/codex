@@ -204,7 +204,11 @@ def bridge_venv() -> Path:
 
 
 def codex_binary() -> str:
-    binary = data_dir() / "runtime" / "bin" / "codex"
+    # A versioned launcher and its native runtime are released together.
+    root = data_dir()
+    if ROOT.name == "launcher" and (ROOT.parent / "runtime").is_dir():
+        root = ROOT.parent
+    binary = root / "runtime" / "bin" / "codex"
     if not os.access(binary, os.X_OK):
         raise RuntimeError(f"Qcodex executable is missing: {binary}")
     return str(binary)
@@ -451,6 +455,41 @@ def free_port() -> int:
         return sock.getsockname()[1]
 
 
+def tip_queue(watch: bool, as_json: bool) -> int:
+    token = get_key()
+    previous = None
+    while True:
+        status, payload = http_json(f"{BASE}/tip-queue", token, timeout=5)
+        if status != 200:
+            raise RuntimeError(f"Side-question queue unavailable (HTTP {status}).")
+        rows = payload.get("requests") if isinstance(payload, dict) else None
+        if not isinstance(rows, list) or any(
+            not isinstance(row, dict)
+            or row.get("state") not in ("waiting", "generating")
+            or not isinstance(row.get("tier"), str)
+            for row in rows
+        ):
+            raise RuntimeError("Invalid side-question queue response.")
+        if rows != previous:
+            if as_json:
+                print(json.dumps({"requests": rows}), flush=True)
+            else:
+                lines = []
+                for row in rows:
+                    state = {"waiting": "Waiting for", "generating": "Running on"}[row["state"]]
+                    line = f"{state} {row['tier']}"
+                    if row.get("thread"):
+                        line += f"  ·  chat {row['thread']}"
+                    elif row.get("tip"):
+                        line += f"  ·  tip {row['tip']}"
+                    lines.append(line)
+                print("\n".join(lines) or "No pending saved tips or side questions.", flush=True)
+            previous = rows
+        if not watch:
+            return 0
+        time.sleep(1)
+
+
 def stop_process(proc: subprocess.Popen, group: bool = False) -> None:
     if proc.poll() is not None:
         return
@@ -682,6 +721,7 @@ def help_text() -> str:
   qcodex -m xfast -i photo.png   Start a chat with an image attachment
   qcodex default fast            Change the saved default
   qcodex models                  List the four available model aliases
+  qcodex tip-queue --watch       Watch your saved tips and side questions
   qcodex settings [MODEL]        Inspect context and output settings
   qcodex thinking [MODEL]        List supported reasoning levels
   qcodex --thinking high         Set reasoning for this launch
@@ -764,6 +804,12 @@ def main(argv: list[str] | None = None) -> int:
         print(help_text())
         return 0
     registry = load_registry()
+    if args and args[0] == "tip-queue":
+        parser = argparse.ArgumentParser(prog="qcodex tip-queue")
+        parser.add_argument("--watch", action="store_true", help="print each change until Ctrl+C")
+        parser.add_argument("--json", action="store_true", help="print a JSON object for each snapshot")
+        options = parser.parse_args(args[1:])
+        return tip_queue(options.watch, options.json)
     if args == ["models"]:
         selected = load_settings(registry)["default_model"]
         for model in registry["models"]:

@@ -3302,6 +3302,25 @@ async fn slash_fork_requests_current_fork() {
 }
 
 #[tokio::test]
+async fn save_tip_targets_the_displayed_webos_turn() {
+    let (mut chat, mut events, _) = make_chatwidget_manual(Some("qwen4-fast")).await;
+    let parent = ThreadId::new();
+    chat.thread_id = Some(parent);
+    chat.turn_lifecycle.last_turn_id = Some("completed-turn".into());
+    chat.dispatch_command_with_args(SlashCommand::SaveTip, "WebOS logs".into(), vec![]);
+    while let Ok(event) = events.try_recv() {
+        assert!(!matches!(event, AppEvent::SaveProjectTip { .. }));
+    }
+    chat.config.model_provider_id = "ncodex_webos".into();
+    chat.dispatch_command_with_args(SlashCommand::SaveTip, "  WebOS logs  ".into(), vec![]);
+    assert!(std::iter::from_fn(|| events.try_recv().ok()).any(|event| matches!(
+        event,
+        AppEvent::SaveProjectTip { thread_id, displayed_turn, name } if thread_id == parent
+            && displayed_turn.as_deref() == Some("completed-turn") && name == "WebOS logs"
+    )));
+}
+
+#[tokio::test]
 async fn slash_fork_with_name_requests_named_fork() {
     let (mut chat, mut rx, _op_rx) = make_chatwidget_manual(/*model_override*/ None).await;
     chat.bottom_pane

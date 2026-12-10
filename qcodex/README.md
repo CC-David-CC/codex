@@ -38,3 +38,16 @@ Follow the [branch quickstart](../README.md#install-qcodex) for prerequisites, t
 The key prompt stores a verified WebOS API key in a user-only file under `$XDG_CONFIG_HOME/qcodex` (default `~/.config/qcodex`). Use `qcodex key --replace` to switch accounts or replace a revoked key. Qcodex keeps its Codex session home under the Qcodex data directory.
 
 `qcodex doctor` checks authenticated model discovery for free. `qcodex doctor --live` tests a completed reply for 1 CC. The optional developer fixture commands `doctor --compaction` and `probe-thinking` still use a separate LiteLLM test environment.
+
+## Save a project for side questions
+
+After Qwen finishes the turn you want to keep, type `/save-tip WebOS logs`. QCodex creates a named copy through that turn on the selected speed tier. Preparing it sends one billable model request. When Qwen replies `READY`, ask `/btw What failed in those logs?`. The answer appears in a side conversation. Reopen the named tip to ask another independent question about the same material.
+
+On surface13-8 with the lab app server running, use the first command to reopen the Fast example. Use the second command in another terminal to see which tier is waiting or generating. For an Xfast tip, use `-m xfast` when reopening it.
+
+```sh
+qcodex -m fast --remote "unix://$XDG_RUNTIME_DIR/qcodex-lab/app.sock" resume "WebOS logs"
+qcodex tip-queue --watch
+```
+
+If you have more than one chat with that name, use the resume ID printed by `/save-tip`. Ctrl+C in the watcher closes its display. Interrupt a waiting question in its own chat to cancel it. The app server retains the saved conversation for replay when the worker's cache is unavailable.

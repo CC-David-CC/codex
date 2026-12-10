@@ -372,6 +372,14 @@ impl ChatWidget {
             SlashCommand::Resume => {
                 self.app_event_tx.send(AppEvent::OpenResumePicker);
             }
+            SlashCommand::SaveTip => {
+                self.add_info_message(
+                    "Give your saved tip a name, for example /save-tip WebOS logs.".into(),
+                    Some(
+                        "Saving sends one billable preparation turn on the selected worker.".into(),
+                    ),
+                );
+            }
             SlashCommand::Fork => {
                 self.show_session_checkout_picker(ManagedWorktreeMode::Fork, /*name*/ None);
             }
@@ -1008,6 +1016,25 @@ impl ChatWidget {
                     name: Some(trimmed.to_string()),
                 });
             }
+            SlashCommand::SaveTip if !trimmed.is_empty() => {
+                if self.config.model_provider_id != "ncodex_webos"
+                    || !self.current_model().starts_with("qwen4-")
+                {
+                    self.add_error_message(
+                        "Choose a WebOS Qwen worker to save a project tip.".into(),
+                    );
+                    return;
+                }
+                let Some(thread_id) = self.thread_id else {
+                    self.add_error_message("Complete a turn before saving a project tip.".into());
+                    return;
+                };
+                self.app_event_tx.send(AppEvent::SaveProjectTip {
+                    thread_id,
+                    displayed_turn: self.last_turn_id().map(str::to_owned),
+                    name: trimmed.to_owned(),
+                });
+            }
             SlashCommand::Fork if !trimmed.is_empty() => {
                 self.show_session_checkout_picker(
                     ManagedWorktreeMode::Fork,
@@ -1405,6 +1432,7 @@ impl ChatWidget {
             | SlashCommand::Clear
             | SlashCommand::Resume
             | SlashCommand::Fork
+            | SlashCommand::SaveTip
             | SlashCommand::Init
             | SlashCommand::Compact
             | SlashCommand::Review
