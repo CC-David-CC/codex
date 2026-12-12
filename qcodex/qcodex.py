@@ -27,7 +27,7 @@ import time
 from uuid import UUID, uuid4
 from urllib import error, request
 
-VERSION = "0.174.6"
+VERSION = "0.174.7"
 LITELLM_VERSION = "1.109.1"
 BASE = "https://api.ksu.codes/v1"
 # Keep the provider ID recorded in existing WebOS sessions for resume.
@@ -906,6 +906,16 @@ def cache_summary(row, *, tui=False, tip=False):
     if row["action"] == "preview" and not temp:
         lines.append("No verified temporary copies to clear.")
     if row["action"] == "status" and temp:
+        if ram := row.get("cpu_ram"):
+            missing = "unknown" if ram["checked"] < ram["total"] else "cold"
+            def state(name):
+                return f"{ram[name]:,} tokens" if ram[name] else missing
+            lines.append(f"{worker(ram['worker'])} RAM · parent {state('parent')} · "
+                         f"/btw {state('btw')} · qtree branch {state('branch')}")
+            if missing == "unknown":
+                lines.append(f"Checked {ram['checked']} of {ram['total']} CPU workers. Others busy or unavailable.")
+            if ram["branch"] or ram["btw"]:
+                lines.append("Reuse depends on matching instructions and workspace settings.")
         lines.append("Use /cache clear to review removal.")
         if row.get("thread"):
             lines.append(f"For a free CPU preparation quote, run qcodex prepare-cpu {UUID(str(row['thread']))}")
@@ -937,7 +947,7 @@ def turn_usage(thread: UUID, turn: UUID, summary: bool):
                 raise RuntimeError("Unexpected turn receipt identity.")
             if not summary or not receipt["pending"] or attempt == 4:
                 return receipt
-        elif status != 404 or not summary or attempt == 4:
+        elif status not in (404, 502, 503, 504) or not summary or attempt == 4:
             raise RuntimeError(f"Turn receipt unavailable (HTTP {status}).")
         time.sleep(0.5)
 

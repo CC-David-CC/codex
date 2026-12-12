@@ -34,6 +34,31 @@ class CacheCommands(TestCase):
             qcodex.main(["cache", "--thread", self.row["thread"], "--summary", "clear", "--tui"])
             self.assertEqual(api.call_args.args[1:], ("preview", ""))
 
+    def test_ram_profiles_are_distinct_and_unreachable_readers_are_unknown(self):
+        ram = dict(worker="qwen4-llm-49-cpu", parent=8537, btw=0, branch=1002, checked=1, total=1)
+        row = dict(self.row, action="status", cpu_ram=ram)
+        del row["confirm"]
+        text = qcodex.cache_summary(row)
+        self.assertIn("parent 8,537 tokens", text)
+        self.assertIn("/btw cold", text)
+        self.assertIn("qtree branch 1,002 tokens", text)
+        ram.update(total=4, btw=790, branch=0)
+        text = qcodex.cache_summary(row)
+        self.assertIn("/btw 790 tokens", text)
+        self.assertIn("qtree branch unknown", text)
+        self.assertIn("1 of 4", text)
+        self.assertNotIn("cold", text)
+
+    def test_gateway_restart_only_retries_a_read(self):
+        t, v = uuid4(), uuid4()
+        receipt = dict(scope="turn", thread=str(t), turn=str(v), pending=0)
+        with patch.object(qcodex, "get_key", return_value="fixture"), patch.object(
+                qcodex.time, "sleep"), patch.object(qcodex, "http_json", side_effect=[
+                    (502,{}), (503,{}), (504,{}), (200,receipt)]) as get:
+            self.assertEqual(qcodex.turn_usage(t, v, True), receipt)
+            self.assertEqual(get.call_count, 4)
+            self.assertTrue(all("/goal-usage?" in c.args[0] and len(c.args)==2 for c in get.call_args_list))
+
 
 class PreparationCommands(TestCase):
     def setUp(self):

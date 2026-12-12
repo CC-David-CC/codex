@@ -120,3 +120,22 @@ If the response stalls, a completed receipt can confirm success. Qcodex checks
 the worker, tokens and cost before reporting it. These read-only checks do not
 submit another preparation. If the result remains unknown, check the displayed
 turn usage command before retrying.
+
+## Check current CPU memory in Qcodex 0.174.7
+
+After a GPU reply, `/cache` can also check the CPU workers on that machine.
+The check is free. The parent count is the saved GPU input now in CPU RAM.
+The other counts show extra instructions for `/btw --cpu` and saved
+[qtree branches](https://github.com/CC-David-CC/app-server-play). Each
+question can use one of these two sets of instructions.
+
+A cold CPU can still use a compatible GPU save on disk. If a CPU is busy
+or unreachable, a missing count is shown as unknown. Another job can evict
+the copy, and a different project directory or changed permissions can
+change the instructions. Check the answer's receipt to see actual reuse.
+
+To prepare a persistent branch, open `qtree --root THREAD_UUID` on the
+machine that owns the terminal chat. Press **Shift+P** on the latest GPU
+turn, check the maximum cost and confirm to begin. Then press **c** on the
+same GPU turn for each separate question. Lowercase **p** prepares the
+terminal's `/btw --cpu`. Each preparation is optional and can spend CC.
