@@ -698,7 +698,7 @@ def launch(registry: dict, selected: str, forwarded: list[str], models: list[dic
         output = policy.get("output_tokens") or policy.get("provider_output_default")
         if budget is not None and output is not None and (budget == -1 or budget >= output):
             say("Note: total output may stop generation before this reasoning budget; no output cap was raised automatically.")
-        say("Use /model to choose a host and its CPU or GPU. Use /btw to ask a side question.")
+        say("Use /model to choose a worker, /btw for a side question, or /cache to check disk copies.")
         if policy.get("output_tokens") and policy["auto_compact_token_limit"] + policy["output_tokens"] >= policy["context_window"]:
             say("Warning: selected output allowance leaves little headroom near compaction; compact earlier for large generations.")
         say(f"Qcodex-only settings/sessions: {home}")
@@ -875,11 +875,12 @@ def cache_summary(row, *, tui=False, tip=False):
             raise ValueError("Invalid cache preview")
         estimate = " · ".join(f"{worker(c['worker'])} ≈ {c['cold_input_cc']:,} CC"
                               for c in temp if c["cold_input_cc"] is not None)
-        prompt = (f"{len(temp)} temporary copies ({size(sum(c['bytes'] for c in temp))}). "
-                  "Keep chat and named tips. Storage savings 0 CC/day. "
-                  "A later reply may reread available history.")
+        count = "1 temporary copy" if len(temp) == 1 else f"{len(temp)} temporary copies"
+        prompt = (f"{count} ({size(sum(c['bytes'] for c in temp))}). "
+                  "Your chat and named tips stay. Storage is free. "
+                  "A later reply may need to reread the chat.")
         if estimate:
-            prompt += " Estimated cold input cost for the saved tokens only — " + estimate + "."
+            prompt += " Estimated cost to reread those tokens — " + estimate + "."
         if tui:
             return code + "\n" + prompt
         return prompt + f"\nConfirm with qcodex cache clear --thread {row['thread']} --confirm {code}"
