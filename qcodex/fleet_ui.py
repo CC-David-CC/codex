@@ -470,7 +470,7 @@ def team_api(data):
         return placement(thread)
     if op == "copy" and set(data) <= {"target", "confirm", "max_cc", "job"}:
         return q.copy_request(thread, **data)
-    if op in ("quote-cpu", "begin-job", "job-status", "cancel-job"):
+    if op in ("quote-cpu", "begin-job", "job-status", "cancel-job", "copy-prefix"):
         return request(thread, op, **data)
     raise ValueError("Unsupported team operation")
 

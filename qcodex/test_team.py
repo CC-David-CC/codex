@@ -16,3 +16,10 @@ class TeamAdapter(unittest.TestCase):
     def test_adapter_is_not_a_general_cache_proxy(self):
         with self.assertRaises(ValueError):
             ui.team_api(dict(thread=str(uuid4()), op="clear"))
+
+    def test_delta_transport_keeps_the_same_order_and_limit(self):
+        thread = str(uuid4())
+        args = dict(preparation=str(uuid4()), job=str(uuid4()), max_cc=190)
+        with patch.object(ui, "request", return_value={"status": "posted"}) as send:
+            ui.team_api(dict(thread=thread, op="copy-prefix", **args))
+            send.assert_called_once_with(thread, "copy-prefix", **args)

@@ -241,3 +241,10 @@ choose a registered project and use `/fanout --edit REQUEST` to preview
 isolated changes. Review the writer hosts, allowed paths, checks and prices
 before approving. Use `/result RUN_ID` to reopen the report from a linked
 Surface. Project homes, writer enrollment and Git permissions are managed in qtree.
+
+For an enabled GPU and remote CPU pair, try
+`/fanout --gpu-prepare --checks 2 --on r730 QUESTION` in a registered project.
+The preview lists the GPU, the parent copy if needed, the extra GPU preparation
+and the changed data transfer. Check `/result RUN_ID` for the shared token count,
+individual questions, transfer sizes and charges. Omit `--gpu-prepare` to keep
+the original CPU path. A refused preparation never buys a fallback automatically.
