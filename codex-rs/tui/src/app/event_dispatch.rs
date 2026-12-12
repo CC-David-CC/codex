@@ -1273,7 +1273,8 @@ impl App {
             }
             AppEvent::WebosGoalReceipt { thread_id, summary } => {
                 if self.chat_widget.thread_id() == Some(thread_id) {
-                    self.insert_history_cell(tui, Box::new(history_cell::new_info_event(summary, None)));
+                    let lines = summary.lines().map(|line| line.to_owned().into()).collect();
+                    self.insert_history_cell(tui, Box::new(history_cell::PlainHistoryCell::new(lines)));
                 }
             }
             AppEvent::CompleteBackgroundCommand(cell) => self.complete_background_command(tui, cell),

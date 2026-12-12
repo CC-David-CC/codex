@@ -24,6 +24,7 @@ pub(super) struct TurnLifecycleState {
     pub(super) last_turn_id: Option<String>,
     pub(super) pending_webos_goal_receipt: Option<String>,
     pub(super) last_webos_goal_receipt: Option<String>,
+    pub(super) last_webos_turn_receipt: Option<String>,
     pub(super) steer_hint: SteerHint,
     /// A live or restored turn makes the parent available for side-chat creation.
     pub(super) has_turn_history: bool,
@@ -46,6 +47,7 @@ impl TurnLifecycleState {
             last_turn_id: None,
             pending_webos_goal_receipt: None,
             last_webos_goal_receipt: None,
+        last_webos_turn_receipt: None,
             steer_hint: SteerHint::Hidden,
             has_turn_history: false,
             admitted_turn_id: None,
@@ -89,6 +91,7 @@ impl TurnLifecycleState {
         self.last_turn_id = None;
         self.pending_webos_goal_receipt = None;
         self.last_webos_goal_receipt = None;
+        self.last_webos_turn_receipt = None;
         self.elapsed_at_idle = None;
         self.has_turn_history = false;
         self.admitted_turn_id = None;

@@ -67,3 +67,11 @@ Give each durable fork a distinct title with `/fork Descriptive name`. A socket 
 ## Read the cost of a goal
 
 Run `qcodex goal-usage --goal UUID --summary` to see settled CC, request count and the worker’s token counts. A controller can omit `--summary` to receive JSON. Already resident input is free. The API distinguishes verified RAM restores, disk restores, newly evaluated input and accepted output. The first side question on a different processor can reread the saved chat. Later questions can reuse that processor’s copy. [Live worker rates and measured side-question costs](https://github.com/CC-David-CC/WebOS/blob/webos/metered-inference/deploy/INFERENCE-PRICING.md)
+
+## Read the cost of a turn
+
+Qcodex 0.174.2 displays the worker, elapsed time, settled CC and cache counts after each live answer. Restart the terminal client to load an updated launcher. Existing app-server sessions keep their original runtime. The first line shows reuse across all input processed in the turn, including tool follow-ups. The timer starts at the first request and ends at final settlement. A turn can span more than one request.
+
+For a specific app-server turn use `qcodex turn-usage --thread THREAD_UUID --turn TURN_UUID --summary`. Omit `--summary` to read JSON. A pending receipt is provisional. Goal totals still use `qcodex goal-usage`.
+
+Resident tokens remained on the worker. RAM and disk counts measure restored tokens. Newly evaluated tokens required input processing. A named tip preserves a conversation fork. It cannot guarantee that a worker retains the corresponding cache.

@@ -24,7 +24,7 @@ import time
 from uuid import UUID
 from urllib import error, request
 
-VERSION = "0.174.1"
+VERSION = "0.174.2"
 LITELLM_VERSION = "1.109.1"
 BASE = "https://api.ksu.codes/v1"
 # Keep the provider ID recorded in existing WebOS sessions for resume.
@@ -749,6 +749,7 @@ def help_text() -> str:
   qcodex -m llm-60-gpu -i photo.png   Ask about an image on llm-60's GPU
   qcodex default llm-49-gpu      Change the saved default
   qcodex models [--json]         List the nine named worker groups
+  qcodex turn-usage --thread UUID --turn UUID [--summary]   Read one turn receipt
   qcodex goal-usage --goal UUID  Read the goal's settled CC and worker token counts
   qcodex tip-queue --watch       Watch your saved tips and side questions
   qcodex settings [MODEL]        Inspect context and output settings
@@ -820,6 +821,35 @@ def parse_launch(args: list[str]) -> tuple[dict, list[str]]:
     return values, args[i:]
 
 
+def turn_summary(receipt: dict) -> str:
+    workers = ", ".join(name.removeprefix("qwen4-").replace("-cpu", " CPU").replace("-gpu", " GPU")
+                        for name in receipt["workers"])
+    if receipt["pending"]:
+        return f"{workers} · Waiting for {receipt['pending']} of {receipt['requests']} requests to settle"
+    reused = sum(receipt[k] for k in ("resident", "host_ram", "local_disk"))
+    total = reused + receipt["evaluated"]
+    percent = f"{100 * reused / total:.2f}%" if total else "n/a"
+    return (f"{workers} · {receipt['elapsed_ms'] / 1000:.2f}s · {receipt['cc']:,} CC · {percent} cache reuse\n"
+            f"Input {total:,} · resident {receipt['resident']:,} · RAM {receipt['host_ram']:,} · "
+            f"disk {receipt['local_disk']:,}\n"
+            f"Newly evaluated {receipt['evaluated']:,} · generated {receipt['accepted']:,}")
+
+
+def turn_usage(thread: UUID, turn: UUID, summary: bool):
+    token = get_key()
+    url = f"{BASE}/goal-usage?scope=turn&thread={thread}&turn={turn}"
+    for attempt in range(5 if summary else 1):
+        status, receipt = http_json(url, token, timeout=4)
+        if status == 200:
+            if (receipt.get("scope"), receipt.get("thread"), receipt.get("turn")) != ("turn", str(thread), str(turn)):
+                raise RuntimeError("Unexpected turn receipt identity.")
+            if not summary or not receipt["pending"] or attempt == 4:
+                return receipt
+        elif status != 404 or not summary or attempt == 4:
+            raise RuntimeError(f"Turn receipt unavailable (HTTP {status}).")
+        time.sleep(0.5)
+
+
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
     if args == ["_provider-token"]:
@@ -834,6 +864,15 @@ def main(argv: list[str] | None = None) -> int:
         print(help_text())
         return 0
     registry = load_registry()
+    if args and args[0] == "turn-usage":
+        parser = argparse.ArgumentParser(prog="qcodex turn-usage")
+        parser.add_argument("--thread", type=UUID, required=True)
+        parser.add_argument("--turn", type=UUID, required=True)
+        parser.add_argument("--summary", action="store_true")
+        options = parser.parse_args(args[1:])
+        receipt = turn_usage(options.thread, options.turn, options.summary)
+        print(turn_summary(receipt) if options.summary else json.dumps(receipt))
+        return 0
     if args and args[0] == "goal-usage":
         parser = argparse.ArgumentParser(prog="qcodex goal-usage")
         lookup = parser.add_mutually_exclusive_group(required=True)

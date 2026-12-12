@@ -804,23 +804,32 @@ impl ChatWidget {
 
     pub(super) fn request_webos_goal_receipt(&mut self, turn_id: &str) {
         self.turn_lifecycle.pending_webos_goal_receipt = None;
-        if self.turn_lifecycle.last_webos_goal_receipt.as_deref() == Some(turn_id) {
-            return;
-        }
+        self.request_webos_receipt(turn_id, "goal-usage");
+    }
+
+    pub(super) fn request_webos_receipt(&mut self, turn_id: &str, command_name: &'static str) {
         let (Some(thread_id), Some(helper)) = (
             self.thread_id(),
             std::env::var_os("QCODEX_PLACEMENT_HELPER"),
         ) else {
             return;
         };
-        self.turn_lifecycle.last_webos_goal_receipt = Some(turn_id.to_owned());
+        let last = if command_name == "turn-usage" {
+            &mut self.turn_lifecycle.last_webos_turn_receipt
+        } else {
+            &mut self.turn_lifecycle.last_webos_goal_receipt
+        };
+        if last.as_deref() == Some(turn_id) {
+            return;
+        }
+        *last = Some(turn_id.to_owned());
         let turn = turn_id.to_owned();
         let tx = self.app_event_tx.clone();
         tokio::spawn(async move {
             let mut command = tokio::process::Command::new(helper);
             command
                 .args([
-                    "goal-usage",
+                    command_name,
                     "--thread",
                     &thread_id.to_string(),
                     "--turn",
@@ -835,7 +844,7 @@ impl ChatWidget {
                     String::from_utf8_lossy(&result.stdout).trim().to_owned()
                 }
                 _ => format!(
-                    "Goal receipt unavailable. Retry with qcodex goal-usage --thread {thread_id} --turn {turn}"
+                    "Receipt unavailable. Retry with qcodex {command_name} --thread {thread_id} --turn {turn}"
                 ),
             };
             tx.send(AppEvent::WebosGoalReceipt { thread_id, summary });
