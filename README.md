@@ -4,7 +4,7 @@ Qcodex is a terminal coding assistant. Start it in a project directory to ask qu
 
 ## Choose a Qwen worker
 
-Run `qcodex models` to see the nine host and processor groups. A new installation defaults to `qwen4-llm-49-gpu`. Use the same model ID to start a terminal session or a thread on an app-server socket. The four earlier speed shortcuts remain available for existing scripts. [Worker list and side-question commands](qcodex/README.md#run)
+Run `qcodex models` to see the nine host and processor groups. A new installation defaults to `qwen4-llm-49-gpu`. Use the same model ID to start a terminal session or a thread on an app-server socket. Use a named CPU or GPU group in scripts. [Worker list and side-question commands](qcodex/README.md#run)
 
 ```bash
 qcodex -m qwen4-llm-60-gpu -i screenshot.png -- "What does this screenshot show?"

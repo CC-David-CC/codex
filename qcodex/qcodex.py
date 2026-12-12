@@ -24,7 +24,7 @@ import time
 from uuid import UUID
 from urllib import error, request
 
-VERSION = "0.174.0"
+VERSION = "0.174.1"
 LITELLM_VERSION = "1.109.1"
 BASE = "https://api.ksu.codes/v1"
 # Keep the provider ID recorded in existing WebOS sessions for resume.
@@ -81,23 +81,22 @@ def write_json(path: Path, value: object) -> None:
 
 def load_registry() -> dict:
     registry = json.loads((ROOT / "models.json").read_text())
-    items = registry["models"]
-    if registry.get("schema") != 1 or not items:
+    if registry.get("schema") != 1 or not registry.get("worker_groups"):
         raise RuntimeError("Invalid model registry")
-    tiers = {m["alias"]: m for m in items}
     workers = []
     for group in registry.get("worker_groups", []):
         host, processor = group["host"], group["processor"]
-        if processor not in ("cpu", "gpu") or group["tier"] not in tiers or group["slots"] < 1:
+        if processor not in ("cpu", "gpu") or type(group["vision"]) is not bool or group["slots"] < 1:
             raise RuntimeError("Invalid Qwen worker group")
-        model = dict(tiers[group["tier"]])
+        model = dict(registry["defaults"])
+        model["input_modalities"] = ["text", "image"] if group["vision"] else ["text"]
         alias = f"{host}-{processor}"
         slots = group["slots"]
         model.update(id=f"qwen4-{alias}", alias=alias, label=f"qwen4-{alias}",
                      description=f"{group['hardware']} · {slots} {'slot' if slots == 1 else 'slots'}",
                      roles=[], worker_group=group)
         workers.append(model)
-    items[:0] = workers
+    registry["models"] = items = workers
     ids = [m["id"] for m in items]
     names = [name for m in items for name in [m["id"], m["alias"], *m["roles"]]]
     if len(ids) != len(set(ids)) or len(names) != len(set(names)):
@@ -127,7 +126,16 @@ def load_settings(registry: dict) -> dict:
     obj = json.loads(path.read_text())
     if obj.get("schema") != 1:
         raise RuntimeError(f"Unsupported settings schema: {path}")
+    # Ignore retired preferences when reading older installations. Never
+    # translate a user-supplied speed into a guessed processor.
+    retired = {"qwen4-" + speed for speed in ("xslow", "slow", "fast", "xfast")}
+    if obj["default_model"] in retired:
+        obj["default_model"] = registry["default_model"]
     obj["default_model"] = resolve_model(obj["default_model"], registry)
+    for field in ("model_settings", "reasoning_settings"):
+        if isinstance(obj.get(field), dict):
+            for name in retired:
+                obj[field].pop(name, None)
     overrides = obj.get("model_settings", {})
     if not isinstance(overrides, dict):
         raise RuntimeError("model_settings must be a JSON object")
@@ -388,7 +396,6 @@ def check_codex_config() -> None:
 
 
 def catalog_payload(models: list[dict]) -> dict:
-    named = any("worker_group" in m for m in models)
     return {"models": [{
         "slug": m["id"], "display_name": m["label"], "description": m["description"],
         "base_instructions": (
@@ -401,7 +408,7 @@ def catalog_payload(models: list[dict]) -> dict:
         ),
         "default_reasoning_level": thinking.encode(*thinking.effective(m)),
         "supported_reasoning_levels": thinking.selectors(m),
-        "shell_type": "shell_command", "visibility": "list" if not named or "worker_group" in m else "hide",
+        "shell_type": "shell_command", "visibility": "list",
         "supported_in_api": True, "priority": i, "support_verbosity": False,
         "supports_reasoning_summary_parameter": False,
         "truncation_policy": {"mode": "tokens", "limit": m.get("tool_output_tokens", 10000)},
@@ -614,7 +621,8 @@ def codex_command(binary: str, port: int | None, catalog: Path, selected: str,
             "-c", "model_catalog_json=" + json.dumps(str(catalog)),
             "-c", 'web_search="disabled"', "-c", "show_raw_agent_reasoning=true",
             "-c", "hide_agent_reasoning=false", "-c", 'model_reasoning_summary="none"',
-            "-m", selected, *forwarded]
+            # app-server loads its default from config, independently of the TUI -m flag.
+            "-c", "model=" + json.dumps(selected), "-m", selected, *forwarded]
 
 
 def validate_forwarded(args: list[str]) -> None:
@@ -625,7 +633,7 @@ def validate_forwarded(args: list[str]) -> None:
         if value == "--":
             break
         if value in ("-m", "--model") or value.startswith("--model="):
-            raise RuntimeError("Place Qcodex -m MODEL before native commands: qcodex -m fast exec ...")
+            raise RuntimeError("Place Qcodex -m MODEL before native commands: qcodex -m llm-49-gpu exec ...")
         if value in ("--oss", "--local-provider") or value.startswith("--local-provider="):
             raise RuntimeError("Use ordinary codex for another provider; qcodex routes only to WebOS.")
         conf = None
@@ -741,7 +749,6 @@ def help_text() -> str:
   qcodex -m llm-60-gpu -i photo.png   Ask about an image on llm-60's GPU
   qcodex default llm-49-gpu      Change the saved default
   qcodex models [--json]         List the nine named worker groups
-  qcodex models --include-aliases   Also list the four speed shortcuts
   qcodex goal-usage --goal UUID  Read the goal's settled CC and worker token counts
   qcodex tip-queue --watch       Watch your saved tips and side questions
   qcodex settings [MODEL]        Inspect context and output settings
@@ -757,7 +764,7 @@ def help_text() -> str:
   qcodex resume                  Resume a Qcodex session
 
 Use the same qwen4-HOST-cpu or qwen4-HOST-gpu ID in the terminal or over a socket.
-Existing speed shortcuts xslow, slow, fast and xfast still work.
+Use qcodex models to choose a named CPU or GPU group.
 Launch options go before native Codex subcommands.
 """
 
@@ -886,9 +893,8 @@ def main(argv: list[str] | None = None) -> int:
     if args and args[0] == "models":
         parser = argparse.ArgumentParser(prog="qcodex models")
         parser.add_argument("--json", action="store_true")
-        parser.add_argument("--include-aliases", action="store_true")
         options = parser.parse_args(args[1:])
-        models = [m for m in registry["models"] if "worker_group" in m or options.include_aliases]
+        models = registry["models"]
         if options.json:
             print(json.dumps([{"id": m["id"], "label": m["label"], "alias": m["alias"],
                                "worker_group": m.get("worker_group")} for m in models]))
@@ -896,8 +902,6 @@ def main(argv: list[str] | None = None) -> int:
         selected = load_settings(registry)["default_model"]
         for model in models:
             print(f"{'*' if model['id'] == selected else ' '} {model['id']:26} {model['description']}")
-        if not options.include_aliases and selected not in {m["id"] for m in models}:
-            print(f"Saved default speed shortcut: {selected}")
         return 0
     if args and args[0] == "probe-thinking":
         from thinking_probe import main as probe_main

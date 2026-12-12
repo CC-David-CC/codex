@@ -71,7 +71,7 @@ class ReadFileTest(unittest.TestCase):
                 try:
                     cmd = qcodex.codex_command(
                         os.environ.get("QCODEX_TEST_BINARY") or qcodex.codex_binary(),
-                        server.server_port, catalog, "qwen4-xfast",
+                        server.server_port, catalog, "qwen4-llm-60-gpu",
                         ["exec", "--ephemeral", "--skip-git-repo-check", "Inspect the files."], 30,
                     )
                     run = subprocess.run(cmd, cwd=work, stdin=subprocess.DEVNULL, capture_output=True,

@@ -1,218 +1,115 @@
 {
   "schema": 1,
-  "reviewed_on": "2026-12-10",
+  "reviewed_on": "2026-12-12",
   "default_model": "qwen4-llm-49-gpu",
   "context_note": "400000-token fleet worker context",
   "worker_groups": [
-    {"host": "llm-49", "processor": "gpu", "hardware": "RTX 4090", "tier": "fast", "slots": 1},
-    {"host": "llm-49", "processor": "cpu", "hardware": "Ryzen 5 7600X3D", "tier": "xslow", "slots": 1},
-    {"host": "llm-60", "processor": "gpu", "hardware": "RTX PRO 6000", "tier": "xfast", "slots": 1},
-    {"host": "llm-60", "processor": "cpu", "hardware": "Ryzen 9 7950X", "tier": "xslow", "slots": 1},
-    {"host": "llm-79", "processor": "gpu", "hardware": "RX 7900 XTX", "tier": "slow", "slots": 1},
-    {"host": "llm-79", "processor": "cpu", "hardware": "Ryzen 7 2700", "tier": "xslow", "slots": 1},
-    {"host": "monitor-middle", "processor": "gpu", "hardware": "RTX 3070", "tier": "slow", "slots": 1},
-    {"host": "r730", "processor": "gpu", "hardware": "Tesla P4", "tier": "xslow", "slots": 3},
-    {"host": "r730", "processor": "cpu", "hardware": "dual Xeon E5-2697 v3", "tier": "xslow", "slots": 4}
-  ],
-  "models": [
     {
-      "id": "qwen4-xslow",
-      "alias": "xslow",
-      "roles": [],
-      "label": "Qwen4 xslow",
-      "description": "WebOS Qwen4 xslow tier",
-      "context_window": 400000,
-      "max_context_window": 400000,
-      "auto_compact_token_limit": 320000,
-      "output_tokens": null,
-      "tool_output_tokens": 10000,
-      "max_output_tokens": 32768,
-      "context_status": "400000 configured on fleet",
-      "context_source": "https://api.ksu.codes/v1/models",
-      "api_source": "https://api.ksu.codes/v1",
-      "thinking": {
-        "evidence": "Public API accepts off, low, high and xhigh.",
-        "budget_range": null,
-        "sources": [],
-        "modes": {
-          "none": {
-            "parameters": {
-              "reasoning_effort": "off"
-            },
-            "description": "Thinking off"
-          },
-          "low": {
-            "parameters": {
-              "reasoning_effort": "low"
-            },
-            "description": "Reasoning effort low"
-          },
-          "high": {
-            "parameters": {
-              "reasoning_effort": "high"
-            },
-            "description": "Reasoning effort high"
-          },
-          "xhigh": {
-            "parameters": {
-              "reasoning_effort": "xhigh"
-            },
-            "description": "Reasoning effort xhigh"
-          }
-        }
-      },
-      "thinking_mode": "none",
-      "reasoning_budget": null
+      "host": "llm-49",
+      "processor": "gpu",
+      "hardware": "RTX 4090",
+      "slots": 1,
+      "vision": true
     },
     {
-      "id": "qwen4-slow",
-      "alias": "slow",
-      "roles": [],
-      "label": "Qwen4 slow",
-      "description": "WebOS Qwen4 slow tier with image attachments",
-      "input_modalities": ["text", "image"],
-      "context_window": 400000,
-      "max_context_window": 400000,
-      "auto_compact_token_limit": 320000,
-      "output_tokens": null,
-      "tool_output_tokens": 10000,
-      "max_output_tokens": 32768,
-      "context_status": "400000 configured on fleet",
-      "context_source": "https://api.ksu.codes/v1/models",
-      "api_source": "https://api.ksu.codes/v1",
-      "thinking": {
-        "evidence": "Public API accepts off, low, high and xhigh.",
-        "budget_range": null,
-        "sources": [],
-        "modes": {
-          "none": {
-            "parameters": {
-              "reasoning_effort": "off"
-            },
-            "description": "Thinking off"
-          },
-          "low": {
-            "parameters": {
-              "reasoning_effort": "low"
-            },
-            "description": "Reasoning effort low"
-          },
-          "high": {
-            "parameters": {
-              "reasoning_effort": "high"
-            },
-            "description": "Reasoning effort high"
-          },
-          "xhigh": {
-            "parameters": {
-              "reasoning_effort": "xhigh"
-            },
-            "description": "Reasoning effort xhigh"
-          }
-        }
-      },
-      "thinking_mode": "none",
-      "reasoning_budget": null
+      "host": "llm-49",
+      "processor": "cpu",
+      "hardware": "Ryzen 5 7600X3D",
+      "slots": 1,
+      "vision": false
     },
     {
-      "id": "qwen4-fast",
-      "alias": "fast",
-      "roles": [],
-      "label": "Qwen4 fast",
-      "description": "WebOS Qwen4 fast tier with image attachments",
-      "input_modalities": ["text", "image"],
-      "context_window": 400000,
-      "max_context_window": 400000,
-      "auto_compact_token_limit": 320000,
-      "output_tokens": null,
-      "tool_output_tokens": 10000,
-      "max_output_tokens": 32768,
-      "context_status": "400000 configured on fleet",
-      "context_source": "https://api.ksu.codes/v1/models",
-      "api_source": "https://api.ksu.codes/v1",
-      "thinking": {
-        "evidence": "Public API accepts off, low, high and xhigh.",
-        "budget_range": null,
-        "sources": [],
-        "modes": {
-          "none": {
-            "parameters": {
-              "reasoning_effort": "off"
-            },
-            "description": "Thinking off"
-          },
-          "low": {
-            "parameters": {
-              "reasoning_effort": "low"
-            },
-            "description": "Reasoning effort low"
-          },
-          "high": {
-            "parameters": {
-              "reasoning_effort": "high"
-            },
-            "description": "Reasoning effort high"
-          },
-          "xhigh": {
-            "parameters": {
-              "reasoning_effort": "xhigh"
-            },
-            "description": "Reasoning effort xhigh"
-          }
-        }
-      },
-      "thinking_mode": "none",
-      "reasoning_budget": null
+      "host": "llm-60",
+      "processor": "gpu",
+      "hardware": "RTX PRO 6000",
+      "slots": 1,
+      "vision": true
     },
     {
-      "id": "qwen4-xfast",
-      "alias": "xfast",
-      "roles": [],
-      "label": "Qwen4 xfast",
-      "description": "WebOS Qwen4 xfast tier with image attachments",
-      "input_modalities": ["text", "image"],
-      "context_window": 400000,
-      "max_context_window": 400000,
-      "auto_compact_token_limit": 320000,
-      "output_tokens": null,
-      "tool_output_tokens": 10000,
-      "max_output_tokens": 32768,
-      "context_status": "400000 configured on fleet",
-      "context_source": "https://api.ksu.codes/v1/models",
-      "api_source": "https://api.ksu.codes/v1",
-      "thinking": {
-        "evidence": "Public API accepts off, low, high and xhigh.",
-        "budget_range": null,
-        "sources": [],
-        "modes": {
-          "none": {
-            "parameters": {
-              "reasoning_effort": "off"
-            },
-            "description": "Thinking off"
-          },
-          "low": {
-            "parameters": {
-              "reasoning_effort": "low"
-            },
-            "description": "Reasoning effort low"
-          },
-          "high": {
-            "parameters": {
-              "reasoning_effort": "high"
-            },
-            "description": "Reasoning effort high"
-          },
-          "xhigh": {
-            "parameters": {
-              "reasoning_effort": "xhigh"
-            },
-            "description": "Reasoning effort xhigh"
-          }
-        }
-      },
-      "thinking_mode": "none",
-      "reasoning_budget": null
+      "host": "llm-60",
+      "processor": "cpu",
+      "hardware": "Ryzen 9 7950X",
+      "slots": 1,
+      "vision": false
+    },
+    {
+      "host": "llm-79",
+      "processor": "gpu",
+      "hardware": "RX 7900 XTX",
+      "slots": 1,
+      "vision": true
+    },
+    {
+      "host": "llm-79",
+      "processor": "cpu",
+      "hardware": "Ryzen 7 2700",
+      "slots": 1,
+      "vision": false
+    },
+    {
+      "host": "monitor-middle",
+      "processor": "gpu",
+      "hardware": "RTX 3070",
+      "slots": 1,
+      "vision": true
+    },
+    {
+      "host": "r730",
+      "processor": "gpu",
+      "hardware": "Tesla P4",
+      "slots": 3,
+      "vision": false
+    },
+    {
+      "host": "r730",
+      "processor": "cpu",
+      "hardware": "dual Xeon E5-2697 v3",
+      "slots": 4,
+      "vision": false
     }
-  ]
+  ],
+  "defaults": {
+    "context_window": 400000,
+    "max_context_window": 400000,
+    "auto_compact_token_limit": 320000,
+    "output_tokens": null,
+    "tool_output_tokens": 10000,
+    "max_output_tokens": 32768,
+    "context_status": "400000 configured on fleet",
+    "context_source": "https://api.ksu.codes/v1/models",
+    "api_source": "https://api.ksu.codes/v1",
+    "thinking": {
+      "evidence": "Public API accepts off, low, high and xhigh.",
+      "budget_range": null,
+      "sources": [],
+      "modes": {
+        "none": {
+          "parameters": {
+            "reasoning_effort": "off"
+          },
+          "description": "Thinking off"
+        },
+        "low": {
+          "parameters": {
+            "reasoning_effort": "low"
+          },
+          "description": "Reasoning effort low"
+        },
+        "high": {
+          "parameters": {
+            "reasoning_effort": "high"
+          },
+          "description": "Reasoning effort high"
+        },
+        "xhigh": {
+          "parameters": {
+            "reasoning_effort": "xhigh"
+          },
+          "description": "Reasoning effort xhigh"
+        }
+      }
+    },
+    "thinking_mode": "none",
+    "reasoning_budget": null
+  }
 }

@@ -182,11 +182,12 @@ def check_runtime(venv: Path, models: list[dict], codex_binary: str | None = Non
                   compaction: bool = False) -> None:
     """Test actual installed gateway with synthetic messages; no external inference."""
     modalities = {m["slug"]: m["input_modalities"] for m in qcodex.catalog_payload(models)["models"]}
-    for tier in ("xslow", "slow", "fast", "xfast"):
-        expected = ["text"] if tier == "xslow" else ["text", "image"]
-        if modalities.get(f"qwen4-{tier}") != expected:
-            raise RuntimeError(f"Incorrect catalog input modalities for qwen4-{tier}")
-    print("PASS: slow, fast and xfast accept image attachments. The xslow tier accepts text.")
+    for model in models:
+        expected = ["text", "image"] if model["worker_group"]["vision"] else ["text"]
+        if modalities.get(model["id"]) != expected:
+            raise RuntimeError(f"Incorrect catalog input modalities for {model['id']}")
+    print("PASS: named worker input modalities match the fleet catalog.")
+
     # Exercise omission AND an explicit per-model allowance in the same bridge.
     models = copy.deepcopy(models)
     for m in models:
@@ -295,7 +296,7 @@ def check_runtime(venv: Path, models: list[dict], codex_binary: str | None = Non
                 if codex_binary:
                     # Actual Codex emits both a native named effort and a custom
                     # numeric selector; absence is not accepted as a successful UI test.
-                    for alias, selector in (("fast", "low"), ("xfast", "xhigh")):
+                    for alias, selector in (("llm-49-gpu", "low"), ("llm-60-gpu", "xhigh")):
                         routed = next(m for m in models if m['alias']==alias)
                         before = len(calls)
                         command = qcodex.codex_command(codex_binary, port, catalog, routed['id'],

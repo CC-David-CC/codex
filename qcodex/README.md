@@ -47,7 +47,7 @@ The key prompt stores a verified WebOS API key in a user-only file under `$XDG_C
 
 ## Choose where a side question runs
 
-`/model` opens the nine host and processor choices. A named group stays on the selected host. `qcodex models --json` and the app server’s `model/list` return those nine IDs. The four earlier speed shortcuts still work in saved sessions and commands such as `qcodex -m fast`. To list shortcuts too, use `qcodex models --include-aliases` or `model/list` with `includeHidden: true`.
+`/model` opens the nine host and processor choices. A named group stays on the selected host. `qcodex models --json` and the app server’s `model/list` return those nine IDs. Speed selectors have been retired. Update scripts and saved sessions to use a named CPU or GPU group.
 
 From a Qwen conversation, `/btw What did we decide?` uses the selected worker or tier. Use `/btw --cpu What did we decide?` or `/btw --gpu What did we decide?` to ask a side question on the same host. QCodex creates a child with its own model setting. For a speed shortcut it looks up the actual serving host for your last completed request. An older conversation can lack a recorded host. A new completed turn records one. Monitor-middle currently has a GPU only.
 
