@@ -141,3 +141,44 @@ class PreparationCommands(TestCase):
             receipt["evaluated"] = 790
             self.assertEqual(qcodex.cpu_preparation(self.thread, self.turn, 3300)["charged_cc"], 855)
             self.assertEqual(post.call_count, 3)
+
+
+class CopyCommands(TestCase):
+    def setUp(self):
+        self.thread = uuid4()
+        self.job = uuid4()
+        self.offer = dict(thread=str(self.thread), job=str(self.job), turn=str(uuid4()),
+            source="qwen4-a-gpu", target="qwen4-b-cpu", tokens=719, payload_bytes=1048577,
+            transfer_cc=2, charged_cc=0, status="quoted", expires=1900000000, quote="a"*64)
+        self.token = f"{self.job}.1900000000." + "a"*64
+
+    def test_explicit_copy_and_recovery(self):
+        with patch.object(qcodex,"get_key",return_value="test"),patch.object(qcodex,"http_json") as send:
+            send.return_value = 200, dict(self.offer)
+            quote = qcodex.copy_request(self.thread,"b")
+            self.assertEqual(quote["confirm"], self.token)
+            self.assertEqual(send.call_args.args[2]["action"], "quote-copy")
+            self.assertIn("Quote only", qcodex.copy_summary(quote))
+            send.return_value = 200, dict(self.offer,status="posted",charged_cc=2)
+            result = qcodex.copy_request(self.thread,"b",confirm=self.token,max_cc=2)
+            self.assertEqual(send.call_args.args[2]["action"], "copy")
+            self.assertEqual(send.call_args.args[2]["max_cc"],2)
+            self.assertEqual(result, qcodex.copy_request(self.thread,job=self.job))
+            self.assertEqual(send.call_args.args[2]["action"],"copy-status")
+
+    def test_fails_closed(self):
+        with patch.object(qcodex,"get_key",return_value="test"),patch.object(qcodex,"http_json") as send:
+            for options in [dict(confirm=self.token),dict(max_cc=2),dict(confirm=self.token,max_cc=0)]:
+                with self.assertRaises(RuntimeError):
+                    qcodex.copy_request(self.thread,"b",**options)
+            send.assert_not_called()
+            for change in [dict(job="bad"),dict(turn=None),dict(transfer_cc=1),dict(target="qwen4-c-cpu"),
+                           dict(status="posted"),dict(charged_cc=1)]:
+                send.return_value = 200, dict(self.offer,**change)
+                with self.assertRaises(RuntimeError):
+                    qcodex.copy_request(self.thread,"b")
+            send.reset_mock()
+            send.side_effect = TimeoutError
+            with self.assertRaisesRegex(RuntimeError, "--status"):
+                qcodex.copy_request(self.thread,"b",confirm=self.token,max_cc=2)
+            send.assert_called_once()

@@ -27,7 +27,7 @@ import time
 from uuid import UUID, uuid4
 from urllib import error, request
 
-VERSION = "0.174.7"
+VERSION = "0.174.8"
 LITELLM_VERSION = "1.109.1"
 BASE = "https://api.ksu.codes/v1"
 # Keep the provider ID recorded in existing WebOS sessions for resume.
@@ -768,6 +768,7 @@ def help_text() -> str:
   qcodex -m llm-60-gpu -i photo.png   Ask about an image on llm-60's GPU
   qcodex default llm-49-gpu      Change the saved default
   qcodex models [--json]         List groups outside scheduled maintenance
+  qcodex copy THREAD --to HOST    Quote a checkpoint copy for another CPU
   qcodex prepare-cpu THREAD [--turn UUID] [--max-cc N]   Quote or prepare CPU side questions
   qcodex cache [clear] --thread UUID [--summary]   Inspect or preview temporary disk copies
   qcodex turn-usage --thread UUID --turn UUID [--summary]   Read one turn receipt
@@ -842,8 +843,86 @@ def parse_launch(args: list[str]) -> tuple[dict, list[str]]:
     return values, args[i:]
 
 
-def chat_cache(thread, action="status", confirm=""):
+def copy_request(thread, target=None, *, confirm=None, max_cc=None, job=None):
+    """Quote by default. A receipt lookup never resends a transfer."""
+    query = dict(thread=str(thread))
+    if job is not None:
+        if target is not None or confirm is not None or max_cc is not None:
+            raise RuntimeError("Use --status JOB by itself to check an earlier transfer.")
+        query.update(action="copy-status", job=str(job))
+    else:
+        if not target or not re.fullmatch("[a-z0-9]+(?:-[a-z0-9]+)*", target):
+            raise RuntimeError("Specify the destination machine with --to HOST.")
+        query.update(action="quote-copy", target=f"qwen4-{target}-cpu")
+        if confirm is not None or max_cc is not None:
+            if (not confirm or not re.fullmatch(r"[0-9a-f-]{36}\.[0-9]{10}\.[0-9a-f]{64}", confirm)
+                    or type(max_cc) is not int or not 0 < max_cc <= 6144):
+                raise RuntimeError("Use --confirm and --max-cc from the same transfer quote.")
+            op, expires, quote = confirm.split(".")
+            query.update(action="copy", job=str(UUID(op)), expires=int(expires), quote=quote, max_cc=max_cc)
+    advice = (f" Check qcodex copy {thread} --status {query['job']}." if confirm else "")
+    try:
+        code, row = http_json(BASE + "/chat-cache", get_key(), query, timeout=910 if confirm else 180)
+    except (OSError, ValueError, http.client.HTTPException) as err:
+        raise RuntimeError("Transfer response unavailable." + advice) from err
+    if code != 200:
+        error = row.get("error") if isinstance(row, dict) else None
+        reason = error.get("message") if isinstance(error, dict) else None
+        if not isinstance(reason, str) or not reason.isprintable() or len(reason) > 220:
+            reason = f"Transfer unavailable (HTTP {code})."
+        raise RuntimeError(reason + (advice if code >= 500 else ""))
+    allowed = {"quoted", "ready"} if query["action"] == "quote-copy" else {"held", "released", "posted"}
+    try:
+        for field in ("job", "turn"):
+            if not isinstance(row[field], str) or str(UUID(row[field])) != row[field]:
+                raise ValueError()
+    except (KeyError, ValueError, TypeError):
+        raise RuntimeError("Invalid transfer identity." + advice) from None
+    if (row.get("thread") != str(thread) or row.get("status") not in allowed
+            or not re.fullmatch(r"qwen4-[a-z0-9-]+-gpu", str(row.get("source")))
+            or not re.fullmatch(r"qwen4-[a-z0-9-]+-cpu", str(row.get("target")))
+            or row["source"][:-3] == row["target"][:-3]
+            or target and row["target"] != query["target"]
+            or "job" in query and row["job"] != query["job"]
+            or any(type(row.get(k)) is not int for k in ("payload_bytes","tokens","transfer_cc","charged_cc"))
+            or not 4 <= row["tokens"] <= 321024 or not 0 < row["payload_bytes"] <= 6144 << 20
+            or row["transfer_cc"] != (0 if row["status"] == "ready" else (row["payload_bytes"] + 1048575)//1048576)
+            or row["charged_cc"] != (row["transfer_cc"] if row["status"] == "posted" else 0)
+            or max_cc is not None and row["transfer_cc"] > max_cc):
+        raise RuntimeError("Unverified transfer receipt." + advice)
+    if row["status"] == "quoted":
+        if type(row.get("expires")) is not int or not re.fullmatch("[0-9a-f]{64}", str(row.get("quote"))):
+            raise RuntimeError("Invalid transfer quote.")
+        row["confirm"] = f"{row['job']}.{row['expires']}.{row.pop('quote')}"
+    return row
+
+
+def copy_summary(row):
+    tid, status = row["thread"], row["status"]
+    host = row["target"].removeprefix("qwen4-").removesuffix("-cpu")
+    desc = (f"{row['source']} → {row['target']} · {row['tokens']:,} tokens · "
+            f"{row['payload_bytes'] / 1048576:,.2f} MiB")
+    cc = row["transfer_cc"]
+    check = f"qcodex copy {tid} --status {row['job']}"
+    if status == "quoted":
+        return (f"{desc}\nCopy costs {cc:,} CC. The original stays. Preparation and answers cost extra.\n"
+                f"Quote only. To authorize this copy within five minutes, run\n"
+                f"qcodex copy {tid} --to {host} --max-cc {cc} --confirm {row['confirm']}\n"
+                f"Check the receipt with {check}")
+    if status == "held":
+        return f"{desc}\nPending verification · {cc:,} CC held. Check again with {check}"
+    if status == "released":
+        return f"{desc}\nTransfer failed. Hold released · 0 CC. Request a new quote before retrying."
+    text = f"Verified transfer receipt · {cc:,} CC" if status == "posted" else "Already present · 0 new CC"
+    return (f"{desc}\n{text}. Temporary copies can expire.\n"
+            f"Open the chat on this Surface with qtree --root {tid} --cpu {host} and press c. "
+            "The chat history must be available locally.")
+
+
+def chat_cache(thread, action="status", confirm="", *, target=None):
     query = dict(thread=str(thread), action=action, confirm=confirm)
+    if target:
+        query["target"] = target
     status, result = http_json(BASE + "/chat-cache", get_key(), query, timeout=12)
     if action == "quote-cpu" and status != 200:
         raise RuntimeError(f"No eligible automatic GPU checkpoint for preparation (HTTP {status}).")
@@ -894,6 +973,8 @@ def cache_summary(row, *, tui=False, tip=False):
     lines = ["This chat · managed disk copies · 0 CC/day"]
     for c in named + temp:
         label = "Named tip" if c["kind"] == "named" else "Temporary"
+        if c.get("transferred"):
+            label = "Temporary LAN copy"
         lines.append(f"{worker(c['worker'])} · {label} · {size(c['bytes'])}")
     if not row["copies"]:
         lines.append("No verified disk copies.")
@@ -906,7 +987,7 @@ def cache_summary(row, *, tui=False, tip=False):
     if row["action"] == "preview" and not temp:
         lines.append("No verified temporary copies to clear.")
     if row["action"] == "status" and temp:
-        if ram := row.get("cpu_ram"):
+        for ram in ([row["cpu_ram"]] if row.get("cpu_ram") else []) + row.get("replica_ram", []):
             missing = "unknown" if ram["checked"] < ram["total"] else "cold"
             def state(name):
                 return f"{ram[name]:,} tokens" if ram[name] else missing
@@ -1004,11 +1085,15 @@ def send_preparation(payload, headers, child, order):
     raise RuntimeError(f"Preparation unconfirmed. Check qcodex turn-usage --thread {child} --turn {order} before retrying.")
 
 
-def cpu_preparation(thread: UUID, turn: UUID | None, max_cc: int | None) -> dict:
+def cpu_preparation(thread: UUID, turn: UUID | None, max_cc: int | None, *, target=None) -> dict:
     """Quote by default. Only a caller-supplied limit can start a metered prefill."""
     if max_cc is not None and not 1 <= max_cc <= 2400000:
         raise RuntimeError("Choose a positive limit up to 2,400,000 CC.")
-    row = chat_cache(thread, "quote-cpu")
+    if target is not None and (not re.fullmatch("qwen4-[a-z0-9-]+-cpu", target) or max_cc is not None):
+        raise RuntimeError("Use qtree warm --branch --cpu HOST to authorize a remote branch preparation.")
+    row = chat_cache(thread, "quote-cpu", target=target) if target else chat_cache(thread, "quote-cpu")
+    if target and row["model"] != target:
+        raise RuntimeError("Wrong target in CPU quote.")
     if (turn is not None and row["turn"] != str(turn)):
         raise RuntimeError("The selected turn is no longer the latest GPU turn.")
     if (not re.fullmatch(r"qwen4-[a-z0-9-]+-cpu", row["model"])
@@ -1075,14 +1160,30 @@ def main(argv: list[str] | None = None) -> int:
         print(help_text())
         return 0
     registry = load_registry()
+    if args and args[0] == "copy":
+        parser = argparse.ArgumentParser(prog="qcodex copy")
+        parser.add_argument("thread", type=UUID)
+        mode = parser.add_mutually_exclusive_group(required=True)
+        mode.add_argument("--to", help="destination machine, for example r730")
+        mode.add_argument("--status", type=UUID, help="check the transfer job ID")
+        parser.add_argument("--max-cc", type=int)
+        parser.add_argument("--confirm")
+        parser.add_argument("--json", action="store_true")
+        opt = parser.parse_args(args[1:])
+        row = copy_request(opt.thread, opt.to, confirm=opt.confirm, max_cc=opt.max_cc, job=opt.status)
+        print(json.dumps(row) if opt.json else copy_summary(row))
+        return 0 if row["status"] not in ("released","held") else 1
     if args and args[0] == "prepare-cpu":
         parser = argparse.ArgumentParser(prog="qcodex prepare-cpu")
         parser.add_argument("thread", type=UUID)
         parser.add_argument("--turn", type=UUID)
+        parser.add_argument("--target", help=argparse.SUPPRESS)
         parser.add_argument("--max-cc", type=int, help="start preparation within this limit, including the hold")
         parser.add_argument("--json", action="store_true")
         options = parser.parse_args(args[1:])
-        result = cpu_preparation(options.thread, options.turn, options.max_cc)
+        if options.target and not options.json:
+            parser.error("Use qtree warm --branch --cpu HOST for a copied checkpoint.")
+        result = cpu_preparation(options.thread, options.turn, options.max_cc, target=options.target)
         print(json.dumps(result) if options.json else preparation_summary(result))
         return 0
     if args and args[0] == "cache":

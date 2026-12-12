@@ -139,3 +139,39 @@ machine that owns the terminal chat. Press **Shift+P** on the latest GPU
 turn, check the maximum cost and confirm to begin. Then press **c** on the
 same GPU turn for each separate question. Lowercase **p** prepares the
 terminal's `/btw --cpu`. Each preparation is optional and can spend CC.
+
+## Copy a checkpoint to a different CPU
+
+On a transfer-enabled account, run `/cache` in the source GPU chat for
+the thread ID. In another terminal on the same Surface, request a free
+quote for the latest automatic text save.
+
+```bash
+qcodex copy THREAD_UUID --to r730
+```
+
+The command shows the machine, saved tokens, payload size and CC price.
+To authorize that one copy, run the printed command with its confirmation
+and CC limit within five minutes. The original stays available. A LAN
+copy costs 1 CC per MiB, rounded up once on verified delivery. Preparation
+and questions are separate purchases. No question initiates a copy.
+
+If the connection closes, use `qcodex copy THREAD_UUID --status JOB_UUID`.
+The receipt reports the original transaction. Asking for a new quote
+while the same copy is present costs zero. If the receipt shows a hold,
+wait for settlement before deciding what to do next.
+
+```bash
+qtree --root THREAD_UUID --cpu r730
+```
+
+Select the latest GPU turn. Press **i** to check the cache, **Shift+P** to
+review optional branch preparation and **c** to ask the chosen CPU.
+Lowercase **p** still prepares local terminal side questions. The CPU can
+answer short text questions with thinking off. The copy is temporary and
+subject to eviction. Inspect it with `/cache` and review removal of the
+thread's temporary copies with `/cache clear`. Named tips remain separate.
+
+Copying model state does not transfer the terminal, local transcript,
+project files or application permissions. Keep the original Qcodex chat
+available to the client making the fork.
