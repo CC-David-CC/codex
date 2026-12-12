@@ -97,3 +97,20 @@ even while its name and history remain. Older saves may be unindexed.
 For scripts use `qcodex cache --thread UUID` or
 `qcodex cache clear --thread UUID --summary` to preview. Confirmation expires
 in one to two minutes and applies only to the copies you just inspected.
+
+## Prepare a terminal side question in Qcodex 0.174.5
+
+After a GPU reply, run `/cache` to see the thread ID and the command for a free quote.
+In another terminal, run `qcodex prepare-cpu THREAD_UUID`. The quote lists the cost
+from disk or RAM and the maximum temporary wallet hold. Only the command with
+`--max-cc` starts paid work. Use the quoted command with `--turn` to pin the turn.
+The limit must cover the temporary hold. The final receipt charges the measured
+work. No automatic preparation runs by default.
+
+The CPU reads the latest automatic GPU save from the same machine and processes
+the terminal's side instructions. It generates no answer. Once preparation
+finishes, try `/btw --cpu` in the original terminal. Another chat, a restart,
+a changed template, a cleared cache or a new GPU turn can invalidate preparation.
+The receipt confirms how many tokens the worker actually reused. Prepared CPU
+workers support short text answers with thinking off. Use the GPU for new
+conversations, tool use, images and long answers.

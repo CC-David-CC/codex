@@ -21,10 +21,10 @@ import subprocess
 import sys
 import tempfile
 import time
-from uuid import UUID
+from uuid import UUID, uuid4
 from urllib import error, request
 
-VERSION = "0.174.4"
+VERSION = "0.174.5"
 LITELLM_VERSION = "1.109.1"
 BASE = "https://api.ksu.codes/v1"
 # Keep the provider ID recorded in existing WebOS sessions for resume.
@@ -469,8 +469,9 @@ def local_opener():
     return request.build_opener(request.ProxyHandler({}))
 
 
-def http_json(url: str, token: str | None, payload: dict | None = None, timeout: float = 3) -> tuple[int, dict]:
-    headers = {"Content-Type": "application/json"}
+def http_json(url: str, token: str | None, payload: dict | None = None, timeout: float = 3,
+              *, extra_headers: dict | None = None) -> tuple[int, dict]:
+    headers = {"Content-Type": "application/json", **(extra_headers or {})}
     if token is not None:
         headers["Authorization"] = "Bearer " + token
     req = request.Request(url, data=None if payload is None else json.dumps(payload).encode(),
@@ -764,6 +765,7 @@ def help_text() -> str:
   qcodex -m llm-60-gpu -i photo.png   Ask about an image on llm-60's GPU
   qcodex default llm-49-gpu      Change the saved default
   qcodex models [--json]         List groups outside scheduled maintenance
+  qcodex prepare-cpu THREAD [--turn UUID] [--max-cc N]   Quote or prepare CPU side questions
   qcodex cache [clear] --thread UUID [--summary]   Inspect or preview temporary disk copies
   qcodex turn-usage --thread UUID --turn UUID [--summary]   Read one turn receipt
   qcodex goal-usage --goal UUID  Read the goal's settled CC and worker token counts
@@ -840,6 +842,8 @@ def parse_launch(args: list[str]) -> tuple[dict, list[str]]:
 def chat_cache(thread, action="status", confirm=""):
     query = dict(thread=str(thread), action=action, confirm=confirm)
     status, result = http_json(BASE + "/chat-cache", get_key(), query, timeout=12)
+    if action == "quote-cpu" and status != 200:
+        raise RuntimeError(f"No eligible automatic GPU checkpoint for preparation (HTTP {status}).")
     if status == 409:
         raise RuntimeError("Cache changed, busy or preview expired. Retry /cache clear.")
     if status != 200 or (result.get("thread"), result.get("action")) != (str(thread), action):
@@ -900,6 +904,8 @@ def cache_summary(row, *, tui=False, tip=False):
         lines.append("No verified temporary copies to clear.")
     if row["action"] == "status" and temp:
         lines.append("Use /cache clear to review removal.")
+        if row.get("thread"):
+            lines.append(f"For a free CPU preparation quote, run qcodex prepare-cpu {UUID(str(row['thread']))}")
     lines.append("Copies may expire. Engine memory is managed separately.")
     return "\n".join(lines)
 
@@ -933,6 +939,62 @@ def turn_usage(thread: UUID, turn: UUID, summary: bool):
         time.sleep(0.5)
 
 
+def cpu_preparation(thread: UUID, turn: UUID | None, max_cc: int | None) -> dict:
+    """Quote by default. Only a caller-supplied limit can start a metered prefill."""
+    if max_cc is not None and not 1 <= max_cc <= 2400000:
+        raise RuntimeError("Choose a positive limit up to 2,400,000 CC.")
+    row = chat_cache(thread, "quote-cpu")
+    if (turn is not None and row["turn"] != str(turn)):
+        raise RuntimeError("The selected turn is no longer the latest GPU turn.")
+    if (not re.fullmatch(r"qwen4-[a-z0-9-]+-cpu", row["model"])
+            or any(type(row[k]) is not int or row[k] < 0 for k in
+                   ("saved_tokens", "new_tokens", "ram_cc", "disk_cc", "hold_cc"))
+            or not 0 < row["ram_cc"] <= row["disk_cc"] <= row["hold_cc"]):
+        raise RuntimeError("Invalid CPU preparation quote.")
+    quote = row.pop("quote")
+    if max_cc is None:
+        return row
+    if row["hold_cc"] > max_cc:
+        raise RuntimeError(f"The temporary hold of {row['hold_cc']:,} CC exceeds your limit. No request sent.")
+    child, order = uuid4(), uuid4()
+    payload = dict(model=row["model"], max_tokens=1, temperature=0,
+                   messages=[dict(role="user", content="Prepare Qcodex CPU side instructions.")],
+                   qcodex_prepare=dict(thread=str(thread), turn=row["turn"], quote=quote, max_cc=max_cc))
+    headers = {"X-WebOS-QCodex-Thread": str(child), "X-WebOS-QCodex-Turn": str(order),
+               "X-WebOS-QCodex-Fork-Parent": str(thread), "Idempotency-Key": f"prepare-{order}"}
+    status, result = http_json(BASE + "/chat/completions", get_key(), payload, timeout=915,
+                               extra_headers=headers)
+    if status != 200:
+        err = result.get("error", {})
+        if status == 409 and isinstance(err, dict) and err.get("code") == "already_prepared":
+            return dict(row, action="already-prepared", charged_cc=0)
+        raise RuntimeError(f"CPU preparation was not confirmed (HTTP {status}). Check the latest GPU turn.")
+    usage = result.get("usage", {})
+    if (usage.get("completion_tokens") != 0 or usage.get("prompt_tokens") !=
+            row["saved_tokens"] + row["new_tokens"]):
+        raise RuntimeError("Unexpected preparation usage.")
+    receipt = turn_usage(child, order, True)
+    if (receipt["pending"] or receipt["requests"] != 1 or receipt["workers"] != [row["model"]]
+            or receipt["accepted"] or receipt["evaluated"] != row["new_tokens"]
+            or receipt["host_ram"] + receipt["local_disk"] != row["saved_tokens"]
+            or receipt["cc"] > min(row["disk_cc"], max_cc)):
+        raise RuntimeError(f"Unverified CPU preparation receipt for thread {child} and turn {order}.")
+    return dict(row, action="prepared", charged_cc=receipt["cc"], receipt=receipt)
+
+
+def preparation_summary(row: dict) -> str:
+    worker = row["model"]
+    if row["action"] == "already-prepared":
+        return f"{worker} already has this side prefix in RAM. No additional charge."
+    if row["action"] == "prepared":
+        return "Prepared for /btw --cpu until eviction or a changed parent.\n" + turn_summary(row["receipt"])
+    return (f"{worker} · {row['saved_tokens']:,} saved tokens · {row['new_tokens']:,} side instructions\n"
+            f"Preparation from RAM {row['ram_cc']:,} CC · from disk {row['disk_cc']:,} CC · "
+            f"temporary hold {row['hold_cc']:,} CC\n"
+            f"Quote only. To prepare this turn, run qcodex prepare-cpu {row['thread']} "
+            f"--turn {row['turn']} --max-cc {row['hold_cc']}")
+
+
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
     if args == ["_provider-token"]:
@@ -947,6 +1009,16 @@ def main(argv: list[str] | None = None) -> int:
         print(help_text())
         return 0
     registry = load_registry()
+    if args and args[0] == "prepare-cpu":
+        parser = argparse.ArgumentParser(prog="qcodex prepare-cpu")
+        parser.add_argument("thread", type=UUID)
+        parser.add_argument("--turn", type=UUID)
+        parser.add_argument("--max-cc", type=int, help="start preparation within this limit, including the hold")
+        parser.add_argument("--json", action="store_true")
+        options = parser.parse_args(args[1:])
+        result = cpu_preparation(options.thread, options.turn, options.max_cc)
+        print(json.dumps(result) if options.json else preparation_summary(result))
+        return 0
     if args and args[0] == "cache":
         parser = argparse.ArgumentParser(prog="qcodex cache")
         parser.add_argument("operation", nargs="?", choices=["clear"])
