@@ -372,7 +372,13 @@ impl ChatWidget {
             SlashCommand::Resume => {
                 self.app_event_tx.send(AppEvent::OpenResumePicker);
             }
-            SlashCommand::Workers
+            SlashCommand::Projects
+            | SlashCommand::Project
+            | SlashCommand::Team
+            | SlashCommand::Fanout
+            | SlashCommand::TeamResult
+            | SlashCommand::TeamCancel
+            | SlashCommand::Workers
             | SlashCommand::Worker
             | SlashCommand::Transfer
             | SlashCommand::Prepare
@@ -1023,7 +1029,13 @@ impl ChatWidget {
                     name: Some(trimmed.to_string()),
                 });
             }
-            SlashCommand::Workers
+            SlashCommand::Projects
+            | SlashCommand::Project
+            | SlashCommand::Team
+            | SlashCommand::Fanout
+            | SlashCommand::TeamResult
+            | SlashCommand::TeamCancel
+            | SlashCommand::Workers
             | SlashCommand::Worker
             | SlashCommand::Transfer
             | SlashCommand::Prepare
@@ -1465,6 +1477,12 @@ impl ChatWidget {
             | SlashCommand::Clear
             | SlashCommand::Resume
             | SlashCommand::Fork
+            | SlashCommand::Projects
+            | SlashCommand::Project
+            | SlashCommand::Team
+            | SlashCommand::Fanout
+            | SlashCommand::TeamResult
+            | SlashCommand::TeamCancel
             | SlashCommand::Workers
             | SlashCommand::Worker
             | SlashCommand::Transfer

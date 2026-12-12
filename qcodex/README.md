@@ -214,3 +214,16 @@ thread's temporary copies with `/cache clear`. Named tips remain separate.
 Copying model state does not transfer the terminal, local transcript,
 project files or application permissions. Keep the original Qcodex chat
 available to the client making the fork.
+
+### Project teams (0.176)
+
+Install [qtree](https://github.com/CC-David-CC/qtree) and its user service on each
+project home. Use `/projects`, `/project NAME` or `/project local` for the
+current chat. `/team` shows the home and lead. `/fanout QUESTION` previews
+the scope, prices, optional preparation and approval. `/jobs`, `/tree` and
+`/result RUN_ID` reopen results. `/cancel RUN_ID` stops further work.
+An approved job can keep running after you close the terminal. Work already
+performed can still cost CC. A project home receives the explicit brief.
+Switching homes does not transfer your login or the conversation.
+The native controls call the installed qtree over JSON on stdin. WebOS
+credentials stay in the launcher. No project script is used as the controller.

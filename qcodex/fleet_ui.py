@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import sys
+import subprocess
 from uuid import UUID, uuid4
 
 import fleet_rpc as rpc
@@ -459,11 +460,55 @@ async def tree(thread, a):
     )
 
 
+def team_api(data):
+    """Internal typed JSON adapter. Credentials stay inside this launcher."""
+    op = data.pop("op")
+    if op == "groups" and not data:
+        return groups()
+    thread = str(UUID(data.pop("thread")))
+    if op == "placement" and not data:
+        return placement(thread)
+    if op == "copy" and set(data) <= {"target", "confirm", "max_cc", "job"}:
+        return q.copy_request(thread, **data)
+    if op in ("quote-cpu", "begin-job", "job-status", "cancel-job"):
+        return request(thread, op, **data)
+    raise ValueError("Unsupported team operation")
+
+
+def controller(data):
+    program = Path.home() / ".local/bin/qtree"
+    if not program.is_file():
+        raise RuntimeError("Install qtree with team support on this machine.")
+    try:
+        response = subprocess.run(
+            [program, "_team-ui"], input=json.dumps(data), text=True,
+            capture_output=True, timeout=220, check=True,
+        )
+        return json.loads(response.stdout)
+    except (ValueError, subprocess.SubprocessError):
+        raise RuntimeError("Team controller unavailable. Check qtree team and /jobs.") from None
+
+
 def dispatch(data):
     thread = str(UUID(data["thread"]))
     model = data["model"]
     a = parse(data["action"])
     op = a["op"]
+    if (op in ("projects", "project", "team", "fanout", "result")
+            or (op == "cancel" and "job" not in a) or op.startswith("team-")):
+        return controller(data)
+    if op in ("jobs", "tree") and not a.get("args"):
+        view = jobs(thread, a) if op == "jobs" else asyncio.run(tree(thread, a))
+        if "options" in view:
+            view["options"].append(option("Team runs", "See /team for more", op="team-jobs"))
+        elif op == "jobs" and (Path.home() / ".local/bin/qtree").is_file():
+            try:
+                runs = controller(dict(data, action={"op": "team-jobs"}))
+                if runs.get("options"):
+                    return runs
+            except RuntimeError:
+                pass
+        return view
     if op in ("jobs", "status", "cancel"):
         return jobs(thread, a)
     if op in ("tree", "read"):

@@ -27,7 +27,7 @@ import time
 from uuid import UUID, uuid4
 from urllib import error, request
 
-VERSION = "0.175.0"
+VERSION = "0.176.0"
 LITELLM_VERSION = "1.109.1"
 BASE = "https://api.ksu.codes/v1"
 # Keep the provider ID recorded in existing WebOS sessions for resume.
@@ -1207,6 +1207,10 @@ def preparation_summary(row: dict) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
+    if args == ["team-api"]:
+        from fleet_ui import team_api
+        print(json.dumps(team_api(json.load(sys.stdin))))
+        return 0
     if args == ["fleet-ui"]:
         from fleet_ui import serve
         return serve()

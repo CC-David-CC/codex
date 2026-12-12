@@ -35,6 +35,14 @@ pub enum SlashCommand {
     Delete,
     Resume,
     Fork,
+    Projects,
+    Project,
+    Team,
+    Fanout,
+    #[strum(serialize = "result")]
+    TeamResult,
+    #[strum(serialize = "cancel")]
+    TeamCancel,
     Workers,
     Worker,
     Transfer,
@@ -115,6 +123,12 @@ impl SlashCommand {
             SlashCommand::Delete => "permanently delete this session",
             SlashCommand::Clear => "clear the terminal and start a new chat",
             SlashCommand::Fork => "fork the current chat",
+            SlashCommand::Projects => "list project homes",
+            SlashCommand::Project => "select a registered project for team tasks",
+            SlashCommand::Team => "inspect team runs, workers and project settings",
+            SlashCommand::Fanout => "preview a parallel team investigation of this turn",
+            SlashCommand::TeamResult => "read a team answer and its evidence",
+            SlashCommand::TeamCancel => "stop an approved team run",
             SlashCommand::Workers => "see WebOS machines, capabilities and prices",
             SlashCommand::Worker => "choose a GPU for this chat or a saved CPU branch",
             SlashCommand::Transfer => "quote a checkpoint copy to another machine",
@@ -200,6 +214,12 @@ impl SlashCommand {
                 | SlashCommand::New
                 | SlashCommand::Clear
                 | SlashCommand::Fork
+                | SlashCommand::Projects
+                | SlashCommand::Project
+                | SlashCommand::Team
+                | SlashCommand::Fanout
+                | SlashCommand::TeamResult
+                | SlashCommand::TeamCancel
                 | SlashCommand::Workers
                 | SlashCommand::Worker
                 | SlashCommand::Transfer
@@ -351,7 +371,13 @@ impl SlashCommand {
             | SlashCommand::Btw => true,
             SlashCommand::Rollout => true,
             SlashCommand::TestApproval => true,
-            SlashCommand::Workers
+            SlashCommand::Projects
+            | SlashCommand::Project
+            | SlashCommand::Team
+            | SlashCommand::Fanout
+            | SlashCommand::TeamResult
+            | SlashCommand::TeamCancel
+            | SlashCommand::Workers
             | SlashCommand::Worker
             | SlashCommand::Transfer
             | SlashCommand::Prepare
@@ -364,7 +390,13 @@ impl SlashCommand {
 
     fn is_visible(self) -> bool {
         match self {
-            SlashCommand::Workers
+            SlashCommand::Projects
+            | SlashCommand::Project
+            | SlashCommand::Team
+            | SlashCommand::Fanout
+            | SlashCommand::TeamResult
+            | SlashCommand::TeamCancel
+            | SlashCommand::Workers
             | SlashCommand::Worker
             | SlashCommand::Transfer
             | SlashCommand::Prepare

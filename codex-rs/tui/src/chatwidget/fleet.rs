@@ -94,6 +94,15 @@ impl ChatWidget {
                 summary: body.into(),
             });
         }
+        // Poll only the original run. A refresh cannot authorize another operation.
+        if let (Some(thread_id), Some(run)) = (self.thread_id(), view["watch"].as_str()) {
+            let tx = self.app_event_tx.clone();
+            let action = json!({"op":"team-watch","run":run,"last":view["last"]});
+            tokio::spawn(async move {
+                tokio::time::sleep(std::time::Duration::from_secs(6)).await;
+                tx.send(AppEvent::FleetAction {thread_id, action});
+            });
+        }
         let (Some(thread_id), Some(options)) = (self.thread_id(), view["options"].as_array())
         else {
             return;
