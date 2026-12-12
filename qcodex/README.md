@@ -52,10 +52,9 @@ Choose a group by its server and processor. Use the same ID with `-m`, in the mo
 | --- | --- | --- |
 | llm-49 | `qwen4-llm-49-gpu` | `qwen4-llm-49-cpu` |
 | llm-60 | `qwen4-llm-60-gpu` | `qwen4-llm-60-cpu` |
-| monitor-middle | `qwen4-monitor-middle-gpu` | — |
 | r730 | `qwen4-r730-gpu` · 3 slots | `qwen4-r730-cpu` · 4 slots |
 
-Each other listed group serves one request at a time. For a screenshot, use a GPU on llm-49, llm-60 or monitor-middle. The R730 and CPU routes accept text.
+Each other listed group serves one request at a time. For a screenshot, use a GPU on llm-49 or llm-60. The R730 and CPU routes accept text.
 
 ```sh
 qcodex -m qwen4-llm-49-gpu --thinking high
@@ -88,7 +87,7 @@ The key prompt stores a verified WebOS API key in a user-only file under `$XDG_C
 
 `/model` opens the available host and processor choices. A named group stays on the selected host. `qcodex models --json` and the app server’s `model/list` return enabled IDs. Speed selectors have been retired. Update scripts and saved sessions to use a named CPU or GPU group.
 
-From a Qwen conversation, `/btw What did we decide?` uses the selected worker group. Use `/btw --cpu What did we decide?` or `/btw --gpu What did we decide?` to ask a side question on the same host. QCodex creates a child with its own model setting. For older conversations, choose a named worker in `/model` before starting a side question. Monitor-middle currently has a GPU only.
+From a Qwen conversation, `/btw What did we decide?` uses the selected worker group. Use `/btw --cpu What did we decide?` or `/btw --gpu What did we decide?` to ask a side question on the same host. QCodex creates a child with its own model setting. For older conversations, choose a named worker in `/model` before starting a side question.
 
 To keep a project starting point, wait for a reply to finish and type `/save-tip WebOS logs`. QCodex creates a named fork through that exact turn on the same worker and sends one billable preparation turn. When Qwen replies `READY`, type `/btw What did the logs show?`. Return to the named parent before asking a sibling question. Side answers stay in their own conversations. You can keep working in the original chat.
 
@@ -236,3 +235,9 @@ Use `/fanout --on r730 QUESTION` to restrict the team to that CPU,
 or `/fanout --on llm-49,llm-60 QUESTION` for two readers. Select
 **Use this saved turn again** on a completed local-lead result to draft
 `/fanout --from RUN_ID `. Add the question and review the new scope.
+
+With the updated [qtree project controller](https://github.com/CC-David-CC/qtree/blob/main/TEAMS.md),
+choose a registered project and use `/fanout --edit REQUEST` to preview
+isolated changes. Review the writer hosts, allowed paths, checks and prices
+before approving. Use `/result RUN_ID` to reopen the report from a linked
+Surface. Project homes, writer enrollment and Git permissions are managed in qtree.

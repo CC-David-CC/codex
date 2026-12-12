@@ -52,6 +52,14 @@ class Fleet(unittest.TestCase):
         view = self.view(op="workers")
         self.assertEqual(view["options"][0]["label"], "new-box CPU")
 
+    def test_excluded_host_stays_out_of_discovery(self):
+        parked = dict(self.group, host="monitor-middle")
+        entry = {"id": "qwen4-monitor-middle-cpu", "webos": parked}
+        with self.assertRaises(RuntimeError):
+            q.load_registry([entry])
+        listing = [entry, {"id": self.target, "webos": self.group}]
+        self.assertEqual([m["id"] for m in q.load_registry(listing)["models"]], [self.target])
+
     def test_never_buy_second_step_without_selection(self):
         offer = dict(
             turn=self.turn, status="quoted", transfer_cc=7, payload_bytes=7000000, confirm="signature"

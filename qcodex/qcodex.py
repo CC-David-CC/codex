@@ -102,7 +102,10 @@ def load_registry(listing=None) -> dict:
                     or type(info.get("context_tokens")) is not int or not 1024 <= info["context_tokens"] <= 400000
                     or type(info.get("max_output_tokens")) is not int or not 0 < info["max_output_tokens"] <= 32768):
                 raise RuntimeError("Malformed WebOS worker capabilities.")
-            groups.append(info)
+            if info["host"] not in registry.get("excluded_hosts", []):
+                groups.append(info)
+        if not groups and any(m.get("webos", {}).get("kind") == "worker_group" for m in listing):
+            raise RuntimeError("No participating worker groups available.")
         if groups:
             registry["worker_groups"] = groups
             registry["discovered"] = True

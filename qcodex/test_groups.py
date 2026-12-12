@@ -6,9 +6,9 @@ class WorkerCatalog(unittest.TestCase):
     def test_only_named_processors(self):
         registry = qcodex.load_registry()
         catalog = qcodex.catalog_payload(qcodex.resolved_models(registry))["models"]
-        self.assertEqual(len(catalog), 7)
+        self.assertEqual(len(catalog), 6)
         self.assertEqual({m["slug"] for m in catalog if "image" in m["input_modalities"]},
-                         {"qwen4-" + host + "-gpu" for host in ("llm-49","llm-60","monitor-middle")})
+                         {"qwen4-" + host + "-gpu" for host in ("llm-49","llm-60")})
         for model in catalog:
             self.assertRegex(model["slug"], r"^qwen4-.+-(cpu|gpu)$")
             self.assertEqual(model["visibility"], "list")
@@ -24,7 +24,7 @@ class WorkerCatalog(unittest.TestCase):
         with patch.object(qcodex, "key_path") as file, patch.object(qcodex, "read_key_file", return_value="test"), \
                 patch.object(qcodex, "http_json", return_value=(200, {"data": records})):
             file.return_value.exists.return_value = True
-            self.assertEqual(len(qcodex.enabled_models(groups)), 4)
+            self.assertEqual(len(qcodex.enabled_models(groups)), 3)
             with self.assertRaisesRegex(RuntimeError,"maintenance"):
                 qcodex.enabled_models(groups, "qwen4-llm-49-cpu")
             del records[0]["webos"]

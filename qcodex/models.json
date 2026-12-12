@@ -3,6 +3,7 @@
   "reviewed_on": "2026-12-12",
   "default_model": "qwen4-llm-49-gpu",
   "context_note": "400000-token fleet worker context",
+  "excluded_hosts": ["monitor-left", "monitor-middle"],
   "worker_groups": [
     {
       "host": "llm-49",
@@ -31,13 +32,6 @@
       "hardware": "Ryzen 9 7950X",
       "slots": 1,
       "vision": false
-    },
-    {
-      "host": "monitor-middle",
-      "processor": "gpu",
-      "hardware": "RTX 3070",
-      "slots": 1,
-      "vision": true
     },
     {
       "host": "r730",
