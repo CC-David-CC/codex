@@ -16,3 +16,16 @@ class WorkerCatalog(unittest.TestCase):
             for selector in (speed, "qwen4-" + speed):
                 with self.assertRaises(RuntimeError):
                     qcodex.resolve_model(selector, registry)
+
+    def test_only_filter_explicit_maintenance(self):
+        from unittest.mock import patch
+        groups = qcodex.load_registry()["models"]
+        records = [{"id": m["id"], "webos": {"maintenance": m["id"].endswith("-cpu")}} for m in groups]
+        with patch.object(qcodex, "key_path") as file, patch.object(qcodex, "read_key_file", return_value="test"), \
+                patch.object(qcodex, "http_json", return_value=(200, {"data": records})):
+            file.return_value.exists.return_value = True
+            self.assertEqual(len(qcodex.enabled_models(groups)), 5)
+            with self.assertRaisesRegex(RuntimeError,"maintenance"):
+                qcodex.enabled_models(groups, "qwen4-llm-49-cpu")
+            del records[0]["webos"]
+            self.assertIn(records[0]["id"], [m["id"] for m in qcodex.enabled_models(groups)])

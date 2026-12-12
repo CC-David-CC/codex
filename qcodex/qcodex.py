@@ -24,7 +24,7 @@ import time
 from uuid import UUID
 from urllib import error, request
 
-VERSION = "0.174.2"
+VERSION = "0.174.3"
 LITELLM_VERSION = "1.109.1"
 BASE = "https://api.ksu.codes/v1"
 # Keep the provider ID recorded in existing WebOS sessions for resume.
@@ -182,7 +182,7 @@ def read_key_file(path: Path) -> str:
     return key
 
 
-def check_models(key: str) -> None:
+def check_models(key: str) -> set[str]:
     status, listing = http_json(BASE + "/models", key, timeout=10)
     if status == 401:
         raise RuntimeError("WebOS rejected the key (HTTP 401). Check the key or run qcodex key --replace.")
@@ -192,6 +192,20 @@ def check_models(key: str) -> None:
     missing = [m["id"] for m in load_registry()["models"] if m["id"] not in available]
     if missing:
         raise RuntimeError("WebOS model discovery is missing: " + ", ".join(missing))
+    return {m["id"] for m in listing["data"] if m.get("webos", {}).get("maintenance") is True}
+
+
+def enabled_models(models: list[dict], selected: str | None = None) -> list[dict]:
+    if not key_path().exists():
+        return models
+    try:
+        paused = check_models(read_key_file(key_path()))
+    except (RuntimeError, OSError, ValueError) as exc:
+        say(f"Maintenance status unavailable ({exc}). Showing configured groups.")
+        return models
+    if selected in paused:
+        raise RuntimeError(f"{selected} is offline for maintenance. Choose another group with -m.")
+    return [m for m in models if m["id"] not in paused]
 
 
 def get_key(*, verify: bool = False, replace: bool = False) -> str:
@@ -657,6 +671,7 @@ def launch(registry: dict, selected: str, forwarded: list[str], models: list[dic
     binary = codex_binary()
     validate_forwarded(forwarded)
     get_key()
+    models = enabled_models(models, selected)
     home = prepare_codex_home()
     check_codex_config()
     with tempfile.TemporaryDirectory(prefix="qcodex-") as name:
@@ -748,7 +763,7 @@ def help_text() -> str:
   qcodex -m qwen4-llm-60-cpu     Work on llm-60's CPU
   qcodex -m llm-60-gpu -i photo.png   Ask about an image on llm-60's GPU
   qcodex default llm-49-gpu      Change the saved default
-  qcodex models [--json]         List the nine named worker groups
+  qcodex models [--json]         List groups outside scheduled maintenance
   qcodex turn-usage --thread UUID --turn UUID [--summary]   Read one turn receipt
   qcodex goal-usage --goal UUID  Read the goal's settled CC and worker token counts
   qcodex tip-queue --watch       Watch your saved tips and side questions
@@ -933,7 +948,7 @@ def main(argv: list[str] | None = None) -> int:
         parser = argparse.ArgumentParser(prog="qcodex models")
         parser.add_argument("--json", action="store_true")
         options = parser.parse_args(args[1:])
-        models = registry["models"]
+        models = enabled_models(registry["models"])
         if options.json:
             print(json.dumps([{"id": m["id"], "label": m["label"], "alias": m["alias"],
                                "worker_group": m.get("worker_group")} for m in models]))
