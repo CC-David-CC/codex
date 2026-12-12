@@ -49,7 +49,7 @@ The key prompt stores a verified WebOS API key in a user-only file under `$XDG_C
 
 `/model` opens the nine host and processor choices. A named group stays on the selected host. `qcodex models --json` and the app server’s `model/list` return those nine IDs. Speed selectors have been retired. Update scripts and saved sessions to use a named CPU or GPU group.
 
-From a Qwen conversation, `/btw What did we decide?` uses the selected worker or tier. Use `/btw --cpu What did we decide?` or `/btw --gpu What did we decide?` to ask a side question on the same host. QCodex creates a child with its own model setting. For a speed shortcut it looks up the actual serving host for your last completed request. An older conversation can lack a recorded host. A new completed turn records one. Monitor-middle currently has a GPU only.
+From a Qwen conversation, `/btw What did we decide?` uses the selected worker group. Use `/btw --cpu What did we decide?` or `/btw --gpu What did we decide?` to ask a side question on the same host. QCodex creates a child with its own model setting. For older conversations, choose a named worker in `/model` before starting a side question. Monitor-middle currently has a GPU only.
 
 To keep a project starting point, wait for a reply to finish and type `/save-tip WebOS logs`. QCodex creates a named fork through that exact turn on the same worker and sends one billable preparation turn. When Qwen replies `READY`, type `/btw What did the logs show?`. Return to the named parent before asking a sibling question. Side answers stay in their own conversations. You can keep working in the original chat.
 
@@ -66,4 +66,4 @@ Give each durable fork a distinct title with `/fork Descriptive name`. A socket 
 
 ## Read the cost of a goal
 
-Run `qcodex goal-usage --goal UUID --summary` to see settled CC, request count and the worker’s token counts. A controller can omit `--summary` to receive JSON. Already resident input is free. The API distinguishes verified RAM restores, disk restores, newly evaluated input and accepted output. The first side question on a different processor can reread the saved chat. Later questions can reuse that processor’s copy. [Live worker rates and measured side-question costs](https://github.com/CC-David-CC/WebOS/blob/webos/public-inference-api/deploy/INFERENCE-PRICING.md)
+Run `qcodex goal-usage --goal UUID --summary` to see settled CC, request count and the worker’s token counts. A controller can omit `--summary` to receive JSON. Already resident input is free. The API distinguishes verified RAM restores, disk restores, newly evaluated input and accepted output. The first side question on a different processor can reread the saved chat. Later questions can reuse that processor’s copy. [Live worker rates and measured side-question costs](https://github.com/CC-David-CC/WebOS/blob/webos/metered-inference/deploy/INFERENCE-PRICING.md)
