@@ -1,10 +1,10 @@
-# Qcodex 0.174.0 for WebOS
+# Qcodex 0.175.0 for WebOS
 
 Qcodex is a terminal coding assistant. Start it in a project directory to ask questions, edit files, or run commands. The model runs at `https://api.ksu.codes/v1`. File and shell tools run on your machine.
 
 ## Choose a Qwen worker
 
-Run `qcodex models` to see the nine host and processor groups. A new installation defaults to `qwen4-llm-49-gpu`. Use the same model ID to start a terminal session or a thread on an app-server socket. Use a named CPU or GPU group in scripts. [Worker list and side-question commands](qcodex/README.md#run)
+Run `qcodex models` to see the available host and processor groups. A new installation defaults to `qwen4-llm-49-gpu`. Use the same model ID to start a terminal session or a thread on an app-server socket. Use a named CPU or GPU group in scripts. [Worker list and side-question commands](qcodex/README.md#run)
 
 ```bash
 qcodex -m qwen4-llm-60-gpu -i screenshot.png -- "What does this screenshot show?"
@@ -101,7 +101,7 @@ At the **Qcodex prompt**, type `Create a README.md with the heading "My first Qc
 | `qcodex -m llm-49-gpu --thinking high` | Start on the llm-49 GPU with high reasoning |
 | `qcodex resume` | Reopen a previous session |
 
-Inside a session, use `/model` to change the worker or reasoning level. See the [Qcodex guide](qcodex/README.md) for screenshots, Plan mode, and context settings.
+Inside a session, use `/workers` for placement and prices or `/model` for model settings. See the [Qcodex guide](qcodex/README.md) for screenshots, Plan mode, and context settings.
 
 <details>
 <summary>Test just the WebOS API before building the CLI</summary>

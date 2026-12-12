@@ -35,6 +35,12 @@ pub enum SlashCommand {
     Delete,
     Resume,
     Fork,
+    Workers,
+    Worker,
+    Transfer,
+    Prepare,
+    Tree,
+    Jobs,
     Cache,
     SaveTip,
     Worktree,
@@ -109,6 +115,12 @@ impl SlashCommand {
             SlashCommand::Delete => "permanently delete this session",
             SlashCommand::Clear => "clear the terminal and start a new chat",
             SlashCommand::Fork => "fork the current chat",
+            SlashCommand::Workers => "see WebOS machines, capabilities and prices",
+            SlashCommand::Worker => "choose a GPU for this chat or a saved CPU branch",
+            SlashCommand::Transfer => "quote a checkpoint copy to another machine",
+            SlashCommand::Prepare => "quote an optional CPU warm-up",
+            SlashCommand::Tree => "browse turns, fork and compare answers",
+            SlashCommand::Jobs => "recover worker answers and charges or cancel a job",
             SlashCommand::Cache => "inspect this chat’s cache or preview removal with /cache clear",
             SlashCommand::SaveTip => "save a named copy for /btw (one billable preparation turn)",
             SlashCommand::Worktree => "start or continue a conversation in a new worktree",
@@ -188,6 +200,12 @@ impl SlashCommand {
                 | SlashCommand::New
                 | SlashCommand::Clear
                 | SlashCommand::Fork
+                | SlashCommand::Workers
+                | SlashCommand::Worker
+                | SlashCommand::Transfer
+                | SlashCommand::Prepare
+                | SlashCommand::Tree
+                | SlashCommand::Jobs
                 | SlashCommand::Cache
                 | SlashCommand::SaveTip
                 | SlashCommand::Plan
@@ -333,6 +351,12 @@ impl SlashCommand {
             | SlashCommand::Btw => true,
             SlashCommand::Rollout => true,
             SlashCommand::TestApproval => true,
+            SlashCommand::Workers
+            | SlashCommand::Worker
+            | SlashCommand::Transfer
+            | SlashCommand::Prepare
+            | SlashCommand::Tree
+            | SlashCommand::Jobs => true,
             SlashCommand::Agents | SlashCommand::MultiAgents => true,
             SlashCommand::Config | SlashCommand::Theme | SlashCommand::Pets => false,
         }
@@ -340,7 +364,14 @@ impl SlashCommand {
 
     fn is_visible(self) -> bool {
         match self {
-            SlashCommand::Cache | SlashCommand::SaveTip => std::env::var("QCODEX_LAUNCHER").as_deref() == Ok("qcodex"),
+            SlashCommand::Workers
+            | SlashCommand::Worker
+            | SlashCommand::Transfer
+            | SlashCommand::Prepare
+            | SlashCommand::Tree
+            | SlashCommand::Jobs
+            | SlashCommand::Cache
+            | SlashCommand::SaveTip => std::env::var("QCODEX_LAUNCHER").as_deref() == Ok("qcodex"),
             SlashCommand::Copy => !cfg!(target_os = "android"),
             SlashCommand::App => cfg!(any(target_os = "macos", target_os = "windows")),
             SlashCommand::Voice => true,

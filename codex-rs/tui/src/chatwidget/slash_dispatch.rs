@@ -372,6 +372,12 @@ impl ChatWidget {
             SlashCommand::Resume => {
                 self.app_event_tx.send(AppEvent::OpenResumePicker);
             }
+            SlashCommand::Workers
+            | SlashCommand::Worker
+            | SlashCommand::Transfer
+            | SlashCommand::Prepare
+            | SlashCommand::Tree
+            | SlashCommand::Jobs => self.fleet_command(cmd, ""),
             SlashCommand::Cache => self.request_webos_cache(""),
             SlashCommand::SaveTip => {
                 self.add_info_message(
@@ -1017,6 +1023,12 @@ impl ChatWidget {
                     name: Some(trimmed.to_string()),
                 });
             }
+            SlashCommand::Workers
+            | SlashCommand::Worker
+            | SlashCommand::Transfer
+            | SlashCommand::Prepare
+            | SlashCommand::Tree
+            | SlashCommand::Jobs => self.fleet_command(cmd, trimmed),
             SlashCommand::Cache if !trimmed.is_empty() => {
                 if trimmed == "clear" {
                     self.request_webos_cache(trimmed);
@@ -1216,6 +1228,19 @@ impl ChatWidget {
                     mention_bindings,
                     source,
                 );
+                if cmd == SlashCommand::Btw
+                    && self.config.model_provider_id == "ncodex_webos"
+                    && std::env::var("QCODEX_LAUNCHER").as_deref() == Ok("qcodex")
+                    && matches!(user_message.text.split_whitespace().take(2).collect::<Vec<_>>().as_slice(),
+                        ["--cpu" | "--gpu", "--on"] | ["--on", _])
+                {
+                    if !user_message.local_images.is_empty() || !user_message.remote_image_urls.is_empty() {
+                        self.add_error_message("Saved side questions accept text only.".into());
+                    } else {
+                        self.fleet_command(cmd, user_message.text.trim());
+                    }
+                    return;
+                }
                 self.request_side_conversation(parent_thread_id, Some(user_message));
             }
             SlashCommand::Review if !trimmed.is_empty() => {
@@ -1440,6 +1465,12 @@ impl ChatWidget {
             | SlashCommand::Clear
             | SlashCommand::Resume
             | SlashCommand::Fork
+            | SlashCommand::Workers
+            | SlashCommand::Worker
+            | SlashCommand::Transfer
+            | SlashCommand::Prepare
+            | SlashCommand::Tree
+            | SlashCommand::Jobs
             | SlashCommand::Cache
             | SlashCommand::SaveTip
             | SlashCommand::Init

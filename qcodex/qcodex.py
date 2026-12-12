@@ -27,14 +27,14 @@ import time
 from uuid import UUID, uuid4
 from urllib import error, request
 
-VERSION = "0.174.8"
+VERSION = "0.175.0"
 LITELLM_VERSION = "1.109.1"
 BASE = "https://api.ksu.codes/v1"
 # Keep the provider ID recorded in existing WebOS sessions for resume.
 PROVIDER = "ncodex_webos"
 ROOT = Path(__file__).resolve().parent
 OUTPUT_TOKENS = None  # Absence means provider default, not an invented numeric ceiling.
-TIMEOUT = 600
+TIMEOUT = 930
 
 
 def say(message: str) -> None:
@@ -82,16 +82,45 @@ def write_json(path: Path, value: object) -> None:
     atomic_write(path, (json.dumps(value, indent=2) + "\n").encode())
 
 
-def load_registry() -> dict:
+def load_registry(listing=None) -> dict:
     registry = json.loads((ROOT / "models.json").read_text())
     if registry.get("schema") != 1 or not registry.get("worker_groups"):
         raise RuntimeError("Invalid model registry")
+    if listing is not None:
+        groups = []
+        for entry in listing:
+            info = entry.get("webos", {})
+            if info.get("schema") != 1 or info.get("kind") != "worker_group":
+                continue
+            key = entry.get("id", "")
+            match = re.fullmatch(r"qwen4-([a-z0-9]+(?:-[a-z0-9]+)*)-(cpu|gpu)", key)
+            if (not match or len(key)>80 or match.groups() != (info.get("host"), info.get("processor"))
+                    or type(info.get("maintenance")) is not bool or type(info.get("vision")) is not bool
+                    or type(info.get("slots")) is not int or info["slots"] < int(not info["maintenance"])
+                    or type(info.get("hardware")) is not str or not info["hardware"].isprintable()
+                    or len(info["hardware"]) > 100
+                    or type(info.get("context_tokens")) is not int or not 1024 <= info["context_tokens"] <= 400000
+                    or type(info.get("max_output_tokens")) is not int or not 0 < info["max_output_tokens"] <= 32768):
+                raise RuntimeError("Malformed WebOS worker capabilities.")
+            groups.append(info)
+        if groups:
+            registry["worker_groups"] = groups
+            registry["discovered"] = True
     workers = []
     for group in registry.get("worker_groups", []):
         host, processor = group["host"], group["processor"]
-        if processor not in ("cpu", "gpu") or type(group["vision"]) is not bool or group["slots"] < 1:
+        if processor not in ("cpu", "gpu") or type(group["vision"]) is not bool or group["slots"] < int(not group.get("maintenance")):
             raise RuntimeError("Invalid Qwen worker group")
         model = dict(registry["defaults"])
+        if "context_tokens" in group:
+            context = group["context_tokens"]
+            model.update(context_window=context, max_context_window=context,
+                         auto_compact_token_limit=context * 8 // 10,
+                         max_output_tokens=group["max_output_tokens"])
+        if group.get("continuation_only"):
+            model["thinking"] = dict(model["thinking"], modes={"none":model["thinking"]["modes"]["none"]},
+                                     evidence="PCC continuations use greedy decoding with thinking off.")
+            model["thinking_mode"] = "none"
         model["input_modalities"] = ["text", "image"] if group["vision"] else ["text"]
         alias = f"{host}-{processor}"
         slots = group["slots"]
@@ -104,6 +133,9 @@ def load_registry() -> dict:
     names = [name for m in items for name in [m["id"], m["alias"], *m["roles"]]]
     if len(ids) != len(set(ids)) or len(names) != len(set(names)):
         raise RuntimeError("Duplicate model or alias in registry")
+    if registry.get("discovered") and registry["default_model"] not in ids:
+        registry["default_model"] = next((m["id"] for m in items if m["id"].endswith("-gpu")
+                                          and not m["worker_group"]["maintenance"]), ids[0])
     if registry["default_model"] not in ids:
         raise RuntimeError("Default model has no route")
     return registry
@@ -134,7 +166,12 @@ def load_settings(registry: dict) -> dict:
     retired = {"qwen4-" + speed for speed in ("xslow", "slow", "fast", "xfast")}
     if obj["default_model"] in retired:
         obj["default_model"] = registry["default_model"]
-    obj["default_model"] = resolve_model(obj["default_model"], registry)
+    if registry.get("discovered") and obj["default_model"] not in {m["id"] for m in registry["models"]}:
+        # Keep the old preference on disk. An explicit -m still works.
+        if not re.fullmatch(r"qwen4-[a-z0-9-]+-(gpu|cpu)", obj["default_model"]):
+            raise RuntimeError("Invalid saved default")
+    else:
+        obj["default_model"] = resolve_model(obj["default_model"], registry)
     for field in ("model_settings", "reasoning_settings"):
         if isinstance(obj.get(field), dict):
             for name in retired:
@@ -143,13 +180,13 @@ def load_settings(registry: dict) -> dict:
     if not isinstance(overrides, dict):
         raise RuntimeError("model_settings must be a JSON object")
     for model_id in overrides:
-        if resolve_model(model_id, registry) != model_id:
+        if not re.fullmatch(r"qwen4-[a-z0-9-]+-(gpu|cpu)", model_id):
             raise RuntimeError("Saved model_settings keys must be canonical model IDs")
     reasoning_settings = obj.get("reasoning_settings", {})
     if not isinstance(reasoning_settings, dict):
         raise RuntimeError("reasoning_settings must be an object")
     for model_id, options in reasoning_settings.items():
-        if resolve_model(model_id, registry) != model_id or not isinstance(options, dict):
+        if not re.fullmatch(r"qwen4-[a-z0-9-]+-(gpu|cpu)", model_id) or not isinstance(options, dict):
             raise RuntimeError("Reasoning settings require canonical model IDs and objects")
         if set(options) - set(THINKING_FIELDS):
             raise RuntimeError("Unknown saved reasoning setting")
@@ -185,20 +222,29 @@ def read_key_file(path: Path) -> str:
     return key
 
 
-def check_models(key: str) -> set[str]:
+def discovery(key: str) -> list[dict]:
     status, listing = http_json(BASE + "/models", key, timeout=10)
     if status == 401:
         raise RuntimeError("WebOS rejected the key (HTTP 401). Check the key or run qcodex key --replace.")
     if status != 200:
         raise RuntimeError(f"WebOS model discovery returned HTTP {status}.")
-    available = {m["id"] for m in listing.get("data", [])}
-    missing = [m["id"] for m in load_registry()["models"] if m["id"] not in available]
-    if missing:
-        raise RuntimeError("WebOS model discovery is missing: " + ", ".join(missing))
-    return {m["id"] for m in listing["data"] if m.get("webos", {}).get("maintenance") is True}
+    if not isinstance(listing, dict) or not isinstance(listing.get("data"), list) or not listing["data"]:
+        raise RuntimeError("No WebOS workers are registered.")
+    return listing["data"]
+
+
+def check_models(key: str) -> set[str]:
+    rows = discovery(key)
+    load_registry(rows)
+    return {m["id"] for m in rows if m.get("webos", {}).get("maintenance") is True}
 
 
 def enabled_models(models: list[dict], selected: str | None = None) -> list[dict]:
+    if models and all(m["worker_group"].get("schema") == 1 for m in models):
+        active = [m for m in models if not m["worker_group"]["maintenance"]]
+        if selected and not any(m["id"] == selected for m in active):
+            raise RuntimeError(f"{selected} is unavailable. Choose a worker with -m.")
+        return active
     if not key_path().exists():
         return models
     try:
@@ -343,6 +389,9 @@ def resolved_models(registry: dict, settings: dict | None = None,
     for model in registry["models"]:
         changes = dict(saved.get(model["id"], {}))
         changes.update((settings or {}).get("reasoning_settings", {}).get(model["id"], {}))
+        if model["worker_group"].get("continuation_only"):
+            changes.pop("thinking_mode", None)
+            changes.pop("reasoning_budget", None)
         if model["id"] == selected:
             changes.update(overrides or {})
         result.append(resolve_policy(model, changes))
@@ -688,6 +737,14 @@ def launch(registry: dict, selected: str, forwarded: list[str], models: list[dic
         env.pop("QCODEX_LOCAL_TOKEN", None)
         env.update(QCODEX_LAUNCHER="qcodex", QCODEX_PLACEMENT_HELPER=str(ROOT / "qcodex.py"),
                    CODEX_HOME=str(home))
+        env.pop("QCODEX_FLEET_REMOTE", None)
+        for i, value in enumerate(forwarded):
+            if value == "--":
+                break
+            if value == "--remote" and i+1 < len(forwarded):
+                env["QCODEX_FLEET_REMOTE"] = forwarded[i+1]
+            elif value.startswith("--remote="):
+                env["QCODEX_FLEET_REMOTE"] = value.split("=",1)[1]
         policy = next(m for m in models if m["id"] == selected)
         effort = thinking.encode(*thinking.effective(policy))
         limits = {m["id"]: m["output_tokens"] for m in models if m.get("output_tokens") is not None}
@@ -702,7 +759,7 @@ def launch(registry: dict, selected: str, forwarded: list[str], models: list[dic
         output = policy.get("output_tokens") or policy.get("provider_output_default")
         if budget is not None and output is not None and (budget == -1 or budget >= output):
             say("Note: total output may stop generation before this reasoning budget; no output cap was raised automatically.")
-        say("Use /model to choose a worker, /btw for a side question, or /cache to check disk copies.")
+        say("Use /workers to choose a worker, /btw for a side question, /tree for forks or /jobs for receipts.")
         if policy.get("output_tokens") and policy["auto_compact_token_limit"] + policy["output_tokens"] >= policy["context_window"]:
             say("Warning: selected output allowance leaves little headroom near compaction; compact earlier for large generations.")
         say(f"Qcodex-only settings/sessions: {home}")
@@ -1085,7 +1142,7 @@ def send_preparation(payload, headers, child, order):
     raise RuntimeError(f"Preparation unconfirmed. Check qcodex turn-usage --thread {child} --turn {order} before retrying.")
 
 
-def cpu_preparation(thread: UUID, turn: UUID | None, max_cc: int | None, *, target=None) -> dict:
+def cpu_preparation(thread: UUID, turn: UUID | None, max_cc: int | None, *, target=None, job=None, expected=None) -> dict:
     """Quote by default. Only a caller-supplied limit can start a metered prefill."""
     if max_cc is not None and not 1 <= max_cc <= 2400000:
         raise RuntimeError("Choose a positive limit up to 2,400,000 CC.")
@@ -1106,7 +1163,9 @@ def cpu_preparation(thread: UUID, turn: UUID | None, max_cc: int | None, *, targ
         return row
     if row["hold_cc"] > max_cc:
         raise RuntimeError(f"The temporary hold of {row['hold_cc']:,} CC exceeds your limit. No request sent.")
-    child, order = uuid4(), uuid4()
+    if expected and (quote != expected or not job):
+        raise RuntimeError("The checkpoint changed. Request a new preparation quote.")
+    child, order = job or uuid4(), uuid4()
     payload = dict(model=row["model"], max_tokens=1, temperature=0,
                    messages=[dict(role="user", content="Prepare Qcodex CPU side instructions.")],
                    qcodex_prepare=dict(thread=str(thread), turn=row["turn"], quote=quote, max_cc=max_cc))
@@ -1148,6 +1207,9 @@ def preparation_summary(row: dict) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
+    if args == ["fleet-ui"]:
+        from fleet_ui import serve
+        return serve()
     if args == ["_provider-token"]:
         if sys.stdout.isatty():
             raise RuntimeError("The credential helper requires a pipe.")
@@ -1159,7 +1221,8 @@ def main(argv: list[str] | None = None) -> int:
     if args in (["--help"], ["-h"]):
         print(help_text())
         return 0
-    registry = load_registry()
+    use_catalog = not args or args[0] not in ("cache","turn-usage","goal-usage","key","copy","prepare-cpu")
+    registry = load_registry(discovery(read_key_file(key_path())) if use_catalog and key_path().exists() else None)
     if args and args[0] == "copy":
         parser = argparse.ArgumentParser(prog="qcodex copy")
         parser.add_argument("thread", type=UUID)

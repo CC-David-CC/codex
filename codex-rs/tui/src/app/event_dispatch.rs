@@ -1285,6 +1285,16 @@ impl App {
                     self.chat_widget.add_error_message("Chat changed or busy. Retry /cache clear.".into());
                 }
             }
+            AppEvent::FleetAction { thread_id, action } => {
+                if self.chat_widget.thread_id() == Some(thread_id) {
+                    self.chat_widget.fleet_action(action);
+                }
+            }
+            AppEvent::FleetView { thread_id, view } => {
+                if self.chat_widget.thread_id() == Some(thread_id) {
+                    self.chat_widget.fleet_view(view);
+                }
+            }
             AppEvent::WebosGoalReceipt { thread_id, summary } => {
                 if self.chat_widget.thread_id() == Some(thread_id) {
                     let lines = summary.lines().map(|line| line.to_owned().into()).collect();

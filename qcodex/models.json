@@ -33,20 +33,6 @@
       "vision": false
     },
     {
-      "host": "llm-79",
-      "processor": "gpu",
-      "hardware": "RX 7900 XTX",
-      "slots": 1,
-      "vision": true
-    },
-    {
-      "host": "llm-79",
-      "processor": "cpu",
-      "hardware": "Ryzen 7 2700",
-      "slots": 1,
-      "vision": false
-    },
-    {
       "host": "monitor-middle",
       "processor": "gpu",
       "hardware": "RTX 3070",

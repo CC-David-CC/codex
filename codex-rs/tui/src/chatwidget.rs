@@ -390,6 +390,7 @@ use self::review::ReviewState;
 mod safety_buffering;
 mod safety_recourse;
 mod service_tiers;
+mod fleet;
 mod settings;
 mod settings_popups;
 mod side;

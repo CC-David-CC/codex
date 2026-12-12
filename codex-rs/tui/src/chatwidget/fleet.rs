@@ -1,0 +1,134 @@
+//! The launcher handles WebOS requests. Only a foreground selection may initiate a paid step.
+use super::*;
+use crate::app_event::AppEvent;
+use crate::slash_command::SlashCommand;
+use serde_json::Value;
+use serde_json::json;
+use tokio::io::AsyncWriteExt;
+
+impl ChatWidget {
+    pub(super) fn fleet_command(&mut self, cmd: SlashCommand, args: &str) {
+        self.fleet_action(json!({"op":cmd.command(),"args":args}));
+    }
+
+    pub(crate) fn fleet_action(&mut self, action: Value) {
+        let (Some(thread_id), Some(helper)) = (
+            self.thread_id(),
+            std::env::var_os("QCODEX_PLACEMENT_HELPER"),
+        ) else {
+            self.add_error_message("Open a Qcodex chat first.".into());
+            return;
+        };
+        if self.config.model_provider_id != "ncodex_webos"
+            || std::env::var("QCODEX_LAUNCHER").as_deref() != Ok("qcodex")
+        {
+            self.add_error_message("Worker controls require Qcodex and WebOS.".into());
+            return;
+        }
+        if let Some(model) = action["switch"].as_str() {
+            if !model.starts_with("qwen4-")
+                || !model.ends_with("-gpu")
+                || self.is_user_turn_pending_or_running()
+            {
+                self.add_error_message("Wait for the current turn before switching GPUs.".into());
+                return;
+            }
+            self.app_event_tx.send(AppEvent::UpdateModel(model.into()));
+            return;
+        }
+        if let Some(draft) = action["draft"].as_str() {
+            if self.bottom_pane.composer_text_with_pending().is_empty() {
+                self.bottom_pane
+                    .set_composer_text(draft.into(), Vec::new(), Vec::new());
+                self.bottom_pane.set_composer_cursor(draft.len());
+            } else {
+                self.add_info_message(format!("Your draft is still here. Use {draft}"), None);
+            }
+            return;
+        }
+        let input =
+            json!({"thread":thread_id.to_string(), "model":self.current_model(), "action":action});
+        let tx = self.app_event_tx.clone();
+        let cwd = self.config.cwd.to_path_buf();
+        if matches!(action["op"].as_str(), Some("ask" | "buy" | "warm" | "btw")) {
+            self.add_info_message(
+                "Requesting a worker. Check /jobs for submitted work.".into(),
+                None,
+            );
+        }
+        tokio::spawn(async move {
+            let execute = async {
+                let mut child = tokio::process::Command::new(helper)
+                    .arg("fleet-ui")
+                    .current_dir(cwd)
+                    .kill_on_drop(true)
+                    .stdin(std::process::Stdio::piped())
+                    .stdout(std::process::Stdio::piped())
+                    .stderr(std::process::Stdio::null())
+                    .spawn()
+                    .ok()?;
+                let mut stdin = child.stdin.take()?;
+                stdin.write_all(input.to_string().as_bytes()).await.ok()?;
+                drop(stdin);
+                let result = child.wait_with_output().await.ok()?;
+                if !result.status.success() {
+                    return None;
+                }
+                serde_json::from_slice::<Value>(&result.stdout).ok()
+            };
+            let view = execute.await.unwrap_or_else(
+                || json!({"error":"Worker helper unavailable. Check /jobs before retrying."}),
+            );
+            tx.send(AppEvent::FleetView { thread_id, view });
+        });
+    }
+
+    pub(crate) fn fleet_view(&mut self, view: Value) {
+        if let Some(error) = view["error"].as_str() {
+            self.add_error_message(error.into());
+            return;
+        }
+        if let (Some(thread_id), Some(body)) = (self.thread_id(), view["body"].as_str()) {
+            self.app_event_tx.send(AppEvent::WebosGoalReceipt {
+                thread_id,
+                summary: body.into(),
+            });
+        }
+        let (Some(thread_id), Some(options)) = (self.thread_id(), view["options"].as_array())
+        else {
+            return;
+        };
+        let mut items = vec![SelectionItem {
+            name: "Back to chat".into(),
+            dismiss_on_select: true,
+            ..Default::default()
+        }];
+        for option in options {
+            let Some(name) = option["label"].as_str() else {
+                continue;
+            };
+            let action = option["action"].clone();
+            items.push(SelectionItem {
+                name: name.into(),
+                description: option["detail"].as_str().map(str::to_owned),
+                is_disabled: action.is_null(),
+                actions: vec![Box::new(move |tx| {
+                    tx.send(AppEvent::FleetAction {
+                        thread_id,
+                        action: action.clone(),
+                    })
+                })],
+                dismiss_on_select: true,
+                ..Default::default()
+            });
+        }
+        self.bottom_pane.show_selection_view(SelectionViewParams {
+            title: view["title"].as_str().map(str::to_owned),
+            subtitle: view["subtitle"].as_str().map(str::to_owned),
+            footer_hint: Some(standard_popup_hint_line()),
+            items,
+            ..SelectionViewParams::confirmation()
+        });
+        self.request_redraw();
+    }
+}

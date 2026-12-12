@@ -4,6 +4,46 @@ Qcodex runs this fork's Codex CLI against the WebOS Qwen fleet. It sends Respons
 
 Start with the [Linux quickstart](../README.md#build-qcodex-in-ubuntu) or [Windows 11 / WSL 2 quickstart](../README.md#set-up-ubuntu-with-wsl-2) to build the CLI, connect your WebOS key and run a first session. If you already have the command, run `qcodex key` and then `qcodex -m qwen4-llm-49-gpu`.
 
+## Worker controls in Qcodex 0.175.0
+
+Finish a GPU answer in your chat, then try the following sequence.
+
+1. Open `/workers`. Choose a CPU to see its hardware and token prices. Opening the picker is free.
+2. Type `/btw --cpu --on r730 What was the batch code?`. This asks for a saved, read-only text answer with thinking off, no tools and at most 128 output tokens. It leaves the main conversation where it was.
+3. If the CPU needs a copy, review the size and CC price. A confirmed copy is billed once after delivery. After copying, choose to send the question or view the separate warm-up quote. Neither runs automatically. When a compatible copy already exists, sending the question authorizes normal inference immediately.
+4. Open `/jobs` for status, answers and actual CC. Choose a running inference job to cancel. Already processed tokens can cost CC. A submitted copy finishes verification and settlement even if you close the client.
+5. Use `/tree` to inspect an earlier answer, compare two saved results, open a saved branch, or draft a question from a particular turn. CPU branches require an available current GPU checkpoint. A GPU fork can reread the selected history and charge input CC.
+
+| Command | Effect |
+|---|---|
+| `/worker llm-60 gpu` | Show the rate and choose whether to use this GPU for future replies in this chat. A different GPU may need to read the whole chat. |
+| `/worker r730 cpu` | Draft a saved CPU question, check a copy or quote a warm-up. |
+| `/btw --gpu --on llm-49 QUESTION` | Submit a metered GPU side question. GPU workers can reread history. |
+| `/transfer r730` | Check for a matching copy or review a price before copying. |
+| `/prepare r730` | Review the cost of warming a saved CPU branch. A missing remote copy requires its own approval first. |
+| `/prepare --btw` | Review the price of preparing the local terminal's regular CPU side instructions. |
+| `/jobs JOB_UUID` | Read an individual result with the same key in the original chat. |
+| `/cache` and `/cache clear` | Inspect or clear temporary copies. Named tips are separate. |
+
+A worker is where generation happens. Your files stay in the same directory.
+The launcher uses the same Qcodex home for saved forks, or connects to
+the selected Unix socket. Socket mode needs the Python `websockets` package
+(version 15 tested). A checkout can install it in the interpreter running the
+launcher or in its private `~/.local/share/qcodex/venv`. Other remote transports
+are unsupported for saved branches. Regular `/btw`, `/btw --cpu`, `/btw --gpu`,
+`/copy`, `/model` and `/save-tip` retain their existing functions.
+
+A submitted CPU job temporarily protects the exact checkpoint generation within
+the worker's disk budget. Protection ends at completion or after 30 minutes.
+Losing a connection after submission does not start a second request. Check
+`/jobs` before retrying. It lists the 40 most recent jobs and copies for this
+chat and API key. If the local app server also closed, a completed reply may
+be available only in the WebOS receipt. Deleted transcripts cannot be recovered.
+
+See [qtree](https://github.com/CC-David-CC/qtree) for independent worktrees,
+Surface assignments and cross-chat navigation. Operators maintain the hardware,
+tariffs and routing policy separately.
+
 ## Run
 
 Choose a group by its server and processor. Use the same ID with `-m`, in the model picker and when starting a thread over a socket.
@@ -12,11 +52,10 @@ Choose a group by its server and processor. Use the same ID with `-m`, in the mo
 | --- | --- | --- |
 | llm-49 | `qwen4-llm-49-gpu` | `qwen4-llm-49-cpu` |
 | llm-60 | `qwen4-llm-60-gpu` | `qwen4-llm-60-cpu` |
-| llm-79 | `qwen4-llm-79-gpu` | `qwen4-llm-79-cpu` |
 | monitor-middle | `qwen4-monitor-middle-gpu` | — |
 | r730 | `qwen4-r730-gpu` · 3 slots | `qwen4-r730-cpu` · 4 slots |
 
-Each other listed group serves one request at a time. For a screenshot, use a GPU on llm-49, llm-60, llm-79 or monitor-middle. The R730 and CPU routes accept text.
+Each other listed group serves one request at a time. For a screenshot, use a GPU on llm-49, llm-60 or monitor-middle. The R730 and CPU routes accept text.
 
 ```sh
 qcodex -m qwen4-llm-49-gpu --thinking high

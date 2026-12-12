@@ -1455,6 +1455,14 @@ pub(crate) enum AppEvent {
         thread_id: ThreadId,
         code: String,
     },
+    FleetAction {
+        thread_id: ThreadId,
+        action: serde_json::Value,
+    },
+    FleetView {
+        thread_id: ThreadId,
+        view: serde_json::Value,
+    },
     WebosGoalReceipt {
         thread_id: ThreadId,
         summary: String,
