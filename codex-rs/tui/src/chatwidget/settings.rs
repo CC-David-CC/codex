@@ -807,6 +807,98 @@ impl ChatWidget {
         self.request_webos_receipt(turn_id, "goal-usage");
     }
 
+    pub(crate) fn expect_saved_tip_receipt(&mut self) {
+        self.turn_lifecycle.pending_tip_disk = true;
+    }
+
+    pub(crate) fn show_cache_preview(&mut self, code: String, summary: String) {
+        let Some(thread_id) = self.thread_id() else {
+            return;
+        };
+        self.bottom_pane.show_selection_view(SelectionViewParams {
+            title: Some("Clear temporary disk copies for this chat?".into()),
+            subtitle: Some(summary),
+            footer_hint: Some(standard_popup_hint_line()),
+            items: vec![
+                SelectionItem {
+                    name: "Keep cache".into(),
+                    dismiss_on_select: true,
+                    ..Default::default()
+                },
+                SelectionItem {
+                    name: "Clear temporary copies".into(),
+                    actions: vec![Box::new(move |tx| {
+                        tx.send(AppEvent::ClearChatCache {
+                            thread_id,
+                            code: code.clone(),
+                        });
+                    })],
+                    dismiss_on_select: true,
+                    ..Default::default()
+                },
+            ],
+            ..SelectionViewParams::confirmation()
+        });
+        self.request_redraw();
+    }
+
+    pub(crate) fn request_webos_cache(&mut self, args: &str) {
+        let (Some(thread_id), Some(helper)) = (
+            self.thread_id(),
+            std::env::var_os("QCODEX_PLACEMENT_HELPER"),
+        ) else {
+            self.add_error_message("Open a Qcodex chat first.".into());
+            return;
+        };
+        if self.config.model_provider_id != "ncodex_webos" {
+            self.add_error_message("Cache management requires WebOS.".into());
+            return;
+        }
+        let mut command = tokio::process::Command::new(helper);
+        command
+            .args(["cache", "--thread", &thread_id.to_string(), "--summary"])
+            .kill_on_drop(true);
+        let preview = args == "clear";
+        let words: Vec<_> = args.split_whitespace().collect();
+        match words.as_slice() {
+            [] => {}
+            ["clear"] => {
+                command.args(["clear", "--tui"]);
+            }
+            ["clear", code] if code.len() == 12 && code.bytes().all(|b| b.is_ascii_hexdigit()) => {
+                command.args(["clear", "--confirm", code]);
+            }
+            _ => {
+                self.add_error_message("Use /cache or /cache clear to preview removal.".into());
+                return;
+            }
+        }
+        let tx = self.app_event_tx.clone();
+        tokio::spawn(async move {
+            let output =
+                tokio::time::timeout(std::time::Duration::from_secs(25), command.output()).await;
+            let summary = match output {
+                Ok(Ok(result)) if result.status.success() => {
+                    String::from_utf8_lossy(&result.stdout).trim().to_owned()
+                }
+                _ => "Cache status unavailable. Check /cache again before retrying.".to_string(),
+            };
+            if preview
+                && let Some((code, description)) = summary.split_once('\n')
+                && code.len() == 12
+                && code.bytes().all(|b| b.is_ascii_hexdigit())
+            {
+                tx.send(AppEvent::PreviewChatCache {
+                    thread_id,
+                    code: code.to_owned(),
+                    summary: description.to_owned(),
+                });
+                return;
+            }
+            tx.send(AppEvent::WebosGoalReceipt { thread_id, summary });
+        });
+    }
+
     pub(super) fn request_webos_receipt(&mut self, turn_id: &str, command_name: &'static str) {
         let (Some(thread_id), Some(helper)) = (
             self.thread_id(),
@@ -824,6 +916,8 @@ impl ChatWidget {
         }
         *last = Some(turn_id.to_owned());
         let turn = turn_id.to_owned();
+        let tip = command_name == "turn-usage"
+            && std::mem::take(&mut self.turn_lifecycle.pending_tip_disk);
         let tx = self.app_event_tx.clone();
         tokio::spawn(async move {
             let mut command = tokio::process::Command::new(helper);
@@ -837,6 +931,9 @@ impl ChatWidget {
                     "--summary",
                 ])
                 .kill_on_drop(true);
+            if tip {
+                command.arg("--saved-tip");
+            }
             let output =
                 tokio::time::timeout(std::time::Duration::from_secs(25), command.output()).await;
             let summary = match output {

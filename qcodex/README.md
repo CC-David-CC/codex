@@ -47,7 +47,7 @@ The key prompt stores a verified WebOS API key in a user-only file under `$XDG_C
 
 ## Choose where a side question runs
 
-`/model` opens the nine host and processor choices. A named group stays on the selected host. `qcodex models --json` and the app server’s `model/list` return those nine IDs. Speed selectors have been retired. Update scripts and saved sessions to use a named CPU or GPU group.
+`/model` opens the available host and processor choices. A named group stays on the selected host. `qcodex models --json` and the app server’s `model/list` return enabled IDs. Speed selectors have been retired. Update scripts and saved sessions to use a named CPU or GPU group.
 
 From a Qwen conversation, `/btw What did we decide?` uses the selected worker group. Use `/btw --cpu What did we decide?` or `/btw --gpu What did we decide?` to ask a side question on the same host. QCodex creates a child with its own model setting. For older conversations, choose a named worker in `/model` before starting a side question. Monitor-middle currently has a GPU only.
 
@@ -75,3 +75,25 @@ Qcodex 0.174.2 displays the worker, elapsed time, settled CC and cache counts af
 For a specific app-server turn use `qcodex turn-usage --thread THREAD_UUID --turn TURN_UUID --summary`. Omit `--summary` to read JSON. A pending receipt is provisional. Goal totals still use `qcodex goal-usage`.
 
 Resident tokens remained on the worker. RAM and disk counts measure restored tokens. Newly evaluated tokens required input processing. A named tip preserves a conversation fork. It cannot guarantee that a worker retains the corresponding cache.
+
+## Manage disk copies in Qcodex 0.174.4
+
+Wait for the current turn to finish. Type `/cache` to check this chat’s
+managed disk copies. On workers with disk management enabled, an ordinary
+reply updates a temporary copy. After a worker restart the next question can
+reuse the saved prefix. Check the turn receipt for actual disk tokens.
+
+`/cache clear` previews the space and approximate cost of rereading saved
+tokens. Choose **Keep cache** to cancel or **Clear temporary copies** to
+confirm. The command keeps chat history, named tips and shared engine memory.
+A later reply can rebuild from the transcript and available attachments.
+Neither command generates model tokens. Storage is currently free.
+
+`/save-tip NAME` still uses one billable preparation turn. The receipt reports
+whether a named disk copy was confirmed. Reopen the named fork with
+`/resume` and choose the same worker. Its copy can be evicted under pressure,
+even while its name and history remain. Older saves may be unindexed.
+
+For scripts use `qcodex cache --thread UUID` or
+`qcodex cache clear --thread UUID --summary` to preview. Confirmation expires
+in one to two minutes and applies only to the copies you just inspected.

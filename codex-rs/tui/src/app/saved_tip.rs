@@ -88,6 +88,7 @@ pub(super) async fn save(
             "After READY, ask /btw in this chat. Resume ID {id}."
         )),
     );
+    app.chat_widget.expect_saved_tip_receipt();
     let prompt = format!(
         "QCodex saved tip v1 {id}\nKeep the preceding conversation as the starting point for side questions. Reply with only READY. Use no tools."
     );

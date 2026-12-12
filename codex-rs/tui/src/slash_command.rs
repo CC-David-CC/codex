@@ -35,6 +35,7 @@ pub enum SlashCommand {
     Delete,
     Resume,
     Fork,
+    Cache,
     SaveTip,
     Worktree,
     App,
@@ -108,6 +109,7 @@ impl SlashCommand {
             SlashCommand::Delete => "permanently delete this session",
             SlashCommand::Clear => "clear the terminal and start a new chat",
             SlashCommand::Fork => "fork the current chat",
+            SlashCommand::Cache => "inspect this chat’s cache or preview removal with /cache clear",
             SlashCommand::SaveTip => "save a named copy for /btw (one billable preparation turn)",
             SlashCommand::Worktree => "start or continue a conversation in a new worktree",
             SlashCommand::App => "continue this session in the Desktop app",
@@ -186,6 +188,7 @@ impl SlashCommand {
                 | SlashCommand::New
                 | SlashCommand::Clear
                 | SlashCommand::Fork
+                | SlashCommand::Cache
                 | SlashCommand::SaveTip
                 | SlashCommand::Plan
                 | SlashCommand::Goal
@@ -270,6 +273,7 @@ impl SlashCommand {
             SlashCommand::New
             | SlashCommand::Delete
             | SlashCommand::Fork
+            | SlashCommand::Cache
             | SlashCommand::SaveTip
             | SlashCommand::Worktree
             | SlashCommand::Init
@@ -336,7 +340,7 @@ impl SlashCommand {
 
     fn is_visible(self) -> bool {
         match self {
-            SlashCommand::SaveTip => std::env::var("QCODEX_LAUNCHER").as_deref() == Ok("qcodex"),
+            SlashCommand::Cache | SlashCommand::SaveTip => std::env::var("QCODEX_LAUNCHER").as_deref() == Ok("qcodex"),
             SlashCommand::Copy => !cfg!(target_os = "android"),
             SlashCommand::App => cfg!(any(target_os = "macos", target_os = "windows")),
             SlashCommand::Voice => true,

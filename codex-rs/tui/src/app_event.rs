@@ -1446,6 +1446,15 @@ pub(crate) enum AppEvent {
     FollowTranscript,
 
     InsertHistoryCell(Box<dyn HistoryCell>),
+    PreviewChatCache {
+        thread_id: ThreadId,
+        code: String,
+        summary: String,
+    },
+    ClearChatCache {
+        thread_id: ThreadId,
+        code: String,
+    },
     WebosGoalReceipt {
         thread_id: ThreadId,
         summary: String,

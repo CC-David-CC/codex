@@ -24,7 +24,7 @@ import time
 from uuid import UUID
 from urllib import error, request
 
-VERSION = "0.174.3"
+VERSION = "0.174.4"
 LITELLM_VERSION = "1.109.1"
 BASE = "https://api.ksu.codes/v1"
 # Keep the provider ID recorded in existing WebOS sessions for resume.
@@ -764,6 +764,7 @@ def help_text() -> str:
   qcodex -m llm-60-gpu -i photo.png   Ask about an image on llm-60's GPU
   qcodex default llm-49-gpu      Change the saved default
   qcodex models [--json]         List groups outside scheduled maintenance
+  qcodex cache [clear] --thread UUID [--summary]   Inspect or preview temporary disk copies
   qcodex turn-usage --thread UUID --turn UUID [--summary]   Read one turn receipt
   qcodex goal-usage --goal UUID  Read the goal's settled CC and worker token counts
   qcodex tip-queue --watch       Watch your saved tips and side questions
@@ -836,6 +837,72 @@ def parse_launch(args: list[str]) -> tuple[dict, list[str]]:
     return values, args[i:]
 
 
+def chat_cache(thread, action="status", confirm=""):
+    query = dict(thread=str(thread), action=action, confirm=confirm)
+    status, result = http_json(BASE + "/chat-cache", get_key(), query, timeout=12)
+    if status == 409:
+        raise RuntimeError("Cache changed, busy or preview expired. Retry /cache clear.")
+    if status != 200 or (result.get("thread"), result.get("action")) != (str(thread), action):
+        raise RuntimeError("Cannot verify the disk cache. Check /cache before retrying.")
+    return result
+
+
+def cache_summary(row, *, tui=False, tip=False):
+    def size(count):
+        return f"{count / (1024**2):,.1f} MiB"
+
+    def worker(name):
+        if not re.fullmatch(r"qwen4-[a-z0-9-]+-(?:cpu|gpu)", name):
+            raise ValueError("Invalid worker")
+        return name.removeprefix("qwen4-").replace("-gpu", " GPU").replace("-cpu", " CPU")
+
+    named = [c for c in row["copies"] if c["kind"] == "named"]
+    temp = [c for c in row["copies"] if c["kind"] == "automatic"]
+    if tip:
+        if named:
+            return "Saved to disk · " + ", ".join(worker(c["worker"]) for c in named) + " · eligible for eviction"
+        if row["unavailable"] or row["busy"]:
+            return "Chat saved · disk copy unverified. Check /cache."
+        return "Chat saved only · no managed tip copy confirmed."
+    if row["action"] == "clear":
+        if row["incomplete"]:
+            return "Could not verify every removal. Check /cache before retrying."
+        return (f"Cleared {size(row['removed_bytes'])} of temporary disk copies. Chat and named tips kept.\n"
+                "The next reply can rebuild from available history and may cost more CC.")
+    if row.get("confirm"):
+        code = row["confirm"]
+        if not re.fullmatch("[0-9a-f]{12}", code):
+            raise ValueError("Invalid cache preview")
+        estimate = " · ".join(f"{worker(c['worker'])} ≈ {c['cold_input_cc']:,} CC"
+                              for c in temp if c["cold_input_cc"] is not None)
+        prompt = (f"{len(temp)} temporary copies ({size(sum(c['bytes'] for c in temp))}). "
+                  "Keep chat and named tips. Storage savings 0 CC/day. "
+                  "A later reply may reread available history.")
+        if estimate:
+            prompt += " Estimated cold input cost for the saved tokens only — " + estimate + "."
+        if tui:
+            return code + "\n" + prompt
+        return prompt + f"\nConfirm with qcodex cache clear --thread {row['thread']} --confirm {code}"
+    lines = ["This chat · managed disk copies · 0 CC/day"]
+    for c in named + temp:
+        label = "Named tip" if c["kind"] == "named" else "Temporary"
+        lines.append(f"{worker(c['worker'])} · {label} · {size(c['bytes'])}")
+    if not row["copies"]:
+        lines.append("No verified disk copies.")
+    if row["unsupported"]:
+        lines.append("Unmanaged here · " + ", ".join(map(worker, row["unsupported"])))
+    if row["unavailable"]:
+        lines.append("Could not check · " + ", ".join(map(worker, row["unavailable"])))
+    if row["busy"]:
+        lines.append("Wait for this chat to finish before clearing.")
+    if row["action"] == "preview" and not temp:
+        lines.append("No verified temporary copies to clear.")
+    if row["action"] == "status" and temp:
+        lines.append("Use /cache clear to review removal.")
+    lines.append("Copies may expire. Engine memory is managed separately.")
+    return "\n".join(lines)
+
+
 def turn_summary(receipt: dict) -> str:
     workers = ", ".join(name.removeprefix("qwen4-").replace("-cpu", " CPU").replace("-gpu", " GPU")
                         for name in receipt["workers"])
@@ -879,14 +946,40 @@ def main(argv: list[str] | None = None) -> int:
         print(help_text())
         return 0
     registry = load_registry()
+    if args and args[0] == "cache":
+        parser = argparse.ArgumentParser(prog="qcodex cache")
+        parser.add_argument("operation", nargs="?", choices=["clear"])
+        parser.add_argument("--thread", type=UUID, required=True)
+        parser.add_argument("--summary", action="store_true")
+        parser.add_argument("--tui", action="store_true", help=argparse.SUPPRESS)
+        parser.add_argument("--confirm", default="")
+        options = parser.parse_args(args[1:])
+        if options.confirm and (not options.operation or not re.fullmatch("[a-f0-9]{12}", options.confirm)):
+            parser.error("Use the current confirmation from the clear preview.")
+        action = "clear" if options.confirm else "preview" if options.operation else "status"
+        try:
+            row = chat_cache(options.thread, action, options.confirm)
+        except RuntimeError as exc:
+            if not options.summary:
+                raise
+            print(str(exc))
+            return 0
+        print(cache_summary(row, tui=options.tui) if options.summary else json.dumps(row))
+        return 0
     if args and args[0] == "turn-usage":
         parser = argparse.ArgumentParser(prog="qcodex turn-usage")
         parser.add_argument("--thread", type=UUID, required=True)
         parser.add_argument("--turn", type=UUID, required=True)
         parser.add_argument("--summary", action="store_true")
+        parser.add_argument("--saved-tip", action="store_true")
         options = parser.parse_args(args[1:])
         receipt = turn_usage(options.thread, options.turn, options.summary)
         print(turn_summary(receipt) if options.summary else json.dumps(receipt))
+        if options.summary and options.saved_tip:
+            try:
+                print(cache_summary(chat_cache(options.thread), tip=True))
+            except (OSError, RuntimeError, ValueError):
+                print("Chat saved · disk copy unverified. Check /cache.")
         return 0
     if args and args[0] == "goal-usage":
         parser = argparse.ArgumentParser(prog="qcodex goal-usage")

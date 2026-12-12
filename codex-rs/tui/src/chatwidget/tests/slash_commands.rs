@@ -3931,3 +3931,10 @@ async fn owned_copy_guard_defers_queued_input_until_released() {
         assert!(chat.input_queue.queued_user_messages.is_empty());
     }
 }
+
+#[test]
+fn cache_command_requires_an_idle_chat() {
+    assert_eq!(SlashCommand::Cache.command(), "cache");
+    assert!(SlashCommand::Cache.supports_inline_args());
+    assert!(!SlashCommand::Cache.available_during_task());
+}

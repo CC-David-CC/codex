@@ -372,6 +372,7 @@ impl ChatWidget {
             SlashCommand::Resume => {
                 self.app_event_tx.send(AppEvent::OpenResumePicker);
             }
+            SlashCommand::Cache => self.request_webos_cache(""),
             SlashCommand::SaveTip => {
                 self.add_info_message(
                     "Give your saved tip a name, for example /save-tip WebOS logs.".into(),
@@ -1016,6 +1017,13 @@ impl ChatWidget {
                     name: Some(trimmed.to_string()),
                 });
             }
+            SlashCommand::Cache if !trimmed.is_empty() => {
+                if trimmed == "clear" {
+                    self.request_webos_cache(trimmed);
+                } else {
+                    self.add_error_message("Use /cache or /cache clear.".into());
+                }
+            }
             SlashCommand::SaveTip if !trimmed.is_empty() => {
                 if self.config.model_provider_id != "ncodex_webos"
                     || !self.current_model().starts_with("qwen4-")
@@ -1432,6 +1440,7 @@ impl ChatWidget {
             | SlashCommand::Clear
             | SlashCommand::Resume
             | SlashCommand::Fork
+            | SlashCommand::Cache
             | SlashCommand::SaveTip
             | SlashCommand::Init
             | SlashCommand::Compact

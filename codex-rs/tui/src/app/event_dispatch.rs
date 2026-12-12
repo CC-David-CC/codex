@@ -1271,6 +1271,20 @@ impl App {
                 self.prepare_collab_history(app_server, cell.as_mut());
                 self.insert_history_cell(tui, cell);
             }
+            AppEvent::PreviewChatCache { thread_id, code, summary } => {
+                if self.chat_widget.thread_id() == Some(thread_id) {
+                    self.chat_widget.show_cache_preview(code, summary);
+                }
+            }
+            AppEvent::ClearChatCache { thread_id, code } => {
+                if self.chat_widget.thread_id() == Some(thread_id)
+                    && !self.chat_widget.is_user_turn_pending_or_running()
+                {
+                    self.chat_widget.request_webos_cache(&format!("clear {code}"));
+                } else {
+                    self.chat_widget.add_error_message("Chat changed or busy. Retry /cache clear.".into());
+                }
+            }
             AppEvent::WebosGoalReceipt { thread_id, summary } => {
                 if self.chat_widget.thread_id() == Some(thread_id) {
                     let lines = summary.lines().map(|line| line.to_owned().into()).collect();
