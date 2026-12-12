@@ -72,3 +72,47 @@ class PreparationCommands(TestCase):
                 qcodex.cpu_preparation(self.thread, self.turn, 3300)
             post.return_value = (409, {"error":{"code":"already_prepared"}})
             self.assertEqual(qcodex.cpu_preparation(self.thread, self.turn, 3300)["charged_cc"], 0)
+
+    def test_receipt_resolves_a_stalled_response_without_resubmitting(self):
+        from threading import Event
+
+        release = Event()
+        def stalled(*args, **kwargs):
+            release.wait(3)
+            return 504, {}
+
+        receipt = dict(requests=1, completed=1, pending=0, workers=[self.quote["model"]],
+                       accepted=0, evaluated=790, host_ram=0, local_disk=8200, cc=855)
+        try:
+            with patch.object(qcodex, "PREPARATION_POLL_SECONDS", 0.01), patch.object(
+                    qcodex, "get_key", return_value="fixture"), patch.object(
+                    qcodex, "chat_cache", return_value=dict(self.quote)), patch.object(
+                    qcodex, "http_json", side_effect=stalled) as post, patch.object(
+                    qcodex, "turn_usage", side_effect=[{"pending":1}, receipt]) as lookup:
+                result = qcodex.cpu_preparation(self.thread, self.turn, 3300)
+                self.assertEqual(result["charged_cc"], 855)
+                self.assertEqual(lookup.call_count, 2)
+                post.assert_called_once()
+                headers = post.call_args.kwargs["extra_headers"]
+                for poll in lookup.call_args_list:
+                    child, turn, _ = poll.args
+                    self.assertEqual(headers["X-WebOS-QCodex-Thread"], str(child))
+                    self.assertEqual(headers["X-WebOS-QCodex-Turn"], str(turn))
+        finally:
+            release.set()
+
+    def test_disconnected_needs_completed_and_matching_receipt(self):
+        receipt = dict(requests=1, completed=0, pending=0, workers=[self.quote["model"]],
+                       accepted=0, evaluated=790, host_ram=0, local_disk=8200, cc=855)
+        with patch.object(qcodex, "get_key", return_value="fixture"), patch.object(
+                qcodex, "chat_cache", side_effect=lambda *_: dict(self.quote)), patch.object(
+                qcodex, "http_json", side_effect=ConnectionResetError) as post, patch.object(
+                qcodex, "turn_usage", return_value=receipt):
+            with self.assertRaisesRegex(RuntimeError, "unconfirmed"):
+                qcodex.cpu_preparation(self.thread, self.turn, 3300)
+            receipt.update(completed=1, evaluated=789)
+            with self.assertRaisesRegex(RuntimeError, "Unverified"):
+                qcodex.cpu_preparation(self.thread, self.turn, 3300)
+            receipt["evaluated"] = 790
+            self.assertEqual(qcodex.cpu_preparation(self.thread, self.turn, 3300)["charged_cc"], 855)
+            self.assertEqual(post.call_count, 3)

@@ -114,3 +114,9 @@ a changed template, a cleared cache or a new GPU turn can invalidate preparation
 The receipt confirms how many tokens the worker actually reused. Prepared CPU
 workers support short text answers with thinking off. Use the GPU for new
 conversations, tool use, images and long answers.
+
+From 0.174.6, Qcodex checks the same order's receipt during a long preparation.
+If the response stalls, a completed receipt can confirm success. Qcodex checks
+the worker, tokens and cost before reporting it. These read-only checks do not
+submit another preparation. If the result remains unknown, check the displayed
+turn usage command before retrying.

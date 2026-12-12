@@ -6,6 +6,9 @@ import argparse
 from contextlib import contextmanager
 import fcntl
 import getpass
+import http.client
+import queue
+import threading
 import json
 import os
 import re
@@ -24,7 +27,7 @@ import time
 from uuid import UUID, uuid4
 from urllib import error, request
 
-VERSION = "0.174.5"
+VERSION = "0.174.6"
 LITELLM_VERSION = "1.109.1"
 BASE = "https://api.ksu.codes/v1"
 # Keep the provider ID recorded in existing WebOS sessions for resume.
@@ -939,6 +942,58 @@ def turn_usage(thread: UUID, turn: UUID, summary: bool):
         time.sleep(0.5)
 
 
+PREPARATION_POLL_SECONDS = 15
+
+
+def send_preparation(payload, headers, child, order):
+    """Post once. If the idle connection stalls, check only the exact paid order."""
+    token = get_key()
+    replies = queue.Queue(maxsize=1)
+
+    def post():
+        try:
+            replies.put(http_json(BASE + "/chat/completions", token, payload, timeout=915,
+                                  extra_headers=headers))
+        except (OSError, ValueError, http.client.HTTPException):
+            replies.put((0, {}))
+        except Exception as exc:
+            replies.put(exc)
+
+    deadline = time.monotonic() + 915
+    # No executor shutdown wait on a stalled connection after settlement.
+    threading.Thread(target=post, daemon=True).start()
+    disconnected = False
+    while time.monotonic() < deadline:
+        try:
+            reply = replies.get(timeout=min(PREPARATION_POLL_SECONDS, max(0, deadline - time.monotonic())))
+        except queue.Empty:
+            pass
+        else:
+            if isinstance(reply, Exception):
+                raise reply
+            status, body = reply
+            if status and status < 500:
+                return status, body, None
+            disconnected = True
+
+        try:
+            receipt = turn_usage(child, order, False)
+        except (OSError, RuntimeError, ValueError, http.client.HTTPException):
+            if disconnected:
+                break
+            continue
+        if receipt["pending"]:
+            continue
+        if receipt.get("completed") == 1:
+            return None, None, receipt
+        # A normal duplicate is reported by the POST as HTTP 409. A zero
+        # charge by itself cannot prove that another job prepared the worker.
+        if disconnected:
+            break
+
+    raise RuntimeError(f"Preparation unconfirmed. Check qcodex turn-usage --thread {child} --turn {order} before retrying.")
+
+
 def cpu_preparation(thread: UUID, turn: UUID | None, max_cc: int | None) -> dict:
     """Quote by default. Only a caller-supplied limit can start a metered prefill."""
     if max_cc is not None and not 1 <= max_cc <= 2400000:
@@ -962,22 +1017,23 @@ def cpu_preparation(thread: UUID, turn: UUID | None, max_cc: int | None) -> dict
                    qcodex_prepare=dict(thread=str(thread), turn=row["turn"], quote=quote, max_cc=max_cc))
     headers = {"X-WebOS-QCodex-Thread": str(child), "X-WebOS-QCodex-Turn": str(order),
                "X-WebOS-QCodex-Fork-Parent": str(thread), "Idempotency-Key": f"prepare-{order}"}
-    status, result = http_json(BASE + "/chat/completions", get_key(), payload, timeout=915,
-                               extra_headers=headers)
-    if status != 200:
-        err = result.get("error", {})
-        if status == 409 and isinstance(err, dict) and err.get("code") == "already_prepared":
-            return dict(row, action="already-prepared", charged_cc=0)
-        raise RuntimeError(f"CPU preparation was not confirmed (HTTP {status}). Check the latest GPU turn.")
-    usage = result.get("usage", {})
-    if (usage.get("completion_tokens") != 0 or usage.get("prompt_tokens") !=
-            row["saved_tokens"] + row["new_tokens"]):
-        raise RuntimeError("Unexpected preparation usage.")
-    receipt = turn_usage(child, order, True)
+    status, result, receipt = send_preparation(payload, headers, child, order)
+    if receipt is None:
+        if status != 200:
+            err = result.get("error", {})
+            if status == 409 and isinstance(err, dict) and err.get("code") == "already_prepared":
+                return dict(row, action="already-prepared", charged_cc=0)
+            raise RuntimeError(f"CPU preparation was not confirmed (HTTP {status}). Check the latest GPU turn.")
+        usage = result.get("usage", {})
+        if (usage.get("completion_tokens") != 0 or usage.get("prompt_tokens") !=
+                row["saved_tokens"] + row["new_tokens"]):
+            raise RuntimeError("Unexpected preparation usage.")
+        receipt = turn_usage(child, order, True)
     if (receipt["pending"] or receipt["requests"] != 1 or receipt["workers"] != [row["model"]]
             or receipt["accepted"] or receipt["evaluated"] != row["new_tokens"]
             or receipt["host_ram"] + receipt["local_disk"] != row["saved_tokens"]
-            or receipt["cc"] > min(row["disk_cc"], max_cc)):
+            or receipt.get("completed", 1) != 1 or receipt.get("resident", 0)
+            or not row["ram_cc"] <= receipt["cc"] <= min(row["disk_cc"], max_cc)):
         raise RuntimeError(f"Unverified CPU preparation receipt for thread {child} and turn {order}.")
     return dict(row, action="prepared", charged_cc=receipt["cc"], receipt=receipt)
 
