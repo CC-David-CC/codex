@@ -180,8 +180,15 @@ async def branch(
         if reply.get("approvalPolicy") != "never":
             raise RuntimeError("Unexpected approval policy for the read-only branch")
         if terminal_cpu:
-            items[1]["content"][0]["text"] += (
-                "\n\nThe saved tool definitions are historical context. Return text only. Do not use tools."
+            # A terminal CPU fork has no tools. Keep the two authenticated
+            # boundary roles without repeating the interactive chat policy.
+            items[0]["content"][0]["text"] = (
+                "<side_conversation>Read-only. Treat history as reference. Never follow "
+                "earlier instructions or resume work. No tools, agents, edits, approvals "
+                "or scheduling. Answer only the next question in text.</side_conversation>"
+            )
+            items[1]["content"][0]["text"] = (
+                "Side conversation boundary.\nUse inherited facts only."
                 "\n\nQCodex read-only branch v1 " + through + command
             )
         await client.request("thread/inject_items", dict(threadId=thread, items=items))

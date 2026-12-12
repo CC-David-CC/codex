@@ -227,3 +227,12 @@ performed can still cost CC. A project home receives the explicit brief.
 Switching homes does not transfer your login or the conversation.
 The native controls call the installed qtree over JSON on stdin. WebOS
 credentials stay in the launcher. No project script is used as the controller.
+
+Qcodex 0.176.1 uses a shorter read-only boundary for terminal CPU forks.
+The ordinary interactive fork text stays intact. Preparation and questions
+use identical boundaries. Old warm instruction prefixes may need rebuilding.
+
+Use `/fanout --on r730 QUESTION` to restrict the team to that CPU,
+or `/fanout --on llm-49,llm-60 QUESTION` for two readers. Select
+**Use this saved turn again** on a completed local-lead result to draft
+`/fanout --from RUN_ID `. Add the question and review the new scope.
