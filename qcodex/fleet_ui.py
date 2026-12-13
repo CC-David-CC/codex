@@ -490,15 +490,25 @@ def controller(data):
 
 
 def dispatch(data):
+    from project_card import add_job, add_result
     thread = str(UUID(data["thread"]))
     model = data["model"]
     a = parse(data["action"])
     op = a["op"]
     if (op in ("projects", "project", "team", "fanout", "result")
             or (op == "cancel" and "job" not in a) or op.startswith("team-")):
+        if op == "result":
+            return add_result(controller(data))
         return controller(data)
     if op in ("jobs", "tree") and not a.get("args"):
         view = jobs(thread, a) if op == "jobs" else asyncio.run(tree(thread, a))
+        if op == "jobs":
+            try:
+                latest = controller(dict(data, action={"op": "team-code-latest"})).get("latest")
+                if latest:
+                    view = add_job(view, latest)
+            except RuntimeError:
+                pass
         if "options" in view:
             view["options"].append(option("Team runs", "See /team for more", op="team-jobs"))
         elif op == "jobs" and (Path.home() / ".local/bin/qtree").is_file():
