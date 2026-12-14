@@ -42,6 +42,13 @@ pub(crate) fn with_border_with_inner_width(
 
 /// Brand title shared by the session header and the status card; each owns its own indentation.
 pub(crate) fn codex_title(version: &str) -> Vec<Span<'static>> {
+    if std::env::var("QCODEX_LAUNCHER").as_deref() == Ok("qcodex") {
+        return vec![
+            ">_ ".fg(accent_color()),
+            "Qcodex".bold(),
+            format!(" · WebOS (Codex v{version})").dim(),
+        ];
+    }
     vec![
         ">_ ".fg(accent_color()),
         "OpenAI Codex".bold(),
@@ -215,16 +222,26 @@ pub(crate) fn new_session_info(
 
     if is_first_event && local_settings.tui.show_tooltips {
         // Help lines below the header (new copy and list)
+        let local_projects = std::env::var("QCODEX_LAUNCHER").as_deref() == Ok("qcodex")
+            && std::env::var_os("QCODEX_FLEET_REMOTE").is_none();
         let help_lines: Vec<Line<'static>> = vec![
             "  To get started, describe a task or try one of these commands:"
                 .dim()
                 .into(),
             Line::from(""),
-            Line::from(vec![
-                "  ".into(),
-                "/init".into(),
-                " - create an AGENTS.md file with instructions for Codex".dim(),
-            ]),
+            if local_projects {
+                Line::from(vec![
+                    "  ".into(),
+                    "/project".into(),
+                    " - start or open a project on this computer".dim(),
+                ])
+            } else {
+                Line::from(vec![
+                    "  ".into(),
+                    "/init".into(),
+                    " - create an AGENTS.md file with instructions for Codex".dim(),
+                ])
+            },
             Line::from(vec![
                 "  ".into(),
                 "/status".into(),

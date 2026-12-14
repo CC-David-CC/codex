@@ -25,6 +25,38 @@ impl ChatWidget {
             self.add_error_message("Worker controls require Qcodex and WebOS.".into());
             return;
         }
+        let op = action["op"].as_str().unwrap_or_default();
+        let open_project = matches!(op, "team-basic-create" | "team-basic-open");
+        if open_project || op == "team-basic-name" {
+            if std::env::var_os("QCODEX_FLEET_REMOTE").is_some() {
+                self.add_error_message("Open a local Qcodex session for this project.".into());
+                return;
+            }
+            if !self.can_change_working_directory(thread_id) || !self.composer_is_empty() {
+                self.add_error_message(
+                    "Finish the current turn and save your draft before opening a project.".into(),
+                );
+                return;
+            }
+        }
+        if op == "team-basic-name" {
+            let tx = self.app_event_tx.clone();
+            let view = CustomPromptView::new(
+                "New project in ~/Projects".into(),
+                "Enter a folder name, such as weather-app".into(),
+                String::new(),
+                None,
+                Box::new(move |name| {
+                    tx.send(AppEvent::FleetAction {
+                        thread_id,
+                        action: json!({"op":"team-basic-create","args":name.trim()}),
+                    });
+                }),
+            );
+            self.bottom_pane.show_text_prompt(view);
+            self.request_redraw();
+            return;
+        }
         if let Some(model) = action["switch"].as_str() {
             if !model.starts_with("qwen4-")
                 || !model.ends_with("-gpu")
@@ -46,8 +78,10 @@ impl ChatWidget {
             }
             return;
         }
-        let input =
-            json!({"thread":thread_id.to_string(), "model":self.current_model(), "action":action});
+        let input = json!({
+            "thread":thread_id.to_string(), "model":self.current_model(), "action":action,
+            "project_ui": 1
+        });
         let tx = self.app_event_tx.clone();
         let cwd = self.config.cwd.to_path_buf();
         if matches!(action["op"].as_str(), Some("ask" | "buy" | "warm" | "btw")) {
@@ -76,9 +110,13 @@ impl ChatWidget {
                 }
                 serde_json::from_slice::<Value>(&result.stdout).ok()
             };
-            let view = execute.await.unwrap_or_else(
+            let mut view = execute.await.unwrap_or_else(
                 || json!({"error":"Worker helper unavailable. Check /jobs before retrying."}),
             );
+            // Only a foreground project selection can request a local directory change.
+            if !open_project && let Some(fields) = view.as_object_mut() {
+                fields.remove("basic_chat");
+            }
             tx.send(AppEvent::FleetView { thread_id, view });
         });
     }
@@ -100,7 +138,7 @@ impl ChatWidget {
             let action = json!({"op":"team-watch","run":run,"last":view["last"]});
             tokio::spawn(async move {
                 tokio::time::sleep(std::time::Duration::from_secs(6)).await;
-                tx.send(AppEvent::FleetAction {thread_id, action});
+                tx.send(AppEvent::FleetAction { thread_id, action });
             });
         }
         let (Some(thread_id), Some(options)) = (self.thread_id(), view["options"].as_array())

@@ -41,7 +41,14 @@ impl ChatWidget {
         let mut config = config;
         config.model = model.clone();
         let prevent_idle_sleep = config.features.enabled(Feature::PreventIdleSleep);
-        let placeholder = PLACEHOLDER.to_string();
+        let placeholder = if config.model_provider_id == "ncodex_webos"
+            && std::env::var("QCODEX_LAUNCHER").as_deref() == Ok("qcodex")
+            && std::env::var_os("QCODEX_FLEET_REMOTE").is_none()
+        {
+            "Ask Qcodex or type /project".to_string()
+        } else {
+            PLACEHOLDER.to_string()
+        };
         let side_placeholder = SIDE_PLACEHOLDER.to_string();
 
         let model_override = model.as_deref();

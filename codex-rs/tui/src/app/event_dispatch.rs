@@ -489,6 +489,7 @@ impl App {
                                     source_thread_id: thread_id,
                                     source_cwd: self.config.cwd.clone(),
                                     destination: cwd,
+                                    fresh_project: false,
                                 });
                         }
                         Ok(_) => self
@@ -1292,7 +1293,11 @@ impl App {
             }
             AppEvent::FleetView { thread_id, view } => {
                 if self.chat_widget.thread_id() == Some(thread_id) {
-                    self.chat_widget.fleet_view(view);
+                    if let Some(path) = view["basic_chat"].as_str() {
+                        self.queue_project_chat(thread_id, Path::new(path));
+                    } else {
+                        self.chat_widget.fleet_view(view);
+                    }
                 }
             }
             AppEvent::WebosGoalReceipt { thread_id, summary } => {

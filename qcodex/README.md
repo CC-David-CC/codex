@@ -4,6 +4,26 @@ Qcodex runs this fork's Codex CLI against the WebOS Qwen fleet. It sends Respons
 
 Start with the [Linux quickstart](../README.md#build-qcodex-in-ubuntu) or [Windows 11 / WSL 2 quickstart](../README.md#set-up-ubuntu-with-wsl-2) to build the CLI, connect your WebOS key and run a first session. If you already have the command, run `qcodex key` and then `qcodex -m qwen4-llm-49-gpu`.
 
+## Start a project with Qcodex 0.177.0
+
+Install [Qtree with Basic projects](https://github.com/CC-David-CC/qtree/blob/main/BASIC.md)
+on the same Linux account. Rebuild the native CLI with this launcher, then
+start a local `qcodex` session. Enter `/project` and choose **New project**.
+For example, `weather-app` creates `~/Projects/weather-app` on this computer.
+Review the folder trust prompt if shown. A fresh conversation opens there.
+
+Ask Qcodex to create a file, or use your editor. Enter `/team` for **View files**,
+**Run tests**, **Last result** or **Open in Desk**. Basic tests use Python
+`unittest` in an isolated copy of the saved files. Your conversation can
+edit the working directory directly according to the session's permissions.
+Normal prompts use your WebOS model and can cost CC. The menu and tests
+make no inference requests.
+
+Choose **Open existing project** to return to a Basic folder. Switching
+projects starts a clean chat and preserves the previous thread. Finish active
+work and save drafts first. **All project homes** retains team workflows.
+Remote workspaces and importing existing folders are outside this local flow.
+
 ## Worker controls in Qcodex 0.175.0
 
 Finish a GPU answer in your chat, then try the following sequence.

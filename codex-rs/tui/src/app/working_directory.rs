@@ -10,6 +10,7 @@ use crate::terminal_visualization_instructions::with_terminal_visualization_inst
 
 enum DestinationConfig {
     Load,
+    FreshProject,
     Prepared(Box<Config>),
 }
 
@@ -22,6 +23,7 @@ pub(super) struct ManagedWorktreeAttach {
     cwd: AbsolutePathBuf,
     name_error: Option<String>,
     selected_profile: Option<PermissionProfileSelection>,
+    fresh_project: bool,
 }
 
 /// A /cd request awaiting a fresh event-loop iteration.
@@ -29,9 +31,32 @@ pub(super) struct PendingWorkingDirectoryChange {
     pub(super) source_thread_id: ThreadId,
     pub(super) source_cwd: AbsolutePathBuf,
     pub(super) destination: AbsolutePathBuf,
+    pub(super) fresh_project: bool,
 }
 
 impl App {
+    /// A different project gets a clean thread. Never fork the previous project's transcript.
+    pub(super) fn queue_project_chat(&mut self, source: ThreadId, path: &Path) {
+        if self.pending_working_directory_change.is_some()
+            || self.primary_thread_id != Some(source)
+            || !self.chat_widget.can_change_working_directory(source)
+            || !self.chat_widget.composer_is_empty()
+        {
+            return self.working_directory_error(
+                "Finish the current turn and save your draft, then open the project again.",
+            );
+        }
+        let Ok(destination) = AbsolutePathBuf::from_absolute_path(path) else {
+            return self.working_directory_error("Qtree returned an invalid project folder.");
+        };
+        self.pending_working_directory_change = Some(PendingWorkingDirectoryChange {
+            source_thread_id: source,
+            source_cwd: self.config.cwd.clone(),
+            destination,
+            fresh_project: true,
+        });
+    }
+
     pub(super) async fn finish_working_directory_change(
         &mut self,
         tui: &mut tui::Tui,
@@ -56,8 +81,29 @@ impl App {
                 "Changing directories is not supported for remote workspaces or remote execution environments.",
             );
         }
-        self.change_working_directory(tui, app_server, pending.destination)
+        if pending.fresh_project {
+            let path = pending.destination.as_path();
+            if !self.chat_widget.composer_is_empty()
+                || std::fs::canonicalize(path).ok().as_deref() != Some(path)
+                || !path.join(".git").is_dir()
+                || path.join(".git").is_symlink()
+            {
+                return self.working_directory_error(
+                    "The project folder or draft changed. Open the project again.",
+                );
+            }
+            self.change_working_directory_with_managed(
+                tui,
+                app_server,
+                pending.destination,
+                None,
+                DestinationConfig::FreshProject,
+            )
             .await;
+        } else {
+            self.change_working_directory(tui, app_server, pending.destination)
+                .await;
+        }
     }
 
     pub(super) fn working_directory_error(&mut self, message: impl Into<String>) {
@@ -214,15 +260,17 @@ impl App {
             .iter()
             .filter_map(|(id, agent)| (!agent.is_closed).then_some(*id))
             .collect();
-        let is_new_worktree = matches!(
-            managed_worktree.as_ref().map(|(_, _, mode, _)| mode),
-            Some(crate::app_event::ManagedWorktreeMode::New)
-        );
+        let fresh_project = matches!(destination_config, DestinationConfig::FreshProject);
+        let fresh_session = fresh_project
+            || matches!(
+                managed_worktree.as_ref().map(|(_, _, mode, _)| mode),
+                Some(crate::app_event::ManagedWorktreeMode::New)
+            );
         let rollout = self.chat_widget.rollout_path();
         let mut has_rollout = rollout.as_deref().is_some_and(rollout_path_is_resumable);
         let channels = &self.thread_event_channels;
         if !has_rollout
-            && !is_new_worktree
+            && !fresh_session
             && (!self.chat_widget.token_usage().is_zero()
                 || channels.get(&thread_id).is_some_and(|channel| {
                     channel.store.try_lock().map_or(/*default*/ true, |store| {
@@ -252,12 +300,14 @@ impl App {
             .collect();
         let mut config = match destination_config {
             DestinationConfig::Prepared(config) => *config,
-            DestinationConfig::Load => match self.rebuild_config_for_cwd(cwd.to_path_buf()).await {
-                Ok(config) => config,
-                Err(err) => {
-                    return self.working_directory_error(format!("Cannot load {cwd:?}: {err}"));
+            DestinationConfig::Load | DestinationConfig::FreshProject => {
+                match self.rebuild_config_for_cwd(cwd.to_path_buf()).await {
+                    Ok(config) => config,
+                    Err(err) => {
+                        return self.working_directory_error(format!("Cannot load {cwd:?}: {err}"));
+                    }
                 }
-            },
+            }
         };
         let refreshed = if config.active_project.trust_level.is_none() {
             if let Some(message) = check_background_terminals(
@@ -306,7 +356,7 @@ impl App {
             ));
         }
         if !has_rollout
-            || is_new_worktree
+            || fresh_session
             || (self.runtime_permission_profile_override.is_none()
                 && self
                     .config
@@ -411,10 +461,10 @@ impl App {
             Ok(keymap) => keymap,
             Err(error) => return self.chat_widget.add_error_message(error),
         };
-        if !is_new_worktree {
+        if !fresh_session {
             config.service_tier = self.chat_widget.configured_service_tier();
         }
-        if is_new_worktree {
+        if fresh_session {
             apply_managed_new_thread_defaults(
                 &mut config,
                 app_server.managed_new_thread_defaults(),
@@ -467,7 +517,7 @@ impl App {
             return self.working_directory_error(message);
         }
         has_rollout |= rollout.as_deref().is_some_and(rollout_path_is_resumable);
-        let preserve_history = has_rollout && !is_new_worktree;
+        let preserve_history = has_rollout && !fresh_session;
         let transitioned = if preserve_history {
             app_server
                 .fork_thread_for_directory_change(
@@ -580,8 +630,9 @@ impl App {
             cwd,
             name_error,
             selected_profile,
+            fresh_project,
         };
-        if managed_worktree.is_some() {
+        if managed_worktree.is_some() || fresh_project {
             // Let the large synchronous ChatWidget constructor run on a fresh event-loop stack.
             // Keep the old config paired with the old widget until the continuation runs.
             self.startup_protected_input_boundary = true;
@@ -605,6 +656,7 @@ impl App {
             cwd,
             name_error,
             selected_profile,
+            fresh_project,
         } = attach;
         self.local_settings = local_settings;
         self.refresh_server_version_overview_notice(CODEX_CLI_VERSION);
@@ -617,7 +669,12 @@ impl App {
             tracing::warn!(%error, "failed to clear ambient pet image");
         }
         let attach_widget = App::replace_chat_widget_with_app_server_thread;
-        let (lineage, message) = (ThreadAttachPresentation::SessionLineage, None);
+        let lineage = if fresh_project {
+            ThreadAttachPresentation::Fresh
+        } else {
+            ThreadAttachPresentation::SessionLineage
+        };
+        let message = None;
         if let Err(error) = attach_widget(self, tui, started, lineage, message).await {
             return self.working_directory_error(format!("Could not restore session: {error}"));
         }
@@ -662,7 +719,14 @@ impl App {
         if let Some(message) = project_config_warning(&self.config) {
             self.chat_widget.add_warning_message(message);
         }
-        let message = format!("Working directory changed to: {}", cwd.display());
+        let message = if fresh_project {
+            format!(
+                "New project chat in {}. Use /team for files and tests.",
+                cwd.display()
+            )
+        } else {
+            format!("Working directory changed to: {}", cwd.display())
+        };
         self.chat_widget.add_info_message(message, /*hint*/ None);
         self.review_folder_hooks_after_attach(app_server, cwd.to_path_buf())
             .await;

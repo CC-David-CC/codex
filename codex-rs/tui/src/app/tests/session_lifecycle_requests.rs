@@ -7146,7 +7146,16 @@ terminal_visualization_instructions = true
 
 #[test]
 fn changing_directory_preserves_project_trust_permissions_history_and_hooks() -> Result<()> {
-    run_embedded_tui_scenario("tui-change-directory", change_directory_scenario)
+    run_embedded_tui_scenario("tui-change-directory", async || {
+        change_directory_scenario(false).await
+    })
+}
+
+#[test]
+fn opening_a_qtree_project_starts_a_clean_thread() -> Result<()> {
+    run_embedded_tui_scenario("tui-qtree-project", async || {
+        change_directory_scenario(true).await
+    })
 }
 
 fn run_embedded_tui_scenario(
@@ -7168,7 +7177,7 @@ fn run_embedded_tui_scenario(
         .expect("embedded TUI test thread panicked")
 }
 
-async fn change_directory_scenario() -> Result<()> {
+async fn change_directory_scenario(open_project: bool) -> Result<()> {
     use codex_protocol::config_types::TrustLevel as T;
     use serde_json::json;
     use std::fs;
@@ -7206,7 +7215,9 @@ async fn change_directory_scenario() -> Result<()> {
     app.config.cwd = current.clone().abs();
     app.chat_widget
         .handle_thread_session_quiet(test_thread_session(ThreadId::new(), current.clone()));
-    let (no_list, nick, role, runtime, background) = (None, None, None, None, Some("background"));
+    // The /cd scenario injects a live terminal on its first inventory request.
+    let background = (!open_project).then_some("background");
+    let (no_list, nick, role, runtime) = (None, None, None, None);
     let (mut server, requests, proxy) =
         start_recording_app_server(&app.config, no_list, background).await?;
     let (rec, plain, req) = (recorded_params, crate::key_hint::plain, &requests);
@@ -7224,6 +7235,43 @@ async fn change_directory_scenario() -> Result<()> {
     let json = r#"{"type":"message","role":"assistant","content":[{"type":"output_text","text":"saved history"}]}"#;
     let item = serde_json::from_str(json)?;
     server.thread_inject_items(original, vec![item]).await?;
+    if open_project {
+        fs::create_dir(trusted.join(".git"))?;
+        requests.lock().expect("request recorder lock").clear();
+        app.queue_project_chat(ThreadId::new(), &trusted);
+        assert!(app.pending_working_directory_change.is_none());
+        app.queue_project_chat(original, &trusted);
+        let pending = app.pending_working_directory_change.take().expect("queued");
+        assert!(pending.fresh_project);
+        Box::pin(app.finish_working_directory_change(&mut tui, &mut server, pending)).await;
+        if app.pending_managed_worktree_attach.is_none() {
+            let output = std::iter::from_fn(|| events.try_recv().ok())
+                .filter_map(|event| match event {
+                    AppEvent::InsertHistoryCell(cell) => {
+                        Some(lines_to_single_string(&cell.transcript_lines(160)))
+                    }
+                    _ => None,
+                })
+                .collect::<Vec<_>>();
+            panic!("Expected new session, got {output:?}");
+        }
+        let attach = app
+            .pending_managed_worktree_attach
+            .take()
+            .expect("new session");
+        app.attach_working_directory(&mut tui, &mut server, *attach)
+            .await;
+        let opened = app.chat_widget.thread_id().expect("project thread");
+        assert_ne!(opened, original);
+        assert_eq!(app.config.cwd, trusted.abs());
+        assert_eq!(rec(req, "thread/start").len(), 1);
+        assert!(rec(req, "thread/fork").is_empty());
+        assert!(rec(req, "thread/archive").is_empty());
+        assert!(fs::read_to_string(&rollout)?.contains("saved history"));
+        server.shutdown().await?;
+        proxy.await??;
+        return Ok(());
+    }
     let tracked = server.start_thread(&app.config).await?;
     let (child, capacity) = (tracked.session.thread_id, THREAD_EVENT_CHANNEL_CAPACITY);
     let channel = ThreadEventChannel::new_with_session(capacity, tracked.session, tracked.turns);
