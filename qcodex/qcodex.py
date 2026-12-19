@@ -795,9 +795,12 @@ def launch(registry: dict, selected: str, forwarded: list[str], models: list[dic
 def live_probe(model: str, timeout: int) -> int:
     key = get_key()
     say(f"Sending one billable WebOS inference request using {model}.")
-    status, body = http_json(BASE + "/responses", key,
-        {"model": model, "input": 'Reply with exactly connected.', "stream": False,
-         "max_output_tokens": 32}, timeout + 10)
+    payload = {"model": model, "input": 'Reply with exactly connected.', "stream": False,
+               "max_output_tokens": 32}
+    if model == "nemochonk-llm-60-gpu":
+        # Reasoning uses the same output allowance as the visible reply.
+        payload.update(max_output_tokens=512, reasoning={"effort": "low"})
+    status, body = http_json(BASE + "/responses", key, payload, timeout + 10)
     if status != 200:
         text = json.dumps(body).replace(key, "[REDACTED]")
         raise RuntimeError(f"Live probe HTTP {status}: {text[:1600]}")

@@ -32,6 +32,19 @@ class WorkerCatalog(unittest.TestCase):
             self.assertEqual(model["max_output_tokens"], output)
             self.assertIn(str(capacity), model["context_status"])
 
+    def test_live_probe_leaves_room_for_nemo_reasoning(self):
+        from unittest.mock import patch
+        answer = {"output": [{"type": "message", "content": [
+            {"type": "output_text", "text": "connected"}]}]}
+        with patch.object(qcodex, "get_key", return_value="synthetic"), \
+             patch.object(qcodex, "http_json", return_value=(200, answer)) as send:
+            qcodex.live_probe("nemochonk-llm-60-gpu", 15)
+            self.assertEqual(send.call_args.args[2]["max_output_tokens"], 512)
+            self.assertEqual(send.call_args.args[2]["reasoning"], {"effort": "low"})
+            qcodex.live_probe("qwen4-llm-49-gpu", 15)
+            self.assertEqual(send.call_args.args[2]["max_output_tokens"], 32)
+            self.assertNotIn("reasoning", send.call_args.args[2])
+
     def test_only_named_processors(self):
         registry = qcodex.load_registry()
         catalog = qcodex.catalog_payload(qcodex.resolved_models(registry))["models"]
