@@ -75,6 +75,11 @@ Choose a group by its server and processor. Use the same ID with `-m`, in the mo
 | r730 | `qwen4-r730-gpu` · 3 slots | `qwen4-r730-cpu` · 4 slots |
 
 NemoChonk uses Low, High or Max (`--thinking xhigh`). Qcodex defaults to Low.
+Run `qcodex settings chonk` to check the current limits. The 400,000-token
+window includes the conversation, tool results and generated output.
+Automatic compaction starts at 320,000 tokens by default. A single response
+can request up to 32,768 output tokens. Open a fresh session to pick up a
+changed model listing.
 
 Each other listed group serves one request at a time. For a screenshot, use a GPU on llm-49. NemoChonk on llm-60 (use `qcodex -m chonk`), the R730 and CPU routes accept text.
 

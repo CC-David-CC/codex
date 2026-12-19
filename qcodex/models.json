@@ -29,8 +29,8 @@
       "slots": 1,
       "vision": false,
       "kind": "nemochonk",
-      "context_tokens": 65536,
-      "max_output_tokens": 8192
+      "context_tokens": 400000,
+      "max_output_tokens": 32768
     },
     {
       "host": "r730",

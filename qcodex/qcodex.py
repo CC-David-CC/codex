@@ -138,7 +138,7 @@ def load_registry(listing=None) -> dict:
         if group.get("kind") == "nemochonk":
             model.update(id="nemochonk-llm-60-gpu", label="nemochonk-llm-60-gpu",
                          roles=["chonk","nemochonk"], thinking_mode="low",
-                         context_status="65536 tokens including generated output")
+                         context_status=f"{model['context_window']} tokens including generated output")
             model["thinking"] = dict(model["thinking"],
                 modes={k:dict(v,description="Max (NemoChonk)") if k=="xhigh" else v
                        for k,v in model["thinking"]["modes"].items() if k in ("low","high","xhigh")},

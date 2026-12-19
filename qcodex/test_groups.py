@@ -11,9 +11,26 @@ class WorkerCatalog(unittest.TestCase):
         self.assertEqual(set(nano["thinking"]["modes"]),{"low","high","xhigh"})
         with self.assertRaises(RuntimeError):
             qcodex.resolve_model("qwen4-llm-60-cpu",registry)
-        self.assertEqual(nano["context_window"],65536)
+        self.assertEqual(nano["context_window"], 400000)
+        self.assertEqual(nano["max_context_window"], 400000)
+        self.assertEqual(nano["auto_compact_token_limit"], 320000)
         self.assertEqual(nano["input_modalities"],["text"])
-        self.assertEqual(nano["max_output_tokens"],8192)
+        self.assertEqual(nano["max_output_tokens"], 32768)
+        self.assertIn("400000", nano["context_status"])
+
+    def test_nemo_context_tracks_live_listing(self):
+        model_id = "nemochonk-llm-60-gpu"
+        for capacity, output in ((400000, 32768), (65536, 8192)):
+            info = dict(schema=1, kind="nemochonk", hardware="RTX PRO 6000", vision=False,
+                        maintenance=False, host="llm-60", processor="gpu", slots=1,
+                        context_tokens=capacity, max_output_tokens=output)
+            registry = qcodex.load_registry([dict(id=model_id, webos=info)])
+            model, = qcodex.resolved_models(registry)
+            self.assertEqual(model["context_window"], capacity)
+            self.assertEqual(model["max_context_window"], capacity)
+            self.assertEqual(model["auto_compact_token_limit"], capacity * 8 // 10)
+            self.assertEqual(model["max_output_tokens"], output)
+            self.assertIn(str(capacity), model["context_status"])
 
     def test_only_named_processors(self):
         registry = qcodex.load_registry()
