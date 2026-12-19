@@ -33,13 +33,6 @@
       "max_output_tokens": 8192
     },
     {
-      "host": "llm-60",
-      "processor": "cpu",
-      "hardware": "Ryzen 9 7950X",
-      "slots": 1,
-      "vision": false
-    },
-    {
       "host": "r730",
       "processor": "gpu",
       "hardware": "Tesla P4",

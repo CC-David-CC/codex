@@ -71,8 +71,10 @@ Choose a group by its server and processor. Use the same ID with `-m`, in the mo
 | Server | GPU model | CPU model |
 | --- | --- | --- |
 | llm-49 | `qwen4-llm-49-gpu` | `qwen4-llm-49-cpu` |
-| llm-60 | `nemochonk-llm-60-gpu` | `qwen4-llm-60-cpu` |
+| llm-60 | `nemochonk-llm-60-gpu` | — |
 | r730 | `qwen4-r730-gpu` · 3 slots | `qwen4-r730-cpu` · 4 slots |
+
+NemoChonk uses Low, High or Max (`--thinking xhigh`). Qcodex defaults to Low.
 
 Each other listed group serves one request at a time. For a screenshot, use a GPU on llm-49. NemoChonk on llm-60 (use `qcodex -m chonk`), the R730 and CPU routes accept text.
 

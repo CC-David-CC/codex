@@ -105,6 +105,8 @@ def load_registry(listing=None) -> dict:
                     or type(info.get("context_tokens")) is not int or not 1024 <= info["context_tokens"] <= 400000
                     or type(info.get("max_output_tokens")) is not int or not 0 < info["max_output_tokens"] <= 32768):
                 raise RuntimeError("Malformed WebOS worker capabilities.")
+            if key == "qwen4-llm-60-cpu":
+                continue
             if info["host"] not in registry.get("excluded_hosts", []):
                 groups.append(info)
         if not groups and any(m.get("webos", {}).get("kind") == "worker_group" for m in listing):
@@ -138,8 +140,9 @@ def load_registry(listing=None) -> dict:
                          roles=["chonk","nemochonk"], thinking_mode="low",
                          context_status="65536 tokens including generated output")
             model["thinking"] = dict(model["thinking"],
-                modes={k:v for k,v in model["thinking"]["modes"].items() if k!="none"},
-                evidence="PCC Nano supports low, high and xhigh. Greedy decoding.")
+                modes={k:dict(v,description="Max (NemoChonk)") if k=="xhigh" else v
+                       for k,v in model["thinking"]["modes"].items() if k in ("low","high","xhigh")},
+                evidence="PCC NemoChonk supports Low, High and Max (xhigh). Greedy decoding.")
         workers.append(model)
     registry["models"] = items = workers
     ids = [m["id"] for m in items]
