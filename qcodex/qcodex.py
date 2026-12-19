@@ -90,10 +90,13 @@ def load_registry(listing=None) -> dict:
         groups = []
         for entry in listing:
             info = entry.get("webos", {})
-            if info.get("schema") != 1 or info.get("kind") != "worker_group":
+            if info.get("schema") != 1 or info.get("kind") not in ("worker_group","nemochonk"):
                 continue
             key = entry.get("id", "")
-            match = re.fullmatch(r"qwen4-([a-z0-9]+(?:-[a-z0-9]+)*)-(cpu|gpu)", key)
+            nano = info["kind"] == "nemochonk"
+            if nano and key != "nemochonk-llm-60-gpu":
+                raise RuntimeError("Unexpected Nano deployment")
+            match = re.fullmatch(("nemochonk-" if nano else "qwen4-") + r"([a-z0-9]+(?:-[a-z0-9]+)*)-(cpu|gpu)", key)
             if (not match or len(key)>80 or match.groups() != (info.get("host"), info.get("processor"))
                     or type(info.get("maintenance")) is not bool or type(info.get("vision")) is not bool
                     or type(info.get("slots")) is not int or info["slots"] < int(not info["maintenance"])
@@ -130,6 +133,13 @@ def load_registry(listing=None) -> dict:
         model.update(id=f"qwen4-{alias}", alias=alias, label=f"qwen4-{alias}",
                      description=f"{group['hardware']} · {slots} {'slot' if slots == 1 else 'slots'}",
                      roles=[], worker_group=group)
+        if group.get("kind") == "nemochonk":
+            model.update(id="nemochonk-llm-60-gpu", label="nemochonk-llm-60-gpu",
+                         roles=["chonk","nemochonk"], thinking_mode="low",
+                         context_status="65536 tokens including generated output")
+            model["thinking"] = dict(model["thinking"],
+                modes={k:v for k,v in model["thinking"]["modes"].items() if k!="none"},
+                evidence="PCC Nano supports low, high and xhigh. Greedy decoding.")
         workers.append(model)
     registry["models"] = items = workers
     ids = [m["id"] for m in items]
@@ -171,7 +181,7 @@ def load_settings(registry: dict) -> dict:
         obj["default_model"] = registry["default_model"]
     if registry.get("discovered") and obj["default_model"] not in {m["id"] for m in registry["models"]}:
         # Keep the old preference on disk. An explicit -m still works.
-        if not re.fullmatch(r"qwen4-[a-z0-9-]+-(gpu|cpu)", obj["default_model"]):
+        if not re.fullmatch(r"(?:qwen4-[a-z0-9-]+-(?:gpu|cpu)|nemochonk-llm-60-gpu)", obj["default_model"]):
             raise RuntimeError("Invalid saved default")
     else:
         obj["default_model"] = resolve_model(obj["default_model"], registry)
@@ -183,13 +193,13 @@ def load_settings(registry: dict) -> dict:
     if not isinstance(overrides, dict):
         raise RuntimeError("model_settings must be a JSON object")
     for model_id in overrides:
-        if not re.fullmatch(r"qwen4-[a-z0-9-]+-(gpu|cpu)", model_id):
+        if not re.fullmatch(r"(?:qwen4-[a-z0-9-]+-(?:gpu|cpu)|nemochonk-llm-60-gpu)", model_id):
             raise RuntimeError("Saved model_settings keys must be canonical model IDs")
     reasoning_settings = obj.get("reasoning_settings", {})
     if not isinstance(reasoning_settings, dict):
         raise RuntimeError("reasoning_settings must be an object")
     for model_id, options in reasoning_settings.items():
-        if not re.fullmatch(r"qwen4-[a-z0-9-]+-(gpu|cpu)", model_id) or not isinstance(options, dict):
+        if not re.fullmatch(r"(?:qwen4-[a-z0-9-]+-(?:gpu|cpu)|nemochonk-llm-60-gpu)", model_id) or not isinstance(options, dict):
             raise RuntimeError("Reasoning settings require canonical model IDs and objects")
         if set(options) - set(THINKING_FIELDS):
             raise RuntimeError("Unknown saved reasoning setting")
@@ -825,7 +835,8 @@ def help_text() -> str:
 
   qcodex                         Start Codex with the saved default
   qcodex -m qwen4-llm-60-cpu     Work on llm-60's CPU
-  qcodex -m llm-60-gpu -i photo.png   Ask about an image on llm-60's GPU
+  qcodex -m chonk                Use NemoChonk on llm-60 for text and tools
+  qcodex -m llm-49-gpu -i photo.png   Ask about an image on llm-49's GPU
   qcodex default llm-49-gpu      Change the saved default
   qcodex models [--json]         List groups outside scheduled maintenance
   qcodex copy THREAD --to HOST    Quote a checkpoint copy for another CPU
@@ -846,7 +857,7 @@ def help_text() -> str:
   qcodex exec 'your prompt'      Run one non-interactive task
   qcodex resume                  Resume a Qcodex session
 
-Use the same qwen4-HOST-cpu or qwen4-HOST-gpu ID in the terminal or over a socket.
+Use the model ID from qcodex models in the terminal or over a socket.
 Use qcodex models to choose a named CPU or GPU group.
 Launch options go before native Codex subcommands.
 """

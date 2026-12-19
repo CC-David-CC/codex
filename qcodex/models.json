@@ -3,7 +3,10 @@
   "reviewed_on": "2026-12-12",
   "default_model": "qwen4-llm-49-gpu",
   "context_note": "400000-token fleet worker context",
-  "excluded_hosts": ["monitor-left", "monitor-middle"],
+  "excluded_hosts": [
+    "monitor-left",
+    "monitor-middle"
+  ],
   "worker_groups": [
     {
       "host": "llm-49",
@@ -22,9 +25,12 @@
     {
       "host": "llm-60",
       "processor": "gpu",
-      "hardware": "RTX PRO 6000",
+      "hardware": "RTX PRO 6000 · NemoChonk Nano 95B A7B",
       "slots": 1,
-      "vision": true
+      "vision": false,
+      "kind": "nemochonk",
+      "context_tokens": 65536,
+      "max_output_tokens": 8192
     },
     {
       "host": "llm-60",

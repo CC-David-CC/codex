@@ -36,7 +36,7 @@ Finish a GPU answer in your chat, then try the following sequence.
 
 | Command | Effect |
 |---|---|
-| `/worker llm-60 gpu` | Show the rate and choose whether to use this GPU for future replies in this chat. A different GPU may need to read the whole chat. |
+| `/worker llm-49 gpu` | Show the rate and choose whether to use this GPU for future replies in this chat. A different GPU may need to read the whole chat. |
 | `/worker r730 cpu` | Draft a saved CPU question, check a copy or quote a warm-up. |
 | `/btw --gpu --on llm-49 QUESTION` | Submit a metered GPU side question. GPU workers can reread history. |
 | `/transfer r730` | Check for a matching copy or review a price before copying. |
@@ -71,15 +71,15 @@ Choose a group by its server and processor. Use the same ID with `-m`, in the mo
 | Server | GPU model | CPU model |
 | --- | --- | --- |
 | llm-49 | `qwen4-llm-49-gpu` | `qwen4-llm-49-cpu` |
-| llm-60 | `qwen4-llm-60-gpu` | `qwen4-llm-60-cpu` |
+| llm-60 | `nemochonk-llm-60-gpu` | `qwen4-llm-60-cpu` |
 | r730 | `qwen4-r730-gpu` · 3 slots | `qwen4-r730-cpu` · 4 slots |
 
-Each other listed group serves one request at a time. For a screenshot, use a GPU on llm-49 or llm-60. The R730 and CPU routes accept text.
+Each other listed group serves one request at a time. For a screenshot, use a GPU on llm-49. NemoChonk on llm-60 (use `qcodex -m chonk`), the R730 and CPU routes accept text.
 
 ```sh
 qcodex -m qwen4-llm-49-gpu --thinking high
-qcodex -m qwen4-llm-60-gpu -i screenshot.png -- "What does this screenshot show?"
-qcodex -m qwen4-llm-60-gpu --thinking xhigh --compact-at 320k --yolo
+qcodex -m qwen4-llm-49-gpu -i screenshot.png -- "What does this screenshot show?"
+qcodex -m chonk --thinking high
 qcodex settings
 qcodex resume
 ```
