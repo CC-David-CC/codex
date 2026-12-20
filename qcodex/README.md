@@ -126,6 +126,8 @@ Use `qcodex structured -m chonk --json-object "Return a JSON object with a color
 3. If starting a goal used to show “requires a valid call ID”, keep that chat. Run `/goal` to check its status. Use `/goal resume` if it shows paused or stalled. If the goal is running, let it finish. System-generated goal descriptions now travel as separate context. A real tool result still needs a matching call ID.
 4. If another validation error names a particular item, save the error location and item type. Repeating the same malformed request will produce the same error. Keep private conversation content and keys out of bug reports.
 
+5. If an older terminal closed with `control character passed to cell_width`, open an updated Qcodex in the same folder and run `qcodex resume`. Check the saved reply before sending more. Text you had not sent may need to be typed again.
+
 If a stream disconnects, keep the chat. Run `qcodex resume` if you closed the terminal. Check the last completed step, then ask “Check what finished and continue from there.” Review any action that may have changed a file before you ask to repeat it. An interrupted reply can end after an earlier step succeeded.
 
 An update takes effect when you relaunch the program. Let queued input finish before closing your terminal. A process interruption can leave a draft or an unsent follow-up. [Run the isolated recovery and typing checks](tests/conversation/README.md).

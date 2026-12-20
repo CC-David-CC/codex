@@ -42,6 +42,19 @@ fn assert_heading(chat: &mut ChatWidget, start: Instant, times_ms: &[u64], expec
 }
 
 #[tokio::test]
+async fn animated_heading_filters_controls_without_changing_the_reasoning_buffer() {
+    let (mut chat, _rx, _ops) = make_chatwidget_manual(/*model_override*/ None).await;
+    chat.on_task_started();
+    handle_agent_reasoning_started(&mut chat, "first");
+    delta(&mut chat, "first", "**Reading\tfiles**");
+    let start = Instant::now();
+    assert_heading(&mut chat, start, &[0, 650], "Reading files");
+    delta(&mut chat, "first", ":\t東京\nWriting");
+    assert_heading(&mut chat, start, &[720, 3499], "Reading files: 東京");
+    assert_eq!(chat.reasoning_buffer, "**Reading\tfiles**:\t東京\nWriting");
+}
+
+#[tokio::test]
 async fn finishes_the_visible_heading_when_the_next_heading_arrives_before_a_draw() {
     for chunks in [
         &["ing files", "\nRunning tests"][..],
