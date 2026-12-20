@@ -18,6 +18,7 @@ use crate::temporary_structured_request::TemporaryStructuredThreadOptions;
 use crate::temporary_structured_request::TemporaryThreadKind;
 use crate::temporary_structured_request::run_temporary_structured_turn;
 use crate::temporary_structured_request::start_temporary_thread;
+use crate::temporary_structured_request::structured_turn_timeout;
 use crate::temporary_structured_request::unsubscribe_temporary_thread;
 use codex_app_server_protocol::Turn;
 use codex_app_server_protocol::TurnStatus;
@@ -342,6 +343,7 @@ impl App {
         let request_handle = app_server.request_handle();
         let event_sender = self.app_event_tx.clone();
         let effort = self.qcodex_metadata_effort(self.chat_widget.current_model());
+        let timeout = structured_turn_timeout(&self.chat_widget.config_ref().model_provider_id);
         let task = tokio::spawn(async move {
             let result = run_temporary_structured_turn(
                 request_handle,
@@ -353,6 +355,7 @@ impl App {
                 ),
                 receiver,
                 CancellationToken::new(),
+                timeout,
             )
             .await
             .map_err(|error| error.to_string());

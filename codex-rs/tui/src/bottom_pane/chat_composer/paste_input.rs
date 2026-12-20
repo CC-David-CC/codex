@@ -185,7 +185,8 @@ impl ChatComposer {
             && !self.draft.disable_paste_burst
             && self.draft.paste_burst.is_short_run_during_typing()
             && !self.draft.textarea.is_empty()
-            && !self.draft.textarea.text().contains('\n')
+            // An earlier multiline burst resets last_typed_ascii. Only a fresh
+            // run of typing outside its grace period can qualify again.
             && !self.is_bang_shell_command()
             && self.popups.restricted_input_mode.is_none()
     }

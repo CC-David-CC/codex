@@ -297,8 +297,9 @@
 //! UI flush ticks. In qcodex chat on Unix, a short run of printable ASCII keys arriving together
 //! during ordinary typing does not extend Enter suppression once it has timed out. When Enter
 //! arrives with the final keys, the TUI looks ahead for one inter-key interval. Continuing
-//! input stays buffered. Standalone and multiline pastes, shell input and draft handoffs
-//! keep their usual protection.
+//! input stays buffered. A multiline burst clears typing evidence. Once the paste grace period
+//! expires and the user resumes typing, a later Enter can submit the combined lines. Standalone
+//! pastes, shell input and draft handoffs keep their usual protection.
 //! Setting `disable_paste_burst` flushes in-flight state and bypasses detection.
 //! Mouse edits flush pending typing; selection and copy behavior lives in [`mouse`]. Confirmed
 //! explicit copies clear the selection while preserving the draft and cursor. Footer text uses a separate
@@ -9022,6 +9023,54 @@ mod tests {
                 );
             } else {
                 assert!(matches!(result, InputResult::None), "{batch:?}");
+            }
+        }
+    }
+
+    #[cfg(not(windows))]
+    #[test]
+    fn qcodex_resumes_typing_after_a_multiline_burst() {
+        use crossterm::event::KeyCode;
+        use crossterm::event::KeyEvent;
+        use crossterm::event::KeyModifiers;
+
+        for (pause, continuation, tail, submit) in [
+            (40, "", "hi", false),
+            (350, "", "hi", false),
+            (350, "how are yo", "u?", true),
+            (350, "how are yo", "u?\nmore", false),
+            (350, "how are yo", "123456789", false),
+        ] {
+            let (mut composer, _rx) = new_test_composer();
+            composer.prefer_coalesced_typing = true;
+            let mut now = Instant::now();
+            let burst = "ey\nwhats up\n";
+            for (text, gap, interval) in [
+                ("h", 0, 0),
+                (burst, 350, 1),
+                (continuation, pause, 25),
+                (tail, if continuation.is_empty() { pause } else { 25 }, 1),
+            ] {
+                for (index, ch) in text.chars().enumerate() {
+                    now += Duration::from_millis(if index == 0 { gap } else { interval });
+                    let code = if ch == '\n' {
+                        KeyCode::Enter
+                    } else {
+                        KeyCode::Char(ch)
+                    };
+                    let (result, _) = composer
+                        .handle_input_basic_with_time(KeyEvent::new(code, KeyModifiers::NONE), now);
+                    assert!(matches!(result, InputResult::None));
+                }
+            }
+            assert_eq!(composer.coalesced_typing(), submit, "{tail:?}");
+            now += Duration::from_millis(12);
+            let (result, _) = composer.handle_submission_with_time(false, now);
+            if submit {
+                assert!(matches!(result, InputResult::Submitted { text, .. }
+                        if text == format!("h{burst}{continuation}{tail}")));
+            } else {
+                assert!(matches!(result, InputResult::None), "{tail:?}");
             }
         }
     }

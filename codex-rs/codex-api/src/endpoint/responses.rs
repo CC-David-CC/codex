@@ -26,10 +26,47 @@ use serde_json::Value;
 use std::sync::Arc;
 use std::sync::OnceLock;
 use std::time::Duration;
+use tokio::time::Instant;
 use tracing::instrument;
 use uuid::Uuid;
 
-fn capacity_delay(error: &ApiError, retries: usize) -> Option<Duration> {
+/// One budget shared by the WebOS bridge wait and any explicit capacity refusals.
+/// Allow the UI's temporary requests to account for the same wait.
+pub const WEBOS_CAPACITY_WAIT: Duration = Duration::from_secs(60);
+const WEBOS_MAX_RETRIES: u64 = 9;
+
+fn webos_wait_header(headers: &mut HeaderMap, deadline: Instant) {
+    let remaining = deadline.saturating_duration_since(Instant::now());
+    let seconds = remaining.as_nanos().div_ceil(1_000_000_000);
+    if seconds > 0 {
+        insert_header(headers, "x-qcodex-wait-seconds", &seconds.to_string());
+    } else {
+        headers.remove("x-qcodex-wait-seconds");
+    }
+}
+
+fn capacity_message(error: &ApiError) -> Option<&'static str> {
+    let ApiError::Transport(TransportError::Http {
+        status: StatusCode::TOO_MANY_REQUESTS,
+        body: Some(body),
+        ..
+    }) = error
+    else {
+        return None;
+    };
+    let failure = serde_json::from_str::<Value>(body).ok()?;
+    match failure.pointer("/error/code")?.as_str()? {
+        "account_busy" => {
+            Some("Your WebOS account has other requests running. Try again when one finishes.")
+        }
+        "tier_busy" | "capacity_wait_ended" => Some(
+            "This WebOS model is still busy. No generation started for this request. Try again later.",
+        ),
+        _ => None,
+    }
+}
+
+fn capacity_delay(error: &ApiError, retries: u64) -> Option<Duration> {
     let ApiError::Transport(TransportError::Http {
         status: StatusCode::TOO_MANY_REQUESTS,
         body: Some(body),
@@ -40,7 +77,7 @@ fn capacity_delay(error: &ApiError, retries: usize) -> Option<Duration> {
         return None;
     };
     let failure = serde_json::from_str::<Value>(body).ok()?;
-    if retries >= 3
+    if retries >= WEBOS_MAX_RETRIES
         || !matches!(
             failure.pointer("/error/code")?.as_str()?,
             "account_busy" | "tier_busy"
@@ -48,11 +85,14 @@ fn capacity_delay(error: &ApiError, retries: usize) -> Option<Duration> {
     {
         return None;
     }
-    let delay = retry_after
+    // The worker may be generating for another app-server. Follow Retry-After
+    // as a floor and spread callers out. Never shorten a long server delay.
+    let floor = retry_after
         .map(|advice| advice.remaining_delay())
-        .unwrap_or(Duration::from_secs(2))
-        .max(Duration::from_millis(250));
-    (delay <= Duration::from_secs(8)).then_some(delay)
+        .unwrap_or(Duration::from_secs(2));
+    let ceiling = Duration::from_secs(8);
+    let backoff = codex_client::backoff(Duration::from_secs(1), (retries + 1).min(4));
+    (floor <= ceiling).then_some(floor.max(backoff.min(ceiling)))
 }
 
 pub struct ResponsesClient<T: HttpTransport> {
@@ -209,7 +249,11 @@ impl<T: HttpTransport> ResponsesClient<T> {
             insert_header(&mut headers, "idempotency-key", &Uuid::new_v4().to_string());
         }
         let mut retries = 0;
+        let deadline = Instant::now() + WEBOS_CAPACITY_WAIT;
         let stream_response = loop {
+            if webos {
+                webos_wait_header(&mut headers, deadline);
+            }
             let result = self
                 .session
                 .stream_encoded_json_with(
@@ -229,11 +273,23 @@ impl<T: HttpTransport> ResponsesClient<T> {
             match result {
                 Ok(stream) => break stream,
                 Err(error) if webos => {
-                    let Some(delay) = capacity_delay(&error, retries) else {
-                        return Err(error);
-                    };
-                    retries += 1;
-                    tokio::time::sleep(delay).await;
+                    let wake = capacity_delay(&error, retries).map(|delay| Instant::now() + delay);
+                    if let Some(wake) = wake
+                        && wake < deadline
+                    {
+                        retries += 1;
+                        tokio::time::sleep_until(wake).await;
+                        if Instant::now() < deadline {
+                            continue;
+                        }
+                    }
+                    if let Some(message) = capacity_message(&error) {
+                        return Err(ApiError::RateLimitExceeded {
+                            message: message.to_string(),
+                            retry_after: None,
+                        });
+                    }
+                    return Err(error);
                 }
                 Err(error) => return Err(error),
             }
@@ -264,14 +320,41 @@ mod tests {
     }
 
     #[tokio::test(start_paused = true)]
+    async fn qcodex_wait_shares_one_deadline_across_attempts() {
+        let deadline = Instant::now() + WEBOS_CAPACITY_WAIT;
+        let mut headers = HeaderMap::new();
+        for (elapsed, seconds) in [(0, "60"), (2050, "58"), (57500, "1")] {
+            tokio::time::advance(Duration::from_millis(elapsed)).await;
+            webos_wait_header(&mut headers, deadline);
+            assert_eq!(headers["x-qcodex-wait-seconds"], seconds);
+        }
+        tokio::time::advance(Duration::from_millis(450)).await;
+        webos_wait_header(&mut headers, deadline);
+        assert!(!headers.contains_key("x-qcodex-wait-seconds"));
+        let timeout = reject(StatusCode::TOO_MANY_REQUESTS, "capacity_wait_ended", 2);
+        assert!(capacity_delay(&timeout, 0).is_none());
+        assert!(capacity_message(&timeout).unwrap().contains("still busy"));
+    }
+
+    #[tokio::test(start_paused = true)]
     async fn qcodex_retries_only_short_explicit_capacity_refusals() {
         let busy = StatusCode::TOO_MANY_REQUESTS;
         for code in ["tier_busy", "account_busy"] {
             let error = reject(busy, code, 2);
             let delay = capacity_delay(&error, 0).unwrap();
             assert!(delay > Duration::from_secs(1) && delay <= Duration::from_secs(2));
-            assert!(capacity_delay(&error, 2).is_some());
-            assert!(capacity_delay(&error, 3).is_none());
+            let mut total = Duration::ZERO;
+            for n in 0..WEBOS_MAX_RETRIES {
+                let next = capacity_delay(&error, n).unwrap();
+                assert!((Duration::from_secs(2)..=Duration::from_secs(8)).contains(&next));
+                total += next;
+            }
+            assert!(total > Duration::from_secs(40) && total < WEBOS_CAPACITY_WAIT);
+            assert!(capacity_delay(&error, WEBOS_MAX_RETRIES).is_none());
+            assert_eq!(
+                capacity_delay(&reject(busy, code, 7), 0),
+                Some(Duration::from_secs(7))
+            );
             assert!(capacity_delay(&reject(busy, code, 90), 0).is_none());
         }
         for error in [

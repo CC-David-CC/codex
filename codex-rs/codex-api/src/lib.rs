@@ -86,6 +86,7 @@ pub use crate::endpoint::ResponsesWebsocketProbe;
 pub use crate::endpoint::ResponsesWebsocketProbeError;
 pub use crate::endpoint::ResponsesWebsocketProbeFailureStage;
 pub use crate::endpoint::SearchClient;
+pub use crate::endpoint::responses::WEBOS_CAPACITY_WAIT;
 pub use crate::endpoint::session_update_session_json;
 pub use crate::error::ApiError;
 pub use crate::files::HostedFileUploadContext;

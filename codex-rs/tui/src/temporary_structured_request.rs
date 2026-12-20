@@ -265,16 +265,27 @@ pub(crate) async fn unsubscribe_temporary_thread(
     }
 }
 
+/// Give a WebOS name or recap time to wait for capacity before the usual
+/// generation limit. Starting, interrupting and unsubscribing keep their own limits.
+pub(crate) fn structured_turn_timeout(provider: &str) -> Duration {
+    if provider == "ncodex_webos" {
+        STRUCTURED_TURN_TIMEOUT + codex_api::WEBOS_CAPACITY_WAIT
+    } else {
+        STRUCTURED_TURN_TIMEOUT
+    }
+}
+
 /// Run a bounded structured turn, interrupt it on cancellation, and detach the temporary thread.
 pub(crate) async fn run_temporary_structured_turn(
     request_handle: AppServerRequestHandle,
     params: TurnStartParams,
     notifications: UnboundedReceiver<ServerNotification>,
     cancellation: CancellationToken,
+    timeout: Duration,
 ) -> color_eyre::Result<String> {
     let thread_id = params.thread_id.clone();
     let mut turn_id = None;
-    let result = tokio::time::timeout(STRUCTURED_TURN_TIMEOUT, async {
+    let result = tokio::time::timeout(timeout, async {
         if cancellation.is_cancelled() {
             return Err(eyre!("temporary structured turn cancelled"));
         }

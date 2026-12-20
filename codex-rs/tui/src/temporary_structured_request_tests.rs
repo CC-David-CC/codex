@@ -23,6 +23,17 @@ use std::sync::Arc;
 use tempfile::tempdir;
 use tokio::sync::mpsc::unbounded_channel;
 
+#[test]
+fn only_webos_structured_turns_get_a_capacity_wait() {
+    let base = super::STRUCTURED_TURN_TIMEOUT;
+    assert_eq!(super::structured_turn_timeout("openai"), base);
+    assert_eq!(super::structured_turn_timeout("other"), base);
+    assert_eq!(
+        super::structured_turn_timeout("ncodex_webos"),
+        base + codex_api::WEBOS_CAPACITY_WAIT
+    );
+}
+
 fn agent_message_notification(turn_id: &str, text: &str) -> ServerNotification {
     ServerNotification::ItemCompleted(ItemCompletedNotification::new(
         "thread-1".to_string(),
