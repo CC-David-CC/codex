@@ -109,9 +109,10 @@ An automatic name uses the lowest advertised lightweight setting. For these two 
 
 ### Continue after an error
 
-1. If the model is busy, wait for the automatic retries. Qcodex makes at most three more attempts on a short WebOS capacity refusal. If capacity is still unavailable, wait for a free slot before continuing. Check the last completed step before asking to repeat work.
+1. Qcodex asks WebOS to wait up to one minute for a busy model. The clock starts when Qcodex first sends the request. The model may take longer to answer once it starts. Press **Esc** to stop waiting. For an explicit account or model capacity refusal before generation, it can retry up to nine times within the same minute, using the same request identity. It does not repeat an interrupted generation. If capacity is still unavailable, check the last completed step before asking to continue. A busy refusal costs no credits.
 2. If a saved chat stopped at “Expected a text string”, open a new terminal in the same directory and run `qcodex resume`. Choose the affected thread. Send a short follow-up, or use `/goal resume` for a paused goal. You can keep the original history. A zero byte returned by a tool is shown to the model as `\x00`.
-3. If another validation error names a particular item, save the error location and item type. Repeating the same malformed request will produce the same error. Keep private conversation content and keys out of bug reports.
+3. If starting a goal used to show “requires a valid call ID”, keep that chat. Run `/goal` to check its status. Use `/goal resume` if it shows paused or stalled. If the goal is running, let it finish. System-generated goal descriptions now travel as separate context. A real tool result still needs a matching call ID.
+4. If another validation error names a particular item, save the error location and item type. Repeating the same malformed request will produce the same error. Keep private conversation content and keys out of bug reports.
 
 An update takes effect when you relaunch the program. Let queued input finish before closing your terminal. A process interruption can leave a draft or an unsent follow-up. [Run the isolated recovery and typing checks](tests/conversation/README.md).
 

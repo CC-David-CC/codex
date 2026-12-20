@@ -33,9 +33,13 @@ class Fixtures(Local):
         mode = self.response
         self.response = "normal"
         self.data.append((mode, model, request.headers.get("Idempotency-Key"), data))
-        if mode in ("account_busy", "tier_busy", "hard_busy", "bad", "quota"):
+        if mode == "hold":
+            self.waiting.set()
+            await self.continue_response.wait()
+        if mode in ("account_busy", "tier_busy", "hard_busy", "bad", "quota", "capacity_wait_ended"):
             if mode == "hard_busy":
                 self.response = mode
+                self.waiting.set()
             code = {"hard_busy": "tier_busy", "bad": "invalid_request", "quota": "usage_limit_reached"}.get(
                 mode, mode
             )
@@ -55,6 +59,10 @@ class Fixtures(Local):
             parts = [note, answer]
         if mode == "compact":
             parts = [{"content": "STATE sample code SAGE42. The fixture was inspected. Continue here."}]
+        if mode == "goal":
+            assert "update_goal" in names(data)
+            parts = [{"tool_calls": [tool(0, "update_goal", {"status": "complete"})]}]
+            finish = "tool_calls"
         if mode in ("tool", "parallel", "combo", "cut", "length", "bogus", "wait"):
             assert "exec_command" in names(data), names(data)[:12]
             calls = [
@@ -157,7 +165,7 @@ class App:
         await self.proc.stdin.drain()
 
     async def receive(self):
-        line = await asyncio.wait_for(self.proc.stdout.readline(), 25)
+        line = await asyncio.wait_for(self.proc.stdout.readline(), 75)
         if not line:
             raise RuntimeError("Fixture exited: " + self.errlog.read_text(errors="replace")[-380:])
         v = json.loads(line)

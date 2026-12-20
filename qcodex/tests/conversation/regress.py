@@ -129,30 +129,82 @@ async def verify(origin, target):
                 local.waiting.clear()
                 tid = await app.start("Stop before arguments are complete", "wait")
                 await asyncio.wait_for(local.waiting.wait(), 12)
-                await app.call("turn/interrupt", {"threadId": app.thread, "turnId": tid})
-                stopped = next(
-                    (
-                        e["params"]["turn"]
-                        for e in app.events
-                        if e["method"] == "turn/completed" and e["params"]["turn"]["id"] == tid
-                    ),
-                    None,
-                )
-                if not stopped:
-                    stopped = await asyncio.wait_for(app.finish(tid), 12)
+
+                async def interrupt(turn_id):
+                    await app.call("turn/interrupt", {"threadId": app.thread, "turnId": turn_id})
+                    stopped = next(
+                        (
+                            e["params"]["turn"]
+                            for e in app.events
+                            if e["method"] == "turn/completed" and e["params"]["turn"]["id"] == turn_id
+                        ),
+                        None,
+                    )
+                    if not stopped:
+                        stopped = await asyncio.wait_for(app.finish(turn_id), 12)
+                    check(stopped["status"] in ("interrupted", "cancelled"), "wrong stop")
+
+                await interrupt(tid)
                 local.continue_response.set()
-                check(stopped["status"] in ("interrupted", "cancelled"), "wrong stop")
                 await app.restart(origin)
                 await turn("After explicit stop and restart")
                 verdict(origin, "explicit stop during tool generation", verify_pairs(app.items()) == calls)
+                blocker = Path(d) / "other"
+                blocker.mkdir()
+                other = App(blocker, local, origin)
+                try:
+                    await other.boot()
+                    await other.open()
+                    local.continue_response.clear()
+                    local.waiting.clear()
+                    active = await other.start("Hold a single worker slot", "hold")
+                    await asyncio.wait_for(local.waiting.wait(), 10)
+                    pos = len(local.data)
+                    for stop in (True, False):
+                        sent = len(local.wire)
+                        waiting = await app.start("Cancel my wait" if stop else "Wait my turn")
+                        async with asyncio.timeout(10):
+                            while len(local.wire) == sent:
+                                await asyncio.sleep(0.02)
+                        check(local.wait_seconds[-1] == 60, "missing wait preference")
+                        await asyncio.sleep(0.4)
+                        check(len(local.data) == pos, "dispatched to a busy worker")
+                        if stop:
+                            await interrupt(waiting)
+                            await asyncio.sleep(0.5)
+                    local.continue_response.set()
+                    check((await other.finish(active))["status"] == "completed", "first session failed")
+                    check((await app.finish(waiting))["status"] == "completed", "second session failed")
+                    check(len(local.data) == pos + 1, "dispatched a cancelled wait or lost a turn")
+                    verdict(origin, "two app-servers, stop while queued, dispatch exactly once")
+                finally:
+                    local.continue_response.set()
+                    await other.stop()
+                timed_out = await turn("Wait ended", "capacity_wait_ended", "failed")
+                check("still busy" in timed_out["error"]["message"], "wrong capacity diagnosis")
+                verdict(origin, "capacity timeout is distinct from quota")
                 for code in ["tier_busy", "account_busy"]:
                     start = len(local.data)
                     await turn("Busy worker", code, n=2)
                     first, second = local.data[start:]
                     check(first[2] and first[2:] == second[2:], "retry identity changed")
+                    first_wait, retry_wait = local.wait_seconds[-2:]
+                    check(0 < retry_wait < first_wait <= 60, "a retry restarted the wait")
                     verdict(origin, "429 " + code + " with stable identity")
                 pos = len(local.data)
-                await turn("Exhaustion", "hard_busy", "failed", n=4)
+                local.waiting.clear()
+                tid = await app.start("Stop while waiting for capacity", "hard_busy")
+                await asyncio.wait_for(local.waiting.wait(), 12)
+                await asyncio.sleep(0.2)
+                await interrupt(tid)
+                local.response = "normal"
+                await asyncio.sleep(1.6)
+                check(len(local.data) == pos + 1, "another attempt after stop")
+                await turn("New turn after cancelling a wait")
+                verdict(origin, "Stop cancels capacity backoff")
+                pos = len(local.data)
+                failed = await turn("Exhaustion", "hard_busy", "failed", n=10)
+                check("still busy" in failed["error"]["message"], "wrong busy-worker diagnosis")
                 local.response = "normal"
                 check(len({r[2] for r in local.data[pos:]}) == 1, "idempotency lost on exhaustion")
                 await turn("Continue after capacity returns")

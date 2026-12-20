@@ -60,11 +60,17 @@ class Local:
         self.incoming = []
         self.streams = []
         self.title_after = []
+        self.title_attempts = []
         self.refusals = []
 
     async def models(self, request):
         return web.json_response(
-            {"data": [{"id": Q}, {"id": N, "webos": {"reasoning_efforts": ["low", "high", "max"]}}]}
+            {
+                "data": [
+                    {"id": Q, "webos": {"slots": 1}},
+                    {"id": N, "webos": {"slots": 1, "reasoning_efforts": ["low", "high", "max"]}},
+                ]
+            }
         )
 
     async def complete(self, request):
@@ -75,6 +81,13 @@ class Local:
         text = "Synthetic reply " + str(len(self.incoming))
         title = any(t["function"]["name"] == "structured_response" for t in data.get("tools", []))
         if title:
+            self.title_attempts.append((request.headers.get("Idempotency-Key"), data))
+            if len(self.title_attempts) <= int(os.getenv("QNAMEBUSY", "0")):
+                return web.json_response(
+                    {"error": {"message": "Other session using worker", "code": "tier_busy"}},
+                    status=429,
+                    headers={"Retry-After": "1"},
+                )
             self.title_after.append((len(self.state), len(self.streams)))
             reply = {"title": "Check a sample"}
             if "summary" in data["tools"][-1]["function"]["parameters"].get("properties", {}):
@@ -150,10 +163,12 @@ class Local:
         await self.worker.start_server()
         front = bridge.application(str(self.worker.make_url("/v1")))
         self.wire = []
+        self.wait_seconds = []
 
         @web.middleware
         async def trace(request, handler):
             body = await request.json()
+            self.wait_seconds.append(int(request.headers.get("X-Qcodex-Wait-Seconds", 0)))
             f = body.get("text", {}).get("format", {}).get("schema", {}).get("properties", {})
             self.wire.append(
                 (body.get("model"), body.get("reasoning", {}).get("effort"), list(f), len(body["input"]))
@@ -286,8 +301,17 @@ async def tty(model, effort, debug=False):
                         if os.getenv("QENTER") and index == len(batches) - 1:
                             # Send printable bytes literally. tmux treats "up" as the arrow key.
                             run(
-                                "send-keys", "-t", "probe", "-l", "--", c,
-                                ";", "send-keys", "-t", "probe", "Enter",
+                                "send-keys",
+                                "-t",
+                                "probe",
+                                "-l",
+                                "--",
+                                c,
+                                ";",
+                                "send-keys",
+                                "-t",
+                                "probe",
+                                "Enter",
                             )
                             return
                         run("send-keys", "-t", "probe", "-l", "--", c)
@@ -363,7 +387,14 @@ async def tty(model, effort, debug=False):
                 )
                 replies = counts.get("event_msg.task_complete", 0)
                 title_modes = [a[1] for a in local.wire if "title" in a[2]]
-                ok = ok and title_modes == ["none" if model == Q else "low"]
+                title_count = 1 + int(os.getenv("QNAMEBUSY", "0"))
+                ok = (
+                    ok
+                    and title_modes == ["none" if model == Q else "low"] * title_count
+                    and len(local.title_attempts) == title_count
+                    and bool(local.title_attempts[0][0])
+                    and all(item == local.title_attempts[0] for item in local.title_attempts)
+                )
                 ok = (
                     ok
                     and len(local.title_after) == 1
