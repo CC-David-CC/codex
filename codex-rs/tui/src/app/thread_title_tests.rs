@@ -49,6 +49,30 @@ const EXPECTED_THREAD_TITLE_INSTRUCTIONS: &str = concat!(
 );
 
 #[test]
+fn webos_title_gets_only_the_bounded_first_message() {
+    let request = "Fix login.\n\nUser prompt:\nKeep this text.";
+    assert_eq!(super::webos_title_text(request), request);
+
+    let ascii = "x".repeat(THREAD_TITLE_PROMPT_MAX_BYTES - 1);
+    let text = format!("{ascii}話");
+    assert_eq!(super::webos_title_text(&text), ascii);
+    assert_eq!(super::webos_title_text("  café  "), "café");
+}
+
+#[test]
+fn title_turn_preserves_the_empty_environment_granted_at_spawn() {
+    let params = crate::temporary_structured_request::TemporaryThreadKind::Title.turn_params(
+        "title".to_string(),
+        "Fix login.".to_string(),
+        super::title_schema_with_limit(35),
+        None,
+    );
+    assert_eq!(params.environments, Some(Vec::new()));
+    assert_eq!(params.permissions.as_deref(), Some(":read-only"));
+    assert_eq!(params.runtime_workspace_roots, Some(Vec::new()));
+}
+
+#[test]
 fn trims_user_message_in_title_prompt() {
     let prompt = thread_title_prompt("  Fix the login form  \n");
 

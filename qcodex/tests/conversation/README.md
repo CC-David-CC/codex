@@ -6,7 +6,7 @@ These Linux tests run the native terminal and app-server against a local instanc
 
 A tool returned a zero byte. The native thread saved the tool result faithfully. On the next turn the old bridge sent that byte literally in Chat Completions tool text. The gateway rejected the request with HTTP 400. A restart or model switch replayed the same value. A minimal reproduction is a tool that prints `printf 'MARK0\000END0'` and a follow-up asking about the result.
 
-The [Responses items](../../../codex-rs/protocol/src/models.rs) in the [saved rollout](../../../codex-rs/rollout/src/recorder.rs) are authoritative. Messages retain their role. Reasoning, function calls and outputs have separate types, with outputs bound to their call IDs. The [LiteLLM bridge](https://github.com/CC-David-CC/litellm/tree/214931d709c89a3bf33b95f3f6d242855dfb7777/webos) builds and checks the provider request. It makes zero bytes printable in the projected tool result only. It can show deltas before completion but commits whole items after the response is complete.
+The [Responses items](../../../codex-rs/protocol/src/models.rs) in the [saved rollout](../../../codex-rs/rollout/src/recorder.rs) are authoritative. Messages retain their role. Reasoning, function calls and outputs have separate types, with outputs bound to their call IDs. The [LiteLLM bridge](https://github.com/CC-David-CC/litellm/tree/018d41c2a136c56237e960a3c00cfca2d15201e5/webos) builds and checks the provider request. It makes zero bytes printable in the projected tool result only. It can show deltas before completion but commits whole items after the response is complete.
 
 The goal extension records a named item such as `agent.goal_objective` with no call ID. A generic tool-result check used to reject that item on the very first goal request and when replaying a saved chat. The bridge now projects this context as a user message. The original saved entry stays intact. An unrelated result without an ID still fails validation.
 
@@ -17,7 +17,7 @@ A busy GPU, a validation error and an unpriced receipt are separate conditions. 
 Use this checkout's native binary and the pinned companion repositories. From the root of this repository, set `BRIDGE` to a checkout of `CC-David-CC/litellm` and `GATEWAY` to a checkout of `CC-David-CC/WebOS`. Use separate test checkouts. The upstream Python dependencies go into a throwaway virtual environment. The typing test uses `/usr/bin/tmux`.
 
 ```sh
-test "$(git -C "$BRIDGE" rev-parse HEAD)" = 214931d709c89a3bf33b95f3f6d242855dfb7777
+test "$(git -C "$BRIDGE" rev-parse HEAD)" = 018d41c2a136c56237e960a3c00cfca2d15201e5
 test "$(git -C "$GATEWAY" rev-parse HEAD)" = 3c21036a059ae1b2cee8b181944b3141887190c8
 (cd codex-rs && cargo build --locked -p codex-cli --bin codex)
 export QFIX_BIN="${CARGO_TARGET_DIR:-$PWD/codex-rs/target}/debug/codex"
@@ -36,11 +36,15 @@ QBUSY=1 QTOOL=1 QKEY=.016 QRETURN=.016 QRUNS=2 QPARALLEL=4 QWAIT=1.85 python qco
 QBUSY=1 QTOOL=1 QENTER=1 QWAIT=6.2 QAFTER=1 QRUNS=6,2 QPAUSE=.15 python qcodex/tests/conversation/rapid.py all
 QBUSY=1 QTOOL=1 QENTER=1 QWAIT=6.2 QAFTER=1 QSUFFIX=1 QPAUSE=.15 python qcodex/tests/conversation/rapid.py all
 QNAMEBUSY=7 QTICKS=650 QPARALLEL=3 QENTER=1 QSUFFIX=1 python qcodex/tests/conversation/rapid.py all
+QDIRECTTITLE=1 QENTER=1 QTOOL=1 QAFTER=1 QSUFFIX=1 python qcodex/tests/conversation/rapid.py all
+QDIRECTTITLE=1 QNAMEBUSY=2 QBUSY=1 QTICKS=470 QENTER=1 QTOOL=1 QAFTER=1 QSUFFIX=1 python qcodex/tests/conversation/rapid.py all
 ```
 
 Run Python with assertions enabled. To check an upgrade, set `QFIX_BIN` to the earlier binary and `QUPGRADE` to the new binary for both `regress.py` and `goals.py`. The first process writes the history. Another process opens it with the same thread ID.
 
 Codex 0.179 moved goal functions into the `goals` namespace. The fixture uses the function name that the real client offered through LiteLLM. A completed call on the new client must return to the saved conversation as `update_goal` in the `goals` namespace with its matching call ID. This differs from `agent.goal_objective`, which supplies context before a tool runs.
+
+Set `QDIRECTTITLE=1` to advertise native JSON Schema in the local worker. The terminal fixture checks the title schema, the user text, the minimum reasoning effort and the absence of tool definitions. `QNAMEBUSY=2` simulates two capacity refusals before admitting the same naming request. The test checks that the retries share one request identity. Without `QDIRECTTITLE` the fixture covers the older structured response adapter.
 
 ## Read the results
 

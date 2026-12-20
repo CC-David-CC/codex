@@ -173,7 +173,12 @@ impl App {
                     self.chat_widget
                         .display_thread_name(thread_id, title.clone());
                 }
-                (thread_title_prompt(source_text), fallback)
+                let prompt = if self.chat_widget.config_ref().model_provider_id == "ncodex_webos" {
+                    webos_title_text(source_text)
+                } else {
+                    thread_title_prompt(source_text)
+                };
+                (prompt, fallback)
             }
             ThreadTitleDestination::RenameSuggestion { .. } => {
                 (recent_conversation_thread_title_prompt(source_text), None)
@@ -291,14 +296,20 @@ impl App {
 
         let backend_id = app_server.backend_id();
         let event_sender = self.backend_completion_sender(backend_id);
-        let timeout = structured_turn_timeout(&self.chat_widget.config_ref().model_provider_id);
+        let provider = &self.chat_widget.config_ref().model_provider_id;
+        let timeout = structured_turn_timeout(provider);
+        let schema = if provider == "ncodex_webos" {
+            title_schema_with_limit(THREAD_TITLE_MAX_CHARS - 1)
+        } else {
+            thread_title_output_schema()
+        };
         tokio::spawn(async move {
             let result = run_temporary_structured_turn(
                 request_handle,
                 TemporaryThreadKind::Title.turn_params(
                     temporary_thread_id.to_string(),
                     prompt,
-                    thread_title_output_schema(),
+                    schema,
                     effort,
                 ),
                 receiver,
@@ -433,13 +444,17 @@ async fn first_cloud_prompt(
 
 /// Constrain generated metadata to one nonempty title within the display limit.
 pub(super) fn thread_title_output_schema() -> Value {
+    title_schema_with_limit(THREAD_TITLE_MAX_CHARS)
+}
+
+fn title_schema_with_limit(max_chars: usize) -> Value {
     json!({
         "type": "object",
         "properties": {
             "title": {
                 "type": "string",
                 "minLength": 1,
-                "maxLength": THREAD_TITLE_MAX_CHARS,
+                "maxLength": max_chars,
             },
         },
         "required": ["title"],
@@ -486,6 +501,13 @@ fn fallback_thread_title(message: &str) -> Option<String> {
         title.push('…');
     }
     (!title.is_empty()).then_some(title)
+}
+
+/// The WebOS title thread supplies the instruction separately. Only include
+/// the first submitted text, bounded without splitting a UTF-8 character.
+fn webos_title_text(user_message: &str) -> String {
+    let text = user_message.trim();
+    text[..text.floor_char_boundary(THREAD_TITLE_PROMPT_MAX_BYTES)].to_string()
 }
 
 /// Build a bounded title request without truncating a Unicode character.

@@ -54,6 +54,24 @@ def validate(data):
     return model
 
 
+async def send_title(request, ident, model, reply):
+    response = web.StreamResponse(headers={"Content-Type": "text/event-stream"})
+    await response.prepare(request)
+    for delta in [{"role": "assistant"}, {"content": json.dumps(reply)}, {}]:
+        frame = {
+            "model": model,
+            "id": ident,
+            "object": "chat.completion.chunk",
+            "created": 1,
+            "choices": [{"index": 0, "delta": delta, "finish_reason": None if delta else "stop"}],
+        }
+        if not delta:
+            frame["usage"] = {"prompt_tokens": 23, "completion_tokens": 7, "total_tokens": 30}
+        await response.write(b"data: " + json.dumps(frame).encode() + b"\n\n")
+    await response.write(b"data: [DONE]\n\n")
+    return response
+
+
 class Local:
     def __init__(self):
         self.state = []
@@ -64,11 +82,13 @@ class Local:
         self.refusals = []
 
     async def models(self, request):
+        formats = ["json_schema"] if os.getenv("QDIRECTTITLE") else []
+        capabilities = {"slots": 1, "processor": "gpu", "structured_output": formats}
         return web.json_response(
             {
                 "data": [
-                    {"id": Q, "webos": {"slots": 1}},
-                    {"id": N, "webos": {"slots": 1, "reasoning_efforts": ["low", "high", "max"]}},
+                    {"id": Q, "webos": capabilities},
+                    {"id": N, "webos": {**capabilities, "reasoning_efforts": ["low", "high", "max"]}},
                 ]
             }
         )
@@ -80,7 +100,25 @@ class Local:
         ident = "chatcmpl-" + str(uuid4())
         text = "Synthetic reply " + str(len(self.incoming))
         title = any(t["function"]["name"] == "structured_response" for t in data.get("tools", []))
-        if title:
+        fmt = data.get("response_format", {})
+        direct = fmt.get("json_schema", {}).get("schema", {})
+        if title or direct:
+            if os.getenv("QDIRECTTITLE"):
+                assert not title and fmt.get("type") == "json_schema"
+                assert fmt["json_schema"]["strict"] is True
+                assert direct == {
+                    "type": "object",
+                    "required": ["title"],
+                    "additionalProperties": False,
+                    "properties": {"title": {"type": "string", "minLength": 1, "maxLength": 35}},
+                }
+                assert not {"tools", "tool_choice", "parallel_tool_calls"}.intersection(data)
+                assert data.get("reasoning_effort") == ("off" if model == Q else "low")
+                instruction, message = data["messages"]
+                assert instruction["role"] in ("system", "developer")
+                assert "title" in str(instruction["content"]) and "read_file" not in str(instruction["content"])
+                assert message["role"] == "user"
+                assert message["content"] in (LINES[0], [{"type": "text", "text": LINES[0]}])
             self.title_attempts.append((request.headers.get("Idempotency-Key"), data))
             if len(self.title_attempts) <= int(os.getenv("QNAMEBUSY", "0")):
                 return web.json_response(
@@ -90,6 +128,8 @@ class Local:
                 )
             self.title_after.append((len(self.state), len(self.streams)))
             reply = {"title": "Check a sample"}
+            if direct:
+                return await send_title(request, ident, model, reply)
             if "summary" in data["tools"][-1]["function"]["parameters"].get("properties", {}):
                 reply = {"summary": "Checked fixture", "next_action": None}
             msg = {"role": "assistant", "content": None, "tool_calls": [tool(0, "structured_response", reply)]}

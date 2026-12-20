@@ -113,7 +113,9 @@ Click **▸ Thinking** above a reply to read its reasoning, then click **▾ Thi
 
 Type your follow-up and press Enter. In a WebOS conversation it waits behind the current turn, including its tool results. You can type another follow-up immediately. Several messages can travel together in the next request. Their order stays the same. You can see what is waiting in the composer.
 
-An automatic name uses the lowest advertised lightweight setting. For these two groups Qwen4 uses no reasoning and NemoChonk uses Low. An automatic name waits for active turns and queued follow-ups to finish. A name or recap is a separate model request that can use credits. Your main conversation keeps its selected effort.
+Qcodex asks for a name once for a new chat after your active turn and queued follow-ups finish. It sends up to 960 bytes of your first message and a short instruction to return a JSON title of 1 to 35 characters. The naming request has no tools, project instructions or working folder. Qwen4 uses no reasoning for this task. NemoChonk uses Low. Your conversation keeps the effort you selected.
+
+Naming and recaps can cost credits. If naming fails, a short preview of your first message stays as the name. Reopening the named conversation does not start another naming request. You can still choose a new name yourself.
 
 ### Get a single structured answer
 
