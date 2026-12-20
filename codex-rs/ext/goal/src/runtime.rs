@@ -255,19 +255,21 @@ impl GoalRuntimeHandle {
         });
         match goal.status {
             codex_state::ThreadGoalStatus::Active => {
-                if self.inner.accounting_state.current_turn_id().is_some() {
-                    let _ = self
-                        .inner
-                        .accounting_state
-                        .mark_current_turn_goal_active(goal.goal_id.clone());
+                let accounting = &self.inner.accounting_state;
+                if let Some(turn_id) = accounting.current_turn_id() {
+                    // An ordinary reply admitted while paused cannot become
+                    // an agent for a goal that the user has just resumed.
+                    if accounting.tool_goal_id(&turn_id).as_deref() == Some(goal.goal_id.as_str())
+                        && accounting
+                            .mark_current_turn_goal_active(goal.goal_id.clone())
+                            .is_some()
+                        && objective_changed
+                    {
+                        let item = objective_updated_steering_item(&protocol_goal_from_state(goal));
+                        self.inject_active_turn_steering(item).await;
+                    }
                 } else {
-                    self.inner
-                        .accounting_state
-                        .mark_idle_goal_active(goal.goal_id.clone());
-                }
-                if objective_changed {
-                    let item = objective_updated_steering_item(&protocol_goal_from_state(goal));
-                    self.inject_active_turn_steering(item).await;
+                    accounting.mark_idle_goal_active(goal.goal_id.clone());
                 }
                 self.continue_if_idle().await?;
             }
@@ -588,6 +590,11 @@ impl GoalRuntimeHandle {
             .map_err(|err| err.to_string())?;
         let Some(snapshot) = accounting.progress_snapshot(turn_id) else {
             return Ok(None);
+        };
+        let mode = if snapshot.settling {
+            codex_state::GoalAccountingMode::InFlight
+        } else {
+            mode
         };
         let previous_status = self
             .current_goal_status_for_metrics(Some(snapshot.expected_goal_id.as_str()))

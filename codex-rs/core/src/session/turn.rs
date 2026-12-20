@@ -575,6 +575,9 @@ pub(crate) async fn run_turn(
     let mut guardian_budget_compacted = false;
     let mut unfinished_plan_id = None;
     loop {
+        if crate::TurnWorkStop::requested_in(&turn_context.extension_data) {
+            break;
+        }
         // Note that pending_input would be something like a message the user
         // submitted through the UI while the model was running. Though the UI
         // may support this, the model might not.
@@ -755,6 +758,13 @@ pub(crate) async fn run_turn(
                 can_drain_pending_input = true;
                 // Process async hooks only after sampling and its tools have finished.
                 drain_async_hook_results(&sess, &turn_context, /*before_user_prompt*/ false).await;
+                // The stream and its tool outputs are now durable. Do not start
+                // a tool follow-up or an automatic retry for a paused goal.
+                if crate::TurnWorkStop::requested_in(&turn_context.extension_data) {
+                    return completion_hooks
+                        .finish(&sess, &step_context, stop_hook_active, work.take_answer())
+                        .await;
+                }
                 if next.should_retry(model_needs_follow_up) {
                     continue;
                 }
@@ -2419,6 +2429,10 @@ async fn run_sampling_request(
             (submitted, pending)
         };
         drop(history);
+        // Includes retries made within this sampling step.
+        if crate::TurnWorkStop::requested_in(&turn_store) {
+            return Ok(None);
+        }
         let mut draining_for_mailbox = false;
         let tool_cancellation = cancellation_token.child_token();
         let result = try_run_sampling_request(

@@ -213,11 +213,6 @@ impl GoalService {
         // Take this only after recording user intent, never around submission.
         let input_accounting = if (objective.is_some() || status.is_some())
             && let Some(runtime) = runtime.as_ref()
-            && let Some(thread) = runtime.live_thread().await
-            && thread
-                .thread_extension_data()
-                .get::<crate::GoalExtensionConfig>()
-                .is_some_and(|config| config.awaits_user_input.is_some())
         {
             Some(runtime.accounting_state())
         } else {
@@ -305,6 +300,11 @@ impl GoalService {
         };
 
         if let Some(runtime) = runtime.as_ref() {
+            if let Some(previous) = previous_goal.as_ref()
+                && (objective.is_some() || status == Some(codex_state::ThreadGoalStatus::Paused))
+            {
+                runtime.accounting_state().stop_goal_turn(&previous.goal_id);
+            }
             runtime.clear_pending_turn_start_options().await;
             // A deliberate pause or replacement ends a previous choice wait.
             // A read, resume of an active thread or budget update does not.
@@ -360,6 +360,19 @@ impl GoalService {
         // A failed set can leave authorization in history without a goal row.
         record_user_instruction.await?;
 
+        // A starting turn must see either the old goal and its stop signal
+        // or an empty row. Never let it bind the old ID after deletion.
+        let accounting = runtime.as_ref().map(|runtime| runtime.accounting_state());
+        let turn_start_permit = if let Some(accounting) = accounting.as_ref() {
+            Some(
+                accounting
+                    .turn_start_permit()
+                    .await
+                    .map_err(|err| GoalServiceError::Internal(err.to_string()))?,
+            )
+        } else {
+            None
+        };
         let cleared_goal = state_db
             .thread_goals()
             .delete_thread_goal(thread_id)
@@ -368,10 +381,12 @@ impl GoalService {
                 GoalServiceError::Internal(format!("failed to clear thread goal: {err}"))
             })?;
         let cleared = cleared_goal.is_some();
-        if cleared && let Some(runtime) = runtime.as_ref() {
+        if let (Some(goal), Some(runtime)) = (cleared_goal.as_ref(), runtime.as_ref()) {
+            runtime.accounting_state().stop_goal_turn(&goal.goal_id);
             runtime.invalidate_input_wait();
             runtime.clear_pending_turn_start_options().await;
         }
+        drop(turn_start_permit);
         drop(goal_state_permit);
         drop(runtime);
 

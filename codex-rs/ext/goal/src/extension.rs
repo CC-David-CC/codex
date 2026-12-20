@@ -290,11 +290,12 @@ where
                 runtime.set_input_wait_write_failed(false);
             }
 
-            accounting.start_turn(
+            let stop = accounting.start_turn(
                 input.turn_id,
                 input.collaboration_mode.mode,
                 token_usage_at_turn_start,
             );
+            input.turn_store.insert(stop);
             if matches!(
                 input.collaboration_mode.mode,
                 codex_protocol::config_types::ModeKind::Plan
@@ -702,9 +703,8 @@ where
                 max_goal_token_budget,
             ),
             GoalToolExecutor::update(
-                runtime.thread_id(),
+                &runtime,
                 Arc::clone(&self.state_dbs),
-                runtime.accounting_state(),
                 self.analytics.clone(),
                 self.event_emitter.clone(),
                 self.metrics.clone(),

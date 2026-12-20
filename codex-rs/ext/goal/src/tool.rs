@@ -49,7 +49,7 @@ pub(crate) struct GoalToolExecutor {
 enum GoalToolKind {
     Get,
     Create(GoalRuntimeHandle),
-    Update,
+    Update(GoalRuntimeHandle),
 }
 
 #[derive(Debug, Deserialize)]
@@ -125,20 +125,19 @@ impl GoalToolExecutor {
     }
 
     pub(crate) fn update(
-        thread_id: ThreadId,
+        runtime: &GoalRuntimeHandle,
         state_db: Arc<codex_state::StateRuntime>,
-        accounting_state: Arc<GoalAccountingState>,
         analytics: GoalAnalytics,
         event_emitter: GoalEventEmitter,
         metrics: GoalMetrics,
     ) -> Self {
         Self {
-            kind: GoalToolKind::Update,
+            kind: GoalToolKind::Update(runtime.clone()),
             exposure: ToolExposure::Direct,
             execution_allowed: true,
-            thread_id,
+            thread_id: runtime.thread_id(),
             state_db,
-            accounting_state,
+            accounting_state: runtime.accounting_state(),
             analytics,
             event_emitter,
             metrics,
@@ -156,7 +155,7 @@ impl ToolExecutor for GoalToolExecutor {
         let name = match self.kind {
             GoalToolKind::Get => GET_GOAL_TOOL_NAME,
             GoalToolKind::Create(_) => CREATE_GOAL_TOOL_NAME,
-            GoalToolKind::Update => UPDATE_GOAL_TOOL_NAME,
+            GoalToolKind::Update(_) => UPDATE_GOAL_TOOL_NAME,
         };
         ToolName::namespaced(GOALS_NAMESPACE, name)
     }
@@ -169,7 +168,7 @@ impl ToolExecutor for GoalToolExecutor {
         match self.kind {
             GoalToolKind::Get => create_get_goal_tool(),
             GoalToolKind::Create(_) => create_create_goal_tool(),
-            GoalToolKind::Update => create_update_goal_tool(),
+            GoalToolKind::Update(_) => create_update_goal_tool(),
         }
     }
 
@@ -186,7 +185,7 @@ impl ToolExecutor for GoalToolExecutor {
             match &self.kind {
                 GoalToolKind::Get => self.handle_get(invocation).await,
                 GoalToolKind::Create(runtime) => self.handle_create(invocation, runtime).await,
-                GoalToolKind::Update => self.handle_update(invocation).await,
+                GoalToolKind::Update(runtime) => self.handle_update(invocation, runtime).await,
             }
         })
     }
@@ -227,6 +226,9 @@ impl GoalToolExecutor {
             .goal_state_permit()
             .await
             .map_err(FunctionCallError::RespondToModel)?;
+        if self.accounting_state.turn_stopped(&invocation.turn_id) {
+            return Err(stale_goal_call());
+        }
         let goal = self
             .state_db
             .thread_goals()
@@ -271,6 +273,7 @@ impl GoalToolExecutor {
     async fn handle_update(
         &self,
         invocation: ToolCall<'_>,
+        runtime: &GoalRuntimeHandle,
     ) -> Result<Box<dyn ToolOutput>, FunctionCallError> {
         let args: UpdateGoalArgs = parse_arguments(invocation.function_arguments()?)?;
         if !matches!(
@@ -283,44 +286,61 @@ impl GoalToolExecutor {
             ));
         }
 
+        // External pause, clear, replacement and automatic admission all
+        // serialize here. Never infer an owner from the latest thread row.
+        let _goal_state_permit = runtime
+            .goal_state_permit()
+            .await
+            .map_err(FunctionCallError::RespondToModel)?;
+        let expected = self
+            .accounting_state
+            .tool_goal_id(&invocation.turn_id)
+            .ok_or_else(stale_goal_call)?;
+        if self
+            .accounting_state
+            .current_active_goal_id_for_turn(&invocation.turn_id)
+            .is_none()
+        {
+            // A repeated completion in the reporting step is read-only.
+            if args.status == ThreadGoalStatus::Complete
+                && let Some(goal) = self
+                    .state_db
+                    .thread_goals()
+                    .get_thread_goal(self.thread_id)
+                    .await
+                    .map_err(|err| FunctionCallError::RespondToModel(err.to_string()))?
+                && goal.goal_id == expected
+                && goal.status == codex_state::ThreadGoalStatus::Complete
+            {
+                return goal_response(
+                    Some(protocol_goal_from_state(goal)),
+                    CompletionBudgetReport::Omit,
+                );
+            }
+            return Err(stale_goal_call());
+        }
         self.account_active_goal_progress(
-            match args.status {
-                ThreadGoalStatus::Complete => codex_state::GoalAccountingMode::ActiveOrComplete,
-                ThreadGoalStatus::Blocked | ThreadGoalStatus::Paused => {
-                    codex_state::GoalAccountingMode::ActiveOrStopped
-                }
-                ThreadGoalStatus::Active
-                | ThreadGoalStatus::UsageLimited
-                | ThreadGoalStatus::BudgetLimited => unreachable!("status validated above"),
-            },
+            codex_state::GoalAccountingMode::ActiveOnly,
             invocation.call_id.as_str(),
             BudgetLimitedGoalDisposition::ClearActive,
         )
         .await?;
         let previous_status = self
-            .current_goal_status_for_metrics(/*expected_goal_id*/ None)
+            .current_goal_status_for_metrics(Some(expected.as_str()))
             .await?;
         let goal = self
             .state_db
             .thread_goals()
-            .update_thread_goal(
+            .stop_thread_goal_from_tool(
                 self.thread_id,
-                codex_state::GoalUpdate {
-                    objective: None,
-                    status: Some(state_status_from_protocol(args.status)),
-                    token_budget: None,
-                    expected_goal_id: None,
-                },
+                &expected,
+                state_status_from_protocol(args.status),
             )
             .await
             .map_err(|err| {
                 FunctionCallError::RespondToModel(format!("failed to update goal: {err}"))
             })?
-            .ok_or_else(|| {
-                FunctionCallError::RespondToModel(
-                    "cannot update goal because this thread has no goal".to_string(),
-                )
-            })?;
+            .ok_or_else(stale_goal_call)?;
         self.metrics
             .record_terminal_if_status_changed(previous_status, &goal);
         self.analytics.status_changed(
@@ -438,6 +458,13 @@ impl GoalToolExecutor {
                 .then_some(goal.status)
         }))
     }
+}
+
+fn stale_goal_call() -> FunctionCallError {
+    FunctionCallError::RespondToModel(
+        "This turn no longer controls the active goal. Leave its current state unchanged."
+            .to_string(),
+    )
 }
 
 fn parse_arguments<T>(arguments: &str) -> Result<T, FunctionCallError>

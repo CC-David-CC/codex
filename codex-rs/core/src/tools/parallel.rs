@@ -328,7 +328,9 @@ impl ToolCallRuntime {
                 let _message_admission = message_admission?;
                 // A response replayed after settlement can already have exhausted the budget.
                 // Record its denial without waiting for a handler that will never start.
-                if session.work_budget().is_exhausted() {
+                if session.work_budget().is_exhausted()
+                    || crate::TurnWorkStop::requested_in(&turn.extension_data)
+                {
                     tracing::Span::current().record("aborted", true);
                     record_result_ready(&turn.sub_id, &dispatch_tool_name, &dispatch_call_id);
                     return Err(ToolDispatchError::Aborted(ToolAbort::BeforeDispatch));
@@ -361,11 +363,13 @@ impl ToolCallRuntime {
                 }
                 .or_cancel_tool(&invocation_cancellation_token)
                 .await?;
-                // A peer may have exhausted the account while this call waited for its slot.
-                if session
-                    .tool_start_denial()
-                    .map_err(|error| FunctionCallError::Fatal(error.to_string()))?
-                    .is_some()
+                // A peer may have exhausted the account or the host may have
+                // stopped the turn while this call waited for its slot.
+                if crate::TurnWorkStop::requested_in(&turn.extension_data)
+                    || session
+                        .tool_start_denial()
+                        .map_err(|error| FunctionCallError::Fatal(error.to_string()))?
+                        .is_some()
                 {
                     tracing::Span::current().record("aborted", true);
                     record_result_ready(&turn.sub_id, &dispatch_tool_name, &dispatch_call_id);

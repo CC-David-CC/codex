@@ -167,6 +167,7 @@ impl RegularTask {
                 // or interrupt instead of reopening this turn.
                 if ctx.terminal_error.lock().await.is_some()
                     || sess.work_budget().is_exhausted()
+                    || crate::TurnWorkStop::requested_in(&ctx.extension_data)
                     || SamplingInterrupt::is_requested_for(&sess, &ctx).await
                     || !sess.input_queue.has_pending_input(&sess.active_turn).await
                 {

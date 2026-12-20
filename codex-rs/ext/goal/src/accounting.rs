@@ -1,3 +1,4 @@
+use codex_core::TurnWorkStop;
 use codex_extension_api::ToolCallOutcome;
 use codex_extension_api::ToolName;
 use codex_protocol::config_types::ModeKind;
@@ -45,6 +46,12 @@ struct GoalTurnAccounting {
     current_token_usage: TokenUsage,
     last_accounted_token_usage: TokenUsage,
     active_goal_id: Option<String>,
+    // Keep the original identity after a terminal tool, so that subsequent
+    // reporting cannot write to a replacement with identical instructions.
+    bound_goal_id: Option<String>,
+    // A paused turn may settle its own outstanding usage, never edit a goal.
+    settling_goal_id: Option<String>,
+    stop: TurnWorkStop,
     account_tokens: bool,
     failed_execution: bool,
     successful_tool: bool,
@@ -60,6 +67,7 @@ struct GoalWallClockAccounting {
 
 #[derive(Debug, Clone)]
 pub(crate) struct GoalProgressSnapshot {
+    pub(crate) settling: bool,
     pub(crate) current_token_usage: TokenUsage,
     current_descendant_token_usage: i64,
     pub(crate) expected_goal_id: String,
@@ -93,7 +101,7 @@ impl GoalAccountingState {
         turn_id: impl Into<String>,
         collaboration_mode: ModeKind,
         token_usage_at_turn_start: &TokenUsage,
-    ) {
+    ) -> TurnWorkStop {
         let turn_id = turn_id.into();
         let mut inner = self.inner();
         if let Some(interrupted) = inner.interrupted_turn_id.take() {
@@ -101,13 +109,52 @@ impl GoalAccountingState {
             inner.consecutive_empty_turns = 0;
         }
         inner.current_turn_id = Some(turn_id.clone());
-        inner.turns.insert(
-            turn_id,
-            GoalTurnAccounting::new(
-                token_usage_at_turn_start.clone(),
-                !matches!(collaboration_mode, ModeKind::Plan),
-            ),
+        let turn = GoalTurnAccounting::new(
+            token_usage_at_turn_start.clone(),
+            !matches!(collaboration_mode, ModeKind::Plan),
         );
+        let stop = turn.stop.clone();
+        inner.turns.insert(turn_id, turn);
+        stop
+    }
+
+    /// Called under the mutation permit after a successful external write.
+    /// Resuming the same goal must never re-arm its earlier turn.
+    pub(crate) fn stop_goal_turn(&self, goal_id: &str) {
+        let mut inner = self.inner();
+        let Some(turn_id) = inner.current_turn_id.clone() else {
+            return;
+        };
+        let Some(turn) = inner.turns.get_mut(&turn_id) else {
+            return;
+        };
+        if turn.bound_goal_id.as_deref() != Some(goal_id) || turn.stop.is_requested() {
+            return;
+        }
+        turn.stop.request();
+        turn.settling_goal_id = turn.active_goal_id.take();
+        inner.wall_clock.clear_active_goal();
+    }
+
+    pub(crate) fn tool_goal_id(&self, turn_id: &str) -> Option<String> {
+        let inner = self.inner();
+        let turn = inner.turns.get(turn_id)?;
+        if inner.current_turn_id.as_deref() != Some(turn_id) || turn.stop.is_requested() {
+            return None;
+        }
+        turn.bound_goal_id.clone()
+    }
+
+    pub(crate) fn turn_stopped(&self, turn_id: &str) -> bool {
+        let inner = self.inner();
+        inner
+            .current_turn_id
+            .as_deref()
+            .is_some_and(|id| id != turn_id)
+            || inner
+                .turns
+                .get(turn_id)
+                .is_some_and(|turn| turn.stop.is_requested())
     }
 
     pub(crate) fn current_turn_id(&self) -> Option<String> {
@@ -317,6 +364,7 @@ impl GoalAccountingState {
             inner.budget_limit_reported_goal_id = None;
         }
         if let Some(turn) = inner.turns.get_mut(turn_id) {
+            turn.bound_goal_id = Some(goal_id.clone());
             turn.active_goal_id = Some(goal_id.clone());
             if inner.current_turn_id.as_deref() == Some(turn_id) {
                 if inner.wall_clock.active_goal_id.as_deref() != Some(goal_id.as_str()) {
@@ -341,10 +389,14 @@ impl GoalAccountingState {
         }
         let goal_changed = inner.wall_clock.active_goal_id.as_deref() != Some(goal_id.as_str());
         let turn = inner.turns.get_mut(turn_id.as_str())?;
+        if turn.stop.is_requested() {
+            return None;
+        }
         if turn.active_goal_id.as_deref() != Some(goal_id.as_str()) {
             turn.failed_execution = false;
             turn.successful_tool = false;
         }
+        turn.bound_goal_id = Some(goal_id.clone());
         turn.active_goal_id = Some(goal_id.clone());
         if goal_changed {
             turn.reset_baseline_to_current();
@@ -407,23 +459,28 @@ impl GoalAccountingState {
         if !turn.account_tokens {
             return None;
         }
-        let expected_goal_id = turn.active_goal_id()?;
+        let settling = turn.settling_goal_id.is_some();
+        let expected_goal_id = turn
+            .active_goal_id()
+            .or_else(|| turn.settling_goal_id.clone())?;
         let current_descendant_token_usage = self.descendant_token_usage.load(Ordering::Relaxed);
         let descendant_token_delta = current_descendant_token_usage
             .saturating_sub(inner.last_accounted_descendant_token_usage);
         let token_delta = turn
             .token_delta_since_last_accounting()
             .saturating_add(descendant_token_delta);
-        let time_delta_seconds =
-            if inner.wall_clock.active_goal_id.as_deref() == Some(expected_goal_id.as_str()) {
-                inner.wall_clock.time_delta_since_last_accounting()
-            } else {
-                0
-            };
+        let time_delta_seconds = if !settling
+            && inner.wall_clock.active_goal_id.as_deref() == Some(expected_goal_id.as_str())
+        {
+            inner.wall_clock.time_delta_since_last_accounting()
+        } else {
+            0
+        };
         if time_delta_seconds == 0 && token_delta <= 0 {
             return None;
         }
         Some(GoalProgressSnapshot {
+            settling,
             current_token_usage: turn.current_token_usage.clone(),
             current_descendant_token_usage,
             expected_goal_id,
@@ -466,6 +523,9 @@ impl GoalAccountingState {
             }
         }
         inner.last_accounted_descendant_token_usage = snapshot.current_descendant_token_usage;
+        if snapshot.settling {
+            return;
+        }
         inner.wall_clock.mark_accounted(snapshot.time_delta_seconds);
         if clear_active_goal {
             inner.wall_clock.clear_active_goal();
@@ -608,6 +668,9 @@ impl GoalTurnAccounting {
             last_accounted_token_usage: current_token_usage.clone(),
             current_token_usage,
             active_goal_id: None,
+            bound_goal_id: None,
+            settling_goal_id: None,
+            stop: TurnWorkStop::default(),
             account_tokens,
             failed_execution: false,
             successful_tool: false,
