@@ -25,7 +25,35 @@ use http::StatusCode;
 use serde_json::Value;
 use std::sync::Arc;
 use std::sync::OnceLock;
+use std::time::Duration;
 use tracing::instrument;
+use uuid::Uuid;
+
+fn capacity_delay(error: &ApiError, retries: usize) -> Option<Duration> {
+    let ApiError::Transport(TransportError::Http {
+        status: StatusCode::TOO_MANY_REQUESTS,
+        body: Some(body),
+        retry_after,
+        ..
+    }) = error
+    else {
+        return None;
+    };
+    let failure = serde_json::from_str::<Value>(body).ok()?;
+    if retries >= 3
+        || !matches!(
+            failure.pointer("/error/code")?.as_str()?,
+            "account_busy" | "tier_busy"
+        )
+    {
+        return None;
+    }
+    let delay = retry_after
+        .map(|advice| advice.remaining_delay())
+        .unwrap_or(Duration::from_secs(2))
+        .max(Duration::from_millis(250));
+    (delay <= Duration::from_secs(8)).then_some(delay)
+}
 
 pub struct ResponsesClient<T: HttpTransport> {
     session: EndpointSession<T>,
@@ -174,22 +202,42 @@ impl<T: HttpTransport> ResponsesClient<T> {
             Compression::Zstd => RequestCompression::Zstd,
         };
 
-        let stream_response = self
-            .session
-            .stream_encoded_json_with(
-                Method::POST,
-                "/responses",
-                extra_headers,
-                Some(body),
-                |req| {
-                    req.headers.insert(
-                        http::header::ACCEPT,
-                        HeaderValue::from_static("text/event-stream"),
-                    );
-                    req.compression = request_compression;
-                },
-            )
-            .await?;
+        let provider = self.session.provider();
+        let webos = provider.name == "WebOS Qcodex" && provider.retry.max_attempts == 0;
+        let mut headers = extra_headers;
+        if webos && !headers.contains_key("idempotency-key") {
+            insert_header(&mut headers, "idempotency-key", &Uuid::new_v4().to_string());
+        }
+        let mut retries = 0;
+        let stream_response = loop {
+            let result = self
+                .session
+                .stream_encoded_json_with(
+                    Method::POST,
+                    "/responses",
+                    headers.clone(),
+                    Some(body.clone()),
+                    |req| {
+                        req.headers.insert(
+                            http::header::ACCEPT,
+                            HeaderValue::from_static("text/event-stream"),
+                        );
+                        req.compression = request_compression;
+                    },
+                )
+                .await;
+            match result {
+                Ok(stream) => break stream,
+                Err(error) if webos => {
+                    let Some(delay) = capacity_delay(&error, retries) else {
+                        return Err(error);
+                    };
+                    retries += 1;
+                    tokio::time::sleep(delay).await;
+                }
+                Err(error) => return Err(error),
+            }
+        };
 
         Ok(spawn_response_stream(
             stream_response,
@@ -197,5 +245,45 @@ impl<T: HttpTransport> ResponsesClient<T> {
             self.sse_telemetry.clone(),
             turn_state,
         ))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use codex_http_client::RetryAfter;
+
+    fn reject(status: StatusCode, code: &str, seconds: u64) -> ApiError {
+        ApiError::Transport(TransportError::Http {
+            status,
+            url: None,
+            headers: None,
+            body: Some(serde_json::json!({"error":{"code":code}}).to_string()),
+            retry_after: RetryAfter::from_delay(Duration::from_secs(seconds)),
+        })
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn qcodex_retries_only_short_explicit_capacity_refusals() {
+        let busy = StatusCode::TOO_MANY_REQUESTS;
+        for code in ["tier_busy", "account_busy"] {
+            let error = reject(busy, code, 2);
+            let delay = capacity_delay(&error, 0).unwrap();
+            assert!(delay > Duration::from_secs(1) && delay <= Duration::from_secs(2));
+            assert!(capacity_delay(&error, 2).is_some());
+            assert!(capacity_delay(&error, 3).is_none());
+            assert!(capacity_delay(&reject(busy, code, 90), 0).is_none());
+        }
+        for error in [
+            reject(StatusCode::BAD_REQUEST, "invalid_request", 2),
+            reject(StatusCode::BAD_REQUEST, "tier_busy", 2),
+            reject(StatusCode::BAD_GATEWAY, "invalid_completion", 2),
+            reject(busy, "usage_limit_reached", 2),
+            reject(busy, "key_limit", 2),
+            ApiError::Transport(TransportError::Timeout),
+            ApiError::Stream("partial response".to_string()),
+        ] {
+            assert!(capacity_delay(&error, 0).is_none());
+        }
     }
 }

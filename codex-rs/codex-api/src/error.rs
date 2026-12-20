@@ -137,6 +137,14 @@ pub(crate) fn parse_terminal_provider_error(
                     .to_owned(),
             })
         }
+        ("webos_invalid_request", Some(StatusCode::BAD_REQUEST))
+        | ("webos_invalid_completion", None | Some(StatusCode::BAD_GATEWAY)) => {
+            Some(ApiError::InvalidRequest {
+                message: message
+                    .unwrap_or("WebOS rejected an incomplete conversation item.")
+                    .to_owned(),
+            })
+        }
         ("context_length_exceeded", None | Some(StatusCode::BAD_REQUEST)) => {
             Some(ApiError::ContextWindowExceeded)
         }
