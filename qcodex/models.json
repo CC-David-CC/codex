@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "reviewed_on": "2026-12-12",
+  "reviewed_on": "2026-12-20",
   "default_model": "qwen4-llm-49-gpu",
   "context_note": "400000-token fleet worker context",
   "excluded_hosts": [
@@ -13,38 +13,66 @@
       "processor": "gpu",
       "hardware": "RTX 4090",
       "slots": 1,
-      "vision": true
+      "vision": true,
+      "context_tokens": 400000,
+      "max_output_tokens": 400000
     },
     {
       "host": "llm-49",
       "processor": "cpu",
       "hardware": "Ryzen 5 7600X3D",
       "slots": 1,
-      "vision": false
+      "vision": true,
+      "context_tokens": 400000,
+      "max_output_tokens": 400000,
+      "cold_chat": true,
+      "thinking": false,
+      "decoding": "greedy",
+      "source": "qwen4-llm-49-gpu"
     },
     {
       "host": "llm-60",
       "processor": "gpu",
       "hardware": "RTX PRO 6000 · NemoChonk Nano 95B A7B",
       "slots": 1,
-      "vision": false,
+      "vision": true,
       "kind": "nemochonk",
       "context_tokens": 400000,
-      "max_output_tokens": 32768
+      "max_output_tokens": 400000
+    },
+    {
+      "host": "llm-60",
+      "processor": "cpu",
+      "hardware": "Ryzen 9 7950X",
+      "slots": 1,
+      "vision": false,
+      "context_tokens": 400000,
+      "max_output_tokens": 400000,
+      "cold_chat": true,
+      "thinking": false,
+      "decoding": "greedy"
     },
     {
       "host": "r730",
       "processor": "gpu",
       "hardware": "Tesla P4",
       "slots": 3,
-      "vision": false
+      "vision": true,
+      "context_tokens": 400000,
+      "max_output_tokens": 400000
     },
     {
       "host": "r730",
       "processor": "cpu",
       "hardware": "dual Xeon E5-2697 v3",
       "slots": 4,
-      "vision": false
+      "vision": true,
+      "context_tokens": 400000,
+      "max_output_tokens": 400000,
+      "cold_chat": true,
+      "thinking": false,
+      "decoding": "greedy",
+      "source": "qwen4-r730-gpu"
     }
   ],
   "defaults": {
