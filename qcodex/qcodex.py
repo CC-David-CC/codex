@@ -27,7 +27,7 @@ import time
 from uuid import UUID, uuid4
 from urllib import error, request
 
-VERSION = "0.177.0"
+VERSION = "0.179.0"
 LITELLM_VERSION = "1.109.1"
 BASE = "https://api.ksu.codes/v1"
 # Keep the provider ID recorded in existing WebOS sessions for resume.

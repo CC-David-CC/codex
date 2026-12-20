@@ -60,8 +60,11 @@ class Fixtures(Local):
         if mode == "compact":
             parts = [{"content": "STATE sample code SAGE42. The fixture was inspected. Continue here."}]
         if mode == "goal":
-            assert "update_goal" in names(data)
-            parts = [{"tool_calls": [tool(0, "update_goal", {"status": "complete"})]}]
+            # Direct names in earlier CLI builds became members of the goals
+            # namespace in 0.179. Invoke exactly the name LiteLLM sent.
+            offered = [name for name in names(data) if name in ("update_goal", "goals__update_goal")]
+            assert len(offered) == 1, names(data)
+            parts = [{"tool_calls": [tool(0, offered[0], {"status": "complete"})]}]
             finish = "tool_calls"
         if mode in ("tool", "parallel", "combo", "cut", "length", "bogus", "wait"):
             assert "exec_command" in names(data), names(data)[:12]

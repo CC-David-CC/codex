@@ -4,7 +4,13 @@ Qcodex runs this fork's Codex CLI against the WebOS Qwen fleet. It sends Respons
 
 Start with the [Linux quickstart](../README.md#build-qcodex-in-ubuntu) or [Windows 11 / WSL 2 quickstart](../README.md#set-up-ubuntu-with-wsl-2) to build the CLI, connect your WebOS key and run a first session. If you already have the command, run `qcodex key` and then `qcodex -m qwen4-llm-49-gpu`.
 
-## Start a project with Qcodex 0.177.0
+## Use Qcodex 0.179.0
+
+This version pairs the Qcodex launcher with this fork's Codex 0.179.0 runtime. Open a fresh terminal and run `qcodex --version`, then `qcodex doctor`. A terminal that was already running can keep an earlier program or search path. If it keeps reconnecting, check which program launched with `type -a codex qcodex`. Reopen the same chat from a new terminal in the same folder using `qcodex resume`. For a regular Codex chat, use `codex resume`. You can keep other working sessions open.
+
+Plan mode uses an effort the WebOS worker offers. If its suggested level is missing, Qcodex keeps your selected level when available, then falls back to the worker's default. The context budget includes your input and the reply. On a 400,000-token worker, automatic compaction starts around 320,000 tokens.
+
+## Start a project
 
 Install [Qtree with Basic projects](https://github.com/CC-David-CC/qtree/blob/main/BASIC.md)
 on the same Linux account. Rebuild the native CLI with this launcher, then

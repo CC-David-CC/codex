@@ -1,6 +1,7 @@
 """Start and complete an actual app-server goal using a local Chat Completions fixture."""
 
 import asyncio
+import os
 import tempfile
 from pathlib import Path
 from unittest.mock import patch
@@ -8,6 +9,12 @@ from unittest.mock import patch
 import bridge
 from appflow import App, Fixtures
 from rapid import N, Q
+
+
+async def restart(app, model):
+    if os.getenv("QUPGRADE"):
+        app.cmd[0] = os.path.realpath(os.environ["QUPGRADE"])
+    await app.restart(model)
 
 
 async def exercise(model, alternate, *, fresh=False):
@@ -35,9 +42,14 @@ async def exercise(model, alternate, *, fresh=False):
                 assert not any(m["role"] == "tool" for m in goal_messages)
                 tools = [m for m in local.data[before + 1][-1]["messages"] if m["role"] == "tool"]
                 assert len(tools) == 1 and tools[0]["tool_call_id"] == "c0"
+                (call,) = [item for item in app.items() if item["type"] == "function_call"]
+                assert call["name"] == "update_goal" and call["call_id"] == "c0"
+                advertised = [t["function"]["name"] for t in local.data[before][-1]["tools"]]
+                if "goals__update_goal" in advertised:
+                    assert call["namespace"] == "goals"
                 state = await app.call("thread/goal/get", args)
                 assert state["goal"]["status"] == "complete", state["goal"]["status"]
-                await app.restart(alternate)
+                await restart(app, alternate)
                 state = await app.call("thread/goal/get", args)
                 assert state["goal"]["objective"] == objective and state["goal"]["status"] == "complete"
                 assert (await app.ask("Review the finished task."))["status"] == "completed"
@@ -89,7 +101,7 @@ async def recover(model, alternate, *, fresh):
                     failed = await asyncio.wait_for(app.finish(), 35)
                     assert failed["status"] == "failed" and "requires a valid call ID" in str(failed["error"])
                     assert len(local.data) == before and len(local.wire) == count + 1
-                await app.restart(alternate)
+                await restart(app, alternate)
                 snapshot = (await app.call("thread/goal/get", args))["goal"]
                 assert snapshot["objective"] == goal
                 if snapshot["status"] == "active":
