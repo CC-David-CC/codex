@@ -845,6 +845,8 @@ def help_text() -> str:
   qcodex -m qwen4-llm-60-cpu     Work on llm-60's CPU
   qcodex -m chonk                Use NemoChonk on llm-60 for text, images and tools
   qcodex -m llm-49-gpu -i photo.png   Ask about an image on llm-49's GPU
+  qcodex structured -m chonk --json-schema answer.json "Give a color"
+  qcodex structured -m llm-49-cpu --grammar-file answer.gbnf "Choose a color"
   qcodex default llm-49-gpu      Change the saved default
   qcodex models [--json]         List groups outside scheduled maintenance
   qcodex copy THREAD --to HOST    Quote a checkpoint copy for another CPU
@@ -1227,8 +1229,90 @@ def preparation_summary(row: dict) -> str:
             f"--turn {row['turn']} --max-cc {row['hold_cc']}")
 
 
+def structured(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(
+        prog="qcodex structured",
+        description="One validated answer using the selected worker. Credit is reserved as for regular chat.",
+    )
+    parser.add_argument("-m", "--model", required=True)
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--grammar-file", type=Path, help="UTF-8 GBNF with a root rule")
+    group.add_argument(
+        "--json-schema", type=Path, help="UTF-8 inline closed object JSON Schema"
+    )
+    group.add_argument("--json-object", action="store_true")
+    parser.add_argument("--output-tokens", type=int)
+    parser.add_argument("--max-cc", type=int)
+    parser.add_argument("prompt", help="Prompt text or - for stdin")
+    args = parser.parse_args(argv)
+    prompt = sys.stdin.read() if args.prompt == "-" else args.prompt
+    if not prompt.strip():
+        parser.error("Supply a prompt")
+    payload = {"messages": [{"role": "user", "content": prompt}]}
+    if args.output_tokens is not None:
+        if not 1 <= args.output_tokens <= 400000:
+            parser.error("Output must fit the context")
+        payload["max_tokens"] = args.output_tokens
+    if args.max_cc is not None:
+        if args.max_cc < 1:
+            parser.error("Use a positive credit ceiling")
+        payload["webos_max_cc"] = args.max_cc
+    file = args.grammar_file or args.json_schema
+    if file:
+        if file.stat().st_size > 16384:
+            parser.error("Constraint exceeds 16 KiB")
+        source = file.read_text(encoding="utf-8")
+        if args.grammar_file:
+            payload["grammar"] = source
+        else:
+            payload["response_format"] = {
+                "type": "json_schema",
+                "json_schema": {
+                    "name": "response",
+                    "strict": True,
+                    "schema": json.loads(source),
+                },
+            }
+    else:
+        payload["response_format"] = {"type": "json_object"}
+    key = get_key()
+    registry = load_registry(discovery(key))
+    payload["model"] = resolve_model(args.model, registry)
+    status, result = http_json(BASE + "/chat/completions", key, payload, timeout=800000)
+    if status != 200:
+        err = result.get("error") if isinstance(result, dict) else None
+        detail = err.get("message") if isinstance(err, dict) else None
+        raise RuntimeError(detail or f"Structured request failed (HTTP {status})")
+    choices = result.get("choices") if isinstance(result, dict) else None
+    if (
+        not isinstance(choices, list)
+        or len(choices) != 1
+        or not isinstance(choices[0], dict)
+    ):
+        raise RuntimeError(
+            "Chat Completions must return exactly one structured choice."
+        )
+    choice = choices[0]
+    message = choice.get("message")
+    text = message.get("content") if isinstance(message, dict) else None
+    if (
+        choice.get("finish_reason") != "stop"
+        or not isinstance(text, str)
+        or message.get("tool_calls")
+    ):
+        raise RuntimeError(
+            "Chat Completions returned an incomplete structured message."
+        )
+    if not args.grammar_file and not isinstance(json.loads(text), dict):
+        raise RuntimeError("Expected a JSON object")
+    sys.stdout.write(text)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
+    if args and args[0] == "structured":
+        return structured(args[1:])
     if args == ["team-api"]:
         from fleet_ui import team_api
         print(json.dumps(team_api(json.load(sys.stdin))))
