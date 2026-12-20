@@ -61,7 +61,12 @@ impl ChatWidget {
                     return;
                 }
                 self.app_event_tx.send(AppEvent::FollowTranscript);
-                let should_submit_now = !self.thread_stream_disconnected
+                let wait_for_reply = self.config.model_provider_id == "ncodex_webos"
+                    && !user_message.text.starts_with('!')
+                    && (self.is_user_turn_pending_or_running()
+                        || self.has_queued_follow_up_messages());
+                let should_submit_now = !wait_for_reply
+                    && !self.thread_stream_disconnected
                     && self.is_session_configured()
                     && !self.is_plan_streaming_in_tui()
                     && !self.input_queue.submissions_paused()
@@ -191,7 +196,11 @@ impl ChatWidget {
         if action != QueuedInputAction::ParseSlash {
             self.empty_state_animation.borrow_mut().dismiss();
         }
-        if !should_run_now || action != QueuedInputAction::Plain {
+        if !should_run_now
+            || action != QueuedInputAction::Plain
+            || (self.config.model_provider_id == "ncodex_webos"
+                && self.has_queued_follow_up_messages())
+        {
             let queued_slash_prompt = action == QueuedInputAction::ParseSlash
                 && parse_slash_name(&user_message.text).is_none_or(|(name, args, _)| {
                     if name.contains('/') {

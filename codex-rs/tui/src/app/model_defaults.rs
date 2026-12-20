@@ -16,9 +16,36 @@ use codex_protocol::config_types::SERVICE_TIER_DEFAULT_REQUEST_VALUE;
 use codex_protocol::config_types::ServiceTier;
 use codex_protocol::openai_models::MODEL_SPECIALTY_CYBER;
 use codex_protocol::openai_models::ReasoningEffort;
+use codex_protocol::openai_models::ReasoningEffortPreset;
 use color_eyre::eyre::Result;
 
+// Short background requests share a worker with foreground turns. Use only an
+// advertised lightweight setting and never change the conversation's selection.
+fn metadata_effort(supported: &[ReasoningEffortPreset]) -> Option<ReasoningEffort> {
+    [
+        ReasoningEffort::None,
+        ReasoningEffort::Minimal,
+        ReasoningEffort::Low,
+    ]
+    .into_iter()
+    .find(|level| supported.iter().any(|item| item.effort == *level))
+}
+
 impl App {
+    pub(super) fn qcodex_metadata_effort(&self, model: &str) -> Option<ReasoningEffort> {
+        if self.chat_widget.config_ref().model_provider_id != "ncodex_webos" {
+            return None;
+        }
+        let preset = self
+            .chat_widget
+            .model_catalog()
+            .try_list_models()
+            .ok()?
+            .into_iter()
+            .find(|item| item.model == model)?;
+        metadata_effort(&preset.supported_reasoning_efforts)
+    }
+
     pub(super) async fn apply_default_model_selection(
         &mut self,
         app_server: &mut AppServerSession,
@@ -268,4 +295,31 @@ fn session_model_confirmation(
     }
     message.push_str(" for this session only");
     message
+}
+
+#[cfg(test)]
+mod metadata_tests {
+    use super::*;
+    use pretty_assertions::assert_eq;
+
+    #[test]
+    fn qcodex_metadata_uses_only_advertised_lightweight_effort() {
+        let choice = |effort| ReasoningEffortPreset {
+            effort,
+            description: String::new(),
+        };
+        let low = choice(ReasoningEffort::Low);
+        let high = choice(ReasoningEffort::High);
+        let off = choice(ReasoningEffort::None);
+        assert_eq!(
+            metadata_effort(&[high.clone(), low.clone(), off]),
+            Some(ReasoningEffort::None)
+        );
+        assert_eq!(
+            metadata_effort(&[high.clone(), low]),
+            Some(ReasoningEffort::Low)
+        );
+        assert_eq!(metadata_effort(&[high]), None);
+        assert_eq!(metadata_effort(&[]), None);
+    }
 }

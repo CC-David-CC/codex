@@ -1865,6 +1865,14 @@ See the Codex keymap documentation for supported actions and examples."
                             {
                                 app.startup_protected_input_boundary = false;
                             }
+                            if let TuiEvent::Key(key) = &event
+                                && key.code == KeyCode::Enter
+                                && key.kind == KeyEventKind::Press
+                                && key.modifiers.is_empty()
+                                && let Some(delay) = app.chat_widget.coalesced_enter_delay()
+                            {
+                                tui_events.wait_for_paste_continuation(delay).await;
+                            }
                             match app.handle_tui_event(tui, backends.session_at_mut(displayed_session), event).await {
                                 Ok(control) => control,
                                 Err(err) if app.recover_transport_error(&err) => AppRunControl::Continue,

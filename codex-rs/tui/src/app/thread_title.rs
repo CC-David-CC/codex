@@ -114,7 +114,9 @@ impl App {
         } else {
             self.chat_widget.current_model().to_string()
         };
-        let effort = (model == THREAD_TITLE_MODEL).then_some(ReasoningEffort::Low);
+        let effort = self
+            .qcodex_metadata_effort(&model)
+            .or_else(|| (model == THREAD_TITLE_MODEL).then_some(ReasoningEffort::Low));
         let event_sender = self.app_event_tx.clone();
         if let AppServerRequestHandle::Cloud(handle) = request_handle {
             let writer = app_server.automatic_thread_name_writer(thread_id, expected_name);
@@ -145,6 +147,8 @@ impl App {
             return;
         }
         let config = self.chat_widget.config_ref();
+        let defer_for_foreground = config.model_provider_id == "ncodex_webos"
+            && destination == ThreadTitleDestination::Automatic;
         let options = TemporaryStructuredThreadOptions {
             kind: TemporaryThreadKind::Title,
             model,
@@ -163,6 +167,7 @@ impl App {
                 .map_err(|error| error.to_string());
 
             event_sender.send(AppEvent::ThreadTitleStarted {
+                defer_for_foreground,
                 cancellation,
                 thread_id,
                 destination,
@@ -173,6 +178,20 @@ impl App {
                 result,
             });
         });
+    }
+
+    /// The automatic name shares the same GPU as a user's active turn. Hold the
+    /// existing hidden thread until the foreground queue drains. Revisit only
+    /// this event, keeping the original model, source, and cancellation token.
+    pub(super) fn defer_automatic_title(&self, event: &AppEvent) -> bool {
+        matches!(event, AppEvent::ThreadTitleStarted {
+            defer_for_foreground: true,
+            cancellation,
+            result: Ok(_),
+            ..
+        } if !cancellation.is_cancelled())
+            && (self.chat_widget.is_user_turn_pending_or_running()
+                || self.chat_widget.has_queued_follow_up_messages())
     }
 
     /// Register a started hidden thread and generate its structured title.

@@ -341,6 +341,7 @@ impl App {
 
         let request_handle = app_server.request_handle();
         let event_sender = self.app_event_tx.clone();
+        let effort = self.qcodex_metadata_effort(self.chat_widget.current_model());
         let task = tokio::spawn(async move {
             let result = run_temporary_structured_turn(
                 request_handle,
@@ -348,7 +349,7 @@ impl App {
                     temporary_thread_id_text,
                     recap_prompt(&history),
                     recap_output_schema(),
-                    /*effort*/ None,
+                    effort,
                 ),
                 receiver,
                 CancellationToken::new(),

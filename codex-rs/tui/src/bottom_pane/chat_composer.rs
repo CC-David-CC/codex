@@ -294,7 +294,12 @@
 //! editor's pending burst can otherwise keep the shared draw loop waiting indefinitely.
 //!
 //! Submission flushes expired characters and buffers before classifying Enter, independent of
-//! UI flush ticks. `disable_paste_burst` bypasses detection; setting it flushes and clears in-flight state.
+//! UI flush ticks. In qcodex chat on Unix, a short run of printable ASCII keys arriving together
+//! during ordinary typing does not extend Enter suppression once it has timed out. When Enter
+//! arrives with the final keys, the TUI looks ahead for one inter-key interval. Continuing
+//! input stays buffered. Standalone and multiline pastes, shell input and draft handoffs
+//! keep their usual protection.
+//! Setting `disable_paste_burst` flushes in-flight state and bypasses detection.
 //! Mouse edits flush pending typing; selection and copy behavior lives in [`mouse`]. Confirmed
 //! explicit copies clear the selection while preserving the draft and cursor. Footer text uses a separate
 //! read-only selection owner over its final rendered cells.
@@ -679,6 +684,7 @@ pub(crate) struct ChatComposer {
     blocks_direct_input: bool,
     is_task_running: bool,
     queue_submissions: bool,
+    pub(super) prefer_coalesced_typing: bool,
     /// Slash-command draft staged for local recall after application-level dispatch.
     ///
     /// This slot is intentionally separate from `ChatComposerHistory` so inline slash commands can
@@ -874,6 +880,7 @@ impl ChatComposer {
             blocks_direct_input: false,
             is_task_running: false,
             queue_submissions: false,
+            prefer_coalesced_typing: false,
             pending_slash_command_history: None,
             skills: None,
             plugins: None,
@@ -8963,6 +8970,60 @@ mod tests {
         assert!(composer.draft.textarea.text().is_empty());
         let _ = flush_after_paste_burst(&mut composer);
         assert_eq!(composer.draft.textarea.text(), LARGE_MIXED_PAYLOAD);
+    }
+
+    #[cfg(not(windows))]
+    #[test]
+    fn qcodex_enter_after_coalesced_keys_during_typing() {
+        use crossterm::event::KeyCode;
+        use crossterm::event::KeyEvent;
+        use crossterm::event::KeyModifiers;
+
+        for (enabled, prefix, batch, suffix, delay, submit) in [
+            (true, "How are yo", "u?", "", 30, true),
+            (true, "Any plans to", "da", "y?", 30, true),
+            (true, "Any place tod", "ay", "?", 30, true),
+            (true, "How are yo", "u?", "", 1, false),
+            (true, "Here is ", "abc", "", 30, true),
+            (true, "Have a ", "great ", "day?", 30, true),
+            (true, "Any plans ", "today?", "", 30, true),
+            (true, "Here is ", "123456789", "", 30, false),
+            (true, "Here is ", "ab\ncd", "", 30, false),
+            (true, "", "hi", "", 30, false),
+            (true, "!echo ", "hi", "", 30, false),
+            (false, "How are yo", "u?", "", 30, false),
+        ] {
+            let (mut composer, _rx) = new_test_composer();
+            composer.prefer_coalesced_typing = enabled;
+            let mut now = Instant::now();
+            for (keys, interval) in [(prefix, 22), (batch, 1), (suffix, 1)] {
+                for (index, ch) in keys.chars().enumerate() {
+                    // Reproduce delays observed when the UI caught up with a series of keys.
+                    let gap = if keys == batch && batch.len() > 3 {
+                        177
+                    } else {
+                        22
+                    };
+                    now += Duration::from_millis(if index == 0 { gap } else { interval });
+                    let key = if ch == '\n' {
+                        KeyCode::Enter
+                    } else {
+                        KeyCode::Char(ch)
+                    };
+                    composer
+                        .handle_input_basic_with_time(KeyEvent::new(key, KeyModifiers::NONE), now);
+                }
+            }
+            now += Duration::from_millis(delay);
+            let (result, _) = composer.handle_submission_with_time(false, now);
+            if submit {
+                assert!(
+                    matches!(result, InputResult::Submitted { text, .. } if text == format!("{prefix}{batch}{suffix}"))
+                );
+            } else {
+                assert!(matches!(result, InputResult::None), "{batch:?}");
+            }
+        }
     }
 
     /// Behavior: while a paste-like burst is active, Enter should not submit; it should insert a

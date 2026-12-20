@@ -14,6 +14,54 @@ use pretty_assertions::assert_eq;
 use std::collections::VecDeque;
 
 #[tokio::test]
+async fn qcodex_followups_wait_for_completion_across_turn_start() {
+    let (mut chat, _events, mut ops) = make_chatwidget_manual(None).await;
+    chat.thread_id = Some(ThreadId::new());
+    chat.config.model_provider_id = "ncodex_webos".into();
+
+    chat.apply_external_edit("hey".to_string());
+    chat.handle_key_event(KeyCode::Enter.into());
+    assert_matches!(next_submit_op(&mut ops), Op::UserTurn { .. });
+    chat.apply_external_edit("whats up".to_string());
+    chat.handle_key_event(KeyCode::Enter.into());
+    handle_turn_started(&mut chat, "first");
+    for text in ["how are you?", "any update?", "anything today?"] {
+        chat.apply_external_edit(text.to_string());
+        chat.handle_key_event(KeyCode::Enter.into());
+    }
+    assert_eq!(
+        chat.queued_user_message_texts(),
+        ["whats up", "how are you?", "any update?", "anything today?"]
+    );
+    assert!(chat.input_queue.pending_steers.is_empty());
+    while let Ok(op) = ops.try_recv() {
+        assert!(!matches!(op, Op::UserTurn { .. }));
+    }
+
+    handle_turn_completed(&mut chat, "first", None);
+    let Op::UserTurn { items, .. } = next_submit_op(&mut ops) else {
+        panic!("expected the next queued turn");
+    };
+    assert!(matches!(items.last(), Some(UserInput::Text { text, .. }) if text == "whats up"));
+    assert_eq!(
+        chat.queued_user_message_texts(),
+        ["how are you?", "any update?", "anything today?"]
+    );
+}
+
+#[tokio::test]
+async fn qcodex_enter_waits_even_after_the_turn_has_started() {
+    let (mut chat, _events, _ops) = make_chatwidget_manual(None).await;
+    chat.thread_id = Some(ThreadId::new());
+    chat.config.model_provider_id = "ncodex_webos".into();
+    handle_turn_started(&mut chat, "first");
+    chat.apply_external_edit("follow up".to_string());
+    chat.handle_key_event(KeyCode::Enter.into());
+    assert_eq!(chat.queued_user_message_texts(), ["follow up"]);
+    assert!(chat.input_queue.pending_steers.is_empty());
+}
+
+#[tokio::test]
 async fn disconnected_tab_keeps_exact_exit_out_of_the_queue() {
     let (mut chat, _events, _ops) = make_chatwidget_manual(/*model_override*/ None).await;
     chat.on_task_started();

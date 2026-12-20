@@ -693,6 +693,13 @@ impl ChatWidget {
         self.refresh_startup_recovery();
     }
 
+    pub(crate) fn coalesced_enter_delay(&self) -> Option<std::time::Duration> {
+        if !self.no_modal_or_popup_active() {
+            return None;
+        }
+        self.bottom_pane.coalesced_enter_delay()
+    }
+
     pub(crate) fn is_in_paste_burst(&self) -> bool {
         self.bottom_pane.is_in_paste_burst()
     }

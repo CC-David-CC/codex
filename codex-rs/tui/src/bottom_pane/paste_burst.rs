@@ -56,6 +56,8 @@
 //!   "paste-like" streams.
 //! - `burst_window_until`: the Enter suppression window ("Enter inserts newline") that outlives the
 //!   buffer itself.
+//! - `last_typed_ascii` records a typed character or the end of an isolated pair in a run of typing.
+//!   Only the qcodex chat composer uses this to recognize coalesced keys.
 //!
 //! # Timing Model
 //!
@@ -173,6 +175,7 @@ const PASTE_BURST_ACTIVE_IDLE_TIMEOUT: Duration = Duration::from_millis(60);
 #[derive(Clone, Default)]
 pub(crate) struct PasteBurst {
     last_plain_char_time: Option<Instant>,
+    last_typed_ascii: Option<Instant>,
     consecutive_plain_char_burst: u16,
     burst_window_until: Option<Instant>,
     buffer: String,
@@ -281,6 +284,32 @@ impl PasteBurst {
         self.last_plain_char_time = Some(now);
     }
 
+    /// A loaded terminal can deliver a few keys together after a pause. Only
+    /// shorten the grace period after an active group has fully flushed.
+    pub(super) fn is_short_run_during_typing(&self) -> bool {
+        const MAX_TYPED_RUN: usize = 8;
+        const TYPING_PAUSE: Duration = Duration::from_secs(1);
+        let pending_key = self
+            .pending_first_char
+            .is_some_and(|(ch, _)| ch.is_ascii_graphic() || ch == ' ');
+        let short_group = (2..=MAX_TYPED_RUN).contains(&self.buffer.len())
+            && self
+                .buffer
+                .bytes()
+                .all(|b| b.is_ascii_graphic() || b == b' ');
+        (pending_key || short_group)
+            && self
+                .last_typed_ascii
+                .zip(self.last_plain_char_time)
+                .is_some_and(|(typed, end)| end.saturating_duration_since(typed) <= TYPING_PAUSE)
+    }
+
+    /// Keep evidence of ordinary typing across consecutive coalesced runs.
+    pub(super) fn finish_typed_run(&mut self, now: Instant) {
+        self.burst_window_until = None;
+        self.last_typed_ascii = Some(now);
+    }
+
     /// Flushes any buffered burst if the inter-key timeout has elapsed.
     ///
     /// Returns:
@@ -312,9 +341,11 @@ impl PasteBurst {
             self.active = false;
             self.last_plain_char_time = None;
             self.consecutive_plain_char_burst = 0;
+            self.last_typed_ascii = None;
             let out = std::mem::take(&mut self.buffer);
             FlushResult::Paste(out)
-        } else if let Some((ch, _at)) = self.pending_first_char.take() {
+        } else if let Some((ch, at)) = self.pending_first_char.take() {
+            self.last_typed_ascii = (ch.is_ascii() && !self.in_burst_window(at)).then_some(at);
             FlushResult::Typed(ch)
         } else {
             FlushResult::None
@@ -449,6 +480,7 @@ impl PasteBurst {
             return None;
         }
         self.active = false;
+        self.last_typed_ascii = None;
         let mut out = std::mem::take(&mut self.buffer);
         if let Some((ch, _at)) = self.pending_first_char.take() {
             out.push(ch);
@@ -461,6 +493,7 @@ impl PasteBurst {
     /// Does not emit or clear the buffered text itself; callers should have
     /// already flushed (if needed) via one of the flush methods above.
     pub fn clear_window_after_non_char(&mut self) {
+        self.last_typed_ascii = None;
         self.consecutive_plain_char_burst = 0;
         self.last_plain_char_time = None;
         self.burst_window_until = None;
@@ -480,6 +513,7 @@ impl PasteBurst {
     }
 
     pub fn clear_after_explicit_paste(&mut self) {
+        self.last_typed_ascii = None;
         self.last_plain_char_time = None;
         self.consecutive_plain_char_burst = 0;
         self.burst_window_until = None;

@@ -3746,7 +3746,15 @@ impl App {
                 self.suggest_thread_name(app_server, thread_id, request_id)
                     .await;
             }
+            AppEvent::ThreadTitleStarted { .. } if self.defer_automatic_title(&event) => {
+                let sender = self.app_event_tx.clone();
+                tokio::spawn(async move {
+                    tokio::time::sleep(Duration::from_millis(750)).await;
+                    sender.send(event);
+                });
+            }
             AppEvent::ThreadTitleStarted {
+                defer_for_foreground: _,
                 cancellation,
                 thread_id,
                 destination,

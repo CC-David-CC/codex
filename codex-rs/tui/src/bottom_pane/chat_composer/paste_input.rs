@@ -180,6 +180,16 @@ impl ChatComposer {
             && (burst.in_burst_window(now) || burst.recent_plain_char_count(now) >= 2)
     }
 
+    pub(in crate::bottom_pane) fn coalesced_typing(&self) -> bool {
+        self.prefer_coalesced_typing
+            && !self.draft.disable_paste_burst
+            && self.draft.paste_burst.is_short_run_during_typing()
+            && !self.draft.textarea.is_empty()
+            && !self.draft.textarea.text().contains('\n')
+            && !self.is_bang_shell_command()
+            && self.popups.restricted_input_mode.is_none()
+    }
+
     /// Enable or disable paste-burst handling.
     ///
     /// `disable_paste_burst` is an escape hatch for terminals/platforms where the burst heuristic
@@ -218,9 +228,12 @@ impl ChatComposer {
     /// - Input handling via [`ChatComposer::handle_input_basic`], so a due burst does not lag.
     /// - Submission, before deciding whether Enter belongs to an active paste burst.
     pub(super) fn handle_paste_burst_flush(&mut self, now: Instant) -> bool {
+        let typed_run = self.coalesced_typing();
         match self.draft.paste_burst.flush_if_due(now) {
             FlushResult::Paste(pasted) => {
-                // A trailing Enter may still belong to this unmarked paste.
+                if typed_run {
+                    self.draft.paste_burst.finish_typed_run(now);
+                }
                 self.apply_paste_with_shell_prefix(pasted, ShellPrefixHandling::Interpret);
                 if !self.draft.textarea.is_vim_enabled() {
                     self.finish_edit();

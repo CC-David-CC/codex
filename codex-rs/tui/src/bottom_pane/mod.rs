@@ -1501,6 +1501,16 @@ impl BottomPane {
         }
     }
 
+    pub(crate) fn coalesced_enter_delay(&self) -> Option<Duration> {
+        self.composer
+            .coalesced_typing()
+            .then(ChatComposer::recommended_paste_flush_delay)
+    }
+
+    pub(crate) fn prefer_coalesced_typing(&mut self) {
+        self.composer.prefer_coalesced_typing = true;
+    }
+
     pub(crate) fn set_queue_submissions(&mut self, queue_submissions: bool) {
         self.composer.set_queue_submissions(queue_submissions);
     }

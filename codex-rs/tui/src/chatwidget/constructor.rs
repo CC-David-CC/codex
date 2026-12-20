@@ -338,6 +338,9 @@ impl ChatWidget {
             test_codex_home: None,
         };
 
+        if cfg!(unix) && widget.config.model_provider_id == "ncodex_webos" {
+            widget.bottom_pane.prefer_coalesced_typing();
+        }
         widget.bottom_pane.set_picker_usage_home(
             widget.local_settings.codex_home.as_path(),
             widget.local_settings.history.persistence,

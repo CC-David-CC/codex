@@ -251,6 +251,32 @@ impl<S: EventSource + Default + Unpin> TuiEventStream<S> {
         }
     }
 
+    /// Enter arrived with the tail of a short typing run. Give a continuing
+    /// paste one inter-key interval to arrive. Leave the first event in the
+    /// broker so input boundaries, focus and key ordering keep their semantics.
+    pub(crate) async fn wait_for_paste_continuation(&mut self, delay: std::time::Duration) {
+        let peek = std::future::poll_fn(|cx| {
+            let mut state = self
+                .broker
+                .state
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            if state.drain_failed || !state.pending_focus.is_empty() || state.lookahead.is_ready() {
+                return Poll::Ready(());
+            }
+            let Some(events) = state.source.active_event_source_mut() else {
+                return Poll::Ready(());
+            };
+            state.lookahead = Pin::new(events).poll_next(cx);
+            if state.lookahead.is_ready() {
+                Poll::Ready(())
+            } else {
+                Poll::Pending
+            }
+        });
+        let _ = tokio::time::timeout(delay, peek).await;
+    }
+
     /// Poll the shared crossterm stream for the next mapped `TuiEvent`.
     ///
     /// This skips events we don't use and keeps polling until it yields
@@ -528,6 +554,30 @@ mod tests {
         let (draw_tx, draw_rx) = broadcast::channel(1);
         let terminal_focused = Arc::new(AtomicBool::new(true));
         (broker, handle, draw_tx, draw_rx, terminal_focused)
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn qcodex_enter_lookahead_preserves_paste_order_and_has_bounded_wait() {
+        let (broker, handle, _draw_tx, draw_rx, terminal_focused) = setup();
+        let mut stream = make_stream(broker, draw_rx, terminal_focused);
+        let wait = Duration::from_millis(9);
+        let start = tokio::time::Instant::now();
+        stream.wait_for_paste_continuation(wait).await;
+        assert_eq!(start.elapsed(), wait);
+        for ch in ['x', 'y'] {
+            handle.send(Ok(Event::Key(KeyEvent::new(
+                KeyCode::Char(ch),
+                KeyModifiers::NONE,
+            ))));
+        }
+        stream.wait_for_paste_continuation(wait).await;
+        stream.wait_for_paste_continuation(wait).await;
+        assert_eq!(start.elapsed(), wait);
+        for ch in ['x', 'y'] {
+            assert!(
+                matches!(stream.next().await, Some(TuiEvent::Key(k)) if k.code == KeyCode::Char(ch))
+            );
+        }
     }
 
     #[tokio::test(flavor = "current_thread")]
