@@ -1,5 +1,7 @@
 # Qcodex 0.175.0 for WebOS
 
+For the 0.179.0 ARM64 source on this branch, see [QCodex in the WebOS browser](docs/browser-qcodex-179.md). The PC setup below describes an earlier release.
+
 Qcodex is a terminal coding assistant. Start it in a project directory to ask questions, edit files, or run commands. The model runs at `https://api.ksu.codes/v1`. File and shell tools run on your machine.
 
 ## Choose a Qwen worker
