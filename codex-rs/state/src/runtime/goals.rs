@@ -124,6 +124,61 @@ ON CONFLICT(thread_id) DO NOTHING
         Ok(())
     }
 
+    /// Delay automatic work for exactly the active goal that produced a tool
+    /// result. A replacement objective, paused goal or cleared goal cannot inherit
+    /// a late result. The existing explicit-turn path consumes this marker.
+    pub async fn defer_active_thread_goal(
+        &self,
+        expected: &crate::ThreadGoal,
+    ) -> anyhow::Result<()> {
+        sqlx::query(
+            r#"
+INSERT INTO thread_goal_continuation_deferrals (thread_id)
+SELECT thread_id FROM thread_goals
+WHERE thread_id = ? AND goal_id = ? AND objective = ? AND status = 'active'
+ON CONFLICT(thread_id) DO NOTHING
+            "#,
+        )
+        .bind(expected.thread_id.to_string())
+        .bind(&expected.goal_id)
+        .bind(&expected.objective)
+        .execute_with_busy_retry(self.pool.as_ref())
+        .await?;
+        Ok(())
+    }
+
+    /// A user interrupt can arrive on either side of a tool response. Pause
+    /// only the original active goal and retire its wait in one transaction.
+    pub async fn pause_interrupted_thread_goal(
+        &self,
+        expected: &crate::ThreadGoal,
+    ) -> anyhow::Result<Option<crate::ThreadGoal>> {
+        let mut transaction = self.pool.begin_immediate().await?;
+        let row = sqlx::query(
+            r#"
+UPDATE thread_goals SET status = 'paused', updated_at_ms = ?
+WHERE thread_id = ? AND goal_id = ? AND objective = ? AND status = 'active'
+RETURNING thread_id, goal_id, objective, status, token_budget, tokens_used,
+          time_used_seconds, created_at_ms, updated_at_ms
+            "#,
+        )
+        .bind(datetime_to_epoch_millis(Utc::now()))
+        .bind(expected.thread_id.to_string())
+        .bind(&expected.goal_id)
+        .bind(&expected.objective)
+        .fetch_optional(&mut *transaction)
+        .await?;
+        let paused = row.map(|row| thread_goal_from_row(&row)).transpose()?;
+        if paused.is_some() {
+            sqlx::query("DELETE FROM thread_goal_continuation_deferrals WHERE thread_id = ?")
+                .bind(expected.thread_id.to_string())
+                .execute(&mut *transaction)
+                .await?;
+        }
+        transaction.commit().await?;
+        Ok(paused)
+    }
+
     pub async fn has_thread_goal_continuation_deferral(
         &self,
         thread_id: ThreadId,
@@ -780,6 +835,80 @@ mod tests {
         assert_eq!(Some(0), replaced.token_budget);
         assert_eq!(0, replaced.tokens_used);
         assert_eq!(0, replaced.time_used_seconds);
+    }
+
+    #[tokio::test]
+    async fn late_choice_cannot_defer_a_replacement_or_a_paused_or_deleted_goal()
+    -> anyhow::Result<()> {
+        let runtime = test_runtime().await;
+        let thread_id = test_thread_id();
+        upsert_test_thread(&runtime, thread_id).await;
+        let goals = runtime.thread_goals();
+        let status = crate::ThreadGoalStatus::Active;
+        let old = goals
+            .replace_thread_goal(thread_id, "First", status, None)
+            .await?;
+        let current = goals
+            .replace_thread_goal(thread_id, "First", status, None)
+            .await?;
+        assert!(goals.pause_interrupted_thread_goal(&old).await?.is_none());
+        goals.defer_active_thread_goal(&old).await?;
+        assert!(
+            !goals
+                .has_thread_goal_continuation_deferral(thread_id)
+                .await?
+        );
+        let mut stale = current.clone();
+        stale.objective = "Old text".to_string();
+        assert!(goals.pause_interrupted_thread_goal(&stale).await?.is_none());
+        goals.defer_active_thread_goal(&stale).await?;
+        assert!(
+            !goals
+                .has_thread_goal_continuation_deferral(thread_id)
+                .await?
+        );
+        for _ in 0..2 {
+            goals.defer_active_thread_goal(&current).await?;
+            assert!(
+                goals
+                    .has_thread_goal_continuation_deferral(thread_id)
+                    .await?
+            );
+        }
+        let paused = goals
+            .pause_interrupted_thread_goal(&current)
+            .await?
+            .expect("active goal");
+        assert_eq!(paused.status, crate::ThreadGoalStatus::Paused);
+        assert!(
+            goals
+                .pause_interrupted_thread_goal(&current)
+                .await?
+                .is_none()
+        );
+        assert!(
+            !goals
+                .has_thread_goal_continuation_deferral(thread_id)
+                .await?
+        );
+        goals.defer_active_thread_goal(&current).await?;
+        assert!(
+            !goals
+                .has_thread_goal_continuation_deferral(thread_id)
+                .await?
+        );
+        let next = goals
+            .replace_thread_goal(thread_id, "Next", status, None)
+            .await?;
+        goals.defer_active_thread_goal(&next).await?;
+        goals.delete_thread_goal(thread_id).await?;
+        goals.defer_active_thread_goal(&next).await?;
+        assert!(
+            !goals
+                .has_thread_goal_continuation_deferral(thread_id)
+                .await?
+        );
+        Ok(())
     }
 
     #[tokio::test]

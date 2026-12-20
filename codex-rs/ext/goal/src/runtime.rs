@@ -1,6 +1,7 @@
 use std::sync::Arc;
 use std::sync::Weak;
 use std::sync::atomic::AtomicBool;
+use std::sync::atomic::AtomicU64;
 use std::sync::atomic::Ordering;
 
 use codex_core::CodexThread;
@@ -53,6 +54,8 @@ struct GoalRuntimeInner {
     accounting_state: Arc<GoalAccountingState>,
     root_accounting_state: Option<Arc<GoalAccountingState>>,
     enabled: AtomicBool,
+    input_wait_write_failed: AtomicBool,
+    input_revision: AtomicU64,
     tools_available_for_thread: bool,
     tools_visible_for_thread: bool,
     goal_state_lock: Semaphore,
@@ -107,11 +110,32 @@ impl GoalRuntimeHandle {
                 accounting_state,
                 root_accounting_state: config.root_accounting_state,
                 enabled: AtomicBool::new(config.enabled),
+                input_wait_write_failed: AtomicBool::new(false),
+                input_revision: AtomicU64::new(0),
                 tools_available_for_thread: config.tools_available_for_thread,
                 tools_visible_for_thread: config.tools_visible_for_thread,
                 goal_state_lock: Semaphore::new(/*permits*/ 1),
             }),
         }
+    }
+
+    // An unavailable state database must not turn a request for a human
+    // choice into new paid work. The normal durable marker remains authoritative.
+    pub(crate) fn set_input_wait_write_failed(&self, failed: bool) {
+        self.inner
+            .input_wait_write_failed
+            .store(failed, Ordering::Release);
+    }
+
+    pub(crate) fn input_revision(&self) -> u64 {
+        self.inner.input_revision.load(Ordering::Acquire)
+    }
+
+    // A pause followed by a resume can leave both goal ID and objective
+    // unchanged. A tool still running from before the pause is stale.
+    pub(crate) fn invalidate_input_wait(&self) {
+        self.inner.input_revision.fetch_add(1, Ordering::AcqRel);
+        self.set_input_wait_write_failed(false);
     }
 
     pub(crate) fn set_enabled(&self, enabled: bool) {
@@ -449,13 +473,14 @@ impl GoalRuntimeHandle {
         // change the goal after we read it but before the continuation launches.
         let _goal_state_permit = self.goal_state_permit().await?;
 
-        if self
-            .inner
-            .state_dbs
-            .thread_goals()
-            .has_thread_goal_continuation_deferral(self.thread_id())
-            .await
-            .map_err(|err| err.to_string())?
+        if self.inner.input_wait_write_failed.load(Ordering::Acquire)
+            || self
+                .inner
+                .state_dbs
+                .thread_goals()
+                .has_thread_goal_continuation_deferral(self.thread_id())
+                .await
+                .map_err(|err| err.to_string())?
         {
             return Ok(());
         }

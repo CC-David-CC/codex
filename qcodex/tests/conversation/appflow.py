@@ -20,6 +20,7 @@ class Fixtures(Local):
         super().__init__()
         self.response = "normal"
         self.serial = 0
+        self.script = []
         self.data = []
         self.waiting = asyncio.Event()
         self.continue_response = asyncio.Event()
@@ -31,7 +32,7 @@ class Fixtures(Local):
         self.serial += 1
         i = self.serial
         mode = self.response
-        self.response = "normal"
+        self.response = self.script.pop(0) if self.script else "normal"
         self.data.append((mode, model, request.headers.get("Idempotency-Key"), data))
         if mode == "hold":
             self.waiting.set()
@@ -53,6 +54,15 @@ class Fixtures(Local):
         note = {"reasoning_content": "Consider sample " + str(i)}
         finish = "stop"
         parts = [answer]
+        if isinstance(mode, tuple):
+            name, args = mode
+            assert name in ("mcp__weather__forecast", "mcp__files__open_document") and name in names(data)
+            item = tool(0, name, args)
+            item["id"] = f"choice_{i}"
+            parts = [{"tool_calls": [item]}]
+            finish = "tool_calls"
+        if mode == "choice":
+            parts = [{"content": "Which sample do you mean?"}]
         if mode == "reason":
             parts = [note]
         if mode == "both":

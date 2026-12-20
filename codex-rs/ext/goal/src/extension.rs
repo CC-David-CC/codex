@@ -60,6 +60,26 @@ pub struct GoalExtensionConfig {
     pub enabled: bool,
     pub deferred: bool,
     pub max_goal_token_budget: Option<i64>,
+    /// A host may recognize a completed tool that requires a fresh user turn.
+    pub awaits_user_input: Option<fn(&TurnItem) -> bool>,
+}
+
+/// The goal at the start of this turn, never a goal selected by a later turn.
+struct InputWaitTarget {
+    goal: codex_state::ThreadGoal,
+    revision: u64,
+}
+
+impl InputWaitTarget {
+    fn current(&self, runtime: &GoalRuntimeHandle, turn_id: &str) -> bool {
+        let accounting = runtime.accounting_state();
+        runtime.input_revision() == self.revision
+            && accounting.current_turn_id().as_deref() == Some(turn_id)
+            && accounting
+                .current_active_goal_id_for_turn(turn_id)
+                .as_deref()
+                == Some(self.goal.goal_id.as_str())
+    }
 }
 
 #[derive(Clone)]
@@ -266,6 +286,8 @@ where
                 .await
             {
                 tracing::warn!("failed to clear deferred goal continuation: {err}");
+            } else {
+                runtime.set_input_wait_write_failed(false);
             }
 
             accounting.start_turn(
@@ -295,6 +317,17 @@ where
                         | codex_state::ThreadGoalStatus::BudgetLimited
                 )
             {
+                if goal.status == codex_state::ThreadGoalStatus::Active
+                    && input
+                        .thread_store
+                        .get::<GoalExtensionConfig>()
+                        .is_some_and(|c| c.awaits_user_input.is_some())
+                {
+                    input.turn_store.insert(InputWaitTarget {
+                        goal: goal.clone(),
+                        revision: runtime.input_revision(),
+                    });
+                }
                 accounting.mark_turn_goal_active(input.turn_id, goal.goal_id);
             }
         })
@@ -310,9 +343,30 @@ where
             if let Some(runtime) = goal_runtime_handle(thread_store)
                 && runtime.is_enabled()
             {
-                runtime
-                    .accounting_state()
-                    .record_item(turn_store.level_id(), item);
+                let accounting = runtime.accounting_state();
+                let turn_id = turn_store.level_id();
+                accounting.record_item(turn_id, item);
+                if let Some(target) = turn_store.get::<InputWaitTarget>()
+                    && thread_store
+                        .get::<GoalExtensionConfig>()
+                        .and_then(|config| config.awaits_user_input)
+                        .is_some_and(|check| check(item))
+                {
+                    // Let this turn ask the question. Block only automatic continuation.
+                    let Ok(_start) = accounting.turn_start_permit().await else {
+                        return;
+                    };
+                    if target.current(&runtime, turn_id)
+                        && let Err(err) = self
+                            .state_dbs
+                            .thread_goals()
+                            .defer_active_thread_goal(&target.goal)
+                            .await
+                    {
+                        runtime.set_input_wait_write_failed(true);
+                        tracing::warn!("failed to defer automatic goal continuation: {err}");
+                    }
+                }
             }
         })
     }
@@ -415,6 +469,39 @@ where
             let accounting = runtime.accounting_state();
             match input.reason {
                 codex_protocol::protocol::TurnAbortReason::Interrupted => {
+                    // Abort can run on the submission loop. Never wait here on
+                    // goal_state_permit, which idle admission holds over submission.
+                    if let Some(target) = input.turn_store.get::<InputWaitTarget>()
+                        && let Ok(_start) = accounting.turn_start_permit().await
+                        && target.current(&runtime, turn_id)
+                    {
+                        match self
+                            .state_dbs
+                            .thread_goals()
+                            .pause_interrupted_thread_goal(&target.goal)
+                            .await
+                        {
+                            Ok(Some(paused)) => {
+                                runtime.invalidate_input_wait();
+                                accounting.clear_active_goal();
+                                self.analytics.status_changed(
+                                    &paused,
+                                    Some(target.goal.status),
+                                    crate::analytics::GoalEventAttribution::Turn(turn_id),
+                                );
+                                self.event_emitter.thread_goal_updated(
+                                    format!("{turn_id}:interrupted"),
+                                    Some(turn_id.to_string()),
+                                    crate::tool::protocol_goal_from_state(paused),
+                                );
+                            }
+                            Ok(None) => {}
+                            Err(err) => {
+                                runtime.set_input_wait_write_failed(true);
+                                tracing::warn!("failed to pause interrupted goal: {err}");
+                            }
+                        }
+                    }
                     accounting.interrupt_turn(turn_id);
                 }
                 codex_protocol::protocol::TurnAbortReason::Replaced

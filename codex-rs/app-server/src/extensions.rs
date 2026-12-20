@@ -32,6 +32,7 @@ use crate::thread_state::ThreadListenerCommand;
 use crate::thread_state::ThreadStateManager;
 
 mod audio_transcripts;
+mod webos_input;
 
 pub(crate) struct ThreadExtensionDependencies {
     pub(crate) thread_state_manager: ThreadStateManager,
@@ -101,6 +102,11 @@ pub(crate) fn thread_extensions(
             thread_manager.clone(),
             goal_service,
             |config: &Config| GoalExtensionConfig {
+                awaits_user_input: if config.model_provider_id == "ncodex_webos" {
+                    Some(webos_input::awaits_user_input)
+                } else {
+                    None
+                },
                 enabled: config.features.enabled(codex_features::Feature::Goals),
                 deferred: config
                     .features

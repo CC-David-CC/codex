@@ -209,6 +209,31 @@ impl GoalService {
         }
         record_user_instruction.await?;
 
+        // Serialize the write with late results and explicit interruption.
+        // Take this only after recording user intent, never around submission.
+        let input_accounting = if (objective.is_some() || status.is_some())
+            && let Some(runtime) = runtime.as_ref()
+            && let Some(thread) = runtime.live_thread().await
+            && thread
+                .thread_extension_data()
+                .get::<crate::GoalExtensionConfig>()
+                .is_some_and(|config| config.awaits_user_input.is_some())
+        {
+            Some(runtime.accounting_state())
+        } else {
+            None
+        };
+        let _input_permit = if let Some(accounting) = input_accounting.as_ref() {
+            Some(
+                accounting
+                    .turn_start_permit()
+                    .await
+                    .map_err(|err| GoalServiceError::Internal(err.to_string()))?,
+            )
+        } else {
+            None
+        };
+
         let (goal, previous_goal) = if let Some(objective) = objective {
             if let Some(existing_goal) = existing_goal.as_ref() {
                 let previous_goal = PreviousGoalSnapshot::from(existing_goal);
@@ -281,6 +306,20 @@ impl GoalService {
 
         if let Some(runtime) = runtime.as_ref() {
             runtime.clear_pending_turn_start_options().await;
+            // A deliberate pause or replacement ends a previous choice wait.
+            // A read, resume of an active thread or budget update does not.
+            if input_accounting.is_some()
+                && (objective.is_some() || goal.status == codex_state::ThreadGoalStatus::Paused)
+            {
+                runtime.invalidate_input_wait();
+                state_db
+                    .thread_goals()
+                    .clear_thread_goal_continuation_deferral(thread_id)
+                    .await
+                    .map_err(|err| {
+                        GoalServiceError::Internal(format!("failed to clear deferred goal: {err}"))
+                    })?;
+            }
         }
 
         if objective.is_some() {
@@ -330,6 +369,7 @@ impl GoalService {
             })?;
         let cleared = cleared_goal.is_some();
         if cleared && let Some(runtime) = runtime.as_ref() {
+            runtime.invalidate_input_wait();
             runtime.clear_pending_turn_start_options().await;
         }
         drop(goal_state_permit);

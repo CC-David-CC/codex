@@ -31,6 +31,7 @@ export PYTHONPATH="$PWD/qcodex:$BRIDGE/webos:$GATEWAY/scripts"
 (cd "$BRIDGE/webos" && python -m unittest -v)
 python qcodex/tests/conversation/regress.py
 python qcodex/tests/conversation/goals.py
+python qcodex/tests/conversation/choices.py
 QKEY=.049 QRETURN=.058 QGAPS=.02,.61,.11,.86,.13 python qcodex/tests/conversation/rapid.py all
 QBUSY=1 QTOOL=1 QKEY=.016 QRETURN=.016 QRUNS=2 QPARALLEL=4 QWAIT=1.85 python qcodex/tests/conversation/rapid.py all
 QBUSY=1 QTOOL=1 QENTER=1 QWAIT=6.2 QAFTER=1 QRUNS=6,2 QPAUSE=.15 python qcodex/tests/conversation/rapid.py all
@@ -43,6 +44,8 @@ QDIRECTTITLE=1 QNAMEBUSY=2 QBUSY=1 QTICKS=470 QENTER=1 QTOOL=1 QAFTER=1 QSUFFIX=
 Run Python with assertions enabled. To check an upgrade, set `QFIX_BIN` to the earlier binary and `QUPGRADE` to the new binary for both `regress.py` and `goals.py`. The first process writes the history. Another process opens it with the same thread ID.
 
 Codex 0.179 moved goal functions into the `goals` namespace. The fixture uses the function name that the real client offered through LiteLLM. A completed call on the new client must return to the saved conversation as `update_goal` in the `goals` namespace with its matching call ID. This differs from `agent.goal_objective`, which supplies context before a tool runs.
+
+The choice test runs a local Files and Weather server and a scripted model. A completed choice must stop new automatic turns until you reply. The test restarts the app server, checks the saved wait, then selects one choice, declines both, pauses or clears the goal. It also covers a unique result and deliberately delays a tool during Stop, pause, clear, a changed objective and a quick pause and resume. Stopping during a tool or the confirmation must leave the goal paused even after restart. These checks never open user files or contact a weather service.
 
 Set `QDIRECTTITLE=1` to advertise native JSON Schema in the local worker. The terminal fixture checks the title schema, the user text, the minimum reasoning effort and the absence of tool definitions. `QNAMEBUSY=2` simulates two capacity refusals before admitting the same naming request. The test checks that the retries share one request identity. Without `QDIRECTTITLE` the fixture covers the older structured response adapter.
 

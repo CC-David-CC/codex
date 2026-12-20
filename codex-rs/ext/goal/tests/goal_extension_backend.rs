@@ -106,6 +106,7 @@ async fn installed_goal_tools_apply_maximum_token_budget() -> anyhow::Result<()>
     seed_thread_metadata(runtime.as_ref(), thread_id).await?;
     let harness = GoalExtensionHarness::new(runtime.clone(), thread_id).await?;
     harness.thread_store.insert(GoalExtensionConfig {
+        awaits_user_input: None,
         enabled: true,
         deferred: false,
         max_goal_token_budget: Some(100),
@@ -1664,6 +1665,7 @@ async fn installed_tools_with_start(
         Weak::new(),
         goal_service,
         |_| GoalExtensionConfig {
+            awaits_user_input: None,
             enabled: true,
             deferred: false,
             max_goal_token_budget: None,
@@ -1724,6 +1726,7 @@ impl GoalExtensionHarness {
             Weak::new(),
             Arc::clone(&goal_service),
             |_| GoalExtensionConfig {
+                awaits_user_input: None,
                 enabled: true,
                 deferred: false,
                 max_goal_token_budget: None,
