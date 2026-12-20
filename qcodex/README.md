@@ -29,7 +29,7 @@ Remote workspaces and importing existing folders are outside this local flow.
 Finish a GPU answer in your chat, then try the following sequence.
 
 1. Open `/workers`. Choose a CPU to see its hardware and token prices. Opening the picker is free.
-2. Type `/btw --cpu --on r730 What was the batch code?`. This asks for a saved, read-only text answer with thinking off, no tools and at most 128 output tokens. It leaves the main conversation where it was.
+2. Type `/btw --cpu --on r730 What was the batch code?`. This asks for a saved, read-only text answer with thinking off, no tools and an output budget that fits the remaining context and credit. It leaves the main conversation where it was.
 3. If the CPU needs a copy, review the size and CC price. A confirmed copy is billed once after delivery. After copying, choose to send the question or view the separate warm-up quote. Neither runs automatically. When a compatible copy already exists, sending the question authorizes normal inference immediately.
 4. Open `/jobs` for status, answers and actual CC. Choose a running inference job to cancel. Already processed tokens can cost CC. A submitted copy finishes verification and settlement even if you close the client.
 5. Use `/tree` to inspect an earlier answer, compare two saved results, open a saved branch, or draft a question from a particular turn. CPU branches require an available current GPU checkpoint. A GPU fork can reread the selected history and charge input CC.
@@ -71,17 +71,19 @@ Choose a group by its server and processor. Use the same ID with `-m`, in the mo
 | Server | GPU model | CPU model |
 | --- | --- | --- |
 | llm-49 | `qwen4-llm-49-gpu` | `qwen4-llm-49-cpu` |
-| llm-60 | `nemochonk-llm-60-gpu` | — |
+| llm-60 | `nemochonk-llm-60-gpu` | `qwen4-llm-60-cpu` |
 | r730 | `qwen4-r730-gpu` · 3 slots | `qwen4-r730-cpu` · 4 slots |
 
 NemoChonk uses Low, High or Max (`--thinking xhigh`). Qcodex defaults to Low.
 Run `qcodex settings chonk` to check the current limits. The 400,000-token
 window includes the conversation, tool results and generated output.
 Automatic compaction starts at 320,000 tokens by default. A single response
-can request up to 32,768 output tokens. Open a fresh session to pick up a
+can use the remaining window subject to available credit. Open a fresh session to pick up a
 changed model listing.
 
-Each other listed group serves one request at a time. For a screenshot, use a GPU on llm-49. NemoChonk on llm-60 (use `qcodex -m chonk`), the R730 and CPU routes accept text.
+Each other listed group serves one request at a time. For an image, choose either Qwen4 processor on llm-49 or r730, or NemoChonk on llm-60. The llm-60 CPU runs an independent, text-only Qwen4 model. It cannot resume a NemoChonk checkpoint.
+
+All six groups share a 400,000-token window for input and generated tokens. With the output setting left at provider, WebOS reserves credit for the remaining room or the affordable number of tokens, whichever is lower. Concurrent requests need enough free credit for separate reservations. Settlement releases any unused amount. Use `--output-tokens 2048` for a different per-request allowance. CPU answers are read-only, with thinking and tools disabled. Long CPU requests can hit an HTTP timeout before reaching the token limit.
 
 ```sh
 qcodex -m qwen4-llm-49-gpu --thinking high

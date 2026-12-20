@@ -9,18 +9,26 @@ class WorkerCatalog(unittest.TestCase):
             self.assertEqual(qcodex.resolve_model(name,registry),"nemochonk-llm-60-gpu")
         nano=next(m for m in qcodex.resolved_models(registry) if m["alias"]=="llm-60-gpu")
         self.assertEqual(set(nano["thinking"]["modes"]),{"low","high","xhigh"})
+        self.assertEqual(qcodex.resolve_model("llm-60-cpu",registry),"qwen4-llm-60-cpu")
         with self.assertRaises(RuntimeError):
-            qcodex.resolve_model("qwen4-llm-60-cpu",registry)
+            qcodex.resolve_model("qwen4-llm-60-gpu",registry)
+        cpu=next(m for m in qcodex.resolved_models(registry) if m["alias"]=="llm-60-cpu")
+        self.assertEqual(cpu["input_modalities"],["text"])
+        self.assertFalse(cpu["worker_group"].get("source"))
+        self.assertEqual(list(cpu["thinking"]["modes"]),["none"])
+        self.assertEqual(qcodex.resolve_policy(cpu,dict(output_tokens=99000))["output_tokens"],99000)
+        with self.assertRaises(RuntimeError):
+            qcodex.resolve_policy(cpu,dict(output_tokens=400001))
         self.assertEqual(nano["context_window"], 400000)
         self.assertEqual(nano["max_context_window"], 400000)
         self.assertEqual(nano["auto_compact_token_limit"], 320000)
-        self.assertEqual(nano["input_modalities"],["text"])
-        self.assertEqual(nano["max_output_tokens"], 32768)
+        self.assertEqual(nano["input_modalities"],["text","image"])
+        self.assertEqual(nano["max_output_tokens"], 400000)
         self.assertIn("400000", nano["context_status"])
 
     def test_nemo_context_tracks_live_listing(self):
         model_id = "nemochonk-llm-60-gpu"
-        for capacity, output in ((400000, 32768), (65536, 8192)):
+        for capacity, output in ((400000,400000), (400000, 32768), (65536, 8192)):
             info = dict(schema=1, kind="nemochonk", hardware="RTX PRO 6000", vision=False,
                         maintenance=False, host="llm-60", processor="gpu", slots=1,
                         context_tokens=capacity, max_output_tokens=output)
@@ -48,9 +56,9 @@ class WorkerCatalog(unittest.TestCase):
     def test_only_named_processors(self):
         registry = qcodex.load_registry()
         catalog = qcodex.catalog_payload(qcodex.resolved_models(registry))["models"]
-        self.assertEqual(len(catalog), 5)
+        self.assertEqual(len(catalog), 6)
         self.assertEqual({m["slug"] for m in catalog if "image" in m["input_modalities"]},
-                         {"qwen4-llm-49-gpu"})
+                         {"qwen4-llm-49-gpu", "qwen4-llm-49-cpu", "qwen4-r730-gpu", "qwen4-r730-cpu", "nemochonk-llm-60-gpu"})
         for model in catalog:
             self.assertRegex(model["slug"], r"^(qwen4-.+-(cpu|gpu)|nemochonk-llm-60-gpu)$")
             self.assertEqual(model["visibility"], "list")

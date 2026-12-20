@@ -34,7 +34,7 @@ BASE = "https://api.ksu.codes/v1"
 PROVIDER = "ncodex_webos"
 ROOT = Path(__file__).resolve().parent
 OUTPUT_TOKENS = None  # Absence means provider default, not an invented numeric ceiling.
-TIMEOUT = 930
+TIMEOUT = 800040
 
 
 def say(message: str) -> None:
@@ -103,9 +103,9 @@ def load_registry(listing=None) -> dict:
                     or type(info.get("hardware")) is not str or not info["hardware"].isprintable()
                     or len(info["hardware"]) > 100
                     or type(info.get("context_tokens")) is not int or not 1024 <= info["context_tokens"] <= 400000
-                    or type(info.get("max_output_tokens")) is not int or not 0 < info["max_output_tokens"] <= 32768):
+                    or type(info.get("max_output_tokens")) is not int or not 0 < info["max_output_tokens"] <= 400000):
                 raise RuntimeError("Malformed WebOS worker capabilities.")
-            if key == "qwen4-llm-60-cpu":
+            if key == "qwen4-llm-60-gpu":
                 continue
             if info["host"] not in registry.get("excluded_hosts", []):
                 groups.append(info)
@@ -125,9 +125,9 @@ def load_registry(listing=None) -> dict:
             model.update(context_window=context, max_context_window=context,
                          auto_compact_token_limit=context * 8 // 10,
                          max_output_tokens=group["max_output_tokens"])
-        if group.get("continuation_only"):
+        if processor == "cpu":
             model["thinking"] = dict(model["thinking"], modes={"none":model["thinking"]["modes"]["none"]},
-                                     evidence="PCC continuations use greedy decoding with thinking off.")
+                                     evidence="Qwen4 CPU uses greedy decoding with thinking off. Tools are unavailable.")
             model["thinking_mode"] = "none"
         model["input_modalities"] = ["text", "image"] if group["vision"] else ["text"]
         alias = f"{host}-{processor}"
@@ -405,7 +405,7 @@ def resolved_models(registry: dict, settings: dict | None = None,
     for model in registry["models"]:
         changes = dict(saved.get(model["id"], {}))
         changes.update((settings or {}).get("reasoning_settings", {}).get(model["id"], {}))
-        if model["worker_group"].get("continuation_only"):
+        if model["worker_group"].get("processor") == "cpu":
             changes.pop("thinking_mode", None)
             changes.pop("reasoning_budget", None)
         if model["id"] == selected:
@@ -448,12 +448,12 @@ def display_settings(registry: dict, selected: str | None = None) -> None:
     for m in resolved_models(registry, settings):
         if selected and m["id"] != selected:
             continue
-        output = "provider (omitted)" if m["output_tokens"] is None else f"{m['output_tokens']:,}"
+        output = "context and credit" if m["output_tokens"] is None else f"{m['output_tokens']:,}"
         print(f"{m['alias']:11} {m['context_window']:>11,}   {m['auto_compact_token_limit']:>11,}    "
               f"{output:22} {m['tool_output_tokens']:>10,}")
         if selected:
             print(f"  WebOS leaves the output budget to the worker by default. "
-                  f"An explicit cap can be up to {m['max_output_tokens']:,} tokens.")
+                  f"The input and output together may use {m['context_window']:,} tokens. Credit also limits output.")
             print(f"  Context source: {m['context_source']}")
             print(f"  Context qualification: {m['context_status']}")
             print(f"  Thinking: {thinking.encode(*thinking.effective(m))}; {m['thinking']['evidence']}")
@@ -480,7 +480,9 @@ def check_codex_config() -> None:
 def catalog_payload(models: list[dict]) -> dict:
     return {"models": [{
         "slug": m["id"], "display_name": m["label"], "description": m["description"],
-        "base_instructions": (
+        "base_instructions": ("Answer using the supplied conversation. This CPU worker is read-only and has no tools. "
+                              "Do not claim to have inspected files or performed actions."
+                              if m["worker_group"]["processor"] == "cpu" else
             "You are an assistant for software engineering and writing. Follow the user's goal and "
             "repository instructions. Inspect before changing files, use tools when needed, preserve "
             "existing work, and verify changes with relevant tests. Use read_file for known local "
@@ -497,7 +499,7 @@ def catalog_payload(models: list[dict]) -> dict:
         "context_window": m["context_window"], "max_context_window": m["max_context_window"],
         "auto_compact_token_limit": m["auto_compact_token_limit"],
         "effective_context_window_percent": 95,
-        "input_modalities": m.get("input_modalities", ["text"]), "experimental_supported_tools": ["read_file"],
+        "input_modalities": m.get("input_modalities", ["text"]), "experimental_supported_tools": [] if m["worker_group"]["processor"] == "cpu" else ["read_file"],
     } for i, m in enumerate(models)]}
 
 
@@ -767,7 +769,7 @@ def launch(registry: dict, selected: str, forwarded: list[str], models: list[dic
         command = codex_command(binary, None, catalog, selected,
             ["-c", "model_reasoning_effort=" + json.dumps(effort), *forwarded], timeout, limits)
         say(f"Qcodex {VERSION} | {selected}")
-        output_label = "provider default (no max_tokens field)" if policy.get("output_tokens") is None else f"{policy['output_tokens']:,} tokens"
+        output_label = "remaining context and available credit" if policy.get("output_tokens") is None else f"{policy['output_tokens']:,} tokens"
         say(f"Context {policy['context_window']:,} | compact at {policy['auto_compact_token_limit']:,} | output: {output_label}")
         say(f"Thinking selection: {effort}; {policy['thinking']['evidence']}")
         say("WebOS thinking fields: " + json.dumps(thinking.parameters(policy), sort_keys=True))
@@ -841,7 +843,7 @@ def help_text() -> str:
 
   qcodex                         Start Codex with the saved default
   qcodex -m qwen4-llm-60-cpu     Work on llm-60's CPU
-  qcodex -m chonk                Use NemoChonk on llm-60 for text and tools
+  qcodex -m chonk                Use NemoChonk on llm-60 for text, images and tools
   qcodex -m llm-49-gpu -i photo.png   Ask about an image on llm-49's GPU
   qcodex default llm-49-gpu      Change the saved default
   qcodex models [--json]         List groups outside scheduled maintenance
@@ -933,7 +935,7 @@ def copy_request(thread, target=None, *, confirm=None, max_cc=None, job=None):
         query.update(action="quote-copy", target=f"qwen4-{target}-cpu")
         if confirm is not None or max_cc is not None:
             if (not confirm or not re.fullmatch(r"[0-9a-f-]{36}\.[0-9]{10}\.[0-9a-f]{64}", confirm)
-                    or type(max_cc) is not int or not 0 < max_cc <= 6144):
+                    or type(max_cc) is not int or not 0 < max_cc <= 8192):
                 raise RuntimeError("Use --confirm and --max-cc from the same transfer quote.")
             op, expires, quote = confirm.split(".")
             query.update(action="copy", job=str(UUID(op)), expires=int(expires), quote=quote, max_cc=max_cc)
@@ -958,11 +960,11 @@ def copy_request(thread, target=None, *, confirm=None, max_cc=None, job=None):
     if (row.get("thread") != str(thread) or row.get("status") not in allowed
             or not re.fullmatch(r"qwen4-[a-z0-9-]+-gpu", str(row.get("source")))
             or not re.fullmatch(r"qwen4-[a-z0-9-]+-cpu", str(row.get("target")))
-            or row["source"][:-3] == row["target"][:-3]
+            or row["source"] == "qwen4-llm-60-gpu" or row["source"][:-3] == row["target"][:-3]
             or target and row["target"] != query["target"]
             or "job" in query and row["job"] != query["job"]
             or any(type(row.get(k)) is not int for k in ("payload_bytes","tokens","transfer_cc","charged_cc"))
-            or not 4 <= row["tokens"] <= 321024 or not 0 < row["payload_bytes"] <= 6144 << 20
+            or not 4 <= row["tokens"] <= 400000 or not 0 < row["payload_bytes"] <= 8192 << 20
             or row["transfer_cc"] != (0 if row["status"] == "ready" else (row["payload_bytes"] + 1048575)//1048576)
             or row["charged_cc"] != (row["transfer_cc"] if row["status"] == "posted" else 0)
             or max_cc is not None and row["transfer_cc"] > max_cc):

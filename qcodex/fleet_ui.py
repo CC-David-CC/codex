@@ -86,6 +86,8 @@ def worker(target, g):
     items = [
         option("Ask a saved side question", "Metered text answer in a separate branch", draft=prompt)
     ]
+    if target == "nemochonk-llm-60-gpu":
+        items.clear()  # No Nano checkpoint or side question.
     if proc == "gpu":
         items.append(
             option(
@@ -102,7 +104,7 @@ def worker(target, g):
             ]
         )
     text = (
-        "Read-only · 128 output tokens · no tools or thinking"
+        ("Read-only · remaining context and credit · no tools or thinking" if g.get("output_budget") == "remaining_context_and_credit" else f"Read-only · up to {g['max_output_tokens']:,} output tokens · no tools or thinking")
         if proc == "cpu"
         else "Full chat · tools available"
     )
@@ -136,7 +138,7 @@ def parse(action):
             or (op in ("transfer", "prepare") and parts[1] != "cpu")
         ):
             raise ValueError("Use /worker HOST gpu, /worker HOST cpu, /transfer HOST or /prepare HOST.")
-        values["target"] = "qwen4-" + "-".join(parts)
+        values["target"] = ("nemochonk-" if parts == ["llm-60","gpu"] else "qwen4-") + "-".join(parts)
     return values
 
 
@@ -524,6 +526,8 @@ def dispatch(data):
     if op in ("tree", "read"):
         return asyncio.run(tree(thread, a))
     catalog = groups()
+    if model == "nemochonk-llm-60-gpu" and op in ("transfer","prepare","ask"):
+        raise RuntimeError("Nano has no Qwen4 checkpoint. Start a separate Qwen4 conversation.")
     if a.get("local") and not a.get("target"):
         a["target"] = placement(thread)["cpu"]
     if "target" not in a:
