@@ -32,6 +32,9 @@ pub(super) struct TurnLifecycleState {
     pub(super) steer_hint: SteerHint,
     /// A live or restored turn makes the parent available for side-chat creation.
     pub(super) has_turn_history: bool,
+    /// A live first prompt can request a WebOS title once. Restored turns
+    /// consume this slot even when their separate name index is unavailable.
+    pub(super) webos_title_handled: bool,
     /// Cloud confirmed admission to a turn whose live start we have yet to process.
     pub(super) admitted_turn_id: Option<String>,
     pub(super) budget_limited_turn_ids: HashSet<String>,
@@ -57,6 +60,7 @@ impl TurnLifecycleState {
             last_webos_turn_receipt: None,
             steer_hint: SteerHint::Hidden,
             has_turn_history: false,
+            webos_title_handled: false,
             admitted_turn_id: None,
             budget_limited_turn_ids: HashSet::new(),
             rendered_completion_turn_ids: HashMap::new(),
@@ -109,6 +113,7 @@ impl TurnLifecycleState {
         self.last_webos_turn_receipt = None;
         self.elapsed_at_idle = None;
         self.has_turn_history = false;
+        self.webos_title_handled = false;
         self.admitted_turn_id = None;
         self.budget_limited_turn_ids.clear();
         self.rendered_completion_turn_ids.clear();

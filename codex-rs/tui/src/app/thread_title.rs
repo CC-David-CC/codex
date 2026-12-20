@@ -81,6 +81,12 @@ impl App {
         source_text: &str,
         expected_name: Option<String>,
     ) {
+        if self.chat_widget.config_ref().model_provider_id == "ncodex_webos"
+            && destination == ThreadTitleDestination::Automatic
+            && !self.chat_widget.claim_webos_automatic_title(thread_id)
+        {
+            return;
+        }
         let request_handle = app_server.request_handle();
         if let AppServerRequestHandle::Cloud(_) = &request_handle
             && let ThreadTitleDestination::RenameSuggestion { request_id } = destination
@@ -505,7 +511,7 @@ fn fallback_thread_title(message: &str) -> Option<String> {
 
 /// The WebOS title thread supplies the instruction separately. Only include
 /// the first submitted text, bounded without splitting a UTF-8 character.
-fn webos_title_text(user_message: &str) -> String {
+pub(super) fn webos_title_text(user_message: &str) -> String {
     let text = user_message.trim();
     text[..text.floor_char_boundary(THREAD_TITLE_PROMPT_MAX_BYTES)].to_string()
 }

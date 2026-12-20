@@ -7,6 +7,15 @@ use crate::history_cell::ForkedThreadHistoryCell;
 use crate::style::accent_color;
 
 impl ChatWidget {
+    /// Claim before scheduling the hidden thread. A late result or cancellation
+    /// must not let a follow-up authorize another title.
+    pub(crate) fn claim_webos_automatic_title(&mut self, thread_id: ThreadId) -> bool {
+        if self.thread_id != Some(thread_id) || self.thread_name.is_some() {
+            return false;
+        }
+        !std::mem::replace(&mut self.turn_lifecycle.webos_title_handled, true)
+    }
+
     /// Voice transcripts, renames and goals can save a thread without a live turn.
     pub(crate) fn has_persistable_activity(&self) -> bool {
         self.is_agent_turn_running()
@@ -226,8 +235,11 @@ impl ChatWidget {
         }
         let has_turn_history =
             previous_thread_id == self.thread_id && self.turn_lifecycle.has_turn_history;
+        let title_handled =
+            previous_thread_id == self.thread_id && self.turn_lifecycle.webos_title_handled;
         self.turn_lifecycle.reset_thread();
         self.turn_lifecycle.has_turn_history = has_turn_history;
+        self.turn_lifecycle.webos_title_handled = title_handled || session.thread_name.is_some();
         self.safety_recourse = None;
         self.clear_safety_buffering();
         self.thread_name = session.thread_name.clone();
@@ -465,8 +477,11 @@ impl ChatWidget {
         self.on_task_complete(
             /*last_agent_message*/ None, /*completion*/ None, /*from_replay*/ true,
         );
+        // Undoing the first turn does not authorize another paid naming request.
+        let title_handled = self.turn_lifecycle.webos_title_handled;
         self.turn_lifecycle.reset_thread();
         self.turn_lifecycle.has_turn_history = !retained_turns.is_empty();
+        self.turn_lifecycle.webos_title_handled = title_handled || !retained_turns.is_empty();
         self.review = Default::default();
         self.transcript.take_active_cell();
         self.transcript.pending_command_rows.clear();

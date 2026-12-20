@@ -433,6 +433,7 @@ impl ChatWidget {
         recovery: Option<CloudReplayBoundary<'_>>,
     ) {
         self.turn_lifecycle.has_turn_history |= !turns.is_empty();
+        self.turn_lifecycle.webos_title_handled |= !turns.is_empty();
         if !turns.is_empty() || matches!(replay_kind, ReplayKind::ThreadSnapshot) {
             self.bottom_pane.dismiss_composer_sparkle();
         }

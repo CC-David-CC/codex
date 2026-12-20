@@ -59,6 +59,52 @@ fn webos_title_gets_only_the_bounded_first_message() {
     assert_eq!(super::webos_title_text("  café  "), "café");
 }
 
+#[tokio::test]
+async fn webos_titles_are_once_per_new_thread_even_without_a_name_index() {
+    let mut app = make_test_app().await;
+    let first = ThreadId::new();
+    let restored = ThreadId::new();
+    let cwd = app.config.cwd.to_path_buf();
+    let session = |id| crate::app::tests::test_thread_session(id, cwd.clone());
+    let widget = &mut app.chat_widget;
+
+    widget.handle_thread_session(session(first));
+    assert!(!widget.claim_webos_automatic_title(restored));
+    assert!(widget.claim_webos_automatic_title(first));
+    assert!(!widget.claim_webos_automatic_title(first));
+    widget.handle_thread_session(session(first));
+    assert!(!widget.claim_webos_automatic_title(first));
+
+    widget.handle_thread_session(session(restored));
+    widget.replay_thread_turns(
+        vec![Turn {
+            id: "existing".to_string(),
+            client_turn_id: None,
+            root_turn_id: None,
+            items: vec![ThreadItem::untimed(title_user_message(
+                "first",
+                "Saved prompt",
+            ))],
+            items_view: Default::default(),
+            status: TurnStatus::Completed,
+            error: None,
+            started_at: None,
+            completed_at: None,
+            duration_ms: None,
+        }],
+        crate::chatwidget::ReplayKind::ThreadSnapshot,
+    );
+    assert!(!widget.claim_webos_automatic_title(restored));
+
+    let named = ThreadId::new();
+    widget.handle_thread_session(session(named));
+    widget.on_thread_name_updated(named, Some("My chosen name".to_string()));
+    assert!(!widget.claim_webos_automatic_title(named));
+    let fresh = ThreadId::new();
+    widget.handle_thread_session(session(fresh));
+    assert!(widget.claim_webos_automatic_title(fresh));
+}
+
 #[test]
 fn title_turn_preserves_the_empty_environment_granted_at_spawn() {
     let params = crate::temporary_structured_request::TemporaryThreadKind::Title.turn_params(

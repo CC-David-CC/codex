@@ -1,6 +1,7 @@
 use super::App;
 use crate::app_event::AppEvent;
 use crate::app_event::ThreadGoalSetMode;
+use crate::app_event::ThreadTitleDestination;
 use crate::app_server_session::AppServerSession;
 use crate::bottom_pane::SelectionAction;
 use crate::bottom_pane::SelectionItem;
@@ -210,6 +211,19 @@ impl App {
             mode
         };
 
+        // A new /goal starts without a UserMessage event. Use only the
+        // person's text, before the goal handler appends local paths or URLs.
+        let title = (matches!(mode, ThreadGoalSetMode::ConfirmIfExists)
+            && self.chat_widget.config_ref().model_provider_id == "ncodex_webos"
+            && self.chat_widget.thread_name().is_none())
+        .then(|| {
+            let (text, _) = crate::bottom_pane::ChatComposer::expand_pending_pastes(
+                &draft.objective,
+                draft.text_elements.clone(),
+                &draft.pending_pastes,
+            );
+            super::thread_title::webos_title_text(&text)
+        });
         let (objective, output_dir) = match goal_files::materialize_goal_draft(
             app_server,
             codex_home.as_ref(),
@@ -264,6 +278,15 @@ impl App {
                     format!("Goal {}", goal_status_label(response.goal.status)),
                     Some(goal_usage_summary(&response.goal)),
                 );
+                if let Some(title) = title.filter(|title| !title.is_empty()) {
+                    self.generate_thread_title(
+                        app_server,
+                        thread_id,
+                        ThreadTitleDestination::Automatic,
+                        &title,
+                        /*expected_name*/ None,
+                    );
+                }
                 self.chat_widget.maybe_send_next_queued_input();
             }
             Err(err) => {
