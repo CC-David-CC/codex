@@ -1937,6 +1937,11 @@ See the Codex keymap documentation for supported actions and examples."
                 let has_queued_thread_events = app.ready_thread_event().is_some();
                 let can_read_terminal =
                     app.can_read_terminal_after_thread_switch(tui, &app_event_rx);
+                tui_events.batch_composer_input = can_read_terminal
+                    && !draw_only
+                    && !waiting_for_initial_session_configured
+                    && !app.startup_protected_input_boundary
+                    && app.can_batch_composer_input(tui);
                 let thread_view = app.thread_views.current_mut();
                 let control = select! {
                     (key, result) = app.agents_overview.cloud_rows.next() => {

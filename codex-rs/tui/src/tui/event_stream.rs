@@ -353,6 +353,18 @@ fn is_left_drag(event: &Event) -> bool {
     matches!(event, Event::Mouse(mouse) if mouse.kind == crossterm::event::MouseEventKind::Drag(crossterm::event::MouseButton::Left))
 }
 
+// WebOS runs inside a single emulated CPU. A redraw between each pair of
+// keystrokes can make input queue behind the whole screen. Give a short run
+// of already queued printable keys priority, without joining them into paste.
+const MAX_TYPING_RUN: u8 = 16;
+
+fn is_typed_text(key: &crossterm::event::KeyEvent) -> bool {
+    use crossterm::event::{KeyCode, KeyEventKind, KeyModifiers};
+    key.kind != KeyEventKind::Release
+        && matches!(key.code, KeyCode::Char(c) if !c.is_control())
+        && (key.modifiers.is_empty() || key.modifiers == KeyModifiers::SHIFT)
+}
+
 /// TuiEventStream is a struct for reading TUI events (draws and user input).
 /// Each instance has its own draw subscription (the draw channel is broadcast, so
 /// multiple receivers are fine), while crossterm input is funneled through a
@@ -366,6 +378,8 @@ pub struct TuiEventStream<S: EventSource + Default + Unpin = CrosstermEventSourc
     resume_stream: WatchStream<()>,
     terminal_focused: Arc<AtomicBool>,
     poll_draw_first: bool,
+    pub(crate) batch_composer_input: bool,
+    typing_run: u8,
     pub(crate) dialog_status: crate::terminal_program_status::DialogStatus,
     pub(crate) coalesce_divider_drags: bool,
     #[cfg(unix)]
@@ -389,6 +403,8 @@ impl<S: EventSource + Default + Unpin> TuiEventStream<S> {
             resume_stream,
             terminal_focused,
             poll_draw_first: false,
+            batch_composer_input: false,
+            typing_run: 0,
             dialog_status: Default::default(),
             coalesce_divider_drags: false,
             #[cfg(unix)]
@@ -677,28 +693,58 @@ impl<S: EventSource + Default + Unpin> TuiEventStream<S> {
         }
     }
 
-    fn poll_input(&mut self, cx: &mut Context<'_>) -> Poll<Option<TerminalInput>> {
-        // approximate fairness + no starvation via round-robin.
-        let draw_first = self.poll_draw_first;
-        self.poll_draw_first = !self.poll_draw_first;
-
-        if draw_first {
-            if let Poll::Ready(event) = self.poll_draw_event(cx) {
-                return Poll::Ready(event.map(TerminalInput::Event));
-            }
-            if let Poll::Ready(event) = self.poll_crossterm_event(cx) {
-                return Poll::Ready(event);
-            }
-        } else {
-            if let Poll::Ready(event) = self.poll_crossterm_event(cx) {
-                return Poll::Ready(event);
-            }
-            if let Poll::Ready(event) = self.poll_draw_event(cx) {
-                return Poll::Ready(event.map(TerminalInput::Event));
-            }
+    // Peek at an already queued key. Never skip an event held for an
+    // editor, a changed focus, a mention, a paste or an input drain.
+    fn queued_text(&self, cx: &mut Context<'_>) -> bool {
+        let mut state = self
+            .broker
+            .state
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if state.drain_failed || !state.pending_input.is_empty() {
+            return false;
         }
+        let Some((events, next)) = state.active() else {
+            return false;
+        };
+        if next.is_pending() {
+            *next = Pin::new(events).poll_next(cx);
+        }
+        matches!(next, Poll::Ready(Some(Ok(Event::Key(key)))) if is_typed_text(key))
+    }
 
-        Poll::Pending
+    fn poll_input(&mut self, cx: &mut Context<'_>) -> Poll<Option<TerminalInput>> {
+        // Preserve round-robin scheduling outside the composer. Give a
+        // pending frame priority at boundaries and every MAX_TYPING_RUN keys.
+        let draw_first = if self.typing_run == 0 {
+            self.poll_draw_first
+        } else {
+            !self.batch_composer_input || self.typing_run >= MAX_TYPING_RUN || !self.queued_text(cx)
+        };
+        self.poll_draw_first = !draw_first;
+        let mut event = if draw_first {
+            self.poll_draw_event(cx)
+                .map(|event| event.map(TerminalInput::Event))
+        } else {
+            self.poll_crossterm_event(cx)
+        };
+        if event.is_pending() {
+            event = if draw_first {
+                self.poll_crossterm_event(cx)
+            } else {
+                self.poll_draw_event(cx)
+                    .map(|event| event.map(TerminalInput::Event))
+            };
+        }
+        self.typing_run = match &event {
+            Poll::Ready(Some(TerminalInput::Event(TuiEvent::Key(key))))
+                if self.batch_composer_input && is_typed_text(key) =>
+            {
+                self.typing_run.saturating_add(1)
+            }
+            _ => 0,
+        };
+        event
     }
 }
 
@@ -1019,6 +1065,63 @@ mod tests {
             Some(TuiEvent::Key(key)) => assert_eq!(key, expected_key),
             other => panic!("expected queued key event, got {other:?}"),
         }
+    }
+
+    #[tokio::test(flavor = "current_thread")]
+    async fn printable_keys_keep_their_identity_and_draw_at_a_bounded_interval() {
+        let (broker, handle, draw_tx, draw_rx, terminal_focused) = setup();
+        let mut stream = make_stream(broker, draw_rx, terminal_focused);
+        stream.batch_composer_input = true;
+        let keys: Vec<_> = "0123456789abcdefg"
+            .chars()
+            .map(|c| KeyEvent::new(KeyCode::Char(c), KeyModifiers::NONE))
+            .collect();
+        for key in &keys {
+            handle.send(Ok(Event::Key(*key)));
+        }
+        let _ = draw_tx.send(());
+        for (i, expected) in keys.iter().enumerate() {
+            if i == usize::from(MAX_TYPING_RUN) {
+                assert!(matches!(stream.next().await, Some(TuiEvent::Draw)));
+            }
+            assert!(matches!(stream.next().await, Some(TuiEvent::Key(k)) if k == *expected));
+        }
+    }
+
+    #[tokio::test(flavor = "current_thread")]
+    async fn pending_draw_precedes_control_keys_and_paste_keeps_its_boundary() {
+        let (broker, handle, draw_tx, draw_rx, terminal_focused) = setup();
+        let mut stream = make_stream(broker, draw_rx, terminal_focused);
+        stream.batch_composer_input = true;
+        let letter = KeyEvent::new(KeyCode::Char('x'), KeyModifiers::NONE);
+        let interrupt = KeyEvent::new(KeyCode::Char('c'), KeyModifiers::CONTROL);
+        handle.send(Ok(Event::Key(letter)));
+        handle.send(Ok(Event::Key(interrupt)));
+        handle.send(Ok(Event::Paste("a\nb".to_string())));
+        assert!(matches!(stream.next().await, Some(TuiEvent::Key(k)) if k == letter));
+        let _ = draw_tx.send(());
+        assert!(matches!(stream.next().await, Some(TuiEvent::Draw)));
+        assert!(matches!(stream.next().await, Some(TuiEvent::Key(k)) if k == interrupt));
+        assert!(matches!(stream.next().await, Some(TuiEvent::Paste(s)) if s == "a\nb"));
+    }
+
+    #[tokio::test(flavor = "current_thread")]
+    async fn switching_out_of_the_composer_restores_draw_priority() {
+        let (broker, handle, draw_tx, draw_rx, terminal_focused) = setup();
+        let mut stream = make_stream(broker, draw_rx, terminal_focused);
+        let key = KeyEvent::new(KeyCode::Char('x'), KeyModifiers::NONE);
+        for _ in 0..3 {
+            handle.send(Ok(Event::Key(key)));
+        }
+        stream.batch_composer_input = true;
+        assert!(matches!(stream.next().await, Some(TuiEvent::Key(k)) if k == key));
+        stream.batch_composer_input = false;
+        let _ = draw_tx.send(());
+        assert!(matches!(stream.next().await, Some(TuiEvent::Draw)));
+        let _ = draw_tx.send(());
+        assert!(matches!(stream.next().await, Some(TuiEvent::Key(k)) if k == key));
+        assert!(matches!(stream.next().await, Some(TuiEvent::Draw)));
+        assert!(matches!(stream.next().await, Some(TuiEvent::Key(k)) if k == key));
     }
 
     #[tokio::test(flavor = "current_thread")]

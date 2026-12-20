@@ -1408,6 +1408,24 @@ impl App {
         area
     }
 
+    // Only an ordinary prompt at the live end of the conversation can
+    // defer screen geometry. Keep the original routing in other views.
+    pub(super) fn can_batch_composer_input(&self, tui: &tui::Tui) -> bool {
+        self.chat_widget.config_ref().model_provider_id == "ncodex_webos"
+            && tui.is_owned_screen()
+            && self.overlay.is_none()
+            && !self.reconnect.offline
+            && !self.backtrack.overlay_preview_active
+            && self.conversation_frame.panel_area().is_none()
+            && self.transcript_view.is_following()
+            && !self.transcript_view.is_detailed()
+            && !self.transcript_view.has_active_interaction()
+            && self.chat_widget.no_modal_or_popup_active()
+            && !self.chat_widget.is_read_only_view()
+            && !self.chat_widget.shortcut_overlay_visible()
+            && !self.key_chord_matcher.is_pending()
+    }
+
     pub(super) fn refresh_owned_transcript(&mut self, tui: &mut tui::Tui) -> Result<()> {
         let size = tui.prepare_draw_size()?;
         let rendered_area = self.render_owned_transcript(tui, size)?;
@@ -1552,14 +1570,17 @@ impl App {
                 return Ok(false);
             }
         }
-        // Raw pastes can arrive as thousands of Char/Enter/Tab events. Honor the composer's
-        // paste batching instead of rendering the entire screen before each buffered key.
-        // Keys owned by the transcript and non-text keys still need fresh geometry immediately.
+        // Plain composer text does not use transcript geometry. Render it in
+        // the scheduled frame, retaining the existing paste and shortcut rules.
+        let plain_composer_text = matches!(event, TuiEvent::Key(key)
+            if crate::key_hint::is_plain_text_key_event(*key)
+                && !self.keymap.app.select_transcript.is_pressed(*key)
+                && self.can_batch_composer_input(tui));
         if let TuiEvent::Key(key) = event
             && key.kind != KeyEventKind::Release
             // Route this key against the hint it arrived on, before refreshing geometry.
             && !self.chat_widget.interrupts_acknowledged_steer(*key)
-            && (!self.chat_widget.is_in_paste_burst()
+            && ((!plain_composer_text && !self.chat_widget.is_in_paste_burst())
                 || self.transcript_view.is_search_editing()
                 || self.transcript_view.is_activity_focused()
                 || self.transcript_view.owns_interaction_key(*key)
@@ -1663,6 +1684,8 @@ impl App {
             _ => None,
         }
         .filter(|_| self.active_keymap_contexts().allows_chat_scroll());
+        // The active keymap is stable during a single event's binding scan.
+        let mut key_contexts = None;
         let empty_enter_returns_to_latest = matches!(
             event,
             TuiEvent::Key(KeyEvent {
@@ -1679,7 +1702,9 @@ impl App {
             && keymap_action_ids().any(|action| {
                 action.context != KeymapContext::Pager
                     && !matches!(action.action, "find_transcript" | "focus_activity")
-                    && self.active_keymap_contexts().contains_action(action)
+                    && key_contexts
+                        .get_or_insert_with(|| self.active_keymap_contexts())
+                        .contains_action(action)
                     && !(empty_enter_returns_to_latest
                         && action.context == KeymapContext::Composer
                         && action.action == "submit")
