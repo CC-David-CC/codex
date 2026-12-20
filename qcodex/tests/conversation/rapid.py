@@ -277,12 +277,18 @@ async def tty(model, effort, debug=False):
                         for size in sizes:
                             batches.append(line[pos : pos + size])
                             pos += size
+                    elif os.getenv("QSUFFIX"):
+                        size = LINES.index(line) + 1
+                        batches = [*line[:-size], line[-size:]]
                     for index, c in enumerate(batches):
                         if len(c) > 1:
                             await asyncio.sleep(float(os.getenv("QPAUSE", "0")))
                         if os.getenv("QENTER") and index == len(batches) - 1:
-                            # Plain printable suffix and Return in one PTY write.
-                            run("send-keys", "-t", "probe", c, "Enter")
+                            # Send printable bytes literally. tmux treats "up" as the arrow key.
+                            run(
+                                "send-keys", "-t", "probe", "-l", "--", c,
+                                ";", "send-keys", "-t", "probe", "Enter",
+                            )
                             return
                         run("send-keys", "-t", "probe", "-l", "--", c)
                         await asyncio.sleep(delay)

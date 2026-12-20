@@ -31,6 +31,7 @@ python qcodex/tests/conversation/regress.py
 QKEY=.049 QRETURN=.058 QGAPS=.02,.61,.11,.86,.13 python qcodex/tests/conversation/rapid.py all
 QBUSY=1 QTOOL=1 QKEY=.016 QRETURN=.016 QRUNS=2 QPARALLEL=4 QWAIT=1.85 python qcodex/tests/conversation/rapid.py all
 QBUSY=1 QTOOL=1 QENTER=1 QWAIT=6.2 QAFTER=1 QRUNS=6,2 QPAUSE=.15 python qcodex/tests/conversation/rapid.py all
+QBUSY=1 QTOOL=1 QENTER=1 QWAIT=6.2 QAFTER=1 QSUFFIX=1 QPAUSE=.15 python qcodex/tests/conversation/rapid.py all
 ```
 
 Run Python with assertions enabled. To check an upgrade, set `QFIX_BIN` to the earlier binary and `QUPGRADE` to the new binary for `regress.py` only. The first process writes the history. Another process opens it with the same thread ID.
@@ -39,7 +40,7 @@ Run Python with assertions enabled. To check an upgrade, set `QFIX_BIN` to the e
 
 - The app-server checks both model directions. It covers ordinary messages, reasoning followed by a tool, tool-only replies, concurrent calls, mixed items, broken argument streams, explicit Stop, 400, capacity refusals, retry exhaustion, resume, switching and compaction. It checks the saved records and the projected requests, including exact call IDs.
 - The bridge suite covers null and empty content with and without calls or reasoning, interrupted streams, item-specific errors, distinct caller credentials, and recaps with a next action or JSON null.
-- The terminal sends five lines to every offered reasoning setting on both GPUs. It verifies ordered history on disk and on the wire, the specific effort used by the title and the absence of cancelled replies. With `QTOOL=1`, new messages wait until the tool result has been sent. `QENTER=1` sends the last characters and Return in a single write. `QAFTER=1` checks that a busy foreground queue finishes before naming starts.
+- The terminal sends five lines to every offered reasoning setting on both GPUs. It verifies ordered history on disk and on the wire, the specific effort used by the title and the absence of cancelled replies. With `QTOOL=1`, new messages wait until the tool result has been sent. `QENTER=1` sends the last characters and Return in one tmux command. `QSUFFIX=1` groups one through five final characters with Return, including the literal word “up”. `QAFTER=1` checks that a busy foreground queue finishes before naming starts.
 - A passing run ends with `NATIVE COMPLETE` and `TOTAL 9 9` for each typing run. A failure exits nonzero. The number of requests can vary when follow-ups are grouped. Compaction retains a summary. It does not replay every old command.
 
 A live run uses credits. For manual verification use a fresh synthetic thread, send a few short messages while a reply is in progress, and compare the transcript and the goal receipt. Repeat with the other model. Never copy a private rollout into a test fixture.
