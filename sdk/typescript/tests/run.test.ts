@@ -262,7 +262,7 @@ describe("Codex", () => {
       expectPair(spawnArgs[2], ["--cyber-access-program", "standard"]);
       expect(spawnArgs[3]).not.toContain("--cyber-access-program");
       for (const args of spawnArgs.slice(1)) {
-        expectPair(args, ["resume", threadId!]);
+        expect(args.slice(-3)).toEqual(["resume", "--", threadId]);
       }
     } finally {
       cleanup();
@@ -479,8 +479,8 @@ describe("Codex", () => {
       config: {
         approval_policy: "never",
         sandbox_workspace_write: { network_access: true },
-        retry_budget: 3,
-        tool_rules: { allow: ["git status", "git diff"] },
+        project_doc_max_bytes: 4096,
+        shell_environment_policy: { exclude: ["VAR_A", "VAR_B"] },
       },
     });
 
@@ -492,8 +492,8 @@ describe("Codex", () => {
       expect(commandArgs).toBeDefined();
       expectPair(commandArgs, ["--config", 'approval_policy="never"']);
       expectPair(commandArgs, ["--config", "sandbox_workspace_write.network_access=true"]);
-      expectPair(commandArgs, ["--config", "retry_budget=3"]);
-      expectPair(commandArgs, ["--config", 'tool_rules.allow=["git status", "git diff"]']);
+      expectPair(commandArgs, ["--config", "project_doc_max_bytes=4096"]);
+      expectPair(commandArgs, ["--config", 'shell_environment_policy.exclude=["VAR_A", "VAR_B"]']);
     } finally {
       cleanup();
       restore();
@@ -856,13 +856,18 @@ describe("Codex", () => {
       })(),
     });
     const { client, cleanup } = createMockClient(url);
+    const { restore, waitForExit } = codexExecSpy();
 
     try {
       const thread = client.startThread();
       await expect(thread.run("fail")).rejects.toThrow("stream disconnected before completion:");
     } finally {
+      restore();
       cleanup();
       await close();
+      // run() stops reading at turn.failed. Let the CLI release its writer lock
+      // before afterEach removes the temporary CODEX_HOME.
+      await waitForExit();
     }
   }, 10000); // TODO(pakrym): remove timeout
 });

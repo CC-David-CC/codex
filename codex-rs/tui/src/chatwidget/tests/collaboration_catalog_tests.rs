@@ -4,8 +4,9 @@ use super::*;
 use pretty_assertions::assert_eq;
 
 #[tokio::test]
-async fn plan_uses_supported_effort_for_display_and_submission() {
+async fn webos_plan_uses_supported_effort_for_display_and_submission() {
     let (mut chat, _events, _ops) = make_chatwidget_manual(Some("custom")).await;
+    chat.config.model_provider_id = "ncodex_webos".to_string();
     let model = &mut Arc::make_mut(&mut chat.model_catalog).models_mut()[0];
     model.model = "custom".into();
     model.default_reasoning_effort = ReasoningEffortConfig::Low;

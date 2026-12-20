@@ -197,6 +197,13 @@ enum RealtimeFanoutTaskStop {
     Detach,
 }
 
+/// Identifies the exact media connection that emitted a handoff. Logical IDs
+/// scope history reads but can be chosen by a caller and aren't media IDs.
+pub(crate) struct AttestedHandoffSource {
+    pub(crate) logical_session_id: String,
+    pub(crate) media_call_id: String,
+}
+
 /// Serializes turn admission with the safety cutoff for one voice session.
 struct RealtimeHandoffAdmission {
     gate: Semaphore,
@@ -218,6 +225,7 @@ impl RealtimeHandoffAdmission {
         session: &Arc<Session>,
         handoff: &RealtimeHandoffRequested,
         preserve_transcript: bool,
+        source: Option<&AttestedHandoffSource>,
     ) -> Result<(), &'static str> {
         let Ok(_permit) = self.gate.acquire().await else {
             return Ok(());
@@ -228,7 +236,7 @@ impl RealtimeHandoffAdmission {
         // Stop cancels the input producer; events already parsed into fanout still own their
         // admission attempt and are drained before carryover under the same deadline.
         // Bound the layout of the handoff future while retaining the admission permit.
-        Box::pin(session.route_realtime_handoff(handoff, preserve_transcript)).await?;
+        Box::pin(session.route_realtime_handoff(handoff, preserve_transcript, source)).await?;
         Ok(())
     }
 
@@ -237,17 +245,14 @@ impl RealtimeHandoffAdmission {
         session: &Session,
         text: String,
         metadata: Option<codex_history::RealtimeSessionInputMetadata>,
+        media_call_id: Option<&str>,
     ) -> std::io::Result<()> {
         let Ok(_permit) = self.gate.acquire().await else {
             return Ok(());
         };
         // Fanout drains completed speech before final carryover.
         if !self.retired.load(Ordering::Acquire) {
-            if let Some(metadata) = metadata {
-                transcript_tail::record_chunk(session, text, metadata).await?;
-            } else {
-                transcript_tail::record(session, text).await?;
-            }
+            transcript_tail::record(session, text, metadata, media_call_id).await?;
         }
         Ok(())
     }
@@ -1741,6 +1746,11 @@ async fn prepare_realtime_start(
     sess: &Arc<Session>,
     params: ConversationStartParams,
 ) -> CodexResult<PreparedRealtimeConversationStart> {
+    if sess.isolation == codex_extension_api::SessionIsolation::Explicit {
+        return Err(CodexErr::InvalidRequest(
+            "Realtime startup can inherit workspace context and is unavailable with explicit isolation.".into(),
+        ));
+    }
     sess.services
         .model_client
         .validate_required_cyber_access_program(/*programs*/ None)?;
@@ -1751,6 +1761,22 @@ async fn prepare_realtime_start(
         .auth_manager()
         .unwrap_or_else(|| Arc::clone(&sess.services.auth_manager));
     let config = sess.get_config().await;
+    let transport = params
+        .transport
+        .clone()
+        .unwrap_or(ConversationStartTransport::Websocket);
+    let realtime_sideband_base_url = match &transport {
+        ConversationStartTransport::ExistingCall {
+            sideband_base_url, ..
+        } => sideband_base_url
+            .clone()
+            .or_else(|| config.experimental_realtime_ws_base_url.clone()),
+        ConversationStartTransport::Websocket | ConversationStartTransport::Webrtc { .. } => {
+            config.experimental_realtime_ws_base_url.clone()
+        }
+    };
+    // Sideband authentication and the HTTP client's account binding must use
+    // the same credential source, even when inference uses a different provider.
     let auth_context = codex_model_provider::ProviderAuthContext {
         credentials: Arc::clone(&auth_manager),
         runtime_auth: if config.features.enabled(Feature::RuntimeAgentInstances) {
@@ -1780,21 +1806,18 @@ async fn prepare_realtime_start(
         Some((auth, _)) => (Some(auth), config.http_client_factory()),
         None => (None, config.http_client_factory()),
     };
-    let transport = params
-        .transport
-        .clone()
-        .unwrap_or(ConversationStartTransport::Websocket);
+    // Direct Realtime WebSockets build auth from an API key. The gateway needs both credentials.
+    if matches!(&transport, ConversationStartTransport::Websocket)
+        && provider
+            .gateway_oauth
+            .as_ref()
+            .is_some_and(|gateway| gateway.openai_delivery().is_some())
+    {
+        return Err(CodexErr::InvalidRequest(
+            "To use Realtime voice with gateway_oauth.openai_delivery, start a WebRTC call or attach to an existing call on your gateway.".into(),
+        ));
+    }
     let mut api_provider = provider.to_api_provider(Some(AuthMode::ApiKey))?;
-    let realtime_sideband_base_url = match &transport {
-        ConversationStartTransport::ExistingCall {
-            sideband_base_url, ..
-        } => sideband_base_url
-            .clone()
-            .or_else(|| config.experimental_realtime_ws_base_url.clone()),
-        ConversationStartTransport::Websocket | ConversationStartTransport::Webrtc { .. } => {
-            config.experimental_realtime_ws_base_url.clone()
-        }
-    };
     if let Some(realtime_ws_base_url) = &realtime_sideband_base_url {
         api_provider.base_url = realtime_ws_base_url.clone();
     }
@@ -1811,6 +1834,7 @@ async fn prepare_realtime_start(
         ConversationStartTransport::Webrtc { .. }
         | ConversationStartTransport::ExistingCall { .. } => RealtimeWsVersion::V1,
     });
+    let should_include_local_history = false;
     match &transport {
         ConversationStartTransport::Webrtc { .. } => {
             validate_avas_webrtc_start(version, config.realtime.session_type)?;
@@ -1823,7 +1847,7 @@ async fn prepare_realtime_start(
             }
             if params.include_startup_context
                 || params.prompt.is_some()
-                || !params.initial_items.is_empty()
+                || (!params.initial_items.is_empty() && !should_include_local_history)
                 || params.model.is_some()
                 || params.delegation_ack_filler.is_some()
             {
@@ -2123,6 +2147,20 @@ async fn handle_start_inner(
         .or_cancel(&attachment_control.token)
         .await??;
     info!("starting realtime conversation");
+    // Capture the media ID from the transport we actually attach, never the
+    // logical ID supplied by the caller or a later connection on this thread.
+    let attested_media_call_id = match &transport {
+        ConversationStartTransport::ExistingCall {
+            call_id,
+            sideband_base_url: Some(url),
+        } if attachment_control.options.attest_realtime_origin
+            && sideband.is_none()
+            && !url.trim().is_empty() =>
+        {
+            Some(call_id.clone())
+        }
+        _ => None,
+    };
     let (sdp, existing_call_id) = match transport {
         ConversationStartTransport::Websocket => (None, None),
         ConversationStartTransport::Webrtc { sdp } => (Some(sdp), None),
@@ -2165,7 +2203,7 @@ async fn handle_start_inner(
     sess.send_event_raw(Event {
         id: sub_id.to_string(),
         msg: EventMsg::RealtimeConversationStarted(RealtimeConversationStartedEvent {
-            realtime_session_id: requested_realtime_session_id,
+            realtime_session_id: requested_realtime_session_id.clone(),
             version,
         }),
     })
@@ -2198,7 +2236,17 @@ async fn handle_start_inner(
     let timeout_stop_token = stop_token.clone();
     let reconnectable_session =
         frames_enabled && event_parser == RealtimeEventParser::FramelessBidi;
+    let handoff_source = requested_realtime_session_id
+        .zip(attested_media_call_id)
+        .map(
+            |(logical_session_id, media_call_id)| AttestedHandoffSource {
+                logical_session_id,
+                media_call_id,
+            },
+        );
     let fanout = async move {
+        let source = handoff_source.as_ref();
+        let media_call_id = source.map(|source| source.media_call_id.as_str());
         let ev = |msg| Event {
             id: sub_id.clone(),
             msg,
@@ -2224,6 +2272,7 @@ async fn handle_start_inner(
                         &sess_clone,
                         handoff,
                         event_parser == RealtimeEventParser::FramelessBidi,
+                        source,
                     )
                     .await
                     .err();
@@ -2234,7 +2283,7 @@ async fn handle_start_inner(
                 )))
                 .await;
             if !completed.is_empty() {
-                let (entries, metadata) = if frames_enabled {
+                let (entries, metadata, chunk_call_id) = if frames_enabled {
                     if let Err(err) = sess_clone.wait_for_realtime_handoffs().await {
                         warn!("could not settle realtime handoffs before chunk: {err}");
                         handoff_error =
@@ -2249,15 +2298,16 @@ async fn handle_start_inner(
                     let Some(session_id) = history.active_session_id().map(str::to_owned) else {
                         break;
                     };
+                    let chunk_call_id = history.live_media_call_id(source, &session_id, &sources);
                     let metadata = codex_history::RealtimeSessionInputMetadata {
                         event_id: uuid::Uuid::now_v7().to_string(),
                         realtime_session_id: session_id,
                         observed_at_ms: history.observation_clock.now_ms(),
                         source_event_ids: sources,
                     };
-                    (entries, Some(metadata))
+                    (entries, Some(metadata), chunk_call_id)
                 } else {
-                    (completed.clone(), None)
+                    (completed.clone(), None, media_call_id)
                 };
                 if let Some(delta) = realtime_transcript_delta(&entries) {
                     let text = wrap_realtime_delegation_input(
@@ -2267,7 +2317,7 @@ async fn handle_start_inner(
                         /*preserve_transcript*/ true,
                     );
                     if let Err(err) = route_handoffs
-                        .record_transcript(&sess_clone, text, metadata)
+                        .record_transcript(&sess_clone, text, metadata, chunk_call_id)
                         .await
                     {
                         warn!("failed to save realtime transcript: {err}");
@@ -2308,10 +2358,19 @@ async fn handle_start_inner(
             if !route_handoffs.retired.load(Ordering::Acquire) {
                 let result = if canonical_tail {
                     sess_clone
-                        .record_realtime_carryover(REALTIME_SESSION_ENDED_HANDOFF_INSTRUCTION)
+                        .record_realtime_carryover(
+                            REALTIME_SESSION_ENDED_HANDOFF_INSTRUCTION,
+                            source,
+                        )
                         .await
                 } else if let Some(text) = text {
-                    transcript_tail::record(&sess_clone, text).await
+                    transcript_tail::record(
+                        &sess_clone,
+                        text,
+                        /*metadata*/ None,
+                        media_call_id,
+                    )
+                    .await
                 } else {
                     Ok(())
                 };
@@ -2911,7 +2970,10 @@ async fn end_persisted_session(
     match status {
         crate::realtime_history::handoff::RecoveredSessionStatus::Closed => return Ok(()),
         crate::realtime_history::handoff::RecoveredSessionStatus::Open => sess
-            .record_realtime_carryover(REALTIME_SESSION_ENDED_HANDOFF_INSTRUCTION)
+            .record_realtime_carryover(
+                REALTIME_SESSION_ENDED_HANDOFF_INSTRUCTION,
+                /*source*/ None,
+            )
             .await
             .map_err(|error| RealtimeLifecycleError::Uncertain(error.to_string()))?,
         crate::realtime_history::handoff::RecoveredSessionStatus::Ending => {}

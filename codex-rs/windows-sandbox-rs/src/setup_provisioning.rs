@@ -710,11 +710,18 @@ fn run_read_acl_only(payload: &Payload, log: &mut dyn Write) -> Result<()> {
             return Ok(());
         }
     };
-    log_line(log, "read-acl-only mode: applying read ACLs")?;
+    grant_read_acls(&payload.read_roots, log, payload.refresh_only)
+}
+
+pub(crate) fn grant_read_acls(
+    read_roots: &[PathBuf],
+    log: &mut dyn Write,
+    fail_on_error: bool,
+) -> Result<()> {
     let sandbox_group_sid = resolve_sandbox_users_group_sid()?;
     let sandbox_group_psid = sid_bytes_to_psid(&sandbox_group_sid)?;
     let mut refresh_errors: Vec<String> = Vec::new();
-    if !payload.read_roots.is_empty() {
+    if !read_roots.is_empty() {
         let users_sid = resolve_sid("Users")?;
         let users_psid = sid_bytes_to_psid(&users_sid)?;
         let auth_sid = resolve_sid("Authenticated Users")?;
@@ -727,7 +734,7 @@ fn run_read_acl_only(payload: &Payload, log: &mut dyn Write) -> Result<()> {
             rx_psids: &rx_psids,
         };
         apply_read_acls(
-            &payload.read_roots,
+            read_roots,
             &subjects,
             log,
             &mut refresh_errors,
@@ -757,7 +764,7 @@ fn run_read_acl_only(payload: &Payload, log: &mut dyn Write) -> Result<()> {
             log,
             &format!("read ACL run completed with errors: {refresh_errors:?}"),
         )?;
-        if payload.refresh_only {
+        if fail_on_error {
             anyhow::bail!("read ACL run had errors");
         }
     }
@@ -813,17 +820,7 @@ fn provision_sandbox(payload: &Payload, log: &mut dyn Write, sbx_dir: &Path) -> 
     })?;
     let offline_sid_str = string_from_sid_bytes(&offline_sid).map_err(anyhow::Error::msg)?;
     configure_offline_sandbox_network(payload, &offline_sid_str, log)?;
-    let wfp_result = install_wfp_filters(
-        &payload.offline_username,
-        payload.otel.as_ref(),
-        |message| {
-            let _ = log_line(log, message);
-        },
-    );
     if repairing_disabled_accounts {
-        // Ordinary setup keeps its best-effort WFP behavior. Recovery must not reopen logons
-        // after cleanup removed protections unless restoring those protections succeeded.
-        wfp_result?;
         for username in [&payload.offline_username, &payload.online_username] {
             let flags = local_user_flags(username)?.ok_or_else(|| {
                 anyhow::anyhow!("sandbox user {username} disappeared during repair")
@@ -839,32 +836,32 @@ fn configure_offline_sandbox_network(
     offline_sid_str: &str,
     log: &mut dyn Write,
 ) -> Result<()> {
-    let proxy_allowlist_result = firewall::ensure_offline_proxy_allowlist(
-        offline_sid_str,
-        &payload.proxy_ports,
-        payload.allow_local_binding,
-        log,
-    );
-    if let Err(err) = proxy_allowlist_result {
+    let firewall_error = |action: &str, err: anyhow::Error| {
         if extract_setup_failure(&err).is_some() {
-            return Err(err);
+            return err;
         }
-        return Err(anyhow::Error::new(SetupFailure::new(
+        anyhow::Error::new(SetupFailure::new(
             SetupErrorCode::HelperFirewallRuleCreateOrAddFailed,
-            format!("ensure offline proxy allowlist failed: {err}"),
-        )));
-    }
-    let firewall_result = firewall::ensure_offline_network_blocks(offline_sid_str, log);
-    if let Err(err) = firewall_result {
-        if extract_setup_failure(&err).is_some() {
-            return Err(err);
-        }
-        return Err(anyhow::Error::new(SetupFailure::new(
-            SetupErrorCode::HelperFirewallRuleCreateOrAddFailed,
-            format!("ensure offline network blocks failed: {err}"),
-        )));
-    }
-    Ok(())
+            format!("{action} failed: {err}"),
+        ))
+    };
+    let blocked_tcp = (!payload.allow_local_binding)
+        .then(|| firewall::blocked_loopback_tcp_ranges(&payload.proxy_ports));
+    firewall::ensure_offline_proxy_allowlist(offline_sid_str, blocked_tcp.as_deref(), log)
+        .map_err(|err| firewall_error("ensure offline proxy allowlist", err))?;
+    firewall::ensure_offline_network_blocks(offline_sid_str, log)
+        .map_err(|err| firewall_error("ensure offline network blocks", err))?;
+    // Windows can permit AppContainer loopback before it evaluates Defender's block.
+    // Do not publish a marker or re-enable accounts unless the WFP policy committed.
+    install_wfp_filters(
+        &payload.offline_username,
+        blocked_tcp.as_deref(),
+        payload.otel.as_ref(),
+        |message| {
+            let _ = log_line(log, message);
+        },
+    )
+    .map_err(|err| firewall_error("install sandbox WFP filters", err))
 }
 
 fn persistent_directory_policy(

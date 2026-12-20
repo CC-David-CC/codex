@@ -28,9 +28,11 @@ pub fn request_timeout_error(label: &str, duration: Duration) -> Error {
 pub fn request_error_code(error: &Error) -> Option<&'static str> {
     let error = error.downcast_ref::<ClientOperationError>()?;
     Some(match error {
+        ClientOperationError::Validation(_) => "request_validation",
         ClientOperationError::Timeout { .. } => "request_timeout",
         ClientOperationError::Service(error) => match error {
             ServiceError::Timeout { .. } => "request_timeout",
+            ServiceError::ResponseTooLarge { .. } => "response_too_large",
             ServiceError::TransportClosed => "transport_closed",
             ServiceError::TransportSend(_) => "transport_error",
             ServiceError::McpError(_) => "protocol_error",

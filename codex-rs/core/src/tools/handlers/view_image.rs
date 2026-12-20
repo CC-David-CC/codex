@@ -46,7 +46,7 @@ impl Default for ViewImageHandler {
             options: ViewImageToolOptions {
                 can_request_original_image_detail: false,
                 unified_image_budget: false,
-                include_environment_id: false,
+                environment_id_description: None,
             },
         }
     }
@@ -113,12 +113,12 @@ impl ViewImageHandler {
         let ToolInvocation {
             environments,
             session,
-            turn,
             step_context,
             payload,
             call_id,
             ..
         } = invocation;
+        let turn = step_context.turn.clone();
 
         let arguments = match payload {
             ToolPayload::Function { arguments } => arguments,
@@ -312,7 +312,7 @@ mod tests {
     use std::sync::Arc;
     use tokio::sync::Mutex;
 
-    fn replace_primary_environment_cwd(turn: &mut crate::TurnContext, cwd: AbsolutePathBuf) {
+    fn replace_default_environment_cwd(turn: &mut crate::TurnContext, cwd: AbsolutePathBuf) {
         let mut current = turn
             .initial_environments
             .turn_environments()
@@ -385,7 +385,7 @@ mod tests {
         let image_dir = tempfile::tempdir().expect("create image temp dir");
         let image_cwd = image_dir.abs();
 
-        replace_primary_environment_cwd(&mut turn, image_cwd.clone());
+        replace_default_environment_cwd(&mut turn, image_cwd.clone());
         let image_path = image_cwd.join("image.png");
         std::fs::write(image_path.as_path(), tiny_png()).expect("write test image");
         Arc::make_mut(&mut turn.config)
@@ -395,7 +395,7 @@ mod tests {
         let TurnEnvironmentState::Ready(environment) =
             &mut turn.initial_environments.environments[0]
         else {
-            panic!("primary environment should be ready");
+            panic!("default environment should be ready");
         };
         environment.config_mut().permission_profile =
             PermissionProfileSnapshot::legacy(PermissionProfile::from_runtime_permissions(
@@ -411,7 +411,6 @@ mod tests {
             .handle(ToolInvocation {
                 session: Arc::new(session),
                 step_context: StepContext::for_test(Arc::clone(&turn)),
-                turn,
                 cancellation_token: tokio_util::sync::CancellationToken::new(),
                 tracker: Arc::new(Mutex::new(TurnDiffTracker::new())),
                 call_id: "call-view-image".into(),
@@ -443,7 +442,6 @@ mod tests {
             .handle(ToolInvocation {
                 session: Arc::new(session),
                 step_context: StepContext::for_test(Arc::clone(&turn)),
-                turn,
                 cancellation_token: tokio_util::sync::CancellationToken::new(),
                 tracker: Arc::new(Mutex::new(TurnDiffTracker::new())),
                 call_id: "call-view-image".into(),
@@ -472,13 +470,13 @@ mod tests {
         let image_dir = tempfile::tempdir().expect("create image temp dir");
         let image_cwd = image_dir.abs();
 
-        replace_primary_environment_cwd(&mut turn, image_cwd.clone());
+        replace_default_environment_cwd(&mut turn, image_cwd.clone());
         let image_path = image_cwd.join("image.png");
         std::fs::write(image_path.as_path(), tiny_png()).expect("write test image");
         let TurnEnvironmentState::Ready(environment) =
             &mut turn.initial_environments.environments[0]
         else {
-            panic!("primary environment should be ready");
+            panic!("default environment should be ready");
         };
         environment.config_mut().permission_profile =
             PermissionProfileSnapshot::legacy(PermissionProfile::Disabled);
@@ -488,7 +486,6 @@ mod tests {
             .handle(ToolInvocation {
                 session: Arc::new(session),
                 step_context: StepContext::for_test(Arc::clone(&turn)),
-                turn,
                 cancellation_token: tokio_util::sync::CancellationToken::new(),
                 tracker: Arc::new(Mutex::new(TurnDiffTracker::new())),
                 call_id: "call-view-image".into(),
@@ -511,14 +508,14 @@ mod tests {
         let image_dir = tempfile::tempdir().expect("create image temp dir");
         let image_cwd = image_dir.abs();
 
-        replace_primary_environment_cwd(&mut turn, image_cwd.clone());
+        replace_default_environment_cwd(&mut turn, image_cwd.clone());
         let image_path = image_cwd.join("not-an-image.txt");
         std::fs::write(image_path.as_path(), b"arbitrary file contents")
             .expect("write invalid image");
         let TurnEnvironmentState::Ready(environment) =
             &mut turn.initial_environments.environments[0]
         else {
-            panic!("primary environment should be ready");
+            panic!("default environment should be ready");
         };
         environment.config_mut().permission_profile =
             PermissionProfileSnapshot::legacy(PermissionProfile::Disabled);
@@ -528,7 +525,6 @@ mod tests {
             .handle(ToolInvocation {
                 session: Arc::new(session),
                 step_context: StepContext::for_test(Arc::clone(&turn)),
-                turn,
                 cancellation_token: tokio_util::sync::CancellationToken::new(),
                 tracker: Arc::new(Mutex::new(TurnDiffTracker::new())),
                 call_id: "call-view-image".into(),

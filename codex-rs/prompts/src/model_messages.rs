@@ -9,6 +9,7 @@ use codex_protocol::openai_models::IndirectDescriptionPrefixes;
 use codex_protocol::openai_models::McpResourceToolMessages;
 use codex_protocol::openai_models::ModelInfo;
 use codex_protocol::openai_models::ModelMessages;
+use codex_protocol::openai_models::PersistentTurnBudget;
 use codex_protocol::openai_models::ToolDescriptionPrefixes;
 use codex_protocol::openai_models::ToolMessage;
 use permissions::ResolvedApprovalMessages;
@@ -65,6 +66,7 @@ const REMINDER_MESSAGE_TEMPLATE: &str = concat!(
 const PERSISTENT_INSTRUCTIONS: &str = include_str!("../templates/persistent_mode.md");
 const CONTENT_FILTER_GUIDANCE: &str = "Your previous response was blocked by a content filter. Do not treat this as a transient failure or try to reproduce or work around the blocked content through repeated attempts, altered formatting, splitting, encoding, tools, subagents, or later wakes. Briefly explain the limitation and offer a permitted alternative. Continue unrelated authorized work.";
 const MAX_CONTENT_FILTER_GUIDANCE_BYTES: usize = 512;
+const MAX_ASYNC_COMPACTION_MESSAGE_BYTES: usize = 512;
 const DEFAULT_DESCRIPTION_PREFIX_BUDGET_BYTES: usize = 512;
 
 /// Resolves model-owned text from catalog overrides or bundled defaults, one family at a time.
@@ -187,6 +189,15 @@ impl<'a> ResolvedModelMessages<'a> {
     pub fn confirmation_policies(&self) -> Option<&'a ConfirmationPolicies> {
         self.catalog_messages
             .and_then(|messages| messages.confirmation_policies.as_ref())
+    }
+
+    /// Selects overrides for the freeform asynchronous message tool.
+    pub fn send_message_to_user_async(self) -> Option<&'a ToolMessage> {
+        self.catalog_messages?
+            .tools
+            .as_ref()?
+            .send_message_to_user_async
+            .as_ref()
     }
 
     /// Resolves the asynchronous user-input tool description.
@@ -313,11 +324,26 @@ impl<'a> ResolvedModelMessages<'a> {
         self.code_mode()?.wait.as_ref()?.parameters.as_deref()
     }
 
+    pub fn persistent_turn_budget(&self) -> Option<&'a PersistentTurnBudget> {
+        self.catalog_messages?.persistent_turn_budget.as_ref()
+    }
+
     /// Resolves persistent-mode instructions without deciding whether the mode is active.
     pub fn persistent_instructions(&self) -> &'a str {
         self.catalog_messages
             .and_then(|messages| messages.persistent_instructions.as_deref())
             .unwrap_or(PERSISTENT_INSTRUCTIONS)
+    }
+
+    /// Frame an async continuation only when both literal messages are usable.
+    pub fn async_compaction_framing(&self) -> Option<(&'a str, &'a str)> {
+        let messages = self.catalog_messages?.async_compaction.as_ref()?;
+        let before = messages.before_suffix.as_deref()?;
+        let after = messages.after_suffix.as_deref()?;
+        [before, after]
+            .into_iter()
+            .all(|text| text.len() <= MAX_ASYNC_COMPACTION_MESSAGE_BYTES && !text.trim().is_empty())
+            .then_some((before, after))
     }
 
     /// Resolves bounded recovery guidance, falling back without truncating instructions.

@@ -21,7 +21,7 @@ pub(super) async fn save(
         "Return to the parent chat and wait for its turn to finish."
     );
     ensure!(
-        !app.pending_server_profiles.contains_key(&parent),
+        !app.threads.pending_server_profiles.contains_key(&parent),
         "Wait for the current permissions change to finish."
     );
     let page = app_server.thread_turns_page(parent, None, 1).await?;
@@ -43,7 +43,7 @@ pub(super) async fn save(
         .fork_thread_at(
             &app.local_settings,
             config,
-            Some(app.chat_widget.session_workspace_roots()),
+            app.chat_widget.fork_parent_permissions().as_ref(),
             parent,
             Some(turn.id.clone()),
             None,

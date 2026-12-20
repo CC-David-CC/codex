@@ -25,6 +25,125 @@ use wiremock::matchers::method;
 use wiremock::matchers::path;
 use wiremock::matchers::query_param;
 
+#[test]
+fn tool_search_fallback_requires_the_default_codex_inference_route() {
+    let auth =
+        AuthManager::from_auth_for_testing(CodexAuth::create_dummy_chatgpt_auth_for_testing());
+    let supports = |configure: fn(&mut ModelProviderInfo)| {
+        let mut info = ModelProviderInfo::create_openai_provider(/*base_url*/ None);
+        configure(&mut info);
+        OpenAiModelsEndpoint::new(
+            info,
+            Some(Arc::clone(&auth)),
+            /*gateway_auth_manager*/ None,
+        )
+        .supports_tool_search_fallback()
+    };
+    assert!(supports(|_| {}));
+    assert!(supports(
+        |info| info.model_catalog_url = Some("https://catalog.test/models".into())
+    ));
+    assert!(supports(
+        |info| info.base_url = Some(format!("{CHATGPT_CODEX_BASE_URL}/"))
+    ));
+    assert!(supports(
+        |info| info.base_url = Some(format!("{CHATGPT_CODEX_BASE_URL}/."))
+    ));
+    assert!(supports(
+        |info| info.base_url = Some("https://chatgpt.com:443/backend-api/codex".into())
+    ));
+    assert!(!supports(
+        |info| info.base_url = Some("https://chatgpt.com:8443/backend-api/codex".into())
+    ));
+    assert!(!supports(
+        |info| info.base_url = Some("https://proxy.test/backend-api/codex".into())
+    ));
+    assert!(!supports(
+        |info| info.env_key = Some("CUSTOM_API_KEY".into())
+    ));
+}
+
+#[tokio::test]
+async fn cold_resume_dispatch_target_honors_the_configured_route() {
+    let endpoint = "https://provider.test/api/models";
+    assert_eq!(catalog_dispatch_target(endpoint), "unclassified");
+    for (expected_query, request_url, target) in [
+        (
+            "",
+            "https://provider.test/api/models?client_version=1",
+            "configured",
+        ),
+        ("", "https://other.test/api/models", "other"),
+        ("", "https://provider.test/models", "other"),
+        (
+            "?deployment=team%20one",
+            "https://provider.test/api/models?client_version=1&deployment=team+one&api-version=2",
+            "configured",
+        ),
+        (
+            "?deployment=one",
+            "https://provider.test/api/models?client_version=1",
+            "other",
+        ),
+        (
+            "?deployment=one",
+            "https://provider.test/api/models?deployment=two",
+            "other",
+        ),
+        (
+            "?deployment=one",
+            "https://provider.test/api/models?deployment=one&deployment=two",
+            "other",
+        ),
+        (
+            "?route=a&route=b",
+            "https://provider.test/api/models?route=a&client_version=1&route=b",
+            "configured",
+        ),
+        (
+            "?route=a&route=b",
+            "https://provider.test/api/models?route=b&route=a",
+            "other",
+        ),
+        (
+            "?route=a&route=b",
+            "https://provider.test/api/models?route=a&route=b&route=b",
+            "other",
+        ),
+    ] {
+        let target_label = CatalogLookupPurpose::ColdResume
+            .scope_with_endpoint(format!("{endpoint}{expected_query}"), async {
+                catalog_dispatch_target(request_url)
+            })
+            .await;
+        assert_eq!(target_label, target, "{request_url}");
+    }
+}
+
+#[tokio::test]
+async fn cold_resume_dispatch_target_handles_builder_appended_values() {
+    let provider = ModelProviderInfo {
+        query_params: Some(HashMap::from([("deployment".to_string(), "one".into())])),
+        ..ModelProviderInfo::create_openai_provider(Some("https://provider.test/api".to_string()))
+    };
+    let provider = resolve_api_provider(&provider, /*auth*/ None).unwrap();
+    for (query, expected_target) in [
+        ("deployment=one", "configured"),
+        ("deployment=two", "other"),
+        ("client_version=1", "configured"),
+        ("client_version=2", "other"),
+    ] {
+        let endpoint = format!("https://provider.test/api/models?{query}");
+        let request_url =
+            ModelsClient::<ReqwestTransport>::catalog_request_url(&provider, &endpoint, "1")
+                .unwrap();
+        let target = CatalogLookupPurpose::ColdResume
+            .scope_with_endpoint(endpoint, async { catalog_dispatch_target(&request_url) })
+            .await;
+        assert_eq!(target, expected_target, "{request_url}");
+    }
+}
+
 #[derive(Debug)]
 struct RecordingTransportBuilder {
     observed_request: Arc<Mutex<Option<(OutboundProxyPolicy, String)>>>,

@@ -40,7 +40,7 @@ mod validation;
 
 pub use busy_retry::SqlitePoolWriteExt;
 pub(crate) use busy_retry::SqliteWriteQueryExt;
-pub(crate) use busy_retry::retry_on_busy;
+pub use busy_retry::retry_on_busy;
 use connection::JournalModePolicy;
 use connection::connect_once;
 use validation::SqliteQuickCheckManager;
@@ -232,6 +232,14 @@ impl SqliteConfig {
             sqlite_home,
             /*enforce_delete_on_nfs*/ false,
         )
+    }
+
+    /// Exercise NFS journal and metadata policies against a temporary local database.
+    pub fn new_for_testing_on_nfs(sqlite_home: AbsolutePathBuf) -> Self {
+        Self {
+            is_nfs: Arc::new(OnceCell::new_with(Some(true))),
+            ..Self::new_for_testing(sqlite_home)
+        }
     }
 
     pub fn home(&self) -> &Path {

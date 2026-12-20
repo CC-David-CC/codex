@@ -50,6 +50,7 @@ fn server(url: &str) -> McpServerConfig {
         tool_input_schema_max_bytes: None,
         omit_tools_from: None,
         disabled_reason: None,
+        upstream_url: None,
         startup_timeout_sec: Some(Duration::from_secs(7)),
         tool_timeout_sec: Some(Duration::from_secs(11)),
         default_tools_approval_mode: Some(AppToolApproval::Prompt),
@@ -451,6 +452,7 @@ fn disabled_winner_remains_a_veto_when_the_catalog_is_extended() {
             credential_policy: McpCredentialPolicy::HostFallbackAllowed,
             protocol_mode: None,
             request_auth_provider: None,
+            request_hook: None,
         })
     );
 }
@@ -508,6 +510,7 @@ fn disabled_discovered_plugin_remains_a_veto_for_runtime_overlays() {
             credential_policy: McpCredentialPolicy::HostFallbackAllowed,
             protocol_mode: None,
             request_auth_provider: None,
+            request_hook: None,
         })
     );
 }
@@ -590,6 +593,7 @@ fn selected_plugins_override_discovered_plugins_but_not_config() {
             credential_policy: McpCredentialPolicy::HostFallbackAllowed,
             protocol_mode: None,
             request_auth_provider: None,
+            request_hook: None,
         })
     );
     assert_eq!(
@@ -620,6 +624,7 @@ fn selected_plugins_override_discovered_plugins_but_not_config() {
             credential_policy: McpCredentialPolicy::HostFallbackAllowed,
             protocol_mode: None,
             request_auth_provider: None,
+            request_hook: None,
         })
     );
 
@@ -640,6 +645,7 @@ fn selected_plugins_override_discovered_plugins_but_not_config() {
             credential_policy: McpCredentialPolicy::HostFallbackAllowed,
             protocol_mode: None,
             request_auth_provider: None,
+            request_hook: None,
         })
     );
 
@@ -763,6 +769,7 @@ fn disabled_selected_plugin_does_not_veto_runtime_overlays() {
             credential_policy: McpCredentialPolicy::HostFallbackAllowed,
             protocol_mode: None,
             request_auth_provider: None,
+            request_hook: None,
         })
     );
 }
@@ -792,6 +799,7 @@ fn equal_precedence_uses_insertion_order_not_source_identity() {
             credential_policy: McpCredentialPolicy::HostFallbackAllowed,
             protocol_mode: None,
             request_auth_provider: None,
+            request_hook: None,
         })
     );
     let mut builder = catalog.to_builder();
@@ -866,6 +874,7 @@ fn extension_protocol_mode_follows_the_winner_through_materialization() {
             credential_policy: McpCredentialPolicy::HostFallbackAllowed,
             protocol_mode: Some(McpProtocolMode::Legacy),
             request_auth_provider: None,
+            request_hook: None,
         })
     );
 }

@@ -114,6 +114,24 @@ impl RealtimeHistoryState {
         status
     }
 
+    /// Persisted speech cannot inherit the attestation of a reconnected transport.
+    pub(crate) fn live_media_call_id<'a>(
+        &self,
+        source: Option<&'a crate::realtime_conversation::AttestedHandoffSource>,
+        session_id: &str,
+        sources: &[String],
+    ) -> Option<&'a str> {
+        let source = source?;
+        if source.logical_session_id != session_id
+            || sources
+                .iter()
+                .any(|id| self.recovered_frame_ids.contains(id))
+        {
+            return None;
+        }
+        Some(&source.media_call_id)
+    }
+
     /// Build one chunk's exact frame provenance before recording its canonical model input.
     /// Frozen speech must precede new speech so reconnect cannot reverse model input order.
     pub(crate) fn prepare_recorded_chunk(
@@ -518,12 +536,22 @@ impl RealtimeHistoryState {
         let Some(prepared) = self.handoff_inputs.remove(&handoff_id) else {
             return;
         };
+        let sealed_ids: std::collections::HashSet<&str> = prepared
+            .new_items
+            .iter()
+            .map(|item| item.id.as_str())
+            .collect();
+        let consumed_ids: std::collections::HashSet<&str> = prepared
+            .consumed_event_ids
+            .iter()
+            .map(String::as_str)
+            .collect();
         self.pending_handoff_seals
-            .retain(|item| !prepared.new_items.iter().any(|sealed| sealed.id == item.id));
+            .retain(|item| !sealed_ids.contains(item.id.as_str()));
         self.pending_transcript
-            .retain(|item| !prepared.consumed_event_ids.contains(&item.id));
+            .retain(|item| !consumed_ids.contains(item.id.as_str()));
         self.recovered_frame_ids
-            .retain(|id| !prepared.consumed_event_ids.contains(id));
+            .retain(|id| !consumed_ids.contains(id.as_str()));
         if let Some(turn_id) = turn_id {
             self.realtime_session_by_bem_turn
                 .insert(turn_id.to_string(), prepared.session_id);

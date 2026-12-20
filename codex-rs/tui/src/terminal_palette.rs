@@ -24,10 +24,9 @@ pub fn best_color_for_level(target: (u8, u8, u8), color_level: StdoutColorLevel)
 }
 
 pub(crate) fn effective_stdout_color_level() -> StdoutColorLevel {
-    // A scoped probe result fixes the test terminal at truecolor, including a failed probe.
     #[cfg(test)]
-    if TEST_DEFAULT_COLORS.with(|colors| colors.get().is_some()) {
-        return StdoutColorLevel::TrueColor;
+    if let Some((_, level)) = TEST_PALETTE.get() {
+        return level;
     }
 
     crate::terminal_capabilities::terminal_color_level()
@@ -53,6 +52,35 @@ pub struct DefaultColors {
     pub(crate) bg: (u8, u8, u8),
 }
 
+#[cfg(unix)]
+pub(crate) const DEFAULT_COLOR_QUERY: &[u8] = b"\x1b]10;?\x1b\\\x1b]11;?\x1b\\";
+
+/// One query's replies. A usable background is sufficient for the composer tint.
+#[cfg(any(unix, test))]
+#[derive(Default)]
+pub(crate) struct ColorReplies {
+    fg: Option<(u8, u8, u8)>,
+    bg: Option<(u8, u8, u8)>,
+}
+
+#[cfg(any(unix, test))]
+impl ColorReplies {
+    pub(crate) fn record(&mut self, slot: u8, rgb: (u8, u8, u8)) {
+        match slot {
+            10 => self.fg = Some(rgb),
+            11 => self.bg = Some(rgb),
+            _ => {}
+        }
+    }
+
+    pub(crate) fn colors(self) -> Option<DefaultColors> {
+        Some(DefaultColors {
+            fg: self.fg,
+            bg: self.bg?,
+        })
+    }
+}
+
 #[cfg(any(windows, test))]
 impl From<crate::terminal_probe::DefaultColors> for DefaultColors {
     fn from(colors: crate::terminal_probe::DefaultColors) -> Self {
@@ -64,15 +92,18 @@ impl From<crate::terminal_probe::DefaultColors> for DefaultColors {
 }
 
 #[cfg(test)]
+type TestPalette = (Option<DefaultColors>, StdoutColorLevel);
+
+#[cfg(test)]
 thread_local! {
-    static TEST_DEFAULT_COLORS: std::cell::Cell<Option<Option<DefaultColors>>> = const {
+    static TEST_PALETTE: std::cell::Cell<Option<TestPalette>> = const {
         std::cell::Cell::new(None)
     };
 }
 
 pub fn default_colors() -> Option<DefaultColors> {
     #[cfg(test)]
-    if let Some(colors) = TEST_DEFAULT_COLORS.with(std::cell::Cell::get) {
+    if let Some((colors, _)) = TEST_PALETTE.get() {
         return colors;
     }
 
@@ -90,12 +121,24 @@ pub(crate) fn with_test_default_colors<T>(
 
 #[cfg(test)]
 pub(crate) fn with_test_palette<T>(colors: Option<DefaultColors>, render: impl FnOnce() -> T) -> T {
-    TEST_DEFAULT_COLORS.with(|override_colors| {
-        let previous = override_colors.replace(Some(colors));
-        let result = render();
-        override_colors.set(previous);
-        result
-    })
+    with_test_palette_for_level(colors, StdoutColorLevel::TrueColor, render)
+}
+
+#[cfg(test)]
+pub(crate) fn with_test_palette_for_level<T>(
+    colors: Option<DefaultColors>,
+    level: StdoutColorLevel,
+    render: impl FnOnce() -> T,
+) -> T {
+    struct Restore(Option<TestPalette>);
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            TEST_PALETTE.set(self.0);
+        }
+    }
+
+    let _restore = Restore(TEST_PALETTE.replace(Some((colors, level))));
+    render()
 }
 
 pub fn default_fg() -> Option<(u8, u8, u8)> {
@@ -107,8 +150,8 @@ pub fn default_bg() -> Option<(u8, u8, u8)> {
 }
 
 #[cfg(any(unix, windows))]
-pub(crate) fn set_default_colors_from_startup_probe(colors: Option<DefaultColors>) {
-    imp::set_default_colors_from_startup_probe(colors);
+pub(crate) fn set_default_colors(colors: Option<DefaultColors>) -> bool {
+    imp::set_default_colors(colors)
 }
 
 #[cfg(any(all(unix, not(test)), windows))]
@@ -152,11 +195,12 @@ mod imp {
         cache.get_or_init_with(query_default_colors)
     }
 
-    pub(super) fn set_default_colors_from_startup_probe(colors: Option<DefaultColors>) {
-        if let Ok(mut cache) = default_colors_cache().lock() {
-            cache.value = colors;
-            cache.attempted = true;
-        }
+    pub(super) fn set_default_colors(colors: Option<DefaultColors>) -> bool {
+        let Ok(mut cache) = default_colors_cache().lock() else {
+            return false;
+        };
+        cache.attempted = true;
+        std::mem::replace(&mut cache.value, colors) != colors
     }
 
     /// Queries terminal default colors through the bounded startup probe path.
@@ -180,7 +224,9 @@ mod imp {
     }
 
     #[cfg(any(unix, windows))]
-    pub(super) fn set_default_colors_from_startup_probe(_colors: Option<DefaultColors>) {}
+    pub(super) fn set_default_colors(_colors: Option<DefaultColors>) -> bool {
+        false
+    }
 }
 
 /// The subset of Xterm colors that are usually consistent across terminals.

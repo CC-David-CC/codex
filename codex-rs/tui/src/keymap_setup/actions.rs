@@ -122,6 +122,7 @@ define_keymap_actions! {
         focus_sidebar_tabs [Workspace] => "Open the sidebar tab chooser.",
         focus_sidebar_content [Workspace] => "Focus the side conversation, or hide it when already focused.",
         hide_pane [Workspace] => "Hide the focused sidebar pane.",
+        hide_all_sidebars [Workspace] => "Show the main conversation only with a key chord. A matching Agents binding takes priority in Command Center.",
         close_sidebar_tab [Workspace] => "Close the active sidebar tab.",
         sidebar_up [Workspace] => "Switch to the previous sidebar tab.",
         sidebar_down [Workspace] => "Switch to the next sidebar tab.",
@@ -161,6 +162,8 @@ define_keymap_actions! {
         toggle_voice => "Start or stop a voice conversation.",
         open_presets => "Run or save reusable inputs.",
         toggle_voice_mute => "Mute or unmute the voice microphone.",
+        scroll_up => "Scroll up by one row.",
+        scroll_down => "Scroll down by one row.",
     }
     composer "Composer" {
         submit => "Submit the current composer draft.",
@@ -220,6 +223,9 @@ define_keymap_actions! {
         delete_to_line_end => "Delete from cursor to end of line.",
         change_to_line_end => "Change from cursor to end of line and enter insert mode.",
         yank_line => "Yank the entire line.",
+        paste_before => "Paste before the cursor or above the current line.",
+        delete_char_backward => "Delete the character before the cursor.",
+        substitute_line => "Change the current line and enter insert mode.",
         paste_after => "Paste after the cursor.",
         start_delete_operator => "Begin a delete operator and wait for a motion.",
         start_yank_operator => "Begin a yank operator and wait for a motion.",

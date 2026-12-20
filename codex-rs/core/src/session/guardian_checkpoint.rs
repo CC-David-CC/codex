@@ -1,13 +1,27 @@
 //! Reads Guardian history lifetimes and captures completed reviewer contexts for fork replay.
-//! Both operate on live state. Transcript durability remains part of turn completion.
+//! Forks read the reviewer's live history. A remote writer may still be saving the
+//! completed review when the parent receives its decision.
 
 use super::session::Session;
+use crate::state::SessionState;
 use codex_history::CompactedItem;
+use codex_history::GuardianHistoryCheckpoint;
 use codex_history::RolloutItem;
 use codex_protocol::ThreadId;
 use codex_protocol::protocol::EventMsg;
 use codex_protocol::protocol::MultiAgentVersion;
 use codex_protocol::protocol::TokenCountEvent;
+
+pub(super) fn guardian_history_checkpoint(
+    state: &SessionState,
+) -> Option<GuardianHistoryCheckpoint> {
+    // A private reviewer has no reviewer of its own. Its model window
+    // is already saved in replacement_history.
+    if state.session_configuration.trusted_guardian_reviewer {
+        return None;
+    }
+    state.history.guardian_history_checkpoint()
+}
 
 impl Session {
     /// Only MultiAgent V2 workers use a separate root history for review.
@@ -29,7 +43,7 @@ impl Session {
         let mut items = vec![RolloutItem::Compacted(Box::new(CompactedItem {
             message: String::new(),
             replacement_history: Some(history.annotated_items().to_vec()),
-            guardian_history: history.guardian_history_checkpoint(),
+            guardian_history: guardian_history_checkpoint(&state),
             retained_context: Some(history.retained_context().clone()),
             mcp_resource_origins: self.services.mcp_runtime.resource_origin_checkpoint(),
             window_number: Some(state.auto_compact_window_number()),
