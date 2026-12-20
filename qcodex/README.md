@@ -101,6 +101,20 @@ Press **Shift+Tab** to switch between Plan and Default. Plan uses your selected 
 
 Click **▸ Thinking** above a reply to read its reasoning, then click **▾ Thinking** to fold it. With the keyboard, press **F4**, select the row with the arrow keys, and press **Enter**. The fullscreen chat offers the control for reasoning items that contain text. The control reads the existing chat item in memory and adds no transcript export.
 
+## Send another message while Qcodex is working
+
+Type your follow-up and press Enter. In a WebOS conversation it waits behind the current turn, including its tool results. You can type another follow-up immediately. Several messages can travel together in the next request. Their order stays the same. You can see what is waiting in the composer.
+
+An automatic name uses the lowest advertised lightweight setting. For these two groups Qwen4 uses no reasoning and NemoChonk uses Low. An automatic name waits for active turns and queued follow-ups to finish. A name or recap is a separate model request that can use credits. Your main conversation keeps its selected effort.
+
+### Continue after an error
+
+1. If the model is busy, wait for the automatic retries. Qcodex makes at most three more attempts on a short WebOS capacity refusal. If capacity is still unavailable, wait for a free slot before continuing. Check the last completed step before asking to repeat work.
+2. If a saved chat stopped at “Expected a text string”, open a new terminal in the same directory and run `qcodex resume`. Choose the affected thread. Send a short follow-up, or use `/goal resume` for a paused goal. You can keep the original history. A zero byte returned by a tool is shown to the model as `\x00`.
+3. If another validation error names a particular item, save the error location and item type. Repeating the same malformed request will produce the same error. Keep private conversation content and keys out of bug reports.
+
+An update takes effect when you relaunch the program. Let queued input finish before closing your terminal. A process interruption can leave a draft or an unsent follow-up. [Run the isolated recovery and typing checks](tests/conversation/README.md).
+
 ## Install from this branch on Linux
 
 Follow the [branch quickstart](../README.md#install-qcodex) for prerequisites, the build command and shell setup. The quickstart also includes a Python-only API test.
