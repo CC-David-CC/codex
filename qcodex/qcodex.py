@@ -177,21 +177,12 @@ def load_settings(registry: dict) -> dict:
     obj = json.loads(path.read_text())
     if obj.get("schema") != 1:
         raise RuntimeError(f"Unsupported settings schema: {path}")
-    # Ignore retired preferences when reading older installations. Never
-    # translate a user-supplied speed into a guessed processor.
-    retired = {"qwen4-" + speed for speed in ("xslow", "slow", "fast", "xfast")}
-    if obj["default_model"] in retired:
-        obj["default_model"] = registry["default_model"]
     if registry.get("discovered") and obj["default_model"] not in {m["id"] for m in registry["models"]}:
         # Keep the old preference on disk. An explicit -m still works.
         if not re.fullmatch(r"(?:qwen4-[a-z0-9-]+-(?:gpu|cpu)|nemochonk-llm-60-gpu)", obj["default_model"]):
             raise RuntimeError("Invalid saved default")
     else:
         obj["default_model"] = resolve_model(obj["default_model"], registry)
-    for field in ("model_settings", "reasoning_settings"):
-        if isinstance(obj.get(field), dict):
-            for name in retired:
-                obj[field].pop(name, None)
     overrides = obj.get("model_settings", {})
     if not isinstance(overrides, dict):
         raise RuntimeError("model_settings must be a JSON object")

@@ -1,4 +1,8 @@
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 import qcodex
 
 
@@ -67,8 +71,36 @@ class WorkerCatalog(unittest.TestCase):
                 with self.assertRaises(RuntimeError):
                     qcodex.resolve_model(selector, registry)
 
+    def test_reject_retired_saved_settings_without_substitution(self):
+        registry = qcodex.load_registry()
+        with TemporaryDirectory() as directory, patch.object(qcodex, "config_dir", return_value=Path(directory)):
+            path = Path(directory) / "webos-settings.json"
+            for discovered in (False, True):
+                for speed in ("xslow", "slow", "fast", "xfast"):
+                    retired = "qwen4-" + speed
+                    for field in ("default_model", "model_settings", "reasoning_settings"):
+                        with self.subTest(discovered=discovered, speed=speed, field=field):
+                            saved = qcodex.defaults(registry)
+                            saved[field] = retired if field == "default_model" else {retired: {}}
+                            path.write_text(json.dumps(saved))
+                            with self.assertRaises(RuntimeError):
+                                qcodex.load_settings(dict(registry, discovered=discovered))
+                            self.assertEqual(json.loads(path.read_text()), saved)
+
+    def test_valid_saved_processor_and_missing_settings(self):
+        registry = qcodex.load_registry()
+        with TemporaryDirectory() as directory, patch.object(qcodex, "config_dir", return_value=Path(directory)):
+            path = Path(directory) / "webos-settings.json"
+            self.assertEqual(qcodex.load_settings(registry), qcodex.defaults(registry))
+            model = registry["models"][-1]["id"]
+            saved = dict(schema=1, default_model=model, model_settings={model: {}}, reasoning_settings={model: {}})
+            path.write_text(json.dumps(saved))
+            self.assertEqual(qcodex.load_settings(registry), saved)
+            saved["default_model"] = "qwen4-unavailable-cpu"
+            path.write_text(json.dumps(saved))
+            self.assertEqual(qcodex.load_settings(dict(registry, discovered=True)), saved)
+
     def test_only_filter_explicit_maintenance(self):
-        from unittest.mock import patch
         groups = qcodex.load_registry()["models"]
         records = [{"id": m["id"], "webos": {"maintenance": m["id"].endswith("-cpu")}} for m in groups]
         with patch.object(qcodex, "key_path") as file, patch.object(qcodex, "read_key_file", return_value="test"), \
