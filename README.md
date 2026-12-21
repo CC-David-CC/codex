@@ -1,6 +1,8 @@
-# Qcodex 0.175.0 for WebOS
+# Qcodex 0.179.0 for WebOS
 
 Qcodex is a terminal coding assistant. Start it in a project directory to ask questions, edit files, or run commands. The model runs at `https://api.ksu.codes/v1`. File and shell tools run on your machine.
+
+The optional [Linux Craft example](qcodex/examples/craft/README.md) connects QCodex to WordCraft, GridCraft, DeckCraft, PdfCraft and SolidCraft. Select one editor with `qcodex-word`, pick a combination with `qcodex-all --apps word,grid`, or use `qcodex` with your normal settings.
 
 ## Choose a Qwen worker
 
@@ -55,7 +57,7 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profil
 **2. Clone and build this branch.** Keep the checkout in place. The installed launcher reads its model settings from this directory.
 
 ```bash
-git clone --depth 1 --branch qcodex/worker-placement https://github.com/CC-David-CC/codex.git "$HOME/qcodex-src"
+git clone --depth 1 --branch webos/qcodex-179 https://github.com/CC-David-CC/codex.git "$HOME/qcodex-src"
 cd "$HOME/qcodex-src"
 data_dir="${XDG_DATA_HOME:-$HOME/.local/share}/qcodex"
 CODEX_REPO_ROOT="$PWD" python3 scripts/build_codex_package.py \

@@ -10,6 +10,27 @@ This version pairs the Qcodex launcher with this fork's Codex 0.179.0 runtime. O
 
 Plan mode uses an effort the WebOS worker offers. If its suggested level is missing, Qcodex keeps your selected level when available, then falls back to the worker's default. The context budget includes your input and the reply. On a 400,000-token worker, automatic compaction starts around 320,000 tokens.
 
+## Use desktop Craft apps
+
+The [Linux setup and example prompts](examples/craft/README.md) cover all five
+CC-David-CC forks. The optional shortcuts share your QCodex account and chat
+history. They select native MCP servers for one session. Plain `qcodex` keeps
+its existing configuration.
+
+| Command after setup | Desktop editors |
+| --- | --- |
+| `qcodex-word` | WordCraft |
+| `qcodex-grid` | GridCraft |
+| `qcodex-deck` | DeckCraft |
+| `qcodex-pdf` | PdfCraft |
+| `qcodex-solid` | SolidCraft |
+| `qcodex-all` | All installed Craft apps |
+| `qcodex-all --apps word,grid` | WordCraft and GridCraft together |
+
+Use `/mcp` to check connections. PdfCraft can look up additional tools as needed.
+For its complete menu at startup, use `qcodex-pdf --full-tools` or
+`qcodex-all --full-tools`.
+
 ## Start a project
 
 Install [Qtree with Basic projects](https://github.com/CC-David-CC/qtree/blob/main/BASIC.md)
