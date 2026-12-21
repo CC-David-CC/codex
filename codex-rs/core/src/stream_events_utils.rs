@@ -228,6 +228,21 @@ async fn record_stage1_output_usage_for_memory_citation(
 pub(crate) type InFlightFuture<'f> =
     Pin<Box<dyn Future<Output = Result<ResponseItemEnvelope>> + Send + 'f>>;
 
+// Starting a tool spawns its task immediately, even if the returned future has
+// never been polled. A terminal goal update freezes accounting. Delay its
+// *start* until the response's usage has been recorded and turn.rs drains the
+// results. Cancellation also drains them, with the admission check below.
+fn schedule_response_tool(
+    hold_for_usage: bool,
+    start: impl FnOnce() -> InFlightFuture<'static> + Send + 'static,
+) -> InFlightFuture<'static> {
+    if hold_for_usage {
+        Box::pin(async move { start().await })
+    } else {
+        start()
+    }
+}
+
 /// Text the harness actually accepted, together with the phase of that message.
 #[derive(Clone, Debug)]
 pub(crate) struct AssistantText {
@@ -390,15 +405,19 @@ pub(crate) async fn handle_output_item_done(
 
             let cancellation_token = ctx.cancellation_token.child_token();
             let runtime = ctx.tool_runtime.clone();
-            let dispatch = |allowed: bool| -> InFlightFuture<'static> {
-                if allowed && !cancellation_token.is_cancelled() {
-                    Box::pin(runtime.handle_tool_call(call, cancellation_token))
-                } else {
-                    let output = ToolCallRuntime::aborted_before_dispatch(&call);
-                    Box::pin(std::future::ready(Ok(
-                        output.into_response(/*file_backed_tool_audio*/ false)
-                    )))
-                }
+            let hold_for_usage = call.tool_name.namespace.as_deref() == Some("goals")
+                && call.tool_name.name == "update_goal";
+            let dispatch = |allowed: bool| {
+                schedule_response_tool(hold_for_usage, move || {
+                    if allowed && !cancellation_token.is_cancelled() {
+                        Box::pin(runtime.handle_tool_call(call, cancellation_token))
+                    } else {
+                        let output = ToolCallRuntime::aborted_before_dispatch(&call);
+                        Box::pin(std::future::ready(Ok(
+                            output.into_response(/*file_backed_tool_audio*/ false)
+                        )))
+                    }
+                })
             };
             // Steer acceptance appends input under this lock. A buffered request
             // loses admission if the user steered while its response was settling.

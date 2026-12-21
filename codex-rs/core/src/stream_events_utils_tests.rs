@@ -601,3 +601,28 @@ fn completed_item_keeps_mailbox_delivery_open_for_nonterminal_messages(phase: Me
         &item, /*plan_mode*/ false,
     ));
 }
+
+#[tokio::test]
+async fn terminal_goal_update_starts_after_usage_while_other_tools_start_immediately() {
+    use std::sync::atomic::AtomicBool;
+    use std::sync::atomic::Ordering;
+
+    for hold in [true, false] {
+        let started = Arc::new(AtomicBool::new(false));
+        let flag = Arc::clone(&started);
+        let result = super::schedule_response_tool(hold, move || {
+            flag.store(true, Ordering::SeqCst);
+            Box::pin(std::future::ready(Err(
+                codex_protocol::error::CodexErr::TurnAborted,
+            )))
+        });
+        assert_eq!(started.load(Ordering::SeqCst), !hold);
+        let _ = result.await;
+        assert!(started.load(Ordering::SeqCst));
+    }
+
+    // Dropping a response before admission must not dispatch a terminal call.
+    drop(super::schedule_response_tool(true, || {
+        panic!("unexpected dispatch")
+    }));
+}
