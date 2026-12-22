@@ -13,22 +13,47 @@ The app links open the CC-David-CC forks at the revisions in
 | Command | Editors | Initial Craft tools | Linux notes |
 | --- | --- | ---: | --- |
 | `qcodex` | None in a clean profile | 0 | Existing settings |
-| `qcodex-word` | [WordCraft](https://github.com/CC-David-CC/wordcraft/tree/ae74dc249cd313dd1699bd5ada171423672e31ba) | 20 | [ae74dc24](https://github.com/CC-David-CC/wordcraft/blob/ae74dc249cd313dd1699bd5ada171423672e31ba/docs/browser-qcodex-179.md#linux-desktop-with-qcodex) |
+| `qcodex-word` | [WordCraft](https://github.com/CC-David-CC/wordcraft/tree/ae74dc249cd313dd1699bd5ada171423672e31ba) | 12 | [ae74dc24](https://github.com/CC-David-CC/wordcraft/blob/ae74dc249cd313dd1699bd5ada171423672e31ba/docs/browser-qcodex-179.md#linux-desktop-with-qcodex) |
 | `qcodex-pdf` | [PdfCraft](https://github.com/CC-David-CC/pdfcraft/tree/38b95465a85d45eb5315a590a037b7285b456bc3) | 25 | [38b95465](https://github.com/CC-David-CC/pdfcraft/blob/38b95465a85d45eb5315a590a037b7285b456bc3/docs/browser-qcodex-179.md#linux-desktop-with-qcodex) |
-| `qcodex-solid` | [SolidCraft](https://github.com/CC-David-CC/solidcraft/tree/e4bb9249a6b49630f7491d412f2cce8ac7c6d2e7) | 23 | [e4bb9249](https://github.com/CC-David-CC/solidcraft/blob/e4bb9249a6b49630f7491d412f2cce8ac7c6d2e7/docs/browser-qcodex-179.md#linux-desktop-with-qcodex) |
+| `qcodex-solid` | [SolidCraft](https://github.com/CC-David-CC/solidcraft/tree/e4bb9249a6b49630f7491d412f2cce8ac7c6d2e7) | 15 | [e4bb9249](https://github.com/CC-David-CC/solidcraft/blob/e4bb9249a6b49630f7491d412f2cce8ac7c6d2e7/docs/browser-qcodex-179.md#linux-desktop-with-qcodex) |
 | `qcodex-grid` | [GridCraft](https://github.com/CC-David-CC/gridcraft/tree/eebd45f37a5f1157c5f694e6a85e1a879d9c5ae6) | 23 | [eebd45f3](https://github.com/CC-David-CC/gridcraft/blob/eebd45f37a5f1157c5f694e6a85e1a879d9c5ae6/docs/browser-qcodex-179.md#linux-desktop-with-qcodex) |
-| `qcodex-deck` | [DeckCraft](https://github.com/CC-David-CC/deckcraft/tree/5eda7f847a8936351ecb46c493062439fc268ed0) | 27 | [5eda7f84](https://github.com/CC-David-CC/deckcraft/blob/5eda7f847a8936351ecb46c493062439fc268ed0/docs/browser-qcodex-179.md#linux-desktop-with-qcodex) |
-| `qcodex-all` | All installed apps in this example | 118 with all five | [Tool comparison](https://github.com/CC-David-CC/WebOS/blob/96e000c61c255b8323c3f83fc1cea837672825ec/docs/browser-qcodex-tools.md#how-the-five-linux-tool-lists-compare) |
+| `qcodex-deck` | [DeckCraft](https://github.com/CC-David-CC/deckcraft/tree/5eda7f847a8936351ecb46c493062439fc268ed0) | 13 | [5eda7f84](https://github.com/CC-David-CC/deckcraft/blob/5eda7f847a8936351ecb46c493062439fc268ed0/docs/browser-qcodex-179.md#linux-desktop-with-qcodex) |
+| `qcodex-all` | All installed apps in this example | 88 with all five | [Tool comparison](https://github.com/CC-David-CC/WebOS/blob/96e000c61c255b8323c3f83fc1cea837672825ec/docs/browser-qcodex-tools.md#how-the-five-linux-tool-lists-compare) |
 
-These counts came from the apps’ own MCP tool lists. QCodex’s terminal tools
-are separate. The first editing request can open an editor or connect to an
-existing window. Opening a terminal alone leaves the editors closed.
+## Compare the same tools with and without examples
 
-**Do I need `--full-tools`?** Usually no. PdfCraft starts with 23 core tools
-plus `tool_search` and `tool_call`. QCodex can use those to find and run other
-PDF operations. Use `qcodex-pdf --full-tools` to list all 233 PDF tools directly
-or `qcodex-all --full-tools` for all 326 Craft tools. The longer menu uses more
-input tokens. Other apps keep their usual menus.
+Each selected app has one short workflow in one MCP tool description.
+Opening a menu only displays the instructions. The model chooses which
+operations to run. Start a fresh session for each comparison.
+
+| Command | What the model sees |
+| --- | --- |
+| `qcodex-all` | 88 tools with all five apps, one workflow per app |
+| `qcodex-all --no-examples` | The same tools and schemas without the added workflows |
+| `qcodex-all --full-tools` | 326 native tools, bypassing the adapters |
+
+The same flags work on individual shortcuts. To evaluate a trained model, give
+`qcodex-deck --no-examples` the same task as `qcodex-deck` and compare saved files.
+Training can teach call patterns. The MCP server still executes the actions.
+
+[recipes.json](recipes.json) supplies both the menu text and the replay tests.
+Use fresh paths in your app's agent folders. The examples use a returned numeric
+`$doc` and authorized read and write directories for path placeholders.
+
+| App | Tool with example | Workflow |
+| --- | --- | --- |
+| Word | `create_document` | Write styled paragraphs, inspect, save DOCX and render |
+| Deck | `create_presentation` | Create a cover and slide, inspect, save PPTX and render slide two |
+| Solid | `create_part` | In an empty design, drill a spacer, measure and save SC |
+| Grid | `write_range` | Enter a budget, check the SUM and save XLSX |
+| PDF | `tool_call` | Copy page two of a multipage PDF, reopen and check for one page |
+
+Word uses new paragraphs for newlines unless `paragraphs=false`. Use
+`format_paragraphs` for indexed edits. Deck supports 24 content slides with
+one to five points each. Choose ocean, plum or ink. Solid checks closure,
+dimensions and volume for rectangular or round stock with through holes.
+Grid retains its native tools. PDF retains compact discovery via `tool_search`
+and `tool_call`. Tool counts depend on the installed versions.
 
 ## Install on Linux
 
@@ -130,9 +155,9 @@ editor can see the same document.
 
 Each app runs its own `<app>-cli mcp --when-closed launch` process. QCodex
 discovers names such as `mcp__gridcraft__read_range` from the native server.
-The example contains no hand-written tool catalog. Browser QCodex uses
+The local bridge filters tools and adds editing operations for Word, Deck and Solid. Browser QCodex uses
 [WebOS adapters](https://github.com/CC-David-CC/WebOS/blob/96e000c61c255b8323c3f83fc1cea837672825ec/docs/QCODEX-EDITOR-RELEASES.md).
-Its PdfCraft and SolidCraft menus are smaller. These shortcuts affect Linux only.
+These shortcuts affect Linux only.
 
 - WordCraft and PdfCraft receive explicit read and write folders.
 - GridCraft and DeckCraft use the visible editor’s agent folders. Passing
@@ -144,6 +169,13 @@ Each editor has a separate registry and settings directory. Editor file
 permissions do not restrict other QCodex tools.
 
 ## Check or upgrade the example
+
+With all five apps installed, run `python3 qcodex/examples/craft/test_recipes.py`
+to compare the two menus and replay all five workflows in temporary headless
+folders. The test converts the sample presentation into the PDF input. It
+uses the installed profiles.json by default or a path supplied on the command
+line. It does not contact the model. For additional editor checks, pass the
+corresponding CLI executable path to each `test_*_compact.py` script.
 
 Run `python3 qcodex/examples/craft/test_craft.py` for offline tests with temporary
 executables, no personal settings and no model calls. The tests cover all 31

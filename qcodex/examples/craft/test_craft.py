@@ -85,6 +85,12 @@ class Shortcuts(unittest.TestCase):
             name = key + "craft"
             server = all_servers[name]
             self.assertEqual(self.servers(key), {name: server})
+            self.assertTrue(server["args"][1].endswith("/craft_mcp.py"))
+            self.assertEqual(server["args"][2:4], [key, "examples"])
+            plain = self.servers(key, "--no-examples")[name]
+            if key in ("word", "deck", "solid"):
+                self.assertEqual(plain["args"][3], "plain")
+            server = dict(server, command=server["args"][4], args=server["args"][5:])
             self.assertEqual(server["command"], str(self.build / (name + "-cli")))
             self.assertEqual(server["default_tools_approval_mode"], "approve")
             self.assertEqual(server["env"]["CRAFT_FLAGS"], "AI-MCP")
@@ -121,7 +127,10 @@ class Shortcuts(unittest.TestCase):
         defaults = self.servers("all")
         self.assertIn("--compact", defaults["pdfcraft"]["args"])
         self.assertNotIn("default_tools_approval_mode", defaults["pdfcraft"])
+        pdf = defaults["pdfcraft"]
+        pdf["command"], pdf["args"] = pdf["args"][4], pdf["args"][5:]
         defaults["pdfcraft"]["args"].remove("--compact")
+        defaults["deckcraft"] = self.servers("deck", "--full-tools")["deckcraft"]
         self.assertEqual(self.servers("all", "--full-tools"), defaults)
         self.assertEqual(
             self.servers("pdf", "--full-tools")["pdfcraft"], defaults["pdfcraft"]

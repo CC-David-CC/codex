@@ -63,6 +63,7 @@ def arguments(name, argv, servers):
         raise ValueError("Use an installed Craft shortcut or qcodex-all")
     selected = list(apps) if key == "all" else [key]
     full = False
+    examples = True
     before = []
     i = 0
     while i < len(argv):
@@ -82,6 +83,9 @@ def arguments(name, argv, servers):
             else:
                 before.extend(argv[i:end])
             i = end
+        elif argv[i] == "--no-examples":
+            examples = False
+            i += 1
         elif argv[i] == "--full-tools":
             full = True
             i += 1
@@ -105,6 +109,20 @@ def arguments(name, argv, servers):
         for binary in (cli, cli.with_name(server)):
             if not binary.is_file() or not os.access(binary, os.X_OK):
                 raise ValueError(f"{server} needs the installed executable at {binary}")
+        if not full and (examples or short in ("word", "deck", "solid")):
+            adapter = Path(__file__).resolve().with_name("craft_mcp.py")
+            definition = dict(
+                definition,
+                command=sys.executable,
+                args=[
+                    "-I",
+                    str(adapter),
+                    short,
+                    "examples" if examples else "plain",
+                    str(cli),
+                    *definition["args"],
+                ],
+            )
         if full and short == "pdf":
             definition = dict(
                 definition, args=[v for v in definition["args"] if v != "--compact"]
@@ -130,10 +148,21 @@ def main():
             print(
                 f"Choose any subset with --apps {names} or omit --apps for all installed apps."
             )
+        if "wordcraft" in servers and path.name in ("qcodex-all", "qcodex-word"):
+            print("WordCraft uses compact tools. Use --full-tools for the native menu.")
+        if "deckcraft" in servers and path.name in ("qcodex-all", "qcodex-deck"):
+            print("DeckCraft uses compact tools. Use --full-tools for the native menu.")
+        if "solidcraft" in servers and path.name in ("qcodex-all", "qcodex-solid"):
+            print(
+                "SolidCraft uses compact tools. Use --full-tools for the native menu."
+            )
         if "pdfcraft" in servers and path.name in ("qcodex-all", "qcodex-pdf"):
             print(
                 "PdfCraft loads more tools on demand. Use --full-tools for its entire menu."
             )
+        print(
+            "Use --no-examples to hide the workflow examples and keep the same tools."
+        )
         print("Run this command with mcp list to check the selection.\n", flush=True)
     os.execv(launcher, [str(launcher), *args])
 

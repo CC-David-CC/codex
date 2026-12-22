@@ -1,0 +1,31 @@
+{
+  "word": [
+    ["create_document", {"paragraphs":[{"text":"Field notes","style":"Title"},{"text":"Bring water."}]}],
+    ["inspect_document", {"doc":"$doc"}],
+    ["save_document", {"doc":"$doc","path":"notes.docx"}],
+    ["render_page", {"doc":"$doc"}]
+  ],
+  "deck": [
+    ["create_presentation", {"title":"Gardens","slides":[{"title":"Planning","points":["Check sunlight","Plan irrigation"]}]}],
+    ["inspect_document", {}],
+    ["save_presentation", {"path":"garden.pptx"}],
+    ["render_slide", {"slide":1}]
+  ],
+  "solid": [
+    ["create_part", {"diameter":24,"thickness":5,"holes":[{"x":0,"y":0,"diameter":8}]}],
+    ["measure", {}],
+    ["save", {"path":"spacer.sc"}]
+  ],
+  "grid": [
+    ["agent_folders", {}],
+    ["new_workbook", {}],
+    ["write_range", {"range":"A1:B4","values":[["Item","Cost"],["Food",40],["Travel",20],["Total","=SUM(B2:B3)"]]}],
+    ["get_cell", {"cell":"B4"}],
+    ["save_workbook", {"path":"$write_folder/budget.xlsx"}]
+  ],
+  "pdf": [
+    ["doc_open", {"path":"$read_folder/input.pdf"}],
+    ["tool_call", {"name":"page_extract","arguments":{"doc":"$doc","pages":[2],"out":"$write_folder/copy.pdf"}}],
+    ["doc_open", {"path":"$write_folder/copy.pdf"}]
+  ]
+}

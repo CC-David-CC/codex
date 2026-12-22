@@ -118,6 +118,14 @@ def install(directories, approve, dry_run):
     profiles = {}
     folders = []
     files = {launch: (HERE / "launch.py").read_bytes()}
+    for filename in (
+        "craft_mcp.py",
+        "recipes.json",
+        "word_compact.py",
+        "deck_compact.py",
+        "solid_compact.py",
+    ):
+        files[root / filename] = (HERE / filename).read_bytes()
     for name, cli in pairs(directories).items():
         app = name.lower()
         directory = root / app
