@@ -20,6 +20,8 @@ The app links open the CC-David-CC forks at the revisions in
 | `qcodex-deck` | [DeckCraft](https://github.com/CC-David-CC/deckcraft/tree/5eda7f847a8936351ecb46c493062439fc268ed0) | 13 | [5eda7f84](https://github.com/CC-David-CC/deckcraft/blob/5eda7f847a8936351ecb46c493062439fc268ed0/docs/browser-qcodex-179.md#linux-desktop-with-qcodex) |
 | `qcodex-all` | All installed apps in this example | 88 with all five | [Tool comparison](https://github.com/CC-David-CC/WebOS/blob/96e000c61c255b8323c3f83fc1cea837672825ec/docs/browser-qcodex-tools.md#how-the-five-linux-tool-lists-compare) |
 
+See the [workflow checks and reasoning charts](benchmarks/README.md) for measured results.
+
 ## Compare the same tools with and without examples
 
 Each app owns its workflow examples. The combined menu is the union of the
@@ -32,7 +34,7 @@ operations to run. Start a fresh session for each comparison.
 
 | Command | What the model sees |
 | --- | --- |
-| `qcodex-all` | 88 tools with all five apps, 22 workflow examples |
+| `qcodex-all` | 88 tools with all five apps, 24 workflow examples |
 | `qcodex-all --no-examples` | The same tools and schemas without the added workflows |
 | `qcodex-all --full-tools` | 326 native tools, bypassing the adapters |
 
@@ -54,6 +56,8 @@ Use fresh paths in your app's agent folders. The examples use a returned numeric
 | Word | `type_text`, `inspect_document`, `list_commands` | Nest bullets in a numbered list, insert between paragraphs, add a header and numbered footer |
 | Deck | `create_presentation`, `add_slide`, `run_command` | Make a cover and content slide, aligned columns or an editable chart |
 | Deck | `go_to_slide`, `agent_folders` | Duplicate and reorder slides or place a PNG beside text |
+| Deck | `set_text` | Activate the slide, inspect its shape IDs and revise just one text box |
+| Deck | `add_slide` | Activate the final slide and append a title and body |
 | Grid | `write_range`, `new_workbook`, `set_cell` | Check totals, cross-sheet formulas and exact lookups |
 | Grid | `execute_command`, `open_workbook` | Apply dynamic conditional formatting or insert a row inside a SUM range |
 | PDF | `tool_call`, `tool_search` | Extract a page or fill existing editable fields |

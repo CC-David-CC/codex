@@ -20,7 +20,7 @@ VISIBLE = {
 GUIDE = (
     "For a cover plus content use create_presentation. For one custom slide start with file.new blank=true and add_slide. Supply one entry "
     "per content slide. Inspect and render before saving. Indices start at zero. "
-    "Use set_text for corrections. Look up advanced commands before using them."
+    "Before editing slide content always go_to_slide(index), even for slide 0. inspect_slide does not activate. Shape IDs are local to the active slide. Use set_text for corrections. Look up advanced commands before using them."
 )
 PALETTES = {
     "ocean": ("#102F40", "#007B76", "#85E5CF", "#F4F8F6"),
@@ -68,6 +68,10 @@ def compact(tools):
     for t in tools:
         if t["name"] not in VISIBLE:
             continue
+        if t["name"] == "add_slide":
+            t["description"] += (
+                " Inserts after the active slide. To append, first go_to_slide(last index). Body needs titleAndContent."
+            )
         if t["name"] == "list_commands":
             t["inputSchema"]["required"] = ["filter"]
         if t["name"] in ("inspect_slide", "inspect_document"):
@@ -81,6 +85,12 @@ def compact(tools):
         if t["name"] == "run_command":
             t["description"] = (
                 "For advanced edits only. Use list_commands with a filter for exact ids and params."
+            )
+        if t["name"] == "inspect_slide":
+            t["description"] += " Reading does not activate the slide."
+        if t["name"] in ("set_text", "run_command"):
+            t["description"] += (
+                " Before editing shapes, call go_to_slide with the target index, including 0."
             )
         menu.append(t)
     return menu

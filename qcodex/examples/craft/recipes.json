@@ -76,6 +76,7 @@
       "steps": [
         ["run_command",{"command":"file.new","params":{"blank":true}}],
         ["add_slide",{"layout":"titleOnly","title":"Offers"}],
+        ["go_to_slide",{"index":0}],
         ["run_command",{"command":"insert.textBox","params":{"rect":[60,160,380,300],"text":"Small\n1 user\n$4"}}],
         ["run_command",{"command":"insert.textBox","params":{"rect":[510,160,380,300],"text":"Large\n5 users\n$9"}}],
         ["save_presentation",{"path":"offers.pptx"}],
@@ -88,6 +89,7 @@
       "steps": [
         ["run_command",{"command":"file.new","params":{"blank":true}}],
         ["add_slide",{"layout":"titleOnly","title":"Sales"}],
+        ["go_to_slide",{"index":0}],
         ["run_command",{"command":"insert.chart","params":{"type":"column","rect":[80,150,780,320],"categories":["Q1","Q2"],"series":[{"name":"Units","values":[5,9]}]}}],
         ["run_command",{"command":"chart.options","params":{"title":"Units"}}],
         ["save_presentation",{"path":"sales.pptx"}],
@@ -113,10 +115,36 @@
         ["agent_folders",{}],
         ["run_command",{"command":"file.new","params":{"blank":true}}],
         ["add_slide",{"layout":"titleOnly","title":"Site"}],
+        ["go_to_slide",{"index":0}],
         ["run_command",{"command":"insert.picture","params":{"path":"$read_folder/image.png","rect":[60,150,400,260]}}],
         ["run_command",{"command":"insert.textBox","params":{"rect":[500,160,380,180],"text":"East entrance"}}],
         ["save_presentation",{"path":"site.pptx"}],
         ["render_slide",{"slide":0}]
+      ]
+    },
+    {
+      "tool": "set_text",
+      "note": "Shape IDs repeat across slides. inspect_slide only reads. Activate with go_to_slide even for index 0, then inspect for the shape ID. Preserve other text.",
+      "steps": [
+        ["open_presentation",{"path":"garden.pptx"}],
+        ["go_to_slide",{"index":1}],
+        ["inspect_slide",{"index":1}],
+        ["set_text",{"id":271,"text":"Check soil"}],
+        ["save_presentation",{"path":"soil.pptx"}],
+        ["inspect_slide",{"index":1}]
+      ]
+    },
+    {
+      "tool": "add_slide",
+      "note": "To append, inspect count and activate the last slide first. Use titleAndContent for body text. titleOnly drops body.",
+      "steps": [
+        ["open_presentation",{"path":"garden.pptx"}],
+        ["inspect_document",{}],
+        ["go_to_slide",{"index":1}],
+        ["add_slide",{"layout":"titleAndContent","title":"Planting","body":"Sow seeds in spring"}],
+        ["go_to_slide",{"index":2}],
+        ["inspect_slide",{"index":2}],
+        ["save_presentation",{"path":"season.pptx"}]
       ]
     }
   ],

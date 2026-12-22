@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="565" viewBox="0 0 1120 565" font-family="DejaVu Sans, sans-serif" role="img"><title>Saved files across 22 workflows</title><desc>Reasoning off. The baseline had six examples. Latest results include retries and guide changes.</desc>
+<rect x="0" y="0" width="1120" height="565" rx="0" fill="#FFFFFF"/>
+<rect x="0" y="0" width="1120" height="7" rx="0" fill="#007966"/>
+<text x="38" y="44" font-size="15" font-weight="700" fill="#007966" text-anchor="start">QCODEX    /    CRAFT    +    01</text>
+<text x="38" y="92" font-size="34" font-weight="700" fill="#132B44" text-anchor="start">Saved files across 22 workflows</text>
+<text x="38" y="128" font-size="18" font-weight="400" fill="#49627B" text-anchor="start">Reasoning off. The baseline had six examples. Latest results include retries and guide changes.</text>
+<text x="40" y="177" font-size="15" font-weight="700" fill="#49627B" text-anchor="start">APP</text>
+<text x="205" y="177" font-size="15" font-weight="700" fill="#49627B" text-anchor="start">PASSED BEFORE</text>
+<text x="433" y="177" font-size="15" font-weight="700" fill="#49627B" text-anchor="start">PASSED AFTER</text>
+<text x="690" y="177" font-size="15" font-weight="700" fill="#49627B" text-anchor="start">TOOL CALLS</text>
+<text x="920" y="177" font-size="15" font-weight="700" fill="#49627B" text-anchor="start">CALL ERRORS</text>
+<text x="40" y="225" font-size="19" font-weight="700" fill="#132B44" text-anchor="start">Word</text>
+<rect x="205" y="212" width="114" height="12" rx="5" fill="#EDF2F6"/>
+<rect x="205" y="212" width="85.5" height="12" rx="5" fill="#3F679F"/>
+<text x="332" y="225" font-size="18" font-weight="700" fill="#3F679F" text-anchor="start">3/4</text>
+<rect x="433" y="212" width="114" height="12" rx="5" fill="#EDF2F6"/>
+<rect x="433" y="212" width="114.0" height="12" rx="5" fill="#007966"/>
+<text x="560" y="225" font-size="18" font-weight="700" fill="#007966" text-anchor="start">4/4</text>
+<text x="690" y="225" font-size="18" font-weight="400" fill="#132B44" text-anchor="start">71 to 40</text>
+<text x="920" y="225" font-size="18" font-weight="400" fill="#132B44" text-anchor="start">3 to 0</text>
+<text x="40" y="276" font-size="19" font-weight="700" fill="#132B44" text-anchor="start">Deck</text>
+<rect x="205" y="263" width="114" height="12" rx="5" fill="#EDF2F6"/>
+<rect x="205" y="263" width="28.5" height="12" rx="5" fill="#3F679F"/>
+<text x="332" y="276" font-size="18" font-weight="700" fill="#3F679F" text-anchor="start">1/4</text>
+<rect x="433" y="263" width="114" height="12" rx="5" fill="#EDF2F6"/>
+<rect x="433" y="263" width="114.0" height="12" rx="5" fill="#007966"/>
+<text x="560" y="276" font-size="18" font-weight="700" fill="#007966" text-anchor="start">4/4</text>
+<text x="690" y="276" font-size="18" font-weight="400" fill="#132B44" text-anchor="start">50 to 30</text>
+<text x="920" y="276" font-size="18" font-weight="400" fill="#132B44" text-anchor="start">1 to 0</text>
+<text x="40" y="327" font-size="19" font-weight="700" fill="#132B44" text-anchor="start">Grid</text>
+<rect x="205" y="314" width="114" height="12" rx="5" fill="#EDF2F6"/>
+<rect x="205" y="314" width="114.0" height="12" rx="5" fill="#3F679F"/>
+<text x="332" y="327" font-size="18" font-weight="700" fill="#3F679F" text-anchor="start">5/5</text>
+<rect x="433" y="314" width="114" height="12" rx="5" fill="#EDF2F6"/>
+<rect x="433" y="314" width="114.0" height="12" rx="5" fill="#007966"/>
+<text x="560" y="327" font-size="18" font-weight="700" fill="#007966" text-anchor="start">5/5</text>
+<text x="690" y="327" font-size="18" font-weight="400" fill="#132B44" text-anchor="start">49 to 36</text>
+<text x="920" y="327" font-size="18" font-weight="400" fill="#132B44" text-anchor="start">3 to 0</text>
+<text x="40" y="378" font-size="19" font-weight="700" fill="#132B44" text-anchor="start">PDF</text>
+<rect x="205" y="365" width="114" height="12" rx="5" fill="#EDF2F6"/>
+<rect x="205" y="365" width="114.0" height="12" rx="5" fill="#3F679F"/>
+<text x="332" y="378" font-size="18" font-weight="700" fill="#3F679F" text-anchor="start">4/4</text>
+<rect x="433" y="365" width="114" height="12" rx="5" fill="#EDF2F6"/>
+<rect x="433" y="365" width="114.0" height="12" rx="5" fill="#007966"/>
+<text x="560" y="378" font-size="18" font-weight="700" fill="#007966" text-anchor="start">4/4</text>
+<text x="690" y="378" font-size="18" font-weight="400" fill="#132B44" text-anchor="start">36 to 40</text>
+<text x="920" y="378" font-size="18" font-weight="400" fill="#132B44" text-anchor="start">1 to 0</text>
+<text x="40" y="429" font-size="19" font-weight="700" fill="#132B44" text-anchor="start">Solid</text>
+<rect x="205" y="416" width="114" height="12" rx="5" fill="#EDF2F6"/>
+<rect x="205" y="416" width="91.2" height="12" rx="5" fill="#3F679F"/>
+<text x="332" y="429" font-size="18" font-weight="700" fill="#3F679F" text-anchor="start">4/5</text>
+<rect x="433" y="416" width="114" height="12" rx="5" fill="#EDF2F6"/>
+<rect x="433" y="416" width="114.0" height="12" rx="5" fill="#007966"/>
+<text x="560" y="429" font-size="18" font-weight="700" fill="#007966" text-anchor="start">5/5</text>
+<text x="690" y="429" font-size="18" font-weight="400" fill="#132B44" text-anchor="start">49 to 31</text>
+<text x="920" y="429" font-size="18" font-weight="400" fill="#132B44" text-anchor="start">1 to 0</text>
+<rect x="25" y="449" width="1070" height="48" rx="6" fill="#EFF5FA"/>
+<text x="40" y="480" font-size="19" font-weight="700" fill="#132B44" text-anchor="start">Total</text>
+<rect x="205" y="467" width="114" height="12" rx="5" fill="#EDF2F6"/>
+<rect x="205" y="467" width="88.09" height="12" rx="5" fill="#3F679F"/>
+<text x="332" y="480" font-size="18" font-weight="700" fill="#3F679F" text-anchor="start">17/22</text>
+<rect x="433" y="467" width="114" height="12" rx="5" fill="#EDF2F6"/>
+<rect x="433" y="467" width="114.0" height="12" rx="5" fill="#007966"/>
+<text x="560" y="480" font-size="18" font-weight="700" fill="#007966" text-anchor="start">22/22</text>
+<text x="690" y="480" font-size="18" font-weight="700" fill="#132B44" text-anchor="start">255 to 177</text>
+<text x="920" y="480" font-size="18" font-weight="700" fill="#132B44" text-anchor="start">9 to 0</text>
+<text x="40" y="535" font-size="16" font-weight="400" fill="#49627B" text-anchor="start">One selected result per task and stage. Tasks without a retry retain their baseline result.</text>
+</svg>

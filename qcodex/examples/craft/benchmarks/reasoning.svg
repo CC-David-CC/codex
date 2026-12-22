@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="695" viewBox="0 0 1120 695" font-family="DejaVu Sans, sans-serif" role="img"><title>Same Deck task, four reasoning levels</title><desc>One run per setting. Success requires the two missing entries on slide 2 and unchanged slides 1 and 3.</desc>
+<rect x="0" y="0" width="1120" height="695" rx="0" fill="#FFFFFF"/>
+<rect x="0" y="0" width="1120" height="7" rx="0" fill="#007966"/>
+<text x="38" y="44" font-size="15" font-weight="700" fill="#007966" text-anchor="start">QCODEX    /    CRAFT    +    02</text>
+<text x="38" y="92" font-size="34" font-weight="700" fill="#132B44" text-anchor="start">Same Deck task, four reasoning levels</text>
+<text x="38" y="128" font-size="18" font-weight="400" fill="#49627B" text-anchor="start">One run per setting. Success requires the two missing entries on slide 2 and unchanged slides 1 and 3.</text>
+<text x="38" y="188" font-size="24" font-weight="700" fill="#132B44" text-anchor="start">Original menu</text>
+<rect x="38" y="205" width="505" height="2" rx="0" fill="#DAE5ED"/>
+<text x="38" y="236" font-size="15" font-weight="700" fill="#49627B" text-anchor="start">EFFORT</text>
+<text x="131" y="236" font-size="15" font-weight="700" fill="#49627B" text-anchor="start">FILE</text>
+<text x="234" y="236" font-size="15" font-weight="700" fill="#49627B" text-anchor="start">CALLS</text>
+<text x="318" y="236" font-size="15" font-weight="700" fill="#49627B" text-anchor="start">TURN TIME</text>
+<text x="38" y="279" font-size="20" font-weight="700" fill="#132B44" text-anchor="start">off</text>
+<rect x="131" y="255" width="78" height="33" rx="6" fill="#FFE6D2"/>
+<text x="170.0" y="278" font-size="16" font-weight="700" fill="#974516" text-anchor="middle">MISS</text>
+<text x="253" y="279" font-size="20" font-weight="700" fill="#132B44" text-anchor="middle">18</text>
+<rect x="318" y="266" width="148" height="12" rx="5" fill="#EDF2F6"/>
+<rect x="318" y="266" width="145.72" height="12" rx="5" fill="#3F679F"/>
+<text x="539" y="279" font-size="17" font-weight="700" fill="#132B44" text-anchor="end">52.5s</text>
+<rect x="38" y="304" width="504" height="1" rx="0" fill="#DAE5ED"/>
+<text x="38" y="346" font-size="20" font-weight="700" fill="#132B44" text-anchor="start">low</text>
+<rect x="131" y="322" width="78" height="33" rx="6" fill="#DAF3EC"/>
+<text x="170.0" y="345" font-size="16" font-weight="700" fill="#007966" text-anchor="middle">PASS</text>
+<text x="253" y="346" font-size="20" font-weight="700" fill="#132B44" text-anchor="middle">12</text>
+<rect x="318" y="333" width="148" height="12" rx="5" fill="#EDF2F6"/>
+<rect x="318" y="333" width="138.87" height="12" rx="5" fill="#3F679F"/>
+<text x="539" y="346" font-size="17" font-weight="700" fill="#132B44" text-anchor="end">50.0s</text>
+<rect x="38" y="371" width="504" height="1" rx="0" fill="#DAE5ED"/>
+<text x="38" y="413" font-size="20" font-weight="700" fill="#132B44" text-anchor="start">high</text>
+<rect x="131" y="389" width="78" height="33" rx="6" fill="#DAF3EC"/>
+<text x="170.0" y="412" font-size="16" font-weight="700" fill="#007966" text-anchor="middle">PASS</text>
+<text x="253" y="413" font-size="20" font-weight="700" fill="#132B44" text-anchor="middle">12</text>
+<rect x="318" y="400" width="148" height="12" rx="5" fill="#EDF2F6"/>
+<rect x="318" y="400" width="73.45" height="12" rx="5" fill="#3F679F"/>
+<text x="539" y="413" font-size="17" font-weight="700" fill="#132B44" text-anchor="end">26.5s</text>
+<rect x="38" y="438" width="504" height="1" rx="0" fill="#DAE5ED"/>
+<text x="38" y="480" font-size="20" font-weight="700" fill="#132B44" text-anchor="start">xhigh</text>
+<rect x="131" y="456" width="78" height="33" rx="6" fill="#DAF3EC"/>
+<text x="170.0" y="479" font-size="16" font-weight="700" fill="#007966" text-anchor="middle">PASS</text>
+<text x="253" y="480" font-size="20" font-weight="700" fill="#132B44" text-anchor="middle">14</text>
+<rect x="318" y="467" width="148" height="12" rx="5" fill="#EDF2F6"/>
+<rect x="318" y="467" width="146.83" height="12" rx="5" fill="#3F679F"/>
+<text x="539" y="480" font-size="17" font-weight="700" fill="#132B44" text-anchor="end">52.9s</text>
+<rect x="38" y="505" width="504" height="1" rx="0" fill="#DAE5ED"/>
+<text x="578" y="188" font-size="24" font-weight="700" fill="#132B44" text-anchor="start">Corrected menu</text>
+<rect x="578" y="205" width="505" height="2" rx="0" fill="#DAE5ED"/>
+<text x="578" y="236" font-size="15" font-weight="700" fill="#49627B" text-anchor="start">EFFORT</text>
+<text x="671" y="236" font-size="15" font-weight="700" fill="#49627B" text-anchor="start">FILE</text>
+<text x="774" y="236" font-size="15" font-weight="700" fill="#49627B" text-anchor="start">CALLS</text>
+<text x="858" y="236" font-size="15" font-weight="700" fill="#49627B" text-anchor="start">TURN TIME</text>
+<text x="578" y="279" font-size="20" font-weight="700" fill="#132B44" text-anchor="start">off</text>
+<rect x="671" y="255" width="78" height="33" rx="6" fill="#DAF3EC"/>
+<text x="710.0" y="278" font-size="16" font-weight="700" fill="#007966" text-anchor="middle">PASS</text>
+<text x="793" y="279" font-size="20" font-weight="700" fill="#132B44" text-anchor="middle">9</text>
+<rect x="858" y="266" width="148" height="12" rx="5" fill="#EDF2F6"/>
+<rect x="858" y="266" width="97.11" height="12" rx="5" fill="#007966"/>
+<text x="1079" y="279" font-size="17" font-weight="700" fill="#132B44" text-anchor="end">35.0s</text>
+<rect x="578" y="304" width="504" height="1" rx="0" fill="#DAE5ED"/>
+<text x="578" y="346" font-size="20" font-weight="700" fill="#132B44" text-anchor="start">low</text>
+<rect x="671" y="322" width="78" height="33" rx="6" fill="#DAF3EC"/>
+<text x="710.0" y="345" font-size="16" font-weight="700" fill="#007966" text-anchor="middle">PASS</text>
+<text x="793" y="346" font-size="20" font-weight="700" fill="#132B44" text-anchor="middle">10</text>
+<rect x="858" y="333" width="148" height="12" rx="5" fill="#EDF2F6"/>
+<rect x="858" y="333" width="113.23" height="12" rx="5" fill="#007966"/>
+<text x="1079" y="346" font-size="17" font-weight="700" fill="#132B44" text-anchor="end">40.8s</text>
+<rect x="578" y="371" width="504" height="1" rx="0" fill="#DAE5ED"/>
+<text x="578" y="413" font-size="20" font-weight="700" fill="#132B44" text-anchor="start">high</text>
+<rect x="671" y="389" width="78" height="33" rx="6" fill="#DAF3EC"/>
+<text x="710.0" y="412" font-size="16" font-weight="700" fill="#007966" text-anchor="middle">PASS</text>
+<text x="793" y="413" font-size="20" font-weight="700" fill="#132B44" text-anchor="middle">9</text>
+<rect x="858" y="400" width="148" height="12" rx="5" fill="#EDF2F6"/>
+<rect x="858" y="400" width="64.23" height="12" rx="5" fill="#007966"/>
+<text x="1079" y="413" font-size="17" font-weight="700" fill="#132B44" text-anchor="end">23.1s</text>
+<rect x="578" y="438" width="504" height="1" rx="0" fill="#DAE5ED"/>
+<text x="578" y="480" font-size="20" font-weight="700" fill="#132B44" text-anchor="start">xhigh</text>
+<rect x="671" y="456" width="78" height="33" rx="6" fill="#DAF3EC"/>
+<text x="710.0" y="479" font-size="16" font-weight="700" fill="#007966" text-anchor="middle">PASS</text>
+<text x="793" y="480" font-size="20" font-weight="700" fill="#132B44" text-anchor="middle">13</text>
+<rect x="858" y="467" width="148" height="12" rx="5" fill="#EDF2F6"/>
+<rect x="858" y="467" width="148.0" height="12" rx="5" fill="#007966"/>
+<text x="1079" y="480" font-size="17" font-weight="700" fill="#132B44" text-anchor="end">53.3s</text>
+<rect x="578" y="505" width="504" height="1" rx="0" fill="#DAE5ED"/>
+<text x="38" y="559" font-size="22" font-weight="700" fill="#132B44" text-anchor="start">Which slide did the first text edit target?</text>
+<text x="38" y="600" font-size="17" font-weight="700" fill="#49627B" text-anchor="start">Original</text>
+<text x="143" y="600" font-size="15" font-weight="400" fill="#49627B" text-anchor="start">off</text>
+<text x="143" y="626" font-size="16" font-weight="700" fill="#974516" text-anchor="start">Slide 1</text>
+<text x="245" y="600" font-size="15" font-weight="400" fill="#49627B" text-anchor="start">low</text>
+<text x="245" y="626" font-size="16" font-weight="700" fill="#974516" text-anchor="start">Slide 1</text>
+<text x="347" y="600" font-size="15" font-weight="400" fill="#49627B" text-anchor="start">high</text>
+<text x="347" y="626" font-size="16" font-weight="700" fill="#974516" text-anchor="start">Slide 1</text>
+<text x="449" y="600" font-size="15" font-weight="400" fill="#49627B" text-anchor="start">xhigh</text>
+<text x="449" y="626" font-size="16" font-weight="700" fill="#007966" text-anchor="start">Slide 2</text>
+<text x="578" y="600" font-size="17" font-weight="700" fill="#49627B" text-anchor="start">Corrected</text>
+<text x="683" y="600" font-size="15" font-weight="400" fill="#49627B" text-anchor="start">off</text>
+<text x="683" y="626" font-size="16" font-weight="700" fill="#007966" text-anchor="start">Slide 2</text>
+<text x="785" y="600" font-size="15" font-weight="400" fill="#49627B" text-anchor="start">low</text>
+<text x="785" y="626" font-size="16" font-weight="700" fill="#007966" text-anchor="start">Slide 2</text>
+<text x="887" y="600" font-size="15" font-weight="400" fill="#49627B" text-anchor="start">high</text>
+<text x="887" y="626" font-size="16" font-weight="700" fill="#007966" text-anchor="start">Slide 2</text>
+<text x="989" y="600" font-size="15" font-weight="400" fill="#49627B" text-anchor="start">xhigh</text>
+<text x="989" y="626" font-size="16" font-weight="700" fill="#007966" text-anchor="start">Slide 2</text>
+<text x="38" y="669" font-size="16" font-weight="400" fill="#49627B" text-anchor="start">Slide 2 is the target. A corrected mistake still earns a pass. Times include model generation and tools.</text>
+</svg>

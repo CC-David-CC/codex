@@ -1,0 +1,9 @@
+menu,effort,result,calls,tool_errors,seconds,activations,text_edit_slide_indices,user_turns,tool_rounds,shell_calls,steps
+Original,off,fail,18,0,52.52,0,0 0 0,1,17,0,tool tool tool tool other save tool tool other save tool tool tool other tool save tool tool
+Original,low,pass,12,0,50.05,1,0 1,1,11,2,shell tool tool tool tool other tool tool activate target tool tool save shell
+Original,high,pass,12,0,26.47,1,0 1,1,10,0,tool tool tool tool other tool tool activate target tool tool save
+Original,xhigh,pass,14,0,52.92,1,1 1,1,12,0,tool tool tool tool tool tool activate tool target target tool save tool tool
+Corrected,off,pass,9,0,35.0,2,1,1,9,0,tool tool activate tool activate tool target tool save
+Corrected,low,pass,10,0,40.81,2,1,1,10,0,tool tool activate tool activate tool target tool tool save
+Corrected,high,pass,9,0,23.15,1,1,1,8,0,tool tool tool tool activate target tool tool save
+Corrected,xhigh,pass,13,0,53.34,1,1 1,1,11,0,tool tool tool tool tool activate tool target target tool tool save tool

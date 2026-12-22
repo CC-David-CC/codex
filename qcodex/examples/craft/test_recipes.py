@@ -169,7 +169,25 @@ def check_word_examples(folder):
 
 def check_deck_examples(folder, recipes):
     for recipe in recipes:
+        active = None
         for tool, args in recipe["steps"]:
+            command = args.get("command", "")
+            if tool in (
+                "open_presentation",
+                "add_slide",
+                "create_presentation",
+            ) or command.startswith(("slide.", "file.")):
+                active = None
+            if tool == "go_to_slide":
+                active = args["index"]
+            if tool == "inspect_slide" and args.get("index", active) != active:
+                active = None
+            if tool == "set_text" or command.startswith(
+                ("insert.", "text.", "chart.", "shape.")
+            ):
+                assert active is not None, (
+                    f"Activate the slide before {command or tool}"
+                )
             if tool != "save_presentation":
                 continue
             filename = args["path"]
@@ -187,6 +205,26 @@ def check_deck_examples(folder, recipes):
                                 z.read(f"ppt/slides/slide{i}.xml")
                             ).itertext()
                         )
+                if filename == "season.pptx":
+                    assert len(names) == 3
+                    for i, title in enumerate(["Gardens", "Planning", "Planting"], 1):
+                        slide = ElementTree.fromstring(
+                            z.read(f"ppt/slides/slide{i}.xml")
+                        )
+                        assert title in list(slide.itertext())
+                    assert "Sow seeds in spring" in list(slide.itertext())
+                if filename == "soil.pptx":
+                    assert len(names) == 2
+                    first, second = [
+                        list(
+                            ElementTree.fromstring(
+                                z.read(f"ppt/slides/slide{i}.xml")
+                            ).itertext()
+                        )
+                        for i in (1, 2)
+                    ]
+                    assert "Gardens" in first and "Check soil" not in first
+                    assert "Check soil" in second and "Plan irrigation" in second
                 if filename == "garden.pptx":
                     assert len(names) == 2
                 if filename in ("offers.pptx", "sales.pptx", "site.pptx"):
