@@ -457,18 +457,19 @@ def display_settings(registry: dict, selected: str | None = None) -> None:
     for m in resolved_models(registry, settings):
         if selected and m["id"] != selected:
             continue
-        output = "context and credit" if m["output_tokens"] is None else f"{m['output_tokens']:,}"
+        output = f"up to {m['max_output_tokens']:,}" if m["output_tokens"] is None else f"{m['output_tokens']:,}"
         print(f"{m['alias']:11} {m['context_window']:>11,}   {m['auto_compact_token_limit']:>11,}    "
               f"{output:22} {m['tool_output_tokens']:>10,}")
         if selected:
-            print(f"  WebOS leaves the output budget to the worker by default. "
-                  f"The input and output together may use {m['context_window']:,} tokens. Credit also limits output.")
-            print(f"  Context source: {m['context_source']}")
-            print(f"  Context qualification: {m['context_status']}")
-            print(f"  Thinking: {thinking.encode(*thinking.effective(m))}; {m['thinking']['evidence']}")
-            print("  WebOS thinking fields: " + json.dumps(thinking.parameters(m), sort_keys=True))
-    print("Context is capacity metadata; compaction is a trigger, NOT the output limit.")
-    print("Hosted long-context acceptance remains unmeasured. k=1000, Ki=1024, m=1000000.")
+            print(f"  Input and reply share {m['context_window']:,} tokens. "
+                  f"The server allows up to {m['max_output_tokens']:,} reply tokens.")
+            print(f"  The worker reports {m['max_context_window']:,} tokens via {m['context_source']}."
+                  if registry.get("discovered") else "  Using the offline model list.")
+            print(f"  Thinking is {thinking.encode(*thinking.effective(m))}. {m['thinking']['evidence']}")
+            print("  WebOS thinking fields " + json.dumps(thinking.parameters(m), sort_keys=True))
+    print("Available space and credit can reduce the reply limit.")
+    print("Compaction starts summarizing the conversation at the selected threshold.")
+    print("k=1000, Ki=1024, m=1000000.")
 
 
 def check_codex_config() -> None:

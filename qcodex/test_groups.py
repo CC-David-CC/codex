@@ -99,3 +99,17 @@ class WorkerCatalog(unittest.TestCase):
                 qcodex.load_registry(rows)
         with self.assertRaises(RuntimeError):
             qcodex.load_registry(rows[-1:])
+
+    def test_reply_ceiling_is_visible_separately_from_context(self):
+        import io
+        from unittest.mock import patch
+        listing = [dict(id="qwen4-llm-49-gpu", webos=dict(schema=1, kind="worker_group",
+                   hardware="RTX 4090", host="llm-49", processor="gpu", maintenance=False, slots=1,
+                   vision=True, native_context_tokens=800000, context_tokens=400000, max_output_tokens=400000))]
+        registry = qcodex.load_registry(listing)
+        with patch.object(qcodex, "load_settings", return_value={}), patch("sys.stdout", new_callable=io.StringIO) as out:
+            qcodex.display_settings(registry,"qwen4-llm-49-gpu")
+        self.assertIn("800,000",out.getvalue())
+        self.assertIn("600,000",out.getvalue())
+        self.assertIn("up to 400,000",out.getvalue())
+        self.assertNotIn("unmeasured",out.getvalue())
