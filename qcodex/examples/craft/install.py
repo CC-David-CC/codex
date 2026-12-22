@@ -115,9 +115,20 @@ def install(directories, approve, dry_run):
 
     root = data / "craft-example"
     launch = root / "launch.py"
+    wrapper = root / "qcodex-wrapper.py"
+    base = bin_dir / "qcodex-base"
+    already_installed = qcodex.is_symlink() and qcodex.resolve() == wrapper
+    if already_installed:
+        if not base.is_file() or not os.access(base, os.X_OK):
+            raise ValueError(f"Missing original launcher at {base}")
+    elif os.path.lexists(base):
+        raise ValueError(f"Already in use, leaving {base} alone")
     profiles = {}
     folders = []
-    files = {launch: (HERE / "launch.py").read_bytes()}
+    files = {
+        launch: (HERE / "launch.py").read_bytes(),
+        wrapper: (HERE / "qcodex-wrapper.py").read_bytes(),
+    }
     for filename in (
         "craft_mcp.py",
         "recipes.json",
@@ -173,13 +184,24 @@ def install(directories, approve, dry_run):
         with tempfile.NamedTemporaryFile(dir=path.parent) as tmp:
             tmp.write(content)
             tmp.flush()
-            if path == launch:
+            if path in (launch, wrapper):
                 os.fchmod(tmp.fileno(), 0o700)
             os.link(tmp.name, path)
     for link in links:
         if not link.is_symlink():
             link.symlink_to(launch)
-    print("Ready. Check the installed servers with qcodex-all mcp list.")
+    if not already_installed:
+        if qcodex.is_symlink():
+            base.symlink_to(qcodex.resolve())
+        else:
+            os.link(qcodex, base)
+        pending = bin_dir / ".qcodex-craft-new"
+        try:
+            pending.symlink_to(wrapper)
+            os.replace(pending, qcodex)
+        finally:
+            pending.unlink(missing_ok=True)
+    print("Ready. Try qcodex --app word or qcodex --app word,grid.")
 
 
 def main():

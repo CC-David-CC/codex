@@ -134,7 +134,7 @@ def arguments(name, argv, servers):
 def main():
     # Resolve the normal launcher beside our symlink each time, including after updates.
     path = Path(sys.argv[0]).absolute()
-    launcher = path.with_name("qcodex")
+    launcher = path.with_name("qcodex-base")
     servers = json.loads(
         Path(__file__).resolve().with_name("profiles.json").read_bytes()
     )

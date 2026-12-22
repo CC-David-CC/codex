@@ -5,6 +5,29 @@ to work on a document and a spreadsheet together. Each shortcut starts your
 existing Linux QCodex launcher with the selected native MCP servers. Your
 account, chat history and model settings stay the same.
 
+## Select apps from qcodex
+
+After installing this example, use one command for one or more apps.
+
+```bash
+qcodex --app word
+qcodex --app word,deck
+qcodex --app word, deck
+qcodex --app all
+qcodex --app word,grid --no-examples
+qcodex --app pdf --full-tools
+```
+
+The supported names are `word`, `grid`, `deck`, `pdf` and `solid`. Put
+`--app` first, before model options or a prompt. Plain `qcodex` keeps its
+existing configuration. The `qcodex-word` and other shortcuts continue to work.
+The installer saves the original launcher as `~/.local/bin/qcodex-base` and
+uses a small selector at `~/.local/bin/qcodex`. If `qcodex-base` is already in
+use, the installer stops without replacing it.
+
+To put the [desktop guide](DESKTOP-GUIDE.txt) on your desktop, run
+`cp -n qcodex/examples/craft/DESKTOP-GUIDE.txt "$(xdg-user-dir DESKTOP)/QCodex Craft Apps.txt"`.
+
 ## Choose a command
 
 The app links open the CC-David-CC forks at the revisions in
@@ -235,7 +258,8 @@ executables, no personal settings and no model calls. The tests cover all 31
 nonempty app selections, normal launcher arguments, PDF menus and install conflicts.
 
 You can run the same installer again to restore a missing link. To upgrade or
-remove the example, first close sessions using these shortcuts. Inspect their
+remove the example, first close sessions using these shortcuts. To remove the
+selector, restore `qcodex` from `qcodex-base` before removing the example files. Inspect their
 targets with `ls -l ~/.local/bin/qcodex-*`. Remove only the links that point to
 `${XDG_DATA_HOME:-$HOME/.local/share}/qcodex/craft-example/launch.py`, then move
 that `craft-example` directory aside to keep a backup of its settings. Reinstall

@@ -1,0 +1,23 @@
+QCodex and Craft apps
+
+Open a terminal and type one of these commands.
+
+qcodex                          General QCodex without added Craft apps
+qcodex --app word               WordCraft
+qcodex --app grid               GridCraft
+qcodex --app deck               DeckCraft
+qcodex --app pdf                PdfCraft
+qcodex --app solid              SolidCraft
+qcodex --app word,grid          WordCraft and GridCraft together
+qcodex --app word, deck         WordCraft and DeckCraft together
+qcodex --app all                All five apps
+
+Inside QCodex, type /mcp to see the connected tools. Ask QCodex to create or edit a file and it can open the selected desktop app. Each app has an agent folder under ~/Documents/ArtCraft/Agents/.
+
+The compact tools include examples. Add --no-examples to hide those examples. Add --full-tools to show the full native menus. Both options go after the app selection.
+
+Examples
+qcodex --app word --full-tools
+qcodex --app word,grid --no-examples
+
+The older qcodex-word and qcodex-all commands still work. Your existing model settings and other MCP connectors are shared across sessions.

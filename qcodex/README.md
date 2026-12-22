@@ -12,6 +12,11 @@ Plan mode uses an effort the WebOS worker offers. If its suggested level is miss
 
 ## Use desktop Craft apps
 
+After installing the example, run `qcodex --app word` for WordCraft or
+`qcodex --app word,deck` to use WordCraft and DeckCraft in one session.
+Use `qcodex --app all` for every installed Craft app.
+
+
 The [Linux setup and example prompts](examples/craft/README.md) cover all five
 CC-David-CC forks. The optional shortcuts share your QCodex account and chat
 history. They select native MCP servers for one session. Plain `qcodex` keeps

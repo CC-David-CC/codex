@@ -121,6 +121,38 @@ class Shortcuts(unittest.TestCase):
             json.loads(self.invoke(self.bin / "qcodex", "mcp", "list")), ["mcp", "list"]
         )
 
+    def test_qcodex_app_selector(self):
+        self.pair(*APPS)
+        self.install("--approve")
+        qcodex = self.bin / "qcodex"
+        self.assertEqual(
+            json.loads(self.invoke(qcodex, "models", "--json")), ["models", "--json"]
+        )
+        cases = [
+            (["word"], {"wordcraft"}),
+            (["word,", "deck"], {"wordcraft", "deckcraft"}),
+            (["grid,pdf"], {"gridcraft", "pdfcraft"}),
+            (["all"], {name + "craft" for name in APPS}),
+        ]
+        for names, expected in cases:
+            with self.subTest(names=names):
+                args = json.loads(self.invoke(qcodex, "--app", *names, "mcp", "list"))
+                self.assertEqual(args[-2:], ["mcp", "list"])
+                self.assertEqual(
+                    set(tomllib.loads("\n".join(args[1:-2:2]))["mcp_servers"]), expected
+                )
+        for names in ([], [""], ["word,word"], ["invalid"]):
+            self.invoke(qcodex, "--app", *names, ok=False)
+        self.assertEqual(self.config.read_bytes(), self.original)
+
+    def test_existing_base_is_not_replaced(self):
+        self.pair("word")
+        existing = self.bin / "qcodex-base"
+        existing.write_text("keep")
+        self.install(ok=False)
+        self.assertEqual(existing.read_text(), "keep")
+        self.assertFalse((self.bin / "qcodex-word").exists())
+
     def test_pdf_is_compact_unless_requested(self):
         self.pair("pdf", "deck")
         self.install()
