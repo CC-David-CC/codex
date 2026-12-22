@@ -22,13 +22,17 @@ The app links open the CC-David-CC forks at the revisions in
 
 ## Compare the same tools with and without examples
 
-Each selected app has one short workflow in one MCP tool description.
+Each app owns its workflow examples. The combined menu is the union of the
+selected app menus. Each example is attached to one relevant tool. There is
+no fixed quota. Add an example when an error repeats and a replay shows a
+better result. To try another workflow, add a tool name, a note and steps
+under that app in `recipes.json` and check the output in `test_recipes.py`.
 Opening a menu only displays the instructions. The model chooses which
 operations to run. Start a fresh session for each comparison.
 
 | Command | What the model sees |
 | --- | --- |
-| `qcodex-all` | 88 tools with all five apps, one workflow per app |
+| `qcodex-all` | 88 tools with all five apps, six workflow examples |
 | `qcodex-all --no-examples` | The same tools and schemas without the added workflows |
 | `qcodex-all --full-tools` | 326 native tools, bypassing the adapters |
 
@@ -43,6 +47,7 @@ Use fresh paths in your app's agent folders. The examples use a returned numeric
 | App | Tool with example | Workflow |
 | --- | --- | --- |
 | Word | `create_document` | Write styled paragraphs, inspect, save DOCX and render |
+| Word | `execute` | Move to the end after styling the title, insert a populated table and check the saved order |
 | Deck | `create_presentation` | Create a cover and slide, inspect, save PPTX and render slide two |
 | Solid | `create_part` | In an empty design, drill a spacer, measure and save SC |
 | Grid | `write_range` | Enter a budget, check the SUM and save XLSX |
@@ -59,7 +64,7 @@ and `tool_call`. Tool counts depend on the installed versions.
 
 Use a graphical Linux session, Python 3.11 or newer and
 [QCodex 0.179.0](../../../README.md#build-qcodex-in-ubuntu) at `~/.local/bin/qcodex`.
-Run the shell examples from the root of the `webos/qcodex-179` checkout.
+Run the shell examples from the root of the `qcodex/craft-menu-examples` checkout.
 
 Each app needs its desktop executable and its matching CLI side by side, for
 example `wordcraft` and `wordcraft-cli`. Use builds you trust. The installer
@@ -182,7 +187,7 @@ permissions do not restrict other QCodex tools.
 ## Check or upgrade the example
 
 With all five apps installed, run `python3 qcodex/examples/craft/test_recipes.py`
-to compare the two menus and replay all five workflows in temporary headless
+to compare the two menus and replay all workflows in temporary headless
 folders. The test converts the sample presentation into the PDF input. It
 uses the installed profiles.json by default or a path supplied on the command
 line. It does not contact the model. For additional editor checks, pass the

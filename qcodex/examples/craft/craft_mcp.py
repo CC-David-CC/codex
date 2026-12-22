@@ -7,35 +7,27 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-NOTES = {
-    "grid": "Use returned write_folder. Check B4 equals 60.",
-    "word": "Use the returned numeric doc.",
-    "deck": "Slide indices start at zero.",
-    "solid": "Empty design. Check volume near 2010.62 mm³.",
-    "pdf": "Use authorized absolute paths and returned numeric doc. Check one page.",
-}
-
-
-def example(app):
-    steps = json.loads((HERE / "recipes.json").read_text())[app]
-    recipe = " → ".join(
-        name + json.dumps(args, separators=(",", ":")) for name, args in steps
-    )
-    target = (
-        "tool_call" if app == "pdf" else "write_range" if app == "grid" else steps[0][0]
-    )
-    return target, " Example (adapt paths and values). " + NOTES[app] + " " + recipe
 
 
 def menu(tools, app, adapter, examples):
     if adapter:
         tools = adapter.compact(tools)
-    if examples:
-        target, hint = example(app)
-        for index, t in enumerate(tools):
-            if t["name"] == target:
-                tools[index] = dict(t, description=t["description"] + hint)
-    return tools
+    if not examples:
+        return tools
+    # Copy descriptions so repeated discovery never accumulates examples.
+    by_name = {tool["name"]: dict(tool) for tool in tools}
+    for recipe in json.loads((HERE / "recipes.json").read_text())[app]:
+        target = by_name.get(recipe["tool"])
+        if target is None:
+            continue
+        calls = " → ".join(
+            name + json.dumps(args, separators=(",", ":"))
+            for name, args in recipe["steps"]
+        )
+        target["description"] += (
+            f" Example (adapt paths and values). {recipe['note']} {calls}"
+        )
+    return list(by_name.values())
 
 
 def serve(child, app, adapter, examples):
@@ -82,7 +74,10 @@ def serve(child, app, adapter, examples):
 
 if __name__ == "__main__":
     app, mode, *command = sys.argv[1:]
-    if app not in NOTES or mode not in ("examples", "plain"):
+    if app not in ("word", "deck", "solid", "grid", "pdf") or mode not in (
+        "examples",
+        "plain",
+    ):
         sys.exit("Unknown Craft profile")
     sys.path.insert(0, str(HERE))
     adapter = (

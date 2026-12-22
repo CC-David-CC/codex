@@ -1,31 +1,72 @@
 {
   "word": [
-    ["create_document", {"paragraphs":[{"text":"Field notes","style":"Title"},{"text":"Bring water."}]}],
-    ["inspect_document", {"doc":"$doc"}],
-    ["save_document", {"doc":"$doc","path":"notes.docx"}],
-    ["render_page", {"doc":"$doc"}]
+    {
+      "tool": "create_document",
+      "note": "Use the returned numeric doc.",
+      "steps": [
+        ["create_document",{"paragraphs":[{"text":"Field notes","style":"Title"},{"text":"Bring water."}]}],
+        ["inspect_document",{"doc":"$doc"}],
+        ["save_document",{"doc":"$doc","path":"notes.docx"}],
+        ["render_page",{"doc":"$doc"}]
+      ]
+    },
+    {
+      "tool": "execute",
+      "note": "Table after a title. Move to the end first. Use the returned doc.",
+      "steps": [
+        ["create_document",{"paragraphs":[{"text":"Prices","style":"Title"}]}],
+        ["execute",{"doc":"$doc","command":"caret.docEnd"}],
+        ["execute",{"doc":"$doc","command":"insert.spreadsheet","params":{"values":[["Item","Cost"],["Tea","3"]]}}],
+        ["save_document",{"doc":"$doc","path":"prices.docx"}],
+        ["inspect_document",{"doc":"$doc"}]
+      ]
+    }
   ],
   "deck": [
-    ["create_presentation", {"title":"Gardens","slides":[{"title":"Planning","points":["Check sunlight","Plan irrigation"]}]}],
-    ["inspect_document", {}],
-    ["save_presentation", {"path":"garden.pptx"}],
-    ["render_slide", {"slide":1}]
+    {
+      "tool": "create_presentation",
+      "note": "Slide indices start at zero.",
+      "steps": [
+        ["create_presentation",{"title":"Gardens","slides":[{"title":"Planning","points":["Check sunlight","Plan irrigation"]}]}],
+        ["inspect_document",{}],
+        ["save_presentation",{"path":"garden.pptx"}],
+        ["render_slide",{"slide":1}]
+      ]
+    }
   ],
   "solid": [
-    ["create_part", {"diameter":24,"thickness":5,"holes":[{"x":0,"y":0,"diameter":8}]}],
-    ["measure", {}],
-    ["save", {"path":"spacer.sc"}]
+    {
+      "tool": "create_part",
+      "note": "Empty design. Check volume near 2010.62 mm³.",
+      "steps": [
+        ["create_part",{"diameter":24,"thickness":5,"holes":[{"x":0,"y":0,"diameter":8}]}],
+        ["measure",{}],
+        ["save",{"path":"spacer.sc"}]
+      ]
+    }
   ],
   "grid": [
-    ["agent_folders", {}],
-    ["new_workbook", {}],
-    ["write_range", {"range":"A1:B4","values":[["Item","Cost"],["Food",40],["Travel",20],["Total","=SUM(B2:B3)"]]}],
-    ["get_cell", {"cell":"B4"}],
-    ["save_workbook", {"path":"$write_folder/budget.xlsx"}]
+    {
+      "tool": "write_range",
+      "note": "Use returned write_folder. Check B4 equals 60.",
+      "steps": [
+        ["agent_folders",{}],
+        ["new_workbook",{}],
+        ["write_range",{"range":"A1:B4","values":[["Item","Cost"],["Food",40],["Travel",20],["Total","=SUM(B2:B3)"]]}],
+        ["get_cell",{"cell":"B4"}],
+        ["save_workbook",{"path":"$write_folder/budget.xlsx"}]
+      ]
+    }
   ],
   "pdf": [
-    ["doc_open", {"path":"$read_folder/input.pdf"}],
-    ["tool_call", {"name":"page_extract","arguments":{"doc":"$doc","pages":[2],"out":"$write_folder/copy.pdf"}}],
-    ["doc_open", {"path":"$write_folder/copy.pdf"}]
+    {
+      "tool": "tool_call",
+      "note": "Use authorized absolute paths and returned numeric doc. Check one page.",
+      "steps": [
+        ["doc_open",{"path":"$read_folder/input.pdf"}],
+        ["tool_call",{"name":"page_extract","arguments":{"doc":"$doc","pages":[2],"out":"$write_folder/copy.pdf"}}],
+        ["doc_open",{"path":"$write_folder/copy.pdf"}]
+      ]
+    }
   ]
 }

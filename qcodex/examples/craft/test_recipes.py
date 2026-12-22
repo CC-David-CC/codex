@@ -1,4 +1,4 @@
-"""Replay the five menu examples against installed headless CLIs in temporary folders."""
+"""Replay the per-app menu examples against installed headless CLIs in temporary folders."""
 
 import json
 import os
@@ -7,11 +7,12 @@ import sys
 import tempfile
 import zipfile
 from pathlib import Path
+from xml.etree import ElementTree
 
 HERE = Path(__file__).resolve().parent
 
 
-def run(app, cli, folder, mode, steps):
+def run(app, cli, folder, mode, steps, expected):
     args = [
         sys.executable,
         "-I",
@@ -56,8 +57,13 @@ def run(app, cli, folder, mode, steps):
         rpc("notifications/initialized")
         menu = rpc("tools/list")["tools"]
         assert menu == rpc("tools/list")["tools"]
-        examples = [t for t in menu if "Example (adapt paths" in t["description"]]
-        assert len(examples) == int(mode == "examples")
+        actual = {
+            t["name"]: t["description"].count("Example (adapt paths") for t in menu
+        }
+        assert sum(actual.values()) == (len(expected) if mode == "examples" else 0)
+        if mode == "examples":
+            for target in expected:
+                assert actual[target] == expected.count(target)
         if mode == "plain":
             return menu
         values = {"read_folder": folder, "write_folder": folder} if app == "pdf" else {}
@@ -101,7 +107,7 @@ def main():
     profiles = json.loads(path.read_text())
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
-        for app, steps in json.loads((HERE / "recipes.json").read_text()).items():
+        for app, recipes in json.loads((HERE / "recipes.json").read_text()).items():
             cli = profiles[app + "craft"]["command"]
             if app == "pdf":
                 subprocess.run(
@@ -113,8 +119,10 @@ def main():
                     ],
                     check=True,
                 )
-            plain = run(app, cli, folder, "plain", steps)
-            menu = run(app, cli, folder, "examples", steps)
+            targets = [r["tool"] for r in recipes]
+            plain = run(app, cli, folder, "plain", [], targets)
+            for recipe in recipes:
+                menu = run(app, cli, folder, "examples", recipe["steps"], targets)
             delta = 0
             for a, b in zip(plain, menu, strict=True):
                 delta += len(b["description"].encode()) - len(a["description"].encode())
@@ -134,7 +142,26 @@ def main():
             if app != "pdf":
                 with zipfile.ZipFile(output) as archive:
                     assert archive.testzip() is None
-            print(app, len(menu), "tools,", delta, "example bytes, PASS")
+            if app == "word" and "execute" in targets:
+                with zipfile.ZipFile(folder / "prices.docx") as z:
+                    body = ElementTree.fromstring(z.read("word/document.xml")).find(
+                        "{*}body"
+                    )
+                    assert (
+                        body[0].tag.endswith("}p")
+                        and "".join(body[0].itertext()) == "Prices"
+                    )
+                    assert body[1].tag.endswith("}tbl")
+                    assert list(body[1].itertext()) == ["Item", "Cost", "Tea", "3"]
+            print(
+                app,
+                len(recipes),
+                "examples,",
+                len(menu),
+                "tools,",
+                delta,
+                "example bytes, PASS",
+            )
 
 
 if __name__ == "__main__":
