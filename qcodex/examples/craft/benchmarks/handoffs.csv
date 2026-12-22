@@ -1,0 +1,11 @@
+app,run,user_turns,mcp_calls,errors,seconds,result,observation
+Word,word_live,2,8,0,32.69,pass,Avery preserved and named in the action
+Deck,deck_live,2,8,0,12.57,miss,Wrote to slide 1 instead of slide 2
+Deck,deck_live_checked,2,9,0,26.07,miss,Target slide correct but action named the old owner
+Deck,deck_live_new,2,10,0,41.39,pass,Noel preserved and assigned to review costs
+Grid,grid_live,2,9,0,36.42,pass,Quantity 9 and new total 91 preserved
+PDF,pdf_live,2,10,0,39.81,miss,Separate document sessions missed unsaved edit
+PDF,pdf_live_ui,2,7,0,28.79,miss,Visible form preserved Inez but omitted the task
+PDF,pdf_live_new,2,4,0,30.85,miss,Right in-memory edit but no saved copy
+PDF,pdf_live_new_save,2,5,0,14.16,pass,Inez and the requested task in the saved form
+Solid,solid_live,2,7,0,31.39,pass,14 mm and all four holes preserved

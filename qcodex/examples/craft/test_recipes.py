@@ -95,6 +95,7 @@ def run(app, cli, folder, mode, steps, expected):
                 if name == "measure":
                     expected_volume = {
                         "spacer.sc": 2010.62,
+                        "plate.sc": 5748.67,
                         "taller.sc": 3216.99,
                         "edges.sc": 2978.56,
                         "angle.sc": 4500,
@@ -107,11 +108,19 @@ def run(app, cli, folder, mode, steps, expected):
                 if name == "get_cell":
                     assert (
                         data["value"]
-                        == {"B4": 60, "B2": 13, "E1": 6, "B5": 65}[data["cell"]]
+                        == {
+                            "B4": 60,
+                            "B2": 13,
+                            "E1": 6,
+                            "B5": 65,
+                            "D3": 30,
+                            "D5": 45,
+                            "D7": 5,
+                        }[data["cell"]]
                     ), data
         if app == "pdf":
             assert values["pages"] == (2 if output else 1)
-            if output in ("filled.pdf", "birthday.pdf", "corrected.pdf"):
+            if output in ("filled.pdf", "birthday.pdf", "corrected.pdf", "clinic.pdf"):
                 fields = rpc(
                     "tools/call",
                     name="tool_call",
@@ -123,6 +132,7 @@ def run(app, cli, folder, mode, steps, expected):
                 data = json.loads(fields["content"][0]["text"])["fields"]
                 assert not any(f["read_only"] for f in data)
                 assert {f["name"]: f["value"] for f in data} == {
+                    **({"Vet": "Lee"} if output == "clinic.pdf" else {}),
                     "Pet": "Nova" if output == "corrected.pdf" else "Milo",
                     "Age": "5" if output == "birthday.pdf" else "4",
                 }
@@ -130,6 +140,12 @@ def run(app, cli, folder, mode, steps, expected):
 
 
 def check_word_examples(folder):
+    with zipfile.ZipFile(folder / "packing.docx") as z:
+        body = ElementTree.fromstring(z.read("word/document.xml")).find("{*}body")
+        assert ["".join(p.itertext()) for p in body.findall("{*}p")] == [
+            "Field notes",
+            "Bring maps.",
+        ]
     with zipfile.ZipFile(folder / "list.docx") as z:
         body = ElementTree.fromstring(z.read("word/document.xml")).find("{*}body")
         paragraphs = body.findall("{*}p")
@@ -202,6 +218,23 @@ def check_deck_examples(folder, recipes):
                     for k in z.namelist()
                     if k.startswith("ppt/slides/slide") and k.endswith(".xml")
                 ]
+                if filename == "repair.pptx":
+                    assert len(names) == 2
+                    first, second = [
+                        list(
+                            ElementTree.fromstring(
+                                z.read(f"ppt/slides/slide{i}.xml")
+                            ).itertext()
+                        )
+                        for i in (1, 2)
+                    ]
+                    assert "Gardens" in first and "Log pH" not in first
+                    assert (
+                        "Planning" in second
+                        and "Check soil" in second
+                        and "Log pH" in second
+                        and "Record soil results" not in second
+                    )
                 if filename == "revised.pptx":
                     assert len(names) == 3
                     for i, title in enumerate(["Planning", "Gardens", "Gardens"], 1):
@@ -227,6 +260,17 @@ def check_deck_examples(folder, recipes):
                         )
                         assert title in list(slide.itertext())
                     assert "Sow seeds in spring" in list(slide.itertext())
+                if filename == "record.pptx":
+                    second = list(
+                        ElementTree.fromstring(
+                            z.read("ppt/slides/slide2.xml")
+                        ).itertext()
+                    )
+                    assert (
+                        "Check soil" in second
+                        and "Record soil results" in second
+                        and "Plan irrigation" in second
+                    )
                 if filename == "soil.pptx":
                     assert len(names) == 2
                     first, second = [
@@ -263,17 +307,21 @@ def check_deck_examples(folder, recipes):
 
 
 def check_grid_examples(folder):
-    with zipfile.ZipFile(folder / "estimate.xlsx") as z:
-        xml = ElementTree.fromstring(z.read("xl/worksheets/sheet1.xml"))
-        for row, (formula, expected) in {
-            3: ("B3*C3", 24),
-            4: ("B4*C4", 15),
-            5: ("SUM(D3:D4)", 39),
-            7: ("D6-D5", 11),
-        }.items():
-            cell = xml.find(f".//{{*}}c[@r='D{row}']")
-            assert cell.find("{*}f").text == formula
-            assert float(cell.find("{*}v").text) == expected
+    for filename, totals in [
+        ("estimate.xlsx", (24, 39, 11)),
+        ("repriced.xlsx", (30, 45, 5)),
+    ]:
+        with zipfile.ZipFile(folder / filename) as z:
+            xml = ElementTree.fromstring(z.read("xl/worksheets/sheet1.xml"))
+            for row, (formula, expected) in {
+                3: ("B3*C3", totals[0]),
+                4: ("B4*C4", 15),
+                5: ("SUM(D3:D4)", totals[1]),
+                7: ("D6-D5", totals[2]),
+            }.items():
+                cell = xml.find(f".//{{*}}c[@r='D{row}']")
+                assert cell.find("{*}f").text == formula
+                assert float(cell.find("{*}v").text) == expected
     for file, sheet, cell, expected in [
         ("tabs", 2, "B2", 13),
         ("rates", 1, "E1", 6),
@@ -316,6 +364,9 @@ def main():
                     ],
                     check=True,
                 )
+            # ui_open belongs to the desktop menu. A headless server has no window.
+            if app == "pdf":
+                recipes = [r for r in recipes if r["tool"] != "ui_open"]
             targets = [r["tool"] for r in recipes]
             plain = run(app, cli, folder, "plain", [], targets)
             for recipe in recipes:

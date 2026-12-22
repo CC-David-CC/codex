@@ -57,6 +57,18 @@
         ["execute",{"command":"insert.pageNumber","params":{"position":"bottom"}}],
         ["save_document",{"path":"pages.docx"}]
       ]
+    },
+    {
+      "tool": "select_text",
+      "note": "Replace a unique phrase in place. Check the surrounding paragraph before saving a copy.",
+      "steps": [
+        ["open_document",{"path":"notes.docx"}],
+        ["inspect_document",{}],
+        ["select_text",{"text":"water"}],
+        ["type_text",{"text":"maps"}],
+        ["inspect_document",{}],
+        ["save_document",{"path":"packing.docx"}]
+      ]
     }
   ],
   "deck": [
@@ -159,6 +171,32 @@
         ["inspect_document",{}],
         ["save_presentation",{"path":"plan.pptx"}]
       ]
+    },
+    {
+      "tool": "inspect_slide",
+      "note": "For an open deck skip open_presentation. After teammate edits, re-activate the requested slide and read its CURRENT text. Use that value for the follow-up even if another slide or earlier turn says otherwise. Here the item now says soil.",
+      "steps": [
+        ["open_presentation",{"path":"soil.pptx"}],
+        ["go_to_slide",{"index":1}],
+        ["inspect_slide",{"index":1}],
+        ["set_text",{"id":271,"text":"Check soil\nRecord soil results"}],
+        ["inspect_slide",{"index":1}],
+        ["save_presentation",{"path":"record.pptx"}]
+      ]
+    },
+    {
+      "tool": "open_presentation",
+      "note": "Repair a saved slide from the current file. Read the body ID and retain its first line. Check the cover separately.",
+      "steps": [
+        ["open_presentation",{"path":"record.pptx"}],
+        ["go_to_slide",{"index":1}],
+        ["inspect_slide",{"index":1}],
+        ["set_text",{"id":271,"text":"Check soil\nLog pH"}],
+        ["inspect_slide",{"index":1}],
+        ["go_to_slide",{"index":0}],
+        ["inspect_slide",{"index":0}],
+        ["save_presentation",{"path":"repair.pptx"}]
+      ]
     }
   ],
   "grid": [
@@ -232,6 +270,20 @@
         ["read_range",{"range":"A2:D7"}],
         ["save_workbook",{"path":"$write_folder/estimate.xlsx"}]
       ]
+    },
+    {
+      "tool": "get_cell",
+      "note": "Revise only the rate. Verify recalculated cost 30, total 45 and balance 5. Keep the formulas.",
+      "steps": [
+        ["agent_folders",{}],
+        ["open_workbook",{"path":"$read_folder/estimate.xlsx"}],
+        ["read_range",{"range":"A2:D4"}],
+        ["set_cell",{"cell":"C3","input":"15"}],
+        ["get_cell",{"cell":"D3"}],
+        ["get_cell",{"cell":"D5"}],
+        ["get_cell",{"cell":"D7"}],
+        ["save_workbook",{"path":"$write_folder/repriced.xlsx"}]
+      ]
     }
   ],
   "pdf": [
@@ -280,6 +332,29 @@
         ["doc_save",{"doc":"$doc","path":"$write_folder/corrected.pdf"}],
         ["doc_open",{"path":"$write_folder/corrected.pdf"}],
         ["tool_call",{"name":"form_fields","arguments":{"doc":"$doc"}}]
+      ]
+    },
+    {
+      "tool": "doc_save",
+      "note": "Add a missing editable field in a verified blank rectangle. Reopen the saved copy and check its value.",
+      "steps": [
+        ["doc_open",{"path":"$read_folder/filled.pdf"}],
+        ["tool_call",{"name":"form_fields","arguments":{"doc":"$doc"}}],
+        ["tool_call",{"name":"form_add_field","arguments":{"doc":"$doc","page":1,"type":"text","name":"Vet","rect":[75,300,205,324]}}],
+        ["tool_call",{"name":"form_fill","arguments":{"doc":"$doc","values":{"Vet":"Lee"}}}],
+        ["doc_save",{"doc":"$doc","path":"$write_folder/clinic.pdf"}],
+        ["doc_open",{"path":"$write_folder/clinic.pdf"}],
+        ["tool_call",{"name":"form_fields","arguments":{"doc":"$doc"}}]
+      ]
+    },
+    {
+      "tool": "ui_open",
+      "note": "Use doc_inspect for an open window. Use current fields, include both assignee and task. To save a window copy invoke tool_call with name doc_save_copy, never a direct tool or XML. Check the returned path and bytes.",
+      "steps": [
+        ["doc_inspect",{}],
+        ["tool_call",{"name":"form_fields","arguments":{"doc":"$doc"}}],
+        ["tool_call",{"name":"form_fill","arguments":{"doc":"$doc","values":{"Action":"Sam to review invoices"}}}],
+        ["tool_call",{"name":"doc_save_copy","arguments":{"doc":"$doc","path":"$write_folder/reviewed.pdf"}}]
       ]
     }
   ],
@@ -331,6 +406,15 @@
         ["execute",{"command":"timeline.edit","params":{"feature":"Cylinder1","set":{"height":"8"}}}],
         ["measure",{}],
         ["save",{"path":"taller.sc"}]
+      ]
+    },
+    {
+      "tool": "measure",
+      "note": "40 by 30 plate, 5 thick. Hole centers are 5 mm from each edge. Check volume 5748.67 mm\u00b3.",
+      "steps": [
+        ["create_part",{"length":40,"width":30,"thickness":5,"holes":[{"x":5,"y":5,"diameter":4},{"x":5,"y":25,"diameter":4},{"x":35,"y":5,"diameter":4},{"x":35,"y":25,"diameter":4}]}],
+        ["measure",{}],
+        ["save",{"path":"plate.sc"}]
       ]
     }
   ]

@@ -66,6 +66,16 @@ def check_editor(cli, folder):
         assert call("render_slide", slide=1)["type"] == "image"
         info = json.loads(call("inspect_slide", index=1)["text"])
         shape = next(s for s in info["shapes"] if s.get("text") == "First")
+        call("go_to_slide", index=0)
+        call("inspect_slide", index=1, full=True)
+        for tool, params in [
+            ("set_text", {"id": shape["id"], "text": "Wrong"}),
+            (
+                "run_command",
+                {"command": "text.set", "params": {"id": shape["id"], "text": "Wrong"}},
+            ),
+        ]:
+            assert "No text changed" in call(tool, True, **params)["text"]
         call("go_to_slide", index=1)
         call("set_text", id=shape["id"], text="Revised")
         call(

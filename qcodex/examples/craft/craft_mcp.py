@@ -31,6 +31,9 @@ def menu(tools, app, adapter, examples):
 
 
 def serve(child, app, adapter, examples):
+    if adapter:
+        dispatch = adapter.session_dispatch() if app == "deck" else adapter.dispatch
+
     def forward(request):
         print(json.dumps(request), file=child.stdin, flush=True)
         if "id" in request and "method" in request:
@@ -54,7 +57,7 @@ def serve(child, app, adapter, examples):
                 return reply["result"]
 
             try:
-                result = adapter.dispatch(call, **req["params"])
+                result = dispatch(call, **req["params"])
             except (ValueError, KeyError, TypeError, IndexError, AttributeError) as exc:
                 result = adapter.message(str(exc), True)
             reply = {"jsonrpc": "2.0", "id": req["id"], "result": result}

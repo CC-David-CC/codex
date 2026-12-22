@@ -205,6 +205,36 @@ def create(call, title, slides, subtitle=None, theme="ocean"):
     return message({"documentId": doc, "slides": len(slides) + 1, "saved": False})
 
 
+def session_dispatch():
+    """Keep the intended text-edit slide local to this MCP connection."""
+    target = None
+
+    def checked(call, name, arguments=None, **metadata):
+        nonlocal target
+        args = arguments or {}
+        command = args.get("command", "") if name == "run_command" else ""
+        if target is not None and (name == "set_text" or command == "text.set"):
+            active = read(call, "inspect_document")["selection"]["slide"]
+            if active != target:
+                raise ValueError(
+                    f"No text changed. Active slide is {active}, last target was {target}. "
+                    f"Call go_to_slide(index={target}) for that slide or activate your "
+                    "intended slide, then inspect its shape ID before editing."
+                )
+        result = dispatch(call, name, arguments, **metadata)
+        if not result.get("isError"):
+            if name in ("inspect_slide", "go_to_slide", "add_slide"):
+                target = json.loads(result["content"][0]["text"]).get("index")
+            elif name in (
+                "create_presentation",
+                "open_presentation",
+            ) or command.startswith(("slide.", "file.")):
+                target = None
+        return result
+
+    return checked
+
+
 def dispatch(call, name, arguments=None, **metadata):
     args = dict(arguments or {})
     if name == "render_slide" and "index" in args and "slide" not in args:

@@ -65,3 +65,16 @@ The synthetic quote specified three venue days at $175 and twelve meals at $25, 
 Total calls fell from 73 to 25, with different quality issues. The revised menu added a line-cost example and guidance on two slides without a cover. The first trial also received a hint during the spreadsheet turn. The sample cannot separate the effect of each change.
 
 A separate two-turn review used copies of the revised files. It took 15 Word/PDF calls and 7 Deck calls outside the chart. With explicit instructions to use two content slides and no cover, the deck contained exactly two slides with the correct amounts and recommendation. The review replaced the original spending assurance with wording about additional sponsor approval. The quote never supplied approval rules. Treat these outputs as drafts requiring policy review.
+
+## Simulated handoffs in open windows
+
+![Simulated handoffs](handoffs.svg)
+
+[Trial-level data](handoffs.csv) covers two model turns per trial with reasoning off. Two independent MCP clients shared an open desktop app on a private Ubuntu Xvfb display. Between turns the second client made an unsaved edit. The model had to discover the new value, use it in the next task and save a copy. We checked the saved result and the source. This tests sequential edits. Simultaneous typing and collaboration with a real person remain untested.
+
+Word, Grid and Solid passed on the first trial. All five passed eventually. Each retry started fresh, with changes to setup or guidance. The final attempts received no extra tool hints.
+
+* Deck first wrote to the cover despite reading Noel on Rollout. The next attempt used the right slide with the old owner. With the revised inspection example the model activated Rollout, used Noel and preserved the other slides. A separate adapter check rejects a known mismatch between the inspected and active slide for both text routes. It cannot prevent a concurrent change.
+* PDF initially opened a separate document and missed the unsaved change. Using the visible window and a tool hint recovered Inez but omitted the task. Another attempt edited the field correctly and printed a save command without executing it. The final example showed the registered save route. The saved Action read “Inez to check dates” and retained the other fields.
+
+The five additional [worked calls](../CALLS.md) came after these model trials. They have direct tool replay coverage. The charts do not measure their impact on model performance.

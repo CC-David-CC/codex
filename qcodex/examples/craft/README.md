@@ -34,7 +34,7 @@ operations to run. Start a fresh session for each comparison.
 
 | Command | What the model sees |
 | --- | --- |
-| `qcodex-all` | 88 tools with all five apps, 28 workflow examples |
+| `qcodex-all` | 88 tools with all five apps, 35 workflow examples on desktop |
 | `qcodex-all --no-examples` | The same tools and schemas without the added workflows |
 | `qcodex-all --full-tools` | 326 native tools, bypassing the adapters |
 
@@ -47,6 +47,8 @@ The same flags work on individual shortcuts. To evaluate a trained model, give
 Training can teach call patterns. The MCP server still executes the actions.
 
 [recipes.json](recipes.json) supplies both the menu text and the replay tests.
+See [five worked tool sequences](CALLS.md) for requests, arguments and saved output checks.
+
 Use fresh paths in your app's agent folders. The examples use a returned numeric
 `$doc` and authorized read and write directories for path placeholders.
 
@@ -56,6 +58,7 @@ Use fresh paths in your app's agent folders. The examples use a returned numeric
 | Word | `type_text`, `inspect_document`, `list_commands` | Nest bullets in a numbered list, insert between paragraphs, add a header and numbered footer |
 | Deck | `create_presentation`, `add_slide`, `run_command` | Make a cover and content slide, aligned columns or an editable chart |
 | Deck | `go_to_slide`, `agent_folders` | Duplicate and reorder slides or place a PNG beside text |
+| Deck | `inspect_slide` | Continue a teammate’s edit using the latest text on the requested slide |
 | Deck | `set_text` | Activate the slide, inspect its shape IDs and revise just one text box |
 | Deck | `add_slide` | Append a title and body or create two content slides without a cover |
 | Grid | `write_range`, `new_workbook`, `set_cell` | Check totals, cross-sheet formulas and exact lookups |
@@ -63,6 +66,7 @@ Use fresh paths in your app's agent folders. The examples use a returned numeric
 | Grid | `execute_command`, `open_workbook` | Apply dynamic conditional formatting or insert a row inside a SUM range |
 | PDF | `tool_call`, `tool_search` | Extract a page or fill existing editable fields |
 | PDF | `doc_inspect`, `edit_undo` | Edit an open form, undo a single incorrect entry and verify the saved values |
+| PDF | `ui_open` | Continue a form in the visible window and save a copy from its document ID |
 | Solid | `create_part` | Drill a spacer, measure and save SC |
 | Solid | `open` | Inspect and edit the original height with timeline.edit, then save a copy |
 | Solid | `inspect_design` | Inspect with {}. In an empty design join upright to base. Subtract base thickness from total height. |
@@ -73,6 +77,17 @@ The recipes use sample filenames. Select the actual input from the agent read
 folder and save a new file in the write folder. Reordering starts with the
 two-slide garden deck. Row insertion starts with the budget workbook.
 The form example assumes editable Pet and Age fields.
+
+Deck shape IDs can repeat across slides. Activate the target before editing.
+For `set_text` and `text.set`, the compact adapter checks the active slide
+against the last inspected, activated or added slide when known. A mismatch
+returns an error before the edit. This preflight is separate from the write,
+so a concurrent change can still occur. The check stays on with `--no-examples`.
+
+For PDF collaboration use `ui_open` to load a file in the window. When a
+teammate already has it open, use `doc_inspect` to find its ID. The desktop
+example assumes an Action field and a current assignee named Sam. Use
+`doc_save_copy` through `tool_call` to save a separate file.
 
 Word uses new paragraphs for newlines unless `paragraphs=false`. Use
 `format_paragraphs` for indexed edits. Deck supports 24 content slides with
@@ -208,8 +223,9 @@ permissions do not restrict other QCodex tools.
 ## Check or upgrade the example
 
 With all five apps installed, run `python3 qcodex/examples/craft/test_recipes.py`
-to compare the two menus and replay all workflows in temporary headless
-folders. The test converts the sample presentation into the PDF input. It
+to compare the two menus and replay the 34 headless workflows in temporary
+folders. The visible PDF example requires a separate desktop session with
+an open editable form. The test converts the sample presentation into the PDF input. It
 uses the installed profiles.json by default or a path supplied on the command
 line. It does not contact the model. For additional editor checks, pass the
 corresponding CLI executable path to each `test_*_compact.py` script.

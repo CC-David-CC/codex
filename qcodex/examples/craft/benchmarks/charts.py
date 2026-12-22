@@ -356,9 +356,58 @@ def cross_app():
     save("cross_app")
 
 
+def handoffs():
+    data = read("handoffs")
+    start(
+        "06",
+        "Unsaved edits in open desktop windows",
+        "A second MCP client simulated a teammate. Each trial used two model turns with an edit between them.",
+        607,
+    )
+    for i, t in enumerate(
+        ["APP", "TRIAL 1", "TRIAL 2", "TRIAL 3", "TRIAL 4", "FINAL SAVE CHECK"]
+    ):
+        label([40, 158, 278, 398, 518, 652][i], 185, t, 15, soft, True)
+    for j, app in enumerate(["Word", "Deck", "Grid", "PDF", "Solid"]):
+        y = 208 + j * 61
+        group = [r for r in data if r["app"] == app]
+        label(40, y + 23, app, 19, ink, True)
+        for i, row in enumerate(group):
+            badge(151 + 120 * i, y, row["result"] == "pass")
+        label(
+            652,
+            y + 22,
+            [
+                "Avery retained in plan and action",
+                "Noel assigned on rollout slide",
+                "Quantity 9 and revised total 91",
+                "Inez assigned to check dates",
+                "14 mm with four holes preserved",
+            ][j],
+            18,
+        )
+        box(40, y + 46, 1040, 1, line)
+    label(
+        40,
+        549,
+        "Each retry started fresh. The trials include setup and menu changes, so they are not independent repeats.",
+        16,
+        soft,
+    )
+    label(
+        40,
+        576,
+        "Edits were sequential. No simultaneous typing, conflict resolution or real-person collaboration was tested.",
+        16,
+        soft,
+    )
+    save("handoffs")
+
+
 if __name__ == "__main__":
     workflows()
     reasoning()
     continuity()
     turns()
     cross_app()
+    handoffs()
