@@ -47,3 +47,21 @@ The first Deck trial edited the active slide while the target was on a different
 The PDF retry used the registered tool_call route and saved every version. Undo was unavailable after reopening the file. The model restored just the incorrect field and kept the revised owner. For the last turn the form names Nia as owner and the action reads “Review dispatch plan and confirm owner assignment.” The initial validator required the action to repeat Nia's name. We relaxed that extra requirement after inspection because the prompt asked for an action for the current owner. Under the name-repetition check the score would be 24 of 25 instead of 25 of 25.
 
 The latest results span development versions. Each of the five scenarios was run as a sequence, so 25 saved checkpoints do not represent 25 independent tests. The reasoning-level comparison used the seven-example Deck menu before the later two-content-slide example was added.
+
+## Cross-app handoff
+
+![Calls and time for each stage](cross_app.svg)
+
+[Download stage metrics](cross_app.csv). The same local model used reasoning off and four compact MCP servers in one thread. Turn 1 read PDF S-38 and requested an editable spreadsheet. Turn 2 requested a Word decision memo using the verified figures. Turn 3 requested a two-slide Deck brief. Each trial had a separate working folder. The test measures shared context across tools. The model could use conversation history instead of reopening the spreadsheet.
+
+The synthetic quote specified three venue days at $175 and twelve meals at $25, with a $950 ceiling. Correct results are $525, $300, $825 total and $125 remaining.
+
+| Stage | First trial | Revised examples |
+| --- | --- | --- |
+| PDF to Grid | The first save reversed the two costs despite a correct total. A row-label hint fixed the calculations. One column header still read Item instead of Cost. | Correct line formulas, labels, total and balance without a hint. The model adapted the example to a different starting row. |
+| Word | Correct reference, costs, balance and recommendation. | Correct figures. The model added an unsupported assurance that no further approval was needed. |
+| Deck | Two slides with the right numbers but stale footers after deleting a cover. | Correct figures with an extra cover, three slides instead of two. The deck repeated the unsupported assurance. |
+
+Total calls fell from 73 to 25, with different quality issues. The revised menu added a line-cost example and guidance on two slides without a cover. The first trial also received a hint during the spreadsheet turn. The sample cannot separate the effect of each change.
+
+A separate two-turn review used copies of the revised files. It took 15 Word/PDF calls and 7 Deck calls outside the chart. With explicit instructions to use two content slides and no cover, the deck contained exactly two slides with the correct amounts and recommendation. The review replaced the original spending assurance with wording about additional sponsor approval. The quote never supplied approval rules. Treat these outputs as drafts requiring policy review.

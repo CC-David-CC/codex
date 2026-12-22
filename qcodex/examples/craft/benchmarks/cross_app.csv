@@ -1,0 +1,7 @@
+trial,turn,task,mcp_calls,tool_errors,seconds,hints
+First,1,PDF to Grid,47,0,237.18,1
+First,2,Word memo,6,0,35.42,0
+First,3,Deck presentation,20,1,135.99,0
+Revised,1,PDF to Grid,15,0,66.95,0
+Revised,2,Word memo,4,0,18.95,0
+Revised,3,Deck presentation,6,0,61.64,0

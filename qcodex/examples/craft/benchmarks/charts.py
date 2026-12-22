@@ -299,8 +299,66 @@ def turns():
     save("turns")
 
 
+def cross_app():
+    data = read("cross_app")
+    start(
+        "05",
+        "One estimate through four apps",
+        "The task uses a PDF quote to produce a spreadsheet, a sponsor memo and a two-slide decision brief.",
+        584,
+    )
+    for x, t in [
+        (38, "USER TURN"),
+        (332, "MCP CALLS"),
+        (837, "SECONDS"),
+        (987, "HINTS"),
+    ]:
+        label(x, 179, t, 15, soft, True)
+    max_calls = max(int(r["mcp_calls"]) for r in data)
+    for j, task in enumerate(["PDF to Grid", "Word memo", "Deck presentation"]):
+        y = 202 + 97 * j
+        label(
+            38,
+            y + 40,
+            f"{j + 1}   {task.replace('Deck presentation', 'Deck brief')}",
+            19,
+            ink,
+            True,
+        )
+        for i, trial in enumerate(["First", "Revised"]):
+            r = next(
+                (v for v in data if v["task"] == task and v["trial"] == trial), None
+            )
+            if not r:
+                continue
+            color = blue if not i else teal
+            yy = y + i * 33
+            label(248, yy + 22, trial, 15, color, True)
+            bar(332, yy + 9, int(r["mcp_calls"]), max_calls, 405, color)
+            label(781, yy + 22, r["mcp_calls"], 18, ink, True, "end")
+            label(904, yy + 22, f"{float(r['seconds']):.1f}", 18, ink, True, "end")
+            label(1012, yy + 22, r["hints"], 18, ink, True, "middle")
+        box(38, y + 72, 1040, 1, line)
+    label(
+        38,
+        515,
+        "First run received one row-label hint during the spreadsheet turn. The second used revised examples.",
+        16,
+        soft,
+    )
+    label(
+        38,
+        544,
+        "Each run used a fresh thread with reasoning off. Shorter bars mean fewer calls. Check files separately.",
+        16,
+        soft,
+    )
+    save("cross_app")
+
+
 if __name__ == "__main__":
     workflows()
     reasoning()
     continuity()
     turns()
+    cross_app()
