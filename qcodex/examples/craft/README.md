@@ -159,7 +159,18 @@ The local bridge filters tools and adds editing operations for Word, Deck and So
 [WebOS adapters](https://github.com/CC-David-CC/WebOS/blob/96e000c61c255b8323c3f83fc1cea837672825ec/docs/QCODEX-EDITOR-RELEASES.md).
 These shortcuts affect Linux only.
 
-- WordCraft and PdfCraft receive explicit read and write folders.
+## Agent folders
+
+The installer creates one folder per app under `~/Documents/ArtCraft/Agents/`.
+The folder names are `WordCraft`, `DeckCraft`, `GridCraft`, `PdfCraft` and
+`SolidCraft`. Use the app's authorized read folder for inputs and write folder
+for outputs. Expand paths to absolute paths before passing them to MCP.
+The recipe placeholders `$read_folder`, `$write_folder` and `$doc` stand for
+actual paths and the returned numeric document ID.
+
+- WordCraft and PdfCraft receive explicit read and write folders. The headless
+  PdfCraft server may omit `agent_folders`. In that case use the configured
+  automation roots from the launch profile.
 - GridCraft and DeckCraft use the visible editor’s agent folders. Passing
   automation roots to these CLI builds would start a headless session.
 - SolidCraft receives a required folder grant. Give it the full path to the
