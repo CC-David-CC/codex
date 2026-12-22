@@ -8,10 +8,10 @@ from pathlib import Path
 GUIDE = (
     "Use create_part on an empty design for plates, disks, spacers and through holes. "
     "For other work inspect_design, then list_commands and describe_command before batch. "
-    "Measure before saving. Dimensions are in mm."
+    "For fillets and chamfers use edge midpoint coordinates. Edge indices change after edits. Measure before saving. Dimensions are in mm."
 )
 TOOLS = {
-    "inspect_design": "Read active design state, timeline and errors.",
+    "inspect_design": "Use {} for full design, bodies and timeline. For dimensions run execute parameters.list.",
     "measure": "Check dimensions, volume and closure. Defaults to summary.",
     "body_topology": "Inspect body faces and edges for precise editing.",
     "open": "Open a design or STEP file. Preserve unsaved work first.",
@@ -77,6 +77,13 @@ def compact(tools):
         schema = t["inputSchema"]
         shorten(schema)
         props = schema["properties"]
+        if name == "inspect_design":
+            # The native schema accepts arbitrary strings, but the CLI rejects
+            # all except these two compact views. Keep the boolean alternatives.
+            for key, view in (("timeline", "summary"), ("bodies", "names")):
+                for option in props.get(key, {}).get("anyOf", []):
+                    if option.get("type") == "string":
+                        option["enum"] = [view]
         if name in ("execute", "batch"):
             for key in (
                 "expect",
@@ -201,10 +208,23 @@ def dispatch(call, name, arguments=None, **metadata):
         return create(call, **args)
     if name not in TOOLS:
         raise ValueError("Unavailable in compact mode. Restart with --full-tools.")
+    if name == "inspect_design":
+        # Some clients send a view name despite the boolean schema.
+        for key in ("timeline", "bodies"):
+            value = args.get(key)
+            if isinstance(value, str) and value.lower() in (
+                "true",
+                "full",
+                "false",
+                "none",
+            ):
+                args[key] = value.lower() in ("true", "full")
     if name == "list_commands":
         args.setdefault("compact", True)
         args.setdefault("limit", 12)
     if name == "measure" and not args.get("items"):
+        if args.get("items") == []:
+            args.pop("items")
         args.setdefault("summary", True)
     if name == "batch":
         args.setdefault("rollback", True)

@@ -20,6 +20,43 @@
         ["save_document",{"doc":"$doc","path":"prices.docx"}],
         ["inspect_document",{"doc":"$doc"}]
       ]
+    },
+    {
+      "tool": "type_text",
+      "note": "Buy and Pay are numbered. Tea and Milk are nested bullets under Buy. Use literal item text, no extra title. Offsets count UTF-8 bytes.",
+      "steps": [
+        ["new_document",{}],
+        ["type_text",{"text":"Buy\nTea\nMilk\nPay"}],
+        ["execute",{"command":"select.all"}],
+        ["execute",{"command":"para.numbering"}],
+        ["execute",{"command":"select.range","params":{"anchor":{"story":"body","path":[1],"off":0},"focus":{"story":"body","path":[2],"off":4}}}],
+        ["execute",{"command":"para.bullets"}],
+        ["execute",{"command":"para.listLevel","params":{"level":1}}],
+        ["save_document",{"path":"list.docx"}],
+        ["inspect_document",{}]
+      ]
+    },
+    {
+      "tool": "inspect_document",
+      "note": "Between paragraphs: inspect, then set caret at start of following block. Use its index.",
+      "steps": [
+        ["open_document",{"path":"notes.docx"}],
+        ["inspect_document",{}],
+        ["execute",{"command":"caret.set","params":{"pos":{"story":"body","path":[1],"off":0}}}],
+        ["execute",{"command":"insert.spreadsheet","params":{"values":[["A","B"],["1","2"]]}}],
+        ["save_document",{"path":"between.docx"}]
+      ]
+    },
+    {
+      "tool": "list_commands",
+      "note": "Header, footer and automatic page number. Add the number last.",
+      "steps": [
+        ["open_document",{"path":"notes.docx"}],
+        ["execute",{"command":"insert.header","params":{"text":"Brief"}}],
+        ["execute",{"command":"insert.footer","params":{"text":"Draft "}}],
+        ["execute",{"command":"insert.pageNumber","params":{"position":"bottom"}}],
+        ["save_document",{"path":"pages.docx"}]
+      ]
     }
   ],
   "deck": [
@@ -32,16 +69,54 @@
         ["save_presentation",{"path":"garden.pptx"}],
         ["render_slide",{"slide":1}]
       ]
-    }
-  ],
-  "solid": [
+    },
     {
-      "tool": "create_part",
-      "note": "Empty design. Check volume near 2010.62 mm³.",
+      "tool": "add_slide",
+      "note": "One slide with aligned columns. Use a blank deck then one titleOnly slide. Boxes use [x,y,width,height] pt.",
       "steps": [
-        ["create_part",{"diameter":24,"thickness":5,"holes":[{"x":0,"y":0,"diameter":8}]}],
-        ["measure",{}],
-        ["save",{"path":"spacer.sc"}]
+        ["run_command",{"command":"file.new","params":{"blank":true}}],
+        ["add_slide",{"layout":"titleOnly","title":"Offers"}],
+        ["run_command",{"command":"insert.textBox","params":{"rect":[60,160,380,300],"text":"Small\n1 user\n$4"}}],
+        ["run_command",{"command":"insert.textBox","params":{"rect":[510,160,380,300],"text":"Large\n5 users\n$9"}}],
+        ["save_presentation",{"path":"offers.pptx"}],
+        ["render_slide",{"slide":0}]
+      ]
+    },
+    {
+      "tool": "run_command",
+      "note": "One editable chart slide. Match categories with values.",
+      "steps": [
+        ["run_command",{"command":"file.new","params":{"blank":true}}],
+        ["add_slide",{"layout":"titleOnly","title":"Sales"}],
+        ["run_command",{"command":"insert.chart","params":{"type":"column","rect":[80,150,780,320],"categories":["Q1","Q2"],"series":[{"name":"Units","values":[5,9]}]}}],
+        ["run_command",{"command":"chart.options","params":{"title":"Units"}}],
+        ["save_presentation",{"path":"sales.pptx"}],
+        ["render_slide",{"slide":0}]
+      ]
+    },
+    {
+      "tool": "go_to_slide",
+      "note": "Reorder by zero-based indices, not shape IDs. Delete originals first. Starting A,B, make B,A,A.",
+      "steps": [
+        ["open_presentation",{"path":"garden.pptx"}],
+        ["inspect_document",{}],
+        ["run_command",{"command":"slide.duplicate","params":{"index":0}}],
+        ["run_command",{"command":"slide.move","params":{"from":2,"to":0}}],
+        ["inspect_document",{}],
+        ["save_presentation",{"path":"revised.pptx"}]
+      ]
+    },
+    {
+      "tool": "agent_folders",
+      "note": "Place an existing PNG beside text on one slide.",
+      "steps": [
+        ["agent_folders",{}],
+        ["run_command",{"command":"file.new","params":{"blank":true}}],
+        ["add_slide",{"layout":"titleOnly","title":"Site"}],
+        ["run_command",{"command":"insert.picture","params":{"path":"$read_folder/image.png","rect":[60,150,400,260]}}],
+        ["run_command",{"command":"insert.textBox","params":{"rect":[500,160,380,180],"text":"East entrance"}}],
+        ["save_presentation",{"path":"site.pptx"}],
+        ["render_slide",{"slide":0}]
       ]
     }
   ],
@@ -56,6 +131,55 @@
         ["get_cell",{"cell":"B4"}],
         ["save_workbook",{"path":"$write_folder/budget.xlsx"}]
       ]
+    },
+    {
+      "tool": "new_workbook",
+      "note": "Qualify references after renaming sheets. Check 13.",
+      "steps": [
+        ["agent_folders",{}],
+        ["new_workbook",{}],
+        ["execute_command",{"command":"sheet.rename","params":{"name":"Costs"}}],
+        ["execute_command",{"command":"home.insertSheet","params":{"name":"Totals"}}],
+        ["write_range",{"range":"Costs!B2:B3","values":[[8],[5]]}],
+        ["set_cell",{"cell":"Totals!B2","input":"=SUM(Costs!B2:B3)"}],
+        ["get_cell",{"cell":"Totals!B2"}],
+        ["save_workbook",{"path":"$write_folder/tabs.xlsx"}]
+      ]
+    },
+    {
+      "tool": "set_cell",
+      "note": "Write the lookup table first. FALSE means exact match. Check 6.",
+      "steps": [
+        ["agent_folders",{}],
+        ["new_workbook",{}],
+        ["write_range",{"range":"A1:B3","values":[["Zone","Rate"],["N",3],["S",6]]}],
+        ["write_range",{"range":"D1:E1","values":[["S","=VLOOKUP(D1,A2:B3,2,FALSE)"]]}],
+        ["get_cell",{"cell":"E1"}],
+        ["save_workbook",{"path":"$write_folder/rates.xlsx"}]
+      ]
+    },
+    {
+      "tool": "execute_command",
+      "note": "Use a dynamic rule for conditional fills.",
+      "steps": [
+        ["agent_folders",{}],
+        ["new_workbook",{}],
+        ["write_range",{"range":"B1:B3","values":[[1],[4],[7]]}],
+        ["execute_command",{"command":"home.conditionalFormat","params":{"range":"B1:B3","rule":{"type":"cellIs","operator":"greaterThan","value":5,"style":{"fill":"#00FF00"}}}}],
+        ["save_workbook",{"path":"$write_folder/rules.xlsx"}]
+      ]
+    },
+    {
+      "tool": "open_workbook",
+      "note": "Insert before writing. Check the shifted SUM still includes the new row (65).",
+      "steps": [
+        ["agent_folders",{}],
+        ["open_workbook",{"path":"$read_folder/budget.xlsx"}],
+        ["execute_command",{"command":"home.insertRows","params":{"rows":"3:3"}}],
+        ["write_range",{"range":"A3:B3","values":[["Pets",5]]}],
+        ["get_cell",{"cell":"B5"}],
+        ["save_workbook",{"path":"$write_folder/added.xlsx"}]
+      ]
     }
   ],
   "pdf": [
@@ -66,6 +190,68 @@
         ["doc_open",{"path":"$read_folder/input.pdf"}],
         ["tool_call",{"name":"page_extract","arguments":{"doc":"$doc","pages":[2],"out":"$write_folder/copy.pdf"}}],
         ["doc_open",{"path":"$write_folder/copy.pdf"}]
+      ]
+    },
+    {
+      "tool": "tool_search",
+      "note": "Use existing field names. Keep fields editable.",
+      "steps": [
+        ["doc_open",{"path":"$read_folder/form.pdf"}],
+        ["tool_call",{"name":"form_fields","arguments":{"doc":"$doc"}}],
+        ["tool_call",{"name":"form_fill","arguments":{"doc":"$doc","values":{"Pet":"Milo","Age":"4"}}}],
+        ["doc_save",{"doc":"$doc","path":"$write_folder/filled.pdf"}],
+        ["doc_open",{"path":"$write_folder/filled.pdf"}]
+      ]
+    }
+  ],
+  "solid": [
+    {
+      "tool": "create_part",
+      "note": "Empty design. Check volume near 2010.62 mm³.",
+      "steps": [
+        ["create_part",{"diameter":24,"thickness":5,"holes":[{"x":0,"y":0,"diameter":8}]}],
+        ["measure",{}],
+        ["save",{"path":"spacer.sc"}]
+      ]
+    },
+    {
+      "tool": "inspect_design",
+      "note": "Inspect with {}. In an empty design join upright to base. Subtract base thickness from total height.",
+      "steps": [
+        ["inspect_design",{}],
+        ["batch",{"commands":[{"command":"solid.box","params":{"length":30,"width":20,"height":5}},{"command":"solid.box","params":{"length":5,"width":20,"height":15,"corner":[0,0,5],"operation":"join"}}]}],
+        ["measure",{}],
+        ["save",{"path":"angle.sc"}]
+      ]
+    },
+    {
+      "tool": "batch",
+      "note": "Finish the sketch before extruding the closed profile.",
+      "steps": [
+        ["batch",{"commands":[{"command":"sketch.create","params":{"plane":"XY"}},{"command":"sketch.rectangle.two_point","params":{"p0":[0,0],"p1":[30,10]}},{"command":"sketch.finish","params":{}},{"command":"solid.extrude","params":{"distance":5}}]}],
+        ["measure",{}],
+        ["save",{"path":"profile.sc"}]
+      ]
+    },
+    {
+      "tool": "batch",
+      "note": "Fillet and chamfer by midpoint [x,y,z]. Edge indices change after each cut. Never reuse pre-cut indices. Front is y=0.",
+      "steps": [
+        ["batch",{"commands":[{"command":"solid.box","params":{"length":30,"width":20,"height":5}},{"command":"solid.fillet","params":{"edges":[[15,0,5]],"radius":1,"tangent_chain":false}},{"command":"solid.chamfer","params":{"edges":[[15,20,5]],"distance":1,"tangent_chain":false}}]}],
+        ["measure",{}],
+        ["save",{"path":"edges.sc"}]
+      ]
+    },
+    {
+      "tool": "open",
+      "note": "Resize the existing feature in place with timeline.edit. Inspect for the target name. Keep dependent holes. Save a copy.",
+      "steps": [
+        ["open",{"path":"spacer.sc"}],
+        ["inspect_design",{}],
+        ["execute",{"command":"timeline.inspect","params":{"feature":"Cylinder1"}}],
+        ["execute",{"command":"timeline.edit","params":{"feature":"Cylinder1","set":{"height":"8"}}}],
+        ["measure",{}],
+        ["save",{"path":"taller.sc"}]
       ]
     }
   ]

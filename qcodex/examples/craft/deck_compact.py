@@ -18,7 +18,7 @@ VISIBLE = {
     "agent_folders",
 }
 GUIDE = (
-    "For a new deck use create_presentation once. Supply a cover title and one entry "
+    "For a cover plus content use create_presentation. For one custom slide start with file.new blank=true and add_slide. Supply one entry "
     "per content slide. Inspect and render before saving. Indices start at zero. "
     "Use set_text for corrections. Look up advanced commands before using them."
 )
@@ -46,7 +46,7 @@ CREATE = {
     "name": "create_presentation",
     "description": (
         "Create an editable widescreen deck with a designed cover and numbered content slides. "
-        "For five slides give four content slides. "
+        "For five slides give four content slides. For a single custom slide see add_slide. "
         "Save separately with save_presentation."
     ),
     "inputSchema": {

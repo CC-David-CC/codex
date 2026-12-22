@@ -32,9 +32,13 @@ operations to run. Start a fresh session for each comparison.
 
 | Command | What the model sees |
 | --- | --- |
-| `qcodex-all` | 88 tools with all five apps, six workflow examples |
+| `qcodex-all` | 88 tools with all five apps, 22 workflow examples |
 | `qcodex-all --no-examples` | The same tools and schemas without the added workflows |
 | `qcodex-all --full-tools` | 326 native tools, bypassing the adapters |
+
+The compact adapters stay active with `--no-examples`. For example, SolidCraft
+translates `timeline="full"` to `timeline=true` in both compact modes. Use
+`--full-tools` to test native input handling with the larger menu.
 
 The same flags work on individual shortcuts. To evaluate a trained model, give
 `qcodex-deck --no-examples` the same task as `qcodex-deck` and compare saved files.
@@ -46,12 +50,23 @@ Use fresh paths in your app's agent folders. The examples use a returned numeric
 
 | App | Tool with example | Workflow |
 | --- | --- | --- |
-| Word | `create_document` | Write styled paragraphs, inspect, save DOCX and render |
-| Word | `execute` | Move to the end after styling the title, insert a populated table and check the saved order |
-| Deck | `create_presentation` | Create a cover and slide, inspect, save PPTX and render slide two |
-| Solid | `create_part` | In an empty design, drill a spacer, measure and save SC |
-| Grid | `write_range` | Enter a budget, check the SUM and save XLSX |
-| PDF | `tool_call` | Copy page two of a multipage PDF, reopen and check for one page |
+| Word | `create_document`, `execute` | Write styled paragraphs or place a populated table after a title |
+| Word | `type_text`, `inspect_document`, `list_commands` | Nest bullets in a numbered list, insert between paragraphs, add a header and numbered footer |
+| Deck | `create_presentation`, `add_slide`, `run_command` | Make a cover and content slide, aligned columns or an editable chart |
+| Deck | `go_to_slide`, `agent_folders` | Duplicate and reorder slides or place a PNG beside text |
+| Grid | `write_range`, `new_workbook`, `set_cell` | Check totals, cross-sheet formulas and exact lookups |
+| Grid | `execute_command`, `open_workbook` | Apply dynamic conditional formatting or insert a row inside a SUM range |
+| PDF | `tool_call`, `tool_search` | Extract a page or fill existing editable fields |
+| Solid | `create_part` | Drill a spacer, measure and save SC |
+| Solid | `open` | Inspect and edit the original height with timeline.edit, then save a copy |
+| Solid | `inspect_design` | Inspect with {}. In an empty design join upright to base. Subtract base thickness from total height. |
+| Solid | `batch` | Finish the sketch before extruding the closed profile. |
+| Solid | `batch` | Fillet and chamfer by midpoint [x,y,z]. Edge indices change after each cut. Never reuse pre-cut indices. Front is y=0. |
+
+The recipes use sample filenames. Select the actual input from the agent read
+folder and save a new file in the write folder. Reordering starts with the
+two-slide garden deck. Row insertion starts with the budget workbook.
+The form example assumes editable Pet and Age fields.
 
 Word uses new paragraphs for newlines unless `paragraphs=false`. Use
 `format_paragraphs` for indexed edits. Deck supports 24 content slides with

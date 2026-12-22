@@ -67,6 +67,10 @@ def run(app, cli, folder, mode, steps, expected):
         if mode == "plain":
             return menu
         values = {"read_folder": folder, "write_folder": folder} if app == "pdf" else {}
+        output = next(
+            (a["path"].split("/")[-1] for n, a in steps if n in ("save", "doc_save")),
+            None,
+        )
         for name, args in steps:
             raw = json.dumps(args)
             for k, v in values.items():
@@ -89,12 +93,142 @@ def run(app, cli, folder, mode, steps, expected):
                 data = json.loads(first["text"])
                 values.update(data)
                 if name == "measure":
-                    assert abs(data["total"]["volume_mm3"] - 2010.62) < 0.01
+                    expected_volume = {
+                        "spacer.sc": 2010.62,
+                        "taller.sc": 3216.99,
+                        "edges.sc": 2978.56,
+                        "angle.sc": 4500,
+                        "profile.sc": 1500,
+                    }[output]
+                    assert data["body_count"] == 1 and data["bodies"][0]["closed"]
+                    assert abs(data["total"]["volume_mm3"] - expected_volume) < 0.01, (
+                        data
+                    )
                 if name == "get_cell":
-                    assert "60" in first["text"], data
+                    assert (
+                        data["value"]
+                        == {"B4": 60, "B2": 13, "E1": 6, "B5": 65}[data["cell"]]
+                    ), data
         if app == "pdf":
-            assert values["pages"] == 1
+            assert values["pages"] == (2 if output else 1)
+            if output == "filled.pdf":
+                fields = rpc(
+                    "tools/call",
+                    name="tool_call",
+                    arguments={
+                        "name": "form_fields",
+                        "arguments": {"doc": values["doc"]},
+                    },
+                )
+                assert "Milo" in fields["content"][0]["text"]
         return menu
+
+
+def check_word_examples(folder):
+    with zipfile.ZipFile(folder / "list.docx") as z:
+        body = ElementTree.fromstring(z.read("word/document.xml")).find("{*}body")
+        paragraphs = body.findall("{*}p")
+        assert ["".join(p.itertext()) for p in paragraphs] == [
+            "Buy",
+            "Tea",
+            "Milk",
+            "Pay",
+        ]
+
+        def value(node):
+            return next(iter(node.attrib.values())) if node is not None else "0"
+
+        ids = [value(p.find(".//{*}numId")) for p in paragraphs]
+        levels = [value(p.find(".//{*}ilvl")) for p in paragraphs]
+        assert levels == ["0", "1", "1", "0"]
+        assert ids[0] == ids[3] and ids[1] == ids[2] and ids[0] != ids[1]
+        numbering = ElementTree.fromstring(z.read("word/numbering.xml"))
+        mapping = {
+            value(n): value(n.find("{*}abstractNumId"))
+            for n in numbering.findall("{*}num")
+        }
+        formats = {
+            (value(n), value(level)): value(level.find("{*}numFmt"))
+            for n in numbering.findall("{*}abstractNum")
+            for level in n.findall("{*}lvl")
+        }
+        assert formats[mapping[ids[0]], "0"] == "decimal"
+        assert formats[mapping[ids[1]], "1"] == "bullet"
+    with zipfile.ZipFile(folder / "between.docx") as z:
+        body = ElementTree.fromstring(z.read("word/document.xml")).find("{*}body")
+        assert ["".join(n.itertext()) for n in body if list(n.itertext())] == [
+            "Field notes",
+            "AB12",
+            "Bring water.",
+        ]
+    with zipfile.ZipFile(folder / "pages.docx") as z:
+        assert b"Brief" in z.read("word/header1.xml")
+        footer = z.read("word/footer1.xml")
+        assert b"Draft" in footer and footer.count(b"PAGE") == 1
+
+
+def check_deck_examples(folder, recipes):
+    for recipe in recipes:
+        for tool, args in recipe["steps"]:
+            if tool != "save_presentation":
+                continue
+            filename = args["path"]
+            with zipfile.ZipFile(folder / filename) as z:
+                names = [
+                    k
+                    for k in z.namelist()
+                    if k.startswith("ppt/slides/slide") and k.endswith(".xml")
+                ]
+                if filename == "revised.pptx":
+                    assert len(names) == 3
+                    for i, title in enumerate(["Planning", "Gardens", "Gardens"], 1):
+                        assert title in list(
+                            ElementTree.fromstring(
+                                z.read(f"ppt/slides/slide{i}.xml")
+                            ).itertext()
+                        )
+                if filename == "garden.pptx":
+                    assert len(names) == 2
+                if filename in ("offers.pptx", "sales.pptx", "site.pptx"):
+                    assert len(names) == 1
+                slide = ElementTree.fromstring(z.read(names[0]))
+                if filename == "offers.pptx":
+                    boxes = {}
+                    for shape in slide.findall(".//{*}sp"):
+                        first = shape.find(".//{*}t")
+                        if first is not None and first.text in ("Small", "Large"):
+                            boxes[first.text] = int(shape.find(".//{*}off").get("x"))
+                    assert boxes["Small"] < boxes["Large"]
+                if filename == "sales.pptx":
+                    chart = ElementTree.fromstring(z.read("ppt/charts/chart1.xml"))
+                    assert chart.find(".//{*}barDir").get("val") == "col"
+                    assert [
+                        float(e.text) for e in chart.findall(".//{*}val//{*}v")
+                    ] == [5, 9]
+                if filename == "site.pptx":
+                    assert slide.find(".//{*}pic") is not None
+                    assert "East entrance" in list(slide.itertext())
+
+
+def check_grid_examples(folder):
+    for file, sheet, cell, expected in [
+        ("tabs", 2, "B2", 13),
+        ("rates", 1, "E1", 6),
+        ("added", 1, "B5", 65),
+    ]:
+        with zipfile.ZipFile(folder / (file + ".xlsx")) as z:
+            xml = ElementTree.fromstring(z.read(f"xl/worksheets/sheet{sheet}.xml"))
+            target = xml.find(f".//{{*}}c[@r='{cell}']")
+            assert (
+                target.find("{*}f").text and float(target.find("{*}v").text) == expected
+            )
+    with zipfile.ZipFile(folder / "rules.xlsx") as z:
+        xml = ElementTree.fromstring(z.read("xl/worksheets/sheet1.xml"))
+        rule = xml.find("{*}conditionalFormatting")
+        assert rule.get("sqref") == "B1:B3" and rule[0].get("operator") == "greaterThan"
+        assert (
+            float(rule[0][0].text) == 5 and b"00FF00" in z.read("xl/styles.xml").upper()
+        )
 
 
 def main():
@@ -122,6 +256,42 @@ def main():
             targets = [r["tool"] for r in recipes]
             plain = run(app, cli, folder, "plain", [], targets)
             for recipe in recipes:
+                if app == "deck" and recipe["tool"] == "agent_folders":
+                    subprocess.run(
+                        [
+                            cli,
+                            "render",
+                            folder / "garden.pptx",
+                            "--scale",
+                            "0.5",
+                            folder / "image.png",
+                        ],
+                        check=True,
+                    )
+                if app == "pdf" and any(
+                    a.get("name") == "form_fill" for n, a in recipe["steps"]
+                ):
+                    setup = [["doc_open", {"path": "$read_folder/input.pdf"}]]
+                    for y, field in [(180, "Pet"), (240, "Age")]:
+                        setup.append(
+                            [
+                                "tool_call",
+                                {
+                                    "name": "form_add_field",
+                                    "arguments": {
+                                        "doc": "$doc",
+                                        "page": 1,
+                                        "type": "text",
+                                        "name": field,
+                                        "rect": [75, y, 205, y + 24],
+                                    },
+                                },
+                            ]
+                        )
+                    setup.append(
+                        ["doc_save", {"doc": "$doc", "path": "$write_folder/form.pdf"}]
+                    )
+                    run(app, cli, folder, "examples", setup, targets)
                 menu = run(app, cli, folder, "examples", recipe["steps"], targets)
             delta = 0
             for a, b in zip(plain, menu, strict=True):
@@ -142,7 +312,12 @@ def main():
             if app != "pdf":
                 with zipfile.ZipFile(output) as archive:
                     assert archive.testzip() is None
+            if app == "grid":
+                check_grid_examples(folder)
+            if app == "deck":
+                check_deck_examples(folder, recipes)
             if app == "word" and "execute" in targets:
+                check_word_examples(folder)
                 with zipfile.ZipFile(folder / "prices.docx") as z:
                     body = ElementTree.fromstring(z.read("word/document.xml")).find(
                         "{*}body"

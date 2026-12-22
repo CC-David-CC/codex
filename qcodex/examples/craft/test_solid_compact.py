@@ -45,6 +45,15 @@ def check_editor(cli, folder):
         rpc("notifications/initialized")
         tools = rpc("tools/list")["tools"]
         assert len(tools) == 15
+        inspect = next(t for t in tools if t["name"] == "inspect_design")
+        for key, view in (("timeline", "summary"), ("bodies", "names")):
+            variants = inspect["inputSchema"]["properties"][key]["anyOf"]
+            assert {"type": "boolean"} in variants
+            assert {"type": "string", "enum": [view]} in variants
+        call("inspect_design", timeline="summary", bodies="names")
+        call("inspect_design", timeline="full", bodies="True")
+        call("inspect_design", timeline="none", bodies="False")
+        call("inspect_design", True, timeline="invalid")
         hole = {"x": 0, "y": 0, "diameter": 8}
         call("create_part", True, thickness=5, diameter=24, holes=[hole, hole])
         call("create_part", True, length=10, width=10, thickness=5, holes=[hole])
@@ -52,6 +61,7 @@ def check_editor(cli, folder):
             call("create_part", thickness=5, diameter=24, holes=[hole])["text"]
         )
         assert part["verified"] and abs(part["volume_mm3"] - 2010.6193) < 0.01
+        call("measure", items=[], summary=True)
         call("create_part", True, thickness=2, diameter=20)
         call("save", path="spacer.sc")
         assert (Path(folder) / "spacer.sc").is_file()
