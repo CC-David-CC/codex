@@ -111,7 +111,7 @@ def run(app, cli, folder, mode, steps, expected):
                     ), data
         if app == "pdf":
             assert values["pages"] == (2 if output else 1)
-            if output == "filled.pdf":
+            if output in ("filled.pdf", "birthday.pdf", "corrected.pdf"):
                 fields = rpc(
                     "tools/call",
                     name="tool_call",
@@ -120,7 +120,12 @@ def run(app, cli, folder, mode, steps, expected):
                         "arguments": {"doc": values["doc"]},
                     },
                 )
-                assert "Milo" in fields["content"][0]["text"]
+                data = json.loads(fields["content"][0]["text"])["fields"]
+                assert not any(f["read_only"] for f in data)
+                assert {f["name"]: f["value"] for f in data} == {
+                    "Pet": "Nova" if output == "corrected.pdf" else "Milo",
+                    "Age": "5" if output == "birthday.pdf" else "4",
+                }
         return menu
 
 
@@ -205,6 +210,15 @@ def check_deck_examples(folder, recipes):
                                 z.read(f"ppt/slides/slide{i}.xml")
                             ).itertext()
                         )
+                if filename == "plan.pptx":
+                    assert len(names) == 2
+                    for i, body in enumerate(
+                        ["The soil is dry.", "Install drip irrigation."], 1
+                    ):
+                        slide = ElementTree.fromstring(
+                            z.read(f"ppt/slides/slide{i}.xml")
+                        )
+                        assert body in list(slide.itertext())
                 if filename == "season.pptx":
                     assert len(names) == 3
                     for i, title in enumerate(["Gardens", "Planning", "Planting"], 1):
@@ -249,6 +263,17 @@ def check_deck_examples(folder, recipes):
 
 
 def check_grid_examples(folder):
+    with zipfile.ZipFile(folder / "estimate.xlsx") as z:
+        xml = ElementTree.fromstring(z.read("xl/worksheets/sheet1.xml"))
+        for row, (formula, expected) in {
+            3: ("B3*C3", 24),
+            4: ("B4*C4", 15),
+            5: ("SUM(D3:D4)", 39),
+            7: ("D6-D5", 11),
+        }.items():
+            cell = xml.find(f".//{{*}}c[@r='D{row}']")
+            assert cell.find("{*}f").text == formula
+            assert float(cell.find("{*}v").text) == expected
     for file, sheet, cell, expected in [
         ("tabs", 2, "B2", 13),
         ("rates", 1, "E1", 6),
@@ -307,7 +332,7 @@ def main():
                         check=True,
                     )
                 if app == "pdf" and any(
-                    a.get("name") == "form_fill" for n, a in recipe["steps"]
+                    a.get("path") == "$read_folder/form.pdf" for n, a in recipe["steps"]
                 ):
                     setup = [["doc_open", {"path": "$read_folder/input.pdf"}]]
                     for y, field in [(180, "Pet"), (240, "Age")]:

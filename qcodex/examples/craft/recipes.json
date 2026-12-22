@@ -62,7 +62,7 @@
   "deck": [
     {
       "tool": "create_presentation",
-      "note": "Slide indices start at zero.",
+      "note": "Two slides total: one automatic cover plus ONE content slide. Points up to 90 characters. For two content slides without a cover use file.new and add_slide.",
       "steps": [
         ["create_presentation",{"title":"Gardens","slides":[{"title":"Planning","points":["Check sunlight","Plan irrigation"]}]}],
         ["inspect_document",{}],
@@ -146,6 +146,19 @@
         ["inspect_slide",{"index":2}],
         ["save_presentation",{"path":"season.pptx"}]
       ]
+    },
+    {
+      "tool": "add_slide",
+      "note": "Two content slides with no cover. Start blank. Activate each slide after adding it. Check count before saving.",
+      "steps": [
+        ["run_command",{"command":"file.new","params":{"blank":true}}],
+        ["add_slide",{"layout":"titleAndContent","title":"Problem","body":"The soil is dry."}],
+        ["go_to_slide",{"index":0}],
+        ["add_slide",{"layout":"titleAndContent","title":"Action","body":"Install drip irrigation."}],
+        ["go_to_slide",{"index":1}],
+        ["inspect_document",{}],
+        ["save_presentation",{"path":"plan.pptx"}]
+      ]
     }
   ],
   "grid": [
@@ -208,6 +221,17 @@
         ["get_cell",{"cell":"B5"}],
         ["save_workbook",{"path":"$write_folder/added.xlsx"}]
       ]
+    },
+    {
+      "tool": "write_range",
+      "note": "Estimate from a quote. Row 1 title, row 2 headers, costs on rows 3 and 4. Each formula uses inputs on its OWN row. Check both lines (24, 15), total 39 and remaining 11.",
+      "steps": [
+        ["agent_folders",{}],
+        ["new_workbook",{}],
+        ["write_range",{"range":"A1:D7","values":[["Supply estimate",null,null,null],["Item","Qty","Rate","Cost"],["Paper",2,12,"=B3*C3"],["Pens",5,3,"=B4*C4"],["Total",null,null,"=SUM(D3:D4)"],["Budget",null,null,50],["Remaining",null,null,"=D6-D5"]]}],
+        ["read_range",{"range":"A2:D7"}],
+        ["save_workbook",{"path":"$write_folder/estimate.xlsx"}]
+      ]
     }
   ],
   "pdf": [
@@ -222,13 +246,40 @@
     },
     {
       "tool": "tool_search",
-      "note": "Use existing field names. Keep fields editable.",
+      "note": "Invoke tool_call for form_fields and form_fill on every turn. Use values keyed by exact field names. Verify after saving.",
       "steps": [
         ["doc_open",{"path":"$read_folder/form.pdf"}],
         ["tool_call",{"name":"form_fields","arguments":{"doc":"$doc"}}],
         ["tool_call",{"name":"form_fill","arguments":{"doc":"$doc","values":{"Pet":"Milo","Age":"4"}}}],
         ["doc_save",{"doc":"$doc","path":"$write_folder/filled.pdf"}],
-        ["doc_open",{"path":"$write_folder/filled.pdf"}]
+        ["doc_open",{"path":"$write_folder/filled.pdf"}],
+        ["tool_call",{"name":"form_fields","arguments":{"doc":"$doc"}}]
+      ]
+    },
+    {
+      "tool": "doc_inspect",
+      "note": "Follow-up edit on the same doc. For an already open file skip doc_open. Always invoke tool_call with name form_fill. Never emit XML or call form_fill directly. Save and verify.",
+      "steps": [
+        ["doc_open",{"path":"$read_folder/filled.pdf"}],
+        ["doc_inspect",{"doc":"$doc"}],
+        ["tool_call",{"name":"form_fill","arguments":{"doc":"$doc","values":{"Age":"5"}}}],
+        ["doc_save",{"doc":"$doc","path":"$write_folder/birthday.pdf"}],
+        ["doc_open",{"path":"$write_folder/birthday.pdf"}],
+        ["tool_call",{"name":"form_fields","arguments":{"doc":"$doc"}}]
+      ]
+    },
+    {
+      "tool": "edit_undo",
+      "note": "Undo only a known last edit in the open document. After reopening, restore just the incorrect field with tool_call and recheck.",
+      "steps": [
+        ["doc_open",{"path":"$read_folder/filled.pdf"}],
+        ["tool_call",{"name":"form_fill","arguments":{"doc":"$doc","values":{"Pet":"Nova"}}}],
+        ["tool_call",{"name":"form_fill","arguments":{"doc":"$doc","values":{"Age":"8"}}}],
+        ["edit_undo",{"doc":"$doc"}],
+        ["tool_call",{"name":"form_fields","arguments":{"doc":"$doc"}}],
+        ["doc_save",{"doc":"$doc","path":"$write_folder/corrected.pdf"}],
+        ["doc_open",{"path":"$write_folder/corrected.pdf"}],
+        ["tool_call",{"name":"form_fields","arguments":{"doc":"$doc"}}]
       ]
     }
   ],

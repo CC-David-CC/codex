@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="813" viewBox="0 0 1120 813" font-family="DejaVu Sans, sans-serif" role="img"><title>Five turns in the same document</title><desc>Saved-file checks and MCP calls per user turn. The five main rows use the latest trial for each app.</desc>
+<rect x="0" y="0" width="1120" height="813" rx="0" fill="#FFFFFF"/>
+<rect x="0" y="0" width="1120" height="7" rx="0" fill="#007966"/>
+<text x="38" y="44" font-size="15" font-weight="700" fill="#007966" text-anchor="start">QCODEX    /    CRAFT    +    03</text>
+<text x="38" y="92" font-size="34" font-weight="700" fill="#132B44" text-anchor="start">Five turns in the same document</text>
+<text x="38" y="128" font-size="18" font-weight="400" fill="#49627B" text-anchor="start">Saved-file checks and MCP calls per user turn. The five main rows use the latest trial for each app.</text>
+<text x="309" y="182" font-size="18" font-weight="700" fill="#132B44" text-anchor="middle">Take over</text>
+<text x="481" y="182" font-size="18" font-weight="700" fill="#132B44" text-anchor="middle">Revise</text>
+<text x="653" y="182" font-size="18" font-weight="700" fill="#132B44" text-anchor="middle">Scenario</text>
+<text x="825" y="182" font-size="18" font-weight="700" fill="#132B44" text-anchor="middle">Recover</text>
+<text x="997" y="182" font-size="18" font-weight="700" fill="#132B44" text-anchor="middle">Finish</text>
+<text x="38" y="235" font-size="19" font-weight="700" fill="#132B44" text-anchor="start">Word</text>
+<rect x="229" y="202" width="160" height="49" rx="7" fill="#DAF3EC"/>
+<text x="309" y="223" font-size="16" font-weight="700" fill="#007966" text-anchor="middle">PASS</text>
+<text x="309" y="242" font-size="14" font-weight="400" fill="#132B44" text-anchor="middle">9 calls</text>
+<rect x="401" y="202" width="160" height="49" rx="7" fill="#DAF3EC"/>
+<text x="481" y="223" font-size="16" font-weight="700" fill="#007966" text-anchor="middle">PASS</text>
+<text x="481" y="242" font-size="14" font-weight="400" fill="#132B44" text-anchor="middle">6 calls</text>
+<rect x="573" y="202" width="160" height="49" rx="7" fill="#DAF3EC"/>
+<text x="653" y="223" font-size="16" font-weight="700" fill="#007966" text-anchor="middle">PASS</text>
+<text x="653" y="242" font-size="14" font-weight="400" fill="#132B44" text-anchor="middle">6 calls</text>
+<rect x="745" y="202" width="160" height="49" rx="7" fill="#DAF3EC"/>
+<text x="825" y="223" font-size="16" font-weight="700" fill="#007966" text-anchor="middle">PASS</text>
+<text x="825" y="242" font-size="14" font-weight="400" fill="#132B44" text-anchor="middle">8 calls</text>
+<rect x="917" y="202" width="160" height="49" rx="7" fill="#DAF3EC"/>
+<text x="997" y="223" font-size="16" font-weight="700" fill="#007966" text-anchor="middle">PASS</text>
+<text x="997" y="242" font-size="14" font-weight="400" fill="#132B44" text-anchor="middle">13 calls</text>
+<text x="38" y="296" font-size="19" font-weight="700" fill="#132B44" text-anchor="start">Deck</text>
+<rect x="229" y="263" width="160" height="49" rx="7" fill="#DAF3EC"/>
+<text x="309" y="284" font-size="16" font-weight="700" fill="#007966" text-anchor="middle">PASS</text>
+<text x="309" y="303" font-size="14" font-weight="400" fill="#132B44" text-anchor="middle">9 calls</text>
+<rect x="401" y="263" width="160" height="49" rx="7" fill="#DAF3EC"/>
+<text x="481" y="284" font-size="16" font-weight="700" fill="#007966" text-anchor="middle">PASS</text>
+<text x="481" y="303" font-size="14" font-weight="400" fill="#132B44" text-anchor="middle">3 calls</text>
+<rect x="573" y="263" width="160" height="49" rx="7" fill="#DAF3EC"/>
+<text x="653" y="284" font-size="16" font-weight="700" fill="#007966" text-anchor="middle">PASS</text>
+<text x="653" y="303" font-size="14" font-weight="400" fill="#132B44" text-anchor="middle">3 calls</text>
+<rect x="745" y="263" width="160" height="49" rx="7" fill="#DAF3EC"/>
+<text x="825" y="284" font-size="16" font-weight="700" fill="#007966" text-anchor="middle">PASS</text>
+<text x="825" y="303" font-size="14" font-weight="400" fill="#132B44" text-anchor="middle">6 calls</text>
+<rect x="917" y="263" width="160" height="49" rx="7" fill="#DAF3EC"/>
+<text x="997" y="284" font-size="16" font-weight="700" fill="#007966" text-anchor="middle">PASS</text>
+<text x="997" y="303" font-size="14" font-weight="400" fill="#132B44" text-anchor="middle">4 calls</text>
+<text x="38" y="357" font-size="19" font-weight="700" fill="#132B44" text-anchor="start">Grid</text>
+<rect x="229" y="324" width="160" height="49" rx="7" fill="#DAF3EC"/>
+<text x="309" y="345" font-size="16" font-weight="700" fill="#007966" text-anchor="middle">PASS</text>
+<text x="309" y="364" font-size="14" font-weight="400" fill="#132B44" text-anchor="middle">11 calls</text>
+<rect x="401" y="324" width="160" height="49" rx="7" fill="#DAF3EC"/>
+<text x="481" y="345" font-size="16" font-weight="700" fill="#007966" text-anchor="middle">PASS</text>
+<text x="481" y="364" font-size="14" font-weight="400" fill="#132B44" text-anchor="middle">6 calls</text>
+<rect x="573" y="324" width="160" height="49" rx="7" fill="#DAF3EC"/>
+<text x="653" y="345" font-size="16" font-weight="700" fill="#007966" text-anchor="middle">PASS</text>
+<text x="653" y="364" font-size="14" font-weight="400" fill="#132B44" text-anchor="middle">5 calls</text>
+<rect x="745" y="324" width="160" height="49" rx="7" fill="#DAF3EC"/>
+<text x="825" y="345" font-size="16" font-weight="700" fill="#007966" text-anchor="middle">PASS</text>
+<text x="825" y="364" font-size="14" font-weight="400" fill="#132B44" text-anchor="middle">6 calls</text>
+<rect x="917" y="324" width="160" height="49" rx="7" fill="#DAF3EC"/>
+<text x="997" y="345" font-size="16" font-weight="700" fill="#007966" text-anchor="middle">PASS</text>
+<text x="997" y="364" font-size="14" font-weight="400" fill="#132B44" text-anchor="middle">5 calls</text>
+<text x="38" y="418" font-size="19" font-weight="700" fill="#132B44" text-anchor="start">PDF</text>
+<rect x="229" y="385" width="160" height="49" rx="7" fill="#DAF3EC"/>
+<text x="309" y="406" font-size="16" font-weight="700" fill="#007966" text-anchor="middle">PASS</text>
+<text x="309" y="425" font-size="14" font-weight="400" fill="#132B44" text-anchor="middle">7 calls</text>
+<rect x="401" y="385" width="160" height="49" rx="7" fill="#DAF3EC"/>
+<text x="481" y="406" font-size="16" font-weight="700" fill="#007966" text-anchor="middle">PASS</text>
+<text x="481" y="425" font-size="14" font-weight="400" fill="#132B44" text-anchor="middle">5 calls</text>
+<rect x="573" y="385" width="160" height="49" rx="7" fill="#DAF3EC"/>
+<text x="653" y="406" font-size="16" font-weight="700" fill="#007966" text-anchor="middle">PASS</text>
+<text x="653" y="425" font-size="14" font-weight="400" fill="#132B44" text-anchor="middle">4 calls</text>
+<rect x="745" y="385" width="160" height="49" rx="7" fill="#DAF3EC"/>
+<text x="825" y="406" font-size="16" font-weight="700" fill="#007966" text-anchor="middle">PASS</text>
+<text x="825" y="425" font-size="14" font-weight="400" fill="#132B44" text-anchor="middle">7 calls</text>
+<rect x="917" y="385" width="160" height="49" rx="7" fill="#DAF3EC"/>
+<text x="997" y="406" font-size="16" font-weight="700" fill="#007966" text-anchor="middle">PASS</text>
+<text x="997" y="425" font-size="14" font-weight="400" fill="#132B44" text-anchor="middle">4 calls</text>
+<text x="38" y="479" font-size="19" font-weight="700" fill="#132B44" text-anchor="start">Solid</text>
+<rect x="229" y="446" width="160" height="49" rx="7" fill="#DAF3EC"/>
+<text x="309" y="467" font-size="16" font-weight="700" fill="#007966" text-anchor="middle">PASS</text>
+<text x="309" y="486" font-size="14" font-weight="400" fill="#132B44" text-anchor="middle">8 calls</text>
+<rect x="401" y="446" width="160" height="49" rx="7" fill="#DAF3EC"/>
+<text x="481" y="467" font-size="16" font-weight="700" fill="#007966" text-anchor="middle">PASS</text>
+<text x="481" y="486" font-size="14" font-weight="400" fill="#132B44" text-anchor="middle">6 calls</text>
+<rect x="573" y="446" width="160" height="49" rx="7" fill="#DAF3EC"/>
+<text x="653" y="467" font-size="16" font-weight="700" fill="#007966" text-anchor="middle">PASS</text>
+<text x="653" y="486" font-size="14" font-weight="400" fill="#132B44" text-anchor="middle">4 calls</text>
+<rect x="745" y="446" width="160" height="49" rx="7" fill="#DAF3EC"/>
+<text x="825" y="467" font-size="16" font-weight="700" fill="#007966" text-anchor="middle">PASS</text>
+<text x="825" y="486" font-size="14" font-weight="400" fill="#132B44" text-anchor="middle">4 calls</text>
+<rect x="917" y="446" width="160" height="49" rx="7" fill="#DAF3EC"/>
+<text x="997" y="467" font-size="16" font-weight="700" fill="#007966" text-anchor="middle">PASS</text>
+<text x="997" y="486" font-size="14" font-weight="400" fill="#132B44" text-anchor="middle">5 calls</text>
+<text x="38" y="546" font-size="16" font-weight="700" fill="#49627B" text-anchor="start">EARLIER TRIALS</text>
+<text x="38" y="602" font-size="19" font-weight="700" fill="#132B44" text-anchor="start">Deck original</text>
+<rect x="229" y="569" width="160" height="49" rx="7" fill="#FFE6D2"/>
+<text x="309" y="590" font-size="16" font-weight="700" fill="#974516" text-anchor="middle">MISS</text>
+<text x="309" y="609" font-size="14" font-weight="400" fill="#132B44" text-anchor="middle">18 calls</text>
+<rect x="401" y="569" width="160" height="49" rx="7" fill="#FFE6D2"/>
+<text x="481" y="590" font-size="16" font-weight="700" fill="#974516" text-anchor="middle">MISS</text>
+<text x="481" y="609" font-size="14" font-weight="400" fill="#132B44" text-anchor="middle">11 calls</text>
+<rect x="573" y="569" width="160" height="49" rx="7" fill="#FFE6D2"/>
+<text x="653" y="590" font-size="16" font-weight="700" fill="#974516" text-anchor="middle">MISS</text>
+<text x="653" y="609" font-size="14" font-weight="400" fill="#132B44" text-anchor="middle">6 calls</text>
+<rect x="745" y="569" width="160" height="49" rx="7" fill="#FFE6D2"/>
+<text x="825" y="590" font-size="16" font-weight="700" fill="#974516" text-anchor="middle">MISS</text>
+<text x="825" y="609" font-size="14" font-weight="400" fill="#132B44" text-anchor="middle">5 calls</text>
+<rect x="917" y="569" width="160" height="49" rx="7" fill="#FFE6D2"/>
+<text x="997" y="590" font-size="16" font-weight="700" fill="#974516" text-anchor="middle">MISS</text>
+<text x="997" y="609" font-size="14" font-weight="400" fill="#132B44" text-anchor="middle">10 calls</text>
+<text x="38" y="663" font-size="19" font-weight="700" fill="#132B44" text-anchor="start">Deck activation</text>
+<rect x="229" y="630" width="160" height="49" rx="7" fill="#DAF3EC"/>
+<text x="309" y="651" font-size="16" font-weight="700" fill="#007966" text-anchor="middle">PASS</text>
+<text x="309" y="670" font-size="14" font-weight="400" fill="#132B44" text-anchor="middle">15 calls</text>
+<rect x="401" y="630" width="160" height="49" rx="7" fill="#DAF3EC"/>
+<text x="481" y="651" font-size="16" font-weight="700" fill="#007966" text-anchor="middle">PASS</text>
+<text x="481" y="670" font-size="14" font-weight="400" fill="#132B44" text-anchor="middle">4 calls</text>
+<rect x="573" y="630" width="160" height="49" rx="7" fill="#DAF3EC"/>
+<text x="653" y="651" font-size="16" font-weight="700" fill="#007966" text-anchor="middle">PASS</text>
+<text x="653" y="670" font-size="14" font-weight="400" fill="#132B44" text-anchor="middle">4 calls</text>
+<rect x="745" y="630" width="160" height="49" rx="7" fill="#DAF3EC"/>
+<text x="825" y="651" font-size="16" font-weight="700" fill="#007966" text-anchor="middle">PASS</text>
+<text x="825" y="670" font-size="14" font-weight="400" fill="#132B44" text-anchor="middle">8 calls</text>
+<rect x="917" y="630" width="160" height="49" rx="7" fill="#FFE6D2"/>
+<text x="997" y="651" font-size="16" font-weight="700" fill="#974516" text-anchor="middle">MISS</text>
+<text x="997" y="670" font-size="14" font-weight="400" fill="#132B44" text-anchor="middle">3 calls</text>
+<text x="38" y="724" font-size="19" font-weight="700" fill="#132B44" text-anchor="start">PDF initial</text>
+<rect x="229" y="691" width="160" height="49" rx="7" fill="#DAF3EC"/>
+<text x="309" y="712" font-size="16" font-weight="700" fill="#007966" text-anchor="middle">PASS</text>
+<text x="309" y="731" font-size="14" font-weight="400" fill="#132B44" text-anchor="middle">9 calls</text>
+<rect x="401" y="691" width="160" height="49" rx="7" fill="#FFE6D2"/>
+<text x="481" y="712" font-size="16" font-weight="700" fill="#974516" text-anchor="middle">MISS</text>
+<text x="481" y="731" font-size="14" font-weight="400" fill="#132B44" text-anchor="middle">1 call</text>
+<rect x="573" y="691" width="160" height="49" rx="7" fill="#FFE6D2"/>
+<text x="653" y="712" font-size="16" font-weight="700" fill="#974516" text-anchor="middle">MISS</text>
+<text x="653" y="731" font-size="14" font-weight="400" fill="#132B44" text-anchor="middle">1 call</text>
+<rect x="745" y="691" width="160" height="49" rx="7" fill="#FFE6D2"/>
+<text x="825" y="712" font-size="16" font-weight="700" fill="#974516" text-anchor="middle">MISS</text>
+<text x="825" y="731" font-size="14" font-weight="400" fill="#132B44" text-anchor="middle">5 calls</text>
+<rect x="917" y="691" width="160" height="49" rx="7" fill="#FFE6D2"/>
+<text x="997" y="712" font-size="16" font-weight="700" fill="#974516" text-anchor="middle">MISS</text>
+<text x="997" y="731" font-size="14" font-weight="400" fill="#132B44" text-anchor="middle">2 calls</text>
+<text x="38" y="783" font-size="16" font-weight="400" fill="#49627B" text-anchor="start">Reasoning off. The scenario is a deliberate temporary change. Recovery is requested in the following turn.</text>
+</svg>

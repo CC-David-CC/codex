@@ -34,7 +34,7 @@ operations to run. Start a fresh session for each comparison.
 
 | Command | What the model sees |
 | --- | --- |
-| `qcodex-all` | 88 tools with all five apps, 24 workflow examples |
+| `qcodex-all` | 88 tools with all five apps, 28 workflow examples |
 | `qcodex-all --no-examples` | The same tools and schemas without the added workflows |
 | `qcodex-all --full-tools` | 326 native tools, bypassing the adapters |
 
@@ -57,10 +57,12 @@ Use fresh paths in your app's agent folders. The examples use a returned numeric
 | Deck | `create_presentation`, `add_slide`, `run_command` | Make a cover and content slide, aligned columns or an editable chart |
 | Deck | `go_to_slide`, `agent_folders` | Duplicate and reorder slides or place a PNG beside text |
 | Deck | `set_text` | Activate the slide, inspect its shape IDs and revise just one text box |
-| Deck | `add_slide` | Activate the final slide and append a title and body |
+| Deck | `add_slide` | Append a title and body or create two content slides without a cover |
 | Grid | `write_range`, `new_workbook`, `set_cell` | Check totals, cross-sheet formulas and exact lookups |
+| Grid | `write_range` | Turn a quote into line costs, total and remaining budget using formulas aligned to the item rows |
 | Grid | `execute_command`, `open_workbook` | Apply dynamic conditional formatting or insert a row inside a SUM range |
 | PDF | `tool_call`, `tool_search` | Extract a page or fill existing editable fields |
+| PDF | `doc_inspect`, `edit_undo` | Edit an open form, undo a single incorrect entry and verify the saved values |
 | Solid | `create_part` | Drill a spacer, measure and save SC |
 | Solid | `open` | Inspect and edit the original height with timeline.edit, then save a copy |
 | Solid | `inspect_design` | Inspect with {}. In an empty design join upright to base. Subtract base thickness from total height. |

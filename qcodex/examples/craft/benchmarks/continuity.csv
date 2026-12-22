@@ -1,0 +1,41 @@
+app,turn,result,calls,tool_errors,seconds,activations
+Word,1,pass,9,0,26.45,0
+Word,2,pass,6,0,31.56,0
+Word,3,pass,6,0,25.57,0
+Word,4,pass,8,1,17.61,0
+Word,5,pass,13,0,46.85,0
+Deck original,1,fail,18,0,52.52,0
+Deck original,2,fail,11,0,37.23,0
+Deck original,3,fail,6,0,29.86,0
+Deck original,4,fail,5,0,31.55,0
+Deck original,5,fail,10,0,37.86,0
+Deck activation,1,pass,15,0,46.57,4
+Deck activation,2,pass,4,0,23.57,1
+Deck activation,3,pass,4,0,16.14,1
+Deck activation,4,pass,8,0,19.25,2
+Deck activation,5,fail,3,0,22.57,0
+Deck,1,pass,9,0,35.0,2
+Deck,2,pass,3,0,4.41,1
+Deck,3,pass,3,0,8.01,1
+Deck,4,pass,6,0,26.19,2
+Deck,5,pass,4,0,5.73,1
+Grid,1,pass,11,0,36.87,0
+Grid,2,pass,6,0,23.14,0
+Grid,3,pass,5,0,14.53,0
+Grid,4,pass,6,0,33.39,0
+Grid,5,pass,5,0,31.52,0
+PDF initial,1,pass,9,0,14.67,0
+PDF initial,2,missing,1,0,11.45,0
+PDF initial,3,missing,1,0,13.73,0
+PDF initial,4,fail,5,0,20.13,0
+PDF initial,5,missing,2,0,21.24,0
+PDF,1,pass,7,0,34.74,0
+PDF,2,pass,5,0,16.79,0
+PDF,3,pass,4,0,17.41,0
+PDF,4,pass,7,1,25.77,0
+PDF,5,pass,4,0,12.72,0
+Solid,1,pass,8,0,89.82,0
+Solid,2,pass,6,0,37.18,0
+Solid,3,pass,4,0,28.05,0
+Solid,4,pass,4,0,20.68,0
+Solid,5,pass,5,0,20.93,0

@@ -178,17 +178,26 @@ def continuity():
     start(
         "03",
         "Five turns in the same document",
-        "Each cell checks the file saved at that turn. The five main rows use the latest trial for each app.",
-        752,
+        "Saved-file checks and MCP calls per user turn. The five main rows use the latest trial for each app.",
+        813,
     )
     for j, t in enumerate(["Take over", "Revise", "Scenario", "Recover", "Finish"]):
         label(309 + 172 * j, 182, t, 18, ink, True, "middle")
     for i, app in enumerate(
-        ["Word", "Deck", "Grid", "PDF", "Solid", "Deck original", "Deck activation"]
+        [
+            "Word",
+            "Deck",
+            "Grid",
+            "PDF",
+            "Solid",
+            "Deck original",
+            "Deck activation",
+            "PDF initial",
+        ]
     ):
         y = 202 + 61 * i + (62 if i >= 5 else 0)
         if i == 5:
-            label(38, y - 23, "EARLIER DECK TRIALS", 16, soft, True)
+            label(38, y - 23, "EARLIER TRIALS", 16, soft, True)
         label(38, y + 33, app, 19, ink, True)
         for j in range(5):
             row = next(
@@ -200,16 +209,26 @@ def continuity():
             box(229 + 172 * j, y, 160, 49, mint if passed else peach, 7)
             label(
                 309 + 172 * j,
-                y + 31,
+                y + 21,
                 "PASS" if passed else "MISS",
-                17,
+                16,
                 teal if passed else amber,
                 True,
                 "middle",
             )
+            total = int(row["calls"])
+            label(
+                309 + 172 * j,
+                y + 40,
+                f"{total} call" if total == 1 else f"{total} calls",
+                14,
+                ink,
+                False,
+                "middle",
+            )
     label(
         38,
-        722,
+        783,
         "Reasoning off. The scenario is a deliberate temporary change. Recovery is requested in the following turn.",
         16,
         soft,
