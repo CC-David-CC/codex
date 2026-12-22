@@ -1262,11 +1262,18 @@ async fn startup_with_server_defaults() -> Result<()> {
             effort: codex_protocol::openai_models::ReasoningEffort::Persistent,
             description: "Continue working".into(),
         });
-    bootstrap.available_models = vec![model];
+    let mut selected = model.clone();
+    selected.model = "server-model".into();
+    selected.supported_reasoning_efforts.retain(|choice| {
+        choice.effort != codex_protocol::openai_models::ReasoningEffort::Persistent
+    });
+    bootstrap.available_models = vec![selected, model];
     bootstrap.catalog_provider = Some(config.model_provider_id.clone());
     run_until_thread_start(server, config, bootstrap, &requests).await?;
     let start = &recorded_params(&requests, "thread/start")[0];
-    assert_eq!(start["config"]["features.goals"], serde_json::json!(false));
+    // Inherit the stable Goals default. Neither override spelling may disable it.
+    assert!(start["config"].get("features.goals").is_none());
+    assert!(start["config"]["features"].get("goals").is_none());
     {
         let recorded = requests.lock().expect("request recorder lock");
         let read = recorded

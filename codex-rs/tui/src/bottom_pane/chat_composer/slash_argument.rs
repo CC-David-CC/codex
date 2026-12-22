@@ -188,9 +188,6 @@ impl ChatComposer {
         let SlashCommandItem::Builtin(command) = self.slash_input().command(name)? else {
             return None;
         };
-        if command == SlashCommand::Goal && !self.goal_command_enabled {
-            return None;
-        }
         if !builtins_for_input(self.builtin_command_flags())
             .iter()
             .any(|(_, visible)| *visible == command)

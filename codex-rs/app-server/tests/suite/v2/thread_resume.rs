@@ -3614,6 +3614,90 @@ async fn thread_resume_rejects_archived_session_by_id() -> Result<()> {
 }
 
 #[tokio::test]
+async fn default_goal_continues_on_a_custom_provider_and_stays_paused_after_restart() -> Result<()>
+{
+    let server = create_mock_responses_server_sequence(vec![
+        create_final_assistant_message_sse_response("The first step is done.")?,
+        responses::sse(vec![
+            responses::ev_response_created("pause"),
+            responses::ev_function_call_with_namespace(
+                "pause-call",
+                "goals",
+                "update_goal",
+                r#"{"status":"paused"}"#,
+            ),
+            responses::ev_completed("pause"),
+        ]),
+        create_final_assistant_message_sse_response("Waiting for input.")?,
+    ])
+    .await;
+    let home = TempDir::new()?;
+    // No goals override, Persistent effort, or user turn to drive the continuation.
+    MockResponsesConfig::new(&server.uri()).write(home.path())?;
+    let start = || {
+        TestAppServer::builder()
+            .with_codex_home(home.path())
+            .without_managed_config()
+            .build_initialized()
+    };
+    let mut app = start().await?;
+    let request = app
+        .send_thread_start_request_with_auto_env(ThreadStartParams::default())
+        .await?;
+    let started: ThreadStartResponse = app.read_response(request).await?;
+    assert_eq!(started.model_provider, "mock_provider");
+    assert_eq!(started.model, "mock-model");
+    let id = started.thread.id;
+    let request = app
+        .send_raw_request(
+            "thread/goal/set",
+            Some(json!({"threadId": id, "objective": "Check both steps"})),
+        )
+        .await?;
+    let created: ThreadGoalSetResponse = app.read_response(request).await?;
+    assert_eq!(created.goal.status, ThreadGoalStatus::Active);
+
+    let mut turns = Vec::new();
+    for _ in 0..2 {
+        let completed: TurnCompletedNotification = timeout(
+            DEFAULT_READ_TIMEOUT,
+            app.read_notification("turn/completed"),
+        )
+        .await??;
+        assert_eq!(completed.thread_id, id);
+        assert_eq!(completed.turn.status, TurnStatus::Completed);
+        turns.push(completed.turn.id);
+    }
+    assert_ne!(turns[0], turns[1]);
+    assert!(app.shutdown_gracefully().await?.success());
+
+    let mut app = start().await?;
+    let resume = app
+        .send_thread_resume_request(ThreadResumeParams {
+            thread_id: id.clone(),
+            ..Default::default()
+        })
+        .await?;
+    let resumed: ThreadResumeResponse = app.read_response(resume).await?;
+    assert_eq!(resumed.model, started.model);
+    let read = app
+        .send_raw_request("thread/goal/get", Some(json!({"threadId": id})))
+        .await?;
+    let saved: ThreadGoalGetResponse = app.read_response(read).await?;
+    let goal = saved.goal.expect("durable goal");
+    assert_eq!(goal.objective, created.goal.objective);
+    assert_eq!(goal.status, ThreadGoalStatus::Paused);
+    assert!(
+        !app.pending_notification_methods()
+            .iter()
+            .any(|method| method == "turn/started")
+    );
+    assert!(app.shutdown_gracefully().await?.success());
+    server.verify().await;
+    Ok(())
+}
+
+#[tokio::test]
 async fn thread_resume_keeps_tool_paused_goal_paused() -> Result<()> {
     let server = create_mock_responses_server_sequence(vec![
         create_request_user_input_sse_response("confirm-goal")?,

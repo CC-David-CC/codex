@@ -226,8 +226,9 @@ async fn model_picker_refresh_updates_app_catalog_from_app_server() -> Result<()
     let cfg = serde_json::from_value(serde_json::json!({"config":{"model_provider":"alternate"}}))?;
     let mut destination = app.config.clone();
     let prefs = &app.local_settings;
-    let choices = app.new_session_execution(&mut destination, &app_server, prefs, Some(&cfg));
-    assert!(choices.persistent_available);
+    app.new_session_execution(&mut destination, &app_server, prefs, Some(&cfg));
+    assert_eq!(destination.model_provider_id, "alternate");
+    assert!(destination.features.enabled(Feature::Goals));
 
     let mut config = app.config.clone();
     config.service_tier = None;

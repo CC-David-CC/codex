@@ -4,9 +4,8 @@
 //! and attachment pruning, and clears pending paste state on success.
 //! Slash commands with arguments (like `/plan` and `/review`) reuse the same preparation path so
 //! pasted content and text elements are preserved when extracting args.
-//! When Persistent is available, bare `/goal` selects it. Typed objectives remain ordinary
-//! messages, while explicit goal controls can still manage an existing goal. Selecting either
-//! mode command before an existing draft leaves the draft in the composer.
+//! `/goal` always addresses the thread goal. Only `/persistent` selects a reasoning
+//! mode and leaves a following draft in the composer for the next turn.
 //! Commands requiring dispatch validation retain their draft and defer busy-state checks to
 //! `ChatWidget`, which has the thread state needed to accept or reject the command.
 
@@ -130,13 +129,11 @@ impl<'a> SlashInput<'a> {
         }
 
         let command = self.command(name)?;
-        command
-            .accepts_args(rest, self.command_flags)
-            .then_some(InlineCommand {
-                command,
-                rest,
-                rest_offset,
-            })
+        command.supports_inline_args().then_some(InlineCommand {
+            command,
+            rest,
+            rest_offset,
+        })
     }
 
     pub(super) fn should_parse_on_dequeue(&self, text: &str) -> bool {
@@ -520,27 +517,10 @@ impl ChatComposer {
                         }
                     }
                     if self.persistent_command_description.is_some()
-                        && let CommandItem::Builtin(
-                            cmd @ (SlashCommand::Goal | SlashCommand::Persistent),
-                        ) = sel
+                        && let CommandItem::Builtin(cmd @ SlashCommand::Persistent) = sel
                     {
                         let cursor = self.draft.textarea.cursor();
-                        let name_len = self.persistent_command_name_len(cmd);
-                        if cmd == SlashCommand::Goal
-                            && name_len.is_some()
-                            && let Some((name, _, _)) = parse_slash_name(self.draft.textarea.text())
-                            && name != cmd.command()
-                            && name.eq_ignore_ascii_case(cmd.command())
-                        {
-                            self.draft
-                                .textarea
-                                .replace_range(1..1 + name.len(), cmd.command());
-                        }
-                        if name_len.is_some()
-                            && let Some(result) = self.try_dispatch_slash_command_with_args()
-                        {
-                            return (result, true);
-                        }
+                        let name_len = self.selected_command_name_len(cmd);
                         let text = self.draft.textarea.text();
                         if let Some((prefix, _)) = command_under_cursor(text, cursor) {
                             let end = 1 + name_len.unwrap_or(prefix.len());
@@ -596,10 +576,8 @@ impl ChatComposer {
 
     // A complete command owns its whole name even when the cursor is inside it.
     // For a prefix inserted before a draft, only consume what was typed.
-    fn persistent_command_name_len(&self, cmd: SlashCommand) -> Option<usize> {
-        if self.persistent_command_description.is_none()
-            || !matches!(cmd, SlashCommand::Goal | SlashCommand::Persistent)
-        {
+    fn selected_command_name_len(&self, cmd: SlashCommand) -> Option<usize> {
+        if !matches!(cmd, SlashCommand::Goal | SlashCommand::Persistent) {
             return None;
         }
         let (name, _, _) = parse_slash_name(self.draft.textarea.text())?;
@@ -636,7 +614,7 @@ impl ChatComposer {
             return false;
         }
         let replace_end = if cursor <= 1
-            || self.persistent_command_name_len(*cmd).is_some()
+            || self.selected_command_name_len(*cmd).is_some()
             || (typed_command_name == cmd.command() && rest_after_token_is_empty)
         {
             command_token_end
@@ -994,15 +972,24 @@ mod tests {
     }
 
     #[test]
-    fn persistent_menu_selection_dispatches_existing_goal_controls() {
-        for (text, cursor) in [("/goal pause", 0), ("/goal pause", 3), ("/GOAL pause", 5)] {
-            let mut composer = composer_with_text_at_cursor(text, cursor);
-            composer.set_goal_command_enabled(/*enabled*/ true);
-            composer.set_persistent_command_description(Some("enable persistent mode"));
-            assert_eq!(
-                press(&mut composer, KeyCode::Enter),
-                InputResult::CommandWithArgs(SlashCommand::Goal, "pause".into(), Vec::new())
-            );
+    fn goal_menu_dispatches_controls_and_objectives_in_every_catalog() {
+        for persistent in [None, Some("enable persistent mode")] {
+            for (text, cursor, args) in [
+                ("/goal pause", 0, "pause"),
+                ("/goal pause", 3, "pause"),
+                ("/GOAL pause", 5, "pause"),
+                ("/go /clear", 3, "/clear"),
+                ("/goal /clear", 3, "/clear"),
+                ("/GOAL check tests", 3, "check tests"),
+            ] {
+                let mut composer = composer_with_text_at_cursor(text, cursor);
+                composer.set_goal_command_enabled(/*enabled*/ true);
+                composer.set_persistent_command_description(persistent);
+                assert_eq!(
+                    press(&mut composer, KeyCode::Enter),
+                    InputResult::CommandWithArgs(SlashCommand::Goal, args.into(), Vec::new())
+                );
+            }
         }
     }
 
@@ -1010,9 +997,6 @@ mod tests {
     fn persistent_menu_selection_keeps_the_draft_for_the_next_turn() {
         for (text, cursor, command) in [
             ("/pers/clear", 5, SlashCommand::Persistent),
-            ("/go /clear", 3, SlashCommand::Goal),
-            ("/goal /clear", 3, SlashCommand::Goal),
-            ("/GOAL /clear", 3, SlashCommand::Goal),
             ("/persistent /clear", 5, SlashCommand::Persistent),
             ("/PERSISTENT /clear", 5, SlashCommand::Persistent),
             ("/persistent /clear", 0, SlashCommand::Persistent),

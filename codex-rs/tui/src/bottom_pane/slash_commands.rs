@@ -26,18 +26,6 @@ pub(crate) enum SlashCommandItem {
 pub(crate) const GOAL_CONTROLS: &[&str] = &["clear", "edit", "pause", "resume"];
 
 impl SlashCommandItem {
-    pub(crate) fn accepts_args(&self, args: &str, flags: BuiltinCommandFlags) -> bool {
-        if matches!(self, Self::Builtin(SlashCommand::Goal))
-            && flags.persistent_command_description.is_some()
-        {
-            return flags.goal_command_enabled
-                && GOAL_CONTROLS
-                    .iter()
-                    .any(|control| args.trim().eq_ignore_ascii_case(control));
-        }
-        self.supports_inline_args()
-    }
-
     pub(crate) fn command(&self) -> &str {
         match self {
             Self::Builtin(cmd) => cmd.command(),
@@ -87,11 +75,7 @@ pub(crate) fn builtins_for_input(flags: BuiltinCommandFlags) -> Vec<(&'static st
         .filter(|(_, cmd)| flags.connectors_enabled || *cmd != SlashCommand::Apps)
         .filter(|(_, cmd)| flags.plugins_command_enabled || *cmd != SlashCommand::Plugins)
         .filter(|(_, cmd)| flags.token_activity_command_enabled || *cmd != SlashCommand::Usage)
-        .filter(|(_, cmd)| {
-            flags.goal_command_enabled
-                || flags.persistent_command_description.is_some()
-                || *cmd != SlashCommand::Goal
-        })
+        .filter(|(_, cmd)| flags.goal_command_enabled || *cmd != SlashCommand::Goal)
         .filter(|(_, cmd)| {
             flags.persistent_command_description.is_some() || *cmd != SlashCommand::Persistent
         })
@@ -135,17 +119,14 @@ pub(crate) fn commands_for_popup(
 
 /// Preserve the meaning of a command from the composer or a preset until delivery.
 pub(crate) fn queued_slash_action(text: &str, flags: BuiltinCommandFlags) -> QueuedInputAction {
-    if flags.persistent_command_description.is_some()
-        && let Some((name, args, _)) = parse_slash_name(text)
-        && let Some(cmd @ (SlashCommand::Goal | SlashCommand::Persistent)) =
-            find_builtin_command(name, flags)
+    if let Some((name, args, _)) = parse_slash_name(text)
+        && find_builtin_command(name, flags) == Some(SlashCommand::Persistent)
     {
-        if args.is_empty() {
-            return QueuedInputAction::PersistentCommand;
-        }
-        if !SlashCommandItem::Builtin(cmd).accepts_args(args, flags) {
-            return QueuedInputAction::Literal;
-        }
+        return if args.is_empty() {
+            QueuedInputAction::PersistentCommand
+        } else {
+            QueuedInputAction::Literal
+        };
     }
     QueuedInputAction::ParseSlash
 }
@@ -158,7 +139,7 @@ pub(crate) fn is_goal_prompt(text: &str) -> bool {
     )
 }
 
-pub(crate) fn builtin_command_name(name: &str) -> Option<SlashCommand> {
+fn builtin_command_name(name: &str) -> Option<SlashCommand> {
     SlashCommand::from_str(name).ok().or_else(|| {
         let repeated_os = name.strip_prefix('g')?.strip_suffix("al")?;
         (!repeated_os.is_empty() && repeated_os.bytes().all(|byte| byte == b'o'))
@@ -357,8 +338,10 @@ mod tests {
     fn goal_command_is_hidden_when_disabled() {
         let mut flags = all_enabled_flags();
         flags.goal_command_enabled = false;
-        flags.persistent_command_description = None;
-        assert_eq!(find_builtin_command("goal", flags), None);
+        for persistent in [None, Some("enable persistent mode")] {
+            flags.persistent_command_description = persistent;
+            assert_eq!(find_builtin_command("goal", flags), None);
+        }
     }
 
     #[test]

@@ -143,7 +143,7 @@ fn resolve_model_command(chat: &ChatWidget, args: &str) -> Result<ModelCommand, 
 }
 
 impl ChatWidget {
-    pub(crate) fn persistent_mode_available(&self) -> bool {
+    pub(super) fn persistent_mode_available(&self) -> bool {
         !self.model_catalog.provider_may_have_changed()
             && !self.restrict_model_picker_to_luna_reserve()
             && (self.persistent_models().next().is_some()
@@ -169,7 +169,7 @@ impl ChatWidget {
         })
     }
 
-    pub(super) fn handle_persistent_command(&mut self, cmd: SlashCommand) {
+    pub(super) fn toggle_persistent_mode(&mut self) {
         let (current, effort) = self.selected_model_and_effort();
         let active = effort == Some(ReasoningEffort::Persistent);
         if !self.is_session_configured() {
@@ -188,8 +188,7 @@ impl ChatWidget {
             self.open_persistent_model_picker();
             self.defer_input_until_settings_applied();
             return;
-        } else if !active || cmd == SlashCommand::Persistent {
-            // /goal can enable persistent mode, but only /persistent can turn it off.
+        } else {
             let next = if active {
                 let previous = self
                     .effort_before_persistent

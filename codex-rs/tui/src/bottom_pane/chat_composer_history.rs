@@ -55,7 +55,7 @@ pub(crate) struct HistoryEntry {
 
 impl HistoryEntry {
     // History has no command flag. Preserve the leading-space escape for model prompts
-    // even if the next model interprets /goal differently.
+    // so recalled user text cannot start a goal or change reasoning mode.
     pub(super) fn for_action(mut self, action: QueuedInputAction) -> Self {
         if matches!(
             action,

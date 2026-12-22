@@ -9370,6 +9370,68 @@ pub(super) async fn make_test_app_with_channels() -> (
 }
 
 #[tokio::test]
+async fn fresh_thread_keeps_goal_tools_when_another_model_supports_persistent() -> Result<()> {
+    let (mut app, mut events, _ops) = make_test_app_with_channels().await;
+    let mut server = crate::start_embedded_app_server_for_picker(&app.config).await?;
+    server.bootstrap(&app.config).await?;
+    let mut selected = crate::test_support::TEST_MODEL_PRESETS[0].clone();
+    selected.show_in_picker = true;
+    selected
+        .supported_reasoning_efforts
+        .retain(|choice| choice.effort != ReasoningEffortConfig::Persistent);
+    let mut other = selected.clone();
+    other.model = "other".into();
+    other
+        .supported_reasoning_efforts
+        .push(codex_protocol::openai_models::ReasoningEffortPreset {
+            effort: ReasoningEffortConfig::Persistent,
+            description: "Continue working".into(),
+        });
+    app.config.model = Some(selected.model.clone());
+    let catalog = vec![selected.clone(), other];
+    server.set_available_models(catalog.clone());
+    crate::chatwidget::tests::helpers::set_test_model_catalog(&mut app.chat_widget, catalog);
+    let started = server.start_thread(&app.config).await?;
+    assert_eq!(started.session.model, selected.model);
+    let thread_id = started.session.thread_id;
+    app.activate_thread_channel(thread_id).await;
+
+    let (tx, rx) = tokio::sync::oneshot::channel();
+    crate::experimental_features::fetch(
+        server.request_handle(),
+        Some(thread_id),
+        "check-goals",
+        tx,
+    );
+    let features = rx.await?.expect("effective thread settings");
+    assert!(
+        features
+            .iter()
+            .any(|feature| feature.name == "goals" && feature.enabled)
+    );
+    app.open_thread_goal_menu(&mut server, thread_id).await;
+    assert!(next_history_message(&mut events).contains("/goal [<objective>"));
+    app.set_thread_goal_draft(
+        &mut server,
+        thread_id,
+        crate::goal_files::GoalDraft {
+            objective: "Check the project".into(),
+            ..Default::default()
+        },
+        crate::app_event::ThreadGoalSetMode::ConfirmIfExists,
+    )
+    .await;
+    let goal = server
+        .thread_goal_get(thread_id)
+        .await?
+        .goal
+        .expect("stored goal");
+    assert_eq!(goal.objective, "Check the project");
+    server.shutdown().await?;
+    Ok(())
+}
+
+#[tokio::test]
 async fn thread_goal_pause_and_resume_without_a_goal_explain_how_to_create_one() -> Result<()> {
     use codex_app_server_protocol::ThreadGoalStatus;
 
@@ -9378,7 +9440,6 @@ async fn thread_goal_pause_and_resume_without_a_goal_explain_how_to_create_one()
     let thread_id = server.start_thread(&app.config).await?.session.thread_id;
     app.activate_thread_channel(thread_id).await;
 
-    crate::chatwidget::tests::helpers::enable_traditional_goals(&mut app.chat_widget);
     for status in [ThreadGoalStatus::Paused, ThreadGoalStatus::Active] {
         app.set_thread_goal_status(&mut server, thread_id, status)
             .await;
@@ -9386,38 +9447,6 @@ async fn thread_goal_pause_and_resume_without_a_goal_explain_how_to_create_one()
             insta::assert_snapshot!(next_history_message(&mut events), @"■ No goal is set. Use `/goal <objective>` to create one.");
         }
     }
-    let mut model = crate::test_support::TEST_MODEL_PRESETS[0].clone();
-    model.show_in_picker = true;
-    model
-        .supported_reasoning_efforts
-        .push(codex_protocol::openai_models::ReasoningEffortPreset {
-            effort: ReasoningEffortConfig::Persistent,
-            description: "Continue working".into(),
-        });
-    server.bootstrap(&app.config).await?;
-    server.set_available_models(vec![model.clone()]);
-    let mut changed = app.config.clone();
-    changed.model_catalog = Some(Default::default());
-    assert!(!server.persistent_available_for_new_chat(
-        &changed,
-        &changed.model_provider_id,
-        changed.model.as_deref(),
-        /*catalog*/ None,
-    ));
-    let migrated = server.start_thread(&app.config).await?.session.thread_id;
-    server.set_available_models(Vec::new());
-    app.bind_thread_view(Some(migrated));
-    app.chat_widget
-        .set_model(crate::model_catalog::LUNA_RESERVE_MODEL);
-    app.open_thread_goal_menu(&mut server, migrated).await;
-    insta::assert_snapshot!(next_history_message(&mut events), @"■ Goal tools are disabled in this chat. Use /new to start a chat with goals.");
-    app.bind_thread_view(Some(thread_id));
-    app.chat_widget.set_model(&model.model);
-    crate::chatwidget::tests::helpers::set_test_model_catalog(&mut app.chat_widget, vec![model]);
-    app.set_thread_goal_status(&mut server, thread_id, ThreadGoalStatus::Paused)
-        .await;
-    insta::assert_snapshot!(next_history_message(&mut events), @"■ No goal is currently set.");
-    insta::assert_snapshot!(next_history_message(&mut events), @"• Use /goal to enable persistent mode, then send your task.");
     let missing = ThreadId::new();
     app.bind_thread_view(Some(missing));
     app.set_thread_goal_status(&mut server, missing, ThreadGoalStatus::Active)
@@ -9439,6 +9468,18 @@ async fn thread_goal_pause_and_resume_without_a_goal_explain_how_to_create_one()
     )?;
     app.open_thread_goal_menu(&mut server, thread_id).await;
     assert!(next_history_message(&mut events).contains("Keep this objective"));
+    app.set_thread_goal_status(&mut server, thread_id, ThreadGoalStatus::Active)
+        .await;
+    assert!(next_history_message(&mut events).contains("Goal tools are disabled"));
+    assert_eq!(
+        server
+            .thread_goal_get(thread_id)
+            .await?
+            .goal
+            .unwrap()
+            .status,
+        ThreadGoalStatus::Paused
+    );
     server.shutdown().await?;
     Ok(())
 }

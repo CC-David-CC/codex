@@ -1,0 +1,13 @@
+#!/bin/sh
+# Local interactive sessions use this build's embedded server. Leave explicit
+# connections and commands that manage or address a shared daemon alone.
+cli="${XDG_DATA_HOME:-"$HOME/.local/share"}/codex-goal/runtime/bin/codex"
+for arg do
+    case "$arg" in
+        --) break ;;
+        --no-daemon|--remote|--remote=*|queue|remote-control|app-server)
+            exec "$cli" "$@"
+            ;;
+    esac
+done
+exec "$cli" --no-daemon "$@"

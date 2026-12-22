@@ -648,10 +648,7 @@ pub(crate) struct UnsupportedLegacyPermissionProfile;
 
 pub(crate) enum ThreadStartChoices<'a> {
     Launch(&'a StartupLaunchChoices),
-    Session {
-        additional_dirs: &'a [PathBuf],
-        persistent_available: bool,
-    },
+    Session(&'a [PathBuf]),
 }
 
 /// The environment choice for a new Cloud thread.
@@ -1335,12 +1332,6 @@ impl AppServerSession {
             config,
             /*selected_profile*/ None,
             &[],
-            self.persistent_available_for_new_chat(
-                config,
-                &config.model_provider_id,
-                config.model.as_deref(),
-                /*catalog*/ None,
-            ),
         )
         .await
     }
@@ -1351,7 +1342,6 @@ impl AppServerSession {
         config: &Config,
         selected_profile: Option<&PermissionProfileSelection>,
         additional_dirs: &[PathBuf],
-        persistent_available: bool,
     ) -> Result<AppServerStartedThread> {
         let (mut started, _) = self
             .start_thread_with_environment(
@@ -1359,10 +1349,7 @@ impl AppServerSession {
                     local_settings,
                     config,
                 },
-                ThreadStartChoices::Session {
-                    additional_dirs,
-                    persistent_available,
-                },
+                ThreadStartChoices::Session(additional_dirs),
                 /*session_start_source*/ None,
                 /*remote_cwd_override*/ None,
                 selected_profile,
@@ -1401,16 +1388,11 @@ impl AppServerSession {
             local_settings,
             config,
         } = settings;
-        let (choices, additions, disable_goals) = match choices {
-            ThreadStartChoices::Launch(choices) => (
-                Some(choices),
-                choices.additional_dirs.as_slice(),
-                choices.persistent_available,
-            ),
-            ThreadStartChoices::Session {
-                additional_dirs,
-                persistent_available,
-            } => (None, additional_dirs, persistent_available),
+        let (choices, additions) = match choices {
+            ThreadStartChoices::Launch(choices) => {
+                (Some(choices), choices.additional_dirs.as_slice())
+            }
+            ThreadStartChoices::Session(additional_dirs) => (None, additional_dirs),
         };
         let mut launch = match choices {
             Some(choices) => LaunchOverrides::for_launch(
@@ -1422,9 +1404,6 @@ impl AppServerSession {
             ),
             None => LaunchOverrides::for_session(config, self.thread_params_mode()),
         };
-        if disable_goals {
-            launch.disable_goals();
-        }
         let defaults_unavailable =
             choices.is_some_and(|choices| choices.server_defaults_unavailable);
         let tier_model = if defaults_unavailable && launch.service_tier.is_none() {
@@ -2930,9 +2909,6 @@ pub(crate) async fn start_thread_with_request_handle(
         config.bypass_hook_trust,
         &launch_choices,
     );
-    if launch_choices.persistent_available {
-        launch.disable_goals();
-    }
     launch.service_tier = service_tier_resolution::launch_service_tier(
         launch.service_tier.take(),
         local_settings.notices.fast_default_opt_out,

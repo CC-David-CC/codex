@@ -115,6 +115,10 @@
 //! Slash argument completion revalidates the live token before Tab replaces it; restricted
 //! command dispatch dismisses completion immediately when it clears the draft.
 //!
+//! A typed `/goal` uses the same command path across catalogs, including on Tab and
+//! history recall. Queued goal drafts retain paste placeholders for the goal file handler.
+//! Explicitly escaped text and replayed user messages remain literal.
+//!
 //! # History Navigation (↑/↓)
 //!
 //! The Up/Down history path is managed by [`ChatComposerHistory`]. It merges:
@@ -3339,10 +3343,11 @@ impl ChatComposer {
             let raw_text = self.draft.textarea.text();
             let defer_slash_validation = self.slash_input().should_parse_on_dequeue(raw_text);
             let preserve_pending_pastes = defer_slash_validation
-                && self.persistent_command_description.is_none()
                 && !self.draft.pending_pastes.is_empty()
-                && parse_slash_name(raw_text)
-                    .is_some_and(|(name, _, _)| name == SlashCommand::Goal.command());
+                && parse_slash_name(raw_text).is_some_and(|(name, _, _)| {
+                    self.slash_input().command(name)
+                        == Some(SlashCommandItem::Builtin(SlashCommand::Goal))
+                });
             if let Some((text, text_elements, action)) = self.prepare_submission_text_with_options(
                 /*record_history*/ true,
                 if defer_slash_validation {
