@@ -35,6 +35,7 @@ PROVIDER = "ncodex_webos"
 ROOT = Path(__file__).resolve().parent
 OUTPUT_TOKENS = None  # Absence means provider default, not an invented numeric ceiling.
 TIMEOUT = 800040
+RETIRED_CPU = frozenset({"qwen4-llm-49-cpu", "qwen4-llm-60-cpu", "qwen4-r730-cpu"})
 
 
 def say(message: str) -> None:
@@ -102,18 +103,22 @@ def load_registry(listing=None) -> dict:
                     or type(info.get("slots")) is not int or info["slots"] < int(not info["maintenance"])
                     or type(info.get("hardware")) is not str or not info["hardware"].isprintable()
                     or len(info["hardware"]) > 100
-                    or type(info.get("context_tokens")) is not int or not 1024 <= info["context_tokens"] <= 400000
+                    or type(info.get("context_tokens")) is not int or not 1024 <= info["context_tokens"] <= 800000
                     or type(info.get("max_output_tokens")) is not int or not 0 < info["max_output_tokens"] <= 400000):
                 raise RuntimeError("Malformed WebOS worker capabilities.")
-            if key == "qwen4-llm-60-gpu":
+            if (key in RETIRED_CPU or key == "qwen4-llm-60-gpu"
+                    or info["host"] in registry.get("excluded_hosts", [])):
                 continue
-            if info["host"] not in registry.get("excluded_hosts", []):
-                groups.append(info)
-        if not groups and any(m.get("webos", {}).get("kind") == "worker_group" for m in listing):
+            # Older launchers reject the entire catalog above 400K. The server
+            # advertises the larger verified window separately during rollout.
+            context = info.get("native_context_tokens", info["context_tokens"])
+            if type(context) is not int or not info["context_tokens"] <= context <= 800000:
+                raise RuntimeError("Malformed WebOS native context.")
+            groups.append(dict(info, context_tokens=context))
+        if not groups:
             raise RuntimeError("No participating worker groups available.")
-        if groups:
-            registry["worker_groups"] = groups
-            registry["discovered"] = True
+        registry["worker_groups"] = groups
+        registry["discovered"] = True
     workers = []
     for group in registry.get("worker_groups", []):
         host, processor = group["host"], group["processor"]
@@ -123,7 +128,8 @@ def load_registry(listing=None) -> dict:
         if "context_tokens" in group:
             context = group["context_tokens"]
             model.update(context_window=context, max_context_window=context,
-                         auto_compact_token_limit=context * 8 // 10,
+                         auto_compact_token_limit=min(600000, context * 8 // 10),
+                         context_status=f"{context} tokens including generated output",
                          max_output_tokens=group["max_output_tokens"])
         if processor == "cpu":
             model["thinking"] = dict(model["thinking"], modes={"none":model["thinking"]["modes"]["none"]},
@@ -181,6 +187,9 @@ def load_settings(registry: dict) -> dict:
     # translate a user-supplied speed into a guessed processor.
     retired = {"qwen4-" + speed for speed in ("xslow", "slow", "fast", "xfast")}
     if obj["default_model"] in retired:
+        obj["default_model"] = registry["default_model"]
+    if obj["default_model"] in RETIRED_CPU:
+        say("Saved CPU group retired. Using " + registry["default_model"] + " for this launch.")
         obj["default_model"] = registry["default_model"]
     if registry.get("discovered") and obj["default_model"] not in {m["id"] for m in registry["models"]}:
         # Keep the old preference on disk. An explicit -m still works.

@@ -10,6 +10,8 @@ This version pairs the Qcodex launcher with this fork's Codex 0.179.0 runtime. O
 
 Plan mode uses an effort the WebOS worker offers. If its suggested level is missing, Qcodex keeps your selected level when available, then falls back to the worker's default. The context budget includes your input and the reply. On a 400,000-token worker, automatic compaction starts around 320,000 tokens.
 
+This release lists three GPU routes. Examples below that use CPU workers, CPU transfers or saved CPU branches apply only to older deployments with those services.
+
 ## Start a project
 
 Install [Qtree with Basic projects](https://github.com/CC-David-CC/qtree/blob/main/BASIC.md)
@@ -74,22 +76,17 @@ tariffs and routing policy separately.
 
 Choose a group by its server and processor. Use the same ID with `-m`, in the model picker and when starting a thread over a socket.
 
-| Server | GPU model | CPU model |
+| Server | Model ID | One request uses |
 | --- | --- | --- |
-| llm-49 | `qwen4-llm-49-gpu` | `qwen4-llm-49-cpu` |
-| llm-60 | `nemochonk-llm-60-gpu` | `qwen4-llm-60-cpu` |
-| r730 | `qwen4-r730-gpu` · 3 slots | `qwen4-r730-cpu` · 4 slots |
+| llm-49 | `qwen4-llm-49-gpu` | One RTX 4090 |
+| llm-60 | `nemochonk-llm-60-gpu` | One RTX PRO 6000 |
+| r730 | `qwen4-r730-gpu` | Three Tesla P4 cards sharing one model |
 
-NemoChonk uses Low, High or Max (`--thinking xhigh`). Qcodex defaults to Low.
-Run `qcodex settings chonk` to check the current limits. The 400,000-token
-window includes the conversation, tool results and generated output.
-Automatic compaction starts at 320,000 tokens by default. A single response
-can use the remaining window subject to available credit. Open a fresh session to pick up a
-changed model listing.
+Run `qcodex models` for availability and `qcodex settings` for the resolved budgets. The launcher reads each live GPU limit independently. At 800,000 tokens the default compaction trigger is 600,000. A 400,000-token deployment uses 320,000. The offline configuration stays conservative. Start a new session to refresh the list. Explicit context and compaction preferences still apply.
 
-Each other listed group serves one request at a time. For an image, choose either Qwen4 processor on llm-49 or r730, or NemoChonk on llm-60. The llm-60 CPU runs an independent, text-only Qwen4 model. It cannot resume a NemoChonk checkpoint.
+The context includes input, tool results and the reply. A reply can use up to 400,000 tokens, subject to available space and credit. Use `--output-tokens 2048` for a smaller allowance. NemoChonk offers Low, High and Max (`--thinking xhigh`) with Low as the QCodex default.
 
-All six groups share a 400,000-token window for input and generated tokens. With the output setting left at provider, WebOS reserves credit for the remaining room or the affordable number of tokens, whichever is lower. Concurrent requests need enough free credit for separate reservations. Settlement releases any unused amount. Use `--output-tokens 2048` for a different per-request allowance. CPU answers are read-only, with thinking and tools disabled. Long CPU requests can hit an HTTP timeout before reaching the token limit.
+Desktop commands such as `qcodex-word` and `qcodex-all --apps word,grid,solid,deck,pdf` use the same model catalog. Each selected editor needs its local MCP command installed and registered.
 
 ```sh
 qcodex -m qwen4-llm-49-gpu --thinking high
@@ -99,7 +96,7 @@ qcodex settings
 qcodex resume
 ```
 
-Each group advertises a 400,000-token context and defaults to auto-compaction at 320,000 tokens. Put launcher settings before native Codex flags such as `--yolo`. YOLO gives shell commands full local user access and skips approval prompts.
+Put launcher settings before native Codex flags such as `--yolo`. YOLO gives shell commands full local user access and skips approval prompts.
 
 To inspect a source file, ask “Read GameRenderer.kt and list its imports.” QCodex offers each group a built-in `read_file(path)` tool. It resolves relative paths in the selected working directory, respects session read permissions, and supplies the next byte offset for long files. After updating the CLI, relaunch QCodex to load the reader.
 

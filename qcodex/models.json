@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "reviewed_on": "2026-12-20",
+  "reviewed_on": "2026-12-21",
   "default_model": "qwen4-llm-49-gpu",
-  "context_note": "400000-token fleet worker context",
+  "context_note": "Offline fallback 400000. Use the verified worker limit from /models when connected.",
   "excluded_hosts": [
     "monitor-left",
     "monitor-middle"
@@ -18,19 +18,6 @@
       "max_output_tokens": 400000
     },
     {
-      "host": "llm-49",
-      "processor": "cpu",
-      "hardware": "Ryzen 5 7600X3D",
-      "slots": 1,
-      "vision": true,
-      "context_tokens": 400000,
-      "max_output_tokens": 400000,
-      "cold_chat": true,
-      "thinking": false,
-      "decoding": "greedy",
-      "source": "qwen4-llm-49-gpu"
-    },
-    {
       "host": "llm-60",
       "processor": "gpu",
       "hardware": "RTX PRO 6000 · NemoChonk Nano 95B A7B",
@@ -41,38 +28,13 @@
       "max_output_tokens": 400000
     },
     {
-      "host": "llm-60",
-      "processor": "cpu",
-      "hardware": "Ryzen 9 7950X",
-      "slots": 1,
-      "vision": false,
-      "context_tokens": 400000,
-      "max_output_tokens": 400000,
-      "cold_chat": true,
-      "thinking": false,
-      "decoding": "greedy"
-    },
-    {
       "host": "r730",
       "processor": "gpu",
-      "hardware": "Tesla P4",
-      "slots": 3,
+      "hardware": "3 × Tesla P4",
+      "slots": 1,
       "vision": true,
       "context_tokens": 400000,
       "max_output_tokens": 400000
-    },
-    {
-      "host": "r730",
-      "processor": "cpu",
-      "hardware": "dual Xeon E5-2697 v3",
-      "slots": 4,
-      "vision": true,
-      "context_tokens": 400000,
-      "max_output_tokens": 400000,
-      "cold_chat": true,
-      "thinking": false,
-      "decoding": "greedy",
-      "source": "qwen4-r730-gpu"
     }
   ],
   "defaults": {
@@ -81,8 +43,8 @@
     "auto_compact_token_limit": 320000,
     "output_tokens": null,
     "tool_output_tokens": 10000,
-    "max_output_tokens": 32768,
-    "context_status": "400000 configured on fleet",
+    "max_output_tokens": 400000,
+    "context_status": "Offline fallback",
     "context_source": "https://api.ksu.codes/v1/models",
     "api_source": "https://api.ksu.codes/v1",
     "thinking": {

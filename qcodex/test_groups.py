@@ -9,16 +9,12 @@ class WorkerCatalog(unittest.TestCase):
             self.assertEqual(qcodex.resolve_model(name,registry),"nemochonk-llm-60-gpu")
         nano=next(m for m in qcodex.resolved_models(registry) if m["alias"]=="llm-60-gpu")
         self.assertEqual(set(nano["thinking"]["modes"]),{"low","high","xhigh"})
-        self.assertEqual(qcodex.resolve_model("llm-60-cpu",registry),"qwen4-llm-60-cpu")
+        with self.assertRaises(RuntimeError):
+            qcodex.resolve_model("llm-60-cpu", registry)
         with self.assertRaises(RuntimeError):
             qcodex.resolve_model("qwen4-llm-60-gpu",registry)
-        cpu=next(m for m in qcodex.resolved_models(registry) if m["alias"]=="llm-60-cpu")
-        self.assertEqual(cpu["input_modalities"],["text"])
-        self.assertFalse(cpu["worker_group"].get("source"))
-        self.assertEqual(list(cpu["thinking"]["modes"]),["none"])
-        self.assertEqual(qcodex.resolve_policy(cpu,dict(output_tokens=99000))["output_tokens"],99000)
         with self.assertRaises(RuntimeError):
-            qcodex.resolve_policy(cpu,dict(output_tokens=400001))
+            qcodex.resolve_policy(nano, dict(output_tokens=400001))
         self.assertEqual(nano["context_window"], 400000)
         self.assertEqual(nano["max_context_window"], 400000)
         self.assertEqual(nano["auto_compact_token_limit"], 320000)
@@ -56,9 +52,9 @@ class WorkerCatalog(unittest.TestCase):
     def test_only_named_processors(self):
         registry = qcodex.load_registry()
         catalog = qcodex.catalog_payload(qcodex.resolved_models(registry))["models"]
-        self.assertEqual(len(catalog), 6)
+        self.assertEqual(len(catalog), 3)
         self.assertEqual({m["slug"] for m in catalog if "image" in m["input_modalities"]},
-                         {"qwen4-llm-49-gpu", "qwen4-llm-49-cpu", "qwen4-r730-gpu", "qwen4-r730-cpu", "nemochonk-llm-60-gpu"})
+                         {"qwen4-llm-49-gpu", "qwen4-r730-gpu", "nemochonk-llm-60-gpu"})
         for model in catalog:
             self.assertRegex(model["slug"], r"^(qwen4-.+-(cpu|gpu)|nemochonk-llm-60-gpu)$")
             self.assertEqual(model["visibility"], "list")
@@ -70,12 +66,36 @@ class WorkerCatalog(unittest.TestCase):
     def test_only_filter_explicit_maintenance(self):
         from unittest.mock import patch
         groups = qcodex.load_registry()["models"]
-        records = [{"id": m["id"], "webos": {"maintenance": m["id"].endswith("-cpu")}} for m in groups]
+        records = [{"id": m["id"], "webos": dict(m["worker_group"], schema=1,
+                    kind=m["worker_group"].get("kind", "worker_group"), maintenance=m["id"].endswith("r730-gpu"))} for m in groups]
         with patch.object(qcodex, "key_path") as file, patch.object(qcodex, "read_key_file", return_value="test"), \
                 patch.object(qcodex, "http_json", return_value=(200, {"data": records})):
             file.return_value.exists.return_value = True
-            self.assertEqual(len(qcodex.enabled_models(groups)), 3)
+            self.assertEqual(len(qcodex.enabled_models(groups)), 2)
             with self.assertRaisesRegex(RuntimeError,"maintenance"):
-                qcodex.enabled_models(groups, "qwen4-llm-49-cpu")
+                qcodex.enabled_models(groups, "qwen4-r730-gpu")
             del records[0]["webos"]
             self.assertIn(records[0]["id"], [m["id"] for m in qcodex.enabled_models(groups)])
+
+    def test_mixed_fleet_and_compaction(self):
+        groups = qcodex.load_registry()["models"]
+        rows = [dict(id=m["id"], webos=dict(m["worker_group"], schema=1, maintenance=False,
+                                             kind=m["worker_group"].get("kind", "worker_group")))
+                for m in groups]
+        rows.append(dict(id="qwen4-r730-cpu", webos=dict(rows[0]["webos"], processor="cpu",host="r730")))
+        rows[0]["webos"]["native_context_tokens"] = 800000
+        rows[2]["webos"]["context_tokens"] = 800000
+        registry = qcodex.load_registry(rows)
+        models = qcodex.resolved_models(registry)
+        self.assertEqual([m["auto_compact_token_limit"] for m in models], [600000,320000,600000])
+        self.assertEqual([m["context_window"] for m in qcodex.catalog_payload(models)["models"]],
+                         [800000,400000,800000])
+        self.assertTrue(all(m["max_output_tokens"] == 400000 for m in models))
+        self.assertEqual(qcodex.resolve_policy(models[0],dict(context_window=200000))["auto_compact_token_limit"],160000)
+        self.assertEqual(rows[0]["webos"]["context_tokens"],400000)
+        for malformed in (True, 800000.0, 800001, 399999, "800000"):
+            rows[0]["webos"]["native_context_tokens"] = malformed
+            with self.assertRaises(RuntimeError):
+                qcodex.load_registry(rows)
+        with self.assertRaises(RuntimeError):
+            qcodex.load_registry(rows[-1:])
