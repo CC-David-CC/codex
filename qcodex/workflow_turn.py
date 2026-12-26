@@ -27,6 +27,20 @@ class FailedTurn(RuntimeError):
     """A terminal failure may still have a settled usage receipt."""
 
 
+def server_args(q, model, limit=None):
+    # A short-lived helper has no plugin tools. Starting the marketplace
+    # sync here can leave another interrupted clone after each fork.
+    output = [] if limit is None else ["--output-tokens", str(limit)]
+    return [
+        str(q.ROOT / "qcodex.py"),
+        "-m",
+        model,
+        *output,
+        "-c",
+        "features.plugins=false",
+    ]
+
+
 def read_reply(row, thread, turn):
     if row["id"] != thread:
         raise RuntimeError("Wrong conversation returned")
@@ -54,9 +68,7 @@ async def export(q, req):
     model = req["model"]
     if not isinstance(model, str) or not model or model.startswith("-"):
         raise ValueError("Missing model")
-    async with rpc.session(
-        Path.cwd(), [str(q.ROOT / "qcodex.py"), "-m", model]
-    ) as client:
+    async with rpc.session(Path.cwd(), server_args(q, model)) as client:
         row = await rpc.read_thread(client, thread)
         if not row["turns"]:
             raise RuntimeError("No turns available")
@@ -136,7 +148,7 @@ async def exchange(q, model, request):
     limit = request["max_tokens"]
     if type(limit) is not int or not 1 <= limit <= 16384:
         raise ValueError("Expected a positive turn allowance")
-    argv = [str(q.ROOT / "qcodex.py"), "-m", model, "--output-tokens", str(limit)]
+    argv = server_args(q, model, limit)
     with branch_environment(q, request, model) as (access, source):
         await run_turn(q, model, request, argv, folder, limit, access, source)
 

@@ -11,7 +11,7 @@ from unittest import TestCase, skipUnless
 from unittest.mock import patch
 
 import fleet_rpc as rpc
-from workflow_turn import branch_environment
+from workflow_turn import branch_environment, server_args
 
 import qcodex as q
 
@@ -165,7 +165,10 @@ class NativePrefixTests(TestCase):
                     self.assertEqual(source, "inherited")
                     # Permit one extra provider response for the rejected-tool check.
                     os.environ["QCODEX_PCC_REQUESTS"] = "2"
-                    async with rpc.session(folder, argv) as client:
+                    opts, flags = q.parse_launch(server_args(q, model, 512)[1:])
+                    self.assertEqual(opts["output_tokens"], 512)
+                    self.assertEqual(flags, ["-c", "features.plugins=false"])
+                    async with rpc.session(folder, [*argv, *flags]) as client:
                         child = await rpc.branch(
                             client, folder, model, parent, tip, workflow_access=access
                         )
