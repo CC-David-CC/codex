@@ -195,10 +195,12 @@ async def branch(
     return thread
 
 
-async def run(client, thread, prompt, on_start=None):
+async def run(client, thread, prompt, on_start=None, *, images=()):
+    parts = [{"type": "localImage", "path": path} for path in images]
+    parts.append({"type": "text", "text": prompt})
     turn = (
         await client.request(
-            "turn/start", dict(threadId=thread, input=[{"type": "text", "text": prompt}])
+            "turn/start", dict(threadId=thread, input=parts)
         )
     )["turn"]["id"]
     if on_start:
@@ -216,5 +218,5 @@ async def run(client, thread, prompt, on_start=None):
             return turn, answer
         if method == "item/completed" and data.get("turnId") == turn:
             item = data["item"]
-            if item["type"] == "agentMessage":
+            if item["type"] == "agentMessage" and item.get("phase") in (None, "final_answer"):
                 answer = item["text"]

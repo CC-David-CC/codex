@@ -4,6 +4,24 @@ Qcodex runs this fork's Codex CLI against the WebOS model catalog. It sends Resp
 
 Start with the [Linux quickstart](../README.md#build-qcodex-in-ubuntu) or [Windows 11 / WSL 2 quickstart](../README.md#set-up-ubuntu-with-wsl-2) to build the CLI, connect your WebOS key and run a first session. If you already have the command, run `qcodex key` and then `qcodex -m qwen4-llm-49-gpu`.
 
+## Explore a saved conversation
+
+Install [Workflows](https://github.com/CC-David-CC/workflows) at `~/.local/bin/workflows` or set `QCODEX_WORKFLOWS_BIN` to its absolute executable path. The launcher enables it for interactive sessions. `QCODEX_WORKFLOWS=off` turns off automatic startup. Scripted exec sessions and app servers remain independent.
+
+Start with `qcodex --graph design`. After completing a turn, enter the following commands in the main chat.
+
+```text
+/tree pcc anchor
+/btw --on pcc --ahead --as review Test the plan against the edge cases.
+/tree pcc review
+```
+
+Anchoring selects the latest completed turn in the local chat. All graph forks can use that history, so only open the graph with clients you trust. A new graph without an anchor can instead start from explicit facts with `/btw --on pcc --base FACTS`. That submits a billed acknowledgement. The three look-ahead turns have separate receipts. The displayed input reuse is measured for each turn and may be zero.
+
+Use ordinary `/btw` for a quick side question. Use `/fork` for a full working chat, then `/tree pcc save finding "exact quote"` to save just that text from the most recent completed answer. Reopen `qcodex --graph design` and use `/tree pcc finding` or `/btw --on pcc --from base --evidence finding Revise the plan.`
+
+The private `--workflow-turn` interface uses the paired Qcodex app server. It waits for confirmation that the thread ID is saved before starting generation. It can reconcile an existing turn by ID without submitting the prompt again. Local credentials stay with Qcodex.
+
 ## Use Qcodex 0.179.0
 
 This version pairs the Qcodex launcher with this fork's Codex 0.179.0 runtime. Open a fresh terminal and run `qcodex --version`, then `qcodex doctor`. A terminal that was already running can keep an earlier program or search path. If it keeps reconnecting, check which program launched with `type -a codex qcodex`. Reopen the same chat from a new terminal in the same folder using `qcodex resume`. For a regular Codex chat, use `codex resume`. You can keep other working sessions open.

@@ -764,7 +764,7 @@ def launch(registry: dict, selected: str, forwarded: list[str], models: list[dic
         for var in ("WEBOS_API_KEY", "NVIDIA_API_KEY", "NVIDIA_NIM_API_KEY", "OPENAI_API_KEY"):
             env.pop(var, None)
         env.pop("QCODEX_LOCAL_TOKEN", None)
-        env.update(QCODEX_WORKERS=",".join(m["id"] for m in models),
+        env.update(QCODEX_WORKFLOW_MODEL=selected, QCODEX_WORKERS=",".join(m["id"] for m in models),
                    QCODEX_LAUNCHER="qcodex", QCODEX_PLACEMENT_HELPER=str(ROOT / "qcodex.py"),
                    CODEX_HOME=str(home))
         env.pop("QCODEX_FLEET_REMOTE", None)
@@ -851,7 +851,13 @@ def doctor(registry: dict, compaction: bool = False) -> int:
 
 
 def help_text() -> str:
-    return """Qcodex for the WebOS Qwen4 fleet at https://api.ksu.codes/v1
+    return """Qcodex for the WebOS model catalog at https://api.ksu.codes/v1
+
+  qcodex --graph NAME [-m MODEL]    Share a Workflows graph across chats
+  /tree pcc anchor                  Pin this completed chat turn as the graph base
+  /btw --on pcc --ahead QUESTION    Run proposal, critique and revision
+  /tree pcc save NAME ["quote"]     Save the latest answer or one exact passage
+  /tree pcc                         Inspect the named branches and receipts
 
   qcodex                         Start Codex with the saved default
   qcodex -m qwen4-llm-60-cpu     Work on llm-60's CPU
@@ -1321,8 +1327,42 @@ def structured(argv: list[str]) -> int:
     return 0
 
 
+def workflow_program(args):
+    """Only an installed user entry point can opt interactive launches into Workflows."""
+    if os.environ.get("QCODEX_WORKFLOWS") == "off":
+        return None
+    path = Path(os.environ.get("QCODEX_WORKFLOWS_BIN") or Path.home() / ".local/bin/workflows")
+    if not path.is_absolute() or not path.is_file() or not os.access(path, os.X_OK):
+        return None
+    if any(a.startswith("mcp_servers.workflows=") for a in args):
+        return None
+    # Internal app servers, CLI helpers and scripted exec sessions stay independent.
+    if any(a in ("app-server", "app-server-proxy", "mcp-server", "mcp", "exec", "e",
+                 "features", "login", "logout", "debug", "completion", "doctor", "update",
+                 "sandbox", "review", "daemon", "--help", "-h", "--version", "-V") for a in args):
+        return None
+    return path
+
+
+def open_workflows(path, args, graph=None):
+    os.environ["QCODEX_WORKFLOWS"] = "off"
+    os.environ["WORKFLOWS_QCODEX_ENTRY"] = str(ROOT / "qcodex.py")
+    options = ["--graph", graph] if graph else []
+    os.execv(path, [str(path), "qcodex", *options, "--", *args])
+
+
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
+    if args and args[0] == "--graph":
+        if len(args) < 2 or not args[1]:
+            raise RuntimeError("Use qcodex --graph NAME followed by model and client options.")
+        path = workflow_program([])
+        if not path:
+            raise RuntimeError("Install Workflows or set QCODEX_WORKFLOWS_BIN for named graphs.")
+        open_workflows(path, args[2:], args[1])
+    if args == ["--workflow-turn"]:
+        from workflow_turn import main as workflow_turn
+        return workflow_turn(sys.modules[__name__])
     if args and args[0] == "structured":
         return structured(args[1:])
     if args == ["team-api"]:
@@ -1539,6 +1579,8 @@ def main(argv: list[str] | None = None) -> int:
             return live_probe(selected, TIMEOUT)
         return doctor(registry, compaction=opt.compaction)
     values, forwarded = parse_launch(args)
+    if path := workflow_program(forwarded):
+        open_workflows(path, args)
     settings = load_settings(registry)
     selected = resolve_model(values["model"] or settings["default_model"], registry)
     changes = {k: values[k] for k in POLICY_FIELDS if k in values}
