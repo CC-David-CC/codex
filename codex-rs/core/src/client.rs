@@ -32,6 +32,7 @@ use std::sync::Mutex as StdMutex;
 use std::sync::OnceLock;
 
 mod http_transport;
+mod qcodex_prefix;
 mod response_delivery;
 #[path = "client_tool_metadata.rs"]
 mod tool_metadata;
@@ -235,6 +236,7 @@ struct ModelClientState {
     websocket: StdMutex<WebsocketState>,
     /// Last full tool list used for sampling, retained across turns and connection resets.
     last_inference_tools: StdMutex<Option<Arc<[ToolSpec]>>>,
+    qcodex_requests: std::sync::atomic::AtomicUsize,
 }
 
 impl std::fmt::Debug for ModelClientState {
@@ -746,6 +748,7 @@ impl ModelClient {
                 agent_identity_session_fallback: AgentIdentitySessionFallback::default(),
                 websocket: StdMutex::default(),
                 last_inference_tools: StdMutex::new(None),
+                qcodex_requests: std::sync::atomic::AtomicUsize::new(0),
             }),
             agent_identity_policy,
             prompt_cache_key_policy: PromptCacheKey::default(),
@@ -2355,6 +2358,13 @@ impl ResponsesHttpExecutor<'_> {
                 responses_metadata,
                 include_internal,
             )?;
+            if self.client.state.provider.info().name == "WebOS Qcodex" {
+                qcodex_prefix::prepare(
+                    &mut request,
+                    responses_metadata,
+                    &self.client.state.qcodex_requests,
+                )?;
+            }
             if self.client.uses_codex_backend(client_setup.auth.as_ref()) {
                 request.request_country = responses_metadata.request_country.clone();
             }

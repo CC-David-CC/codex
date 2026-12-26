@@ -764,7 +764,8 @@ def launch(registry: dict, selected: str, forwarded: list[str], models: list[dic
         for var in ("WEBOS_API_KEY", "NVIDIA_API_KEY", "NVIDIA_NIM_API_KEY", "OPENAI_API_KEY"):
             env.pop(var, None)
         env.pop("QCODEX_LOCAL_TOKEN", None)
-        env.update(QCODEX_WORKFLOW_MODEL=selected, QCODEX_WORKERS=",".join(m["id"] for m in models),
+        env.update(QCODEX_PCC_MANIFESTS=str(private_dir(home / "pcc-prefix-v1")),
+                   QCODEX_WORKFLOW_MODEL=selected, QCODEX_WORKERS=",".join(m["id"] for m in models),
                    QCODEX_LAUNCHER="qcodex", QCODEX_PLACEMENT_HELPER=str(ROOT / "qcodex.py"),
                    CODEX_HOME=str(home))
         env.pop("QCODEX_FLEET_REMOTE", None)
@@ -855,6 +856,7 @@ def help_text() -> str:
 
   qcodex --graph NAME [-m MODEL]    Share a Workflows graph across chats
   /tree pcc anchor                  Pin this completed chat turn as the graph base
+  /btw --on pcc --tools QUESTION    Allow local read-only tools on this branch
   /btw --on pcc --ahead QUESTION    Run proposal, critique and revision
   /tree pcc save NAME ["quote"]     Save the latest answer or one exact passage
   /tree pcc                         Inspect the named branches and receipts

@@ -8,6 +8,7 @@ import asyncio
 import json
 import os
 import sys
+from contextlib import contextmanager
 from pathlib import Path
 from uuid import UUID
 
@@ -41,7 +42,7 @@ def read_reply(row, thread, turn):
         and item.get("phase") in (None, "final_answer")
     ]
     if not messages:
-        raise RuntimeError("Turn has no completed answer")
+        raise FailedTurn("Turn has no completed answer")
     return messages[-1]
 
 
@@ -67,17 +68,96 @@ async def export(q, req):
         send("answer", thread=thread, turn=turn, text=answer)
 
 
+@contextmanager
+def branch_environment(q, request, model):
+    """Only the isolated app server for this single turn receives these controls."""
+    enabled = request.get("tools", False)
+    count = request.get("max_requests", 1)
+    if (
+        type(enabled) is not bool
+        or type(count) is not int
+        or count < 1
+        or (not enabled and count != 1)
+    ):
+        raise ValueError("Invalid workflow request limit")
+    access = "read" if enabled else "text"
+    overrides = {
+        "QCODEX_PCC_ACCESS": access,
+        "QCODEX_PCC_REQUESTS": str(count),
+        "QCODEX_PCC_FROM_TURN": None,
+    }
+    parent = request.get("parent")
+    source = "base"
+    if parent:
+        thread, turn = identifier(parent["thread"]), identifier(parent["turn"])
+        path = q.codex_home() / "pcc-prefix-v1" / f"{thread}.{turn}.json"
+        source = "legacy"
+        if path.is_file():
+            schema = json.loads(path.read_bytes())
+            if schema["model"] != model or not isinstance(schema["tools"], list):
+                raise RuntimeError("Parent model or tool manifest changed")
+            overrides["QCODEX_PCC_FROM_TURN"] = turn
+            source = "inherited"
+    old = {k: os.environ.get(k) for k in overrides}
+
+    def apply(values):
+        for key, value in values.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
+
+    try:
+        apply(overrides)
+        yield access, source
+    finally:
+        apply(old)
+
+
+def tool_event(item):
+    kind = item["type"]
+    if kind not in (
+        "commandExecution",
+        "fileRead",
+        "readFile",
+        "viewImage",
+        "imageView",
+        "dynamicToolCall",
+        "mcpToolCall",
+        "toolCall",
+    ):
+        return None
+    # Never put a shell command, raw path or output in a usage receipt.
+    return {"type": kind, "status": item.get("status", "completed")}
+
+
 async def exchange(q, model, request):
     folder = Path.cwd()
     limit = request["max_tokens"]
     if type(limit) is not int or not 1 <= limit <= 16384:
         raise ValueError("Expected a positive turn allowance")
     argv = [str(q.ROOT / "qcodex.py"), "-m", model, "--output-tokens", str(limit)]
+    with branch_environment(q, request, model) as (access, source):
+        await run_turn(q, model, request, argv, folder, limit, access, source)
+
+
+async def run_turn(q, model, request, argv, folder, limit, access, source):
+    events = []
+
+    def completed(item):
+        if data := tool_event(item):
+            events.append(data)
+
     async with rpc.session(folder, argv) as client:
         if request["action"] == "read":
             thread, turn = identifier(request["thread"]), identifier(request["turn"])
             try:
-                answer = read_reply(await rpc.read_thread(client, thread), thread, turn)
+                row = await rpc.read_thread(client, thread)
+                for step in row["turns"]:
+                    if step["id"] == turn:
+                        for item in step["items"]:
+                            completed(item)
+                answer = read_reply(row, thread, turn)
             except FailedTurn:
                 answer = None
         else:
@@ -89,6 +169,7 @@ async def exchange(q, model, request):
                     model,
                     identifier(parent["thread"]),
                     identifier(parent["turn"]),
+                    workflow_access=access,
                 )
             else:
                 setup = await client.request(
@@ -102,7 +183,7 @@ async def exchange(q, model, request):
                         "config": {
                             "features.multi_agent": False,
                             "features.apps": False,
-                            "features.shell_tool": False,
+                            "features.shell_tool": True,
                             "web_search": "disabled",
                         },
                     },
@@ -123,7 +204,7 @@ async def exchange(q, model, request):
                 str(Path(path).resolve(strict=True))
                 for path in request.get("images", [])
             ]
-            send("ready", thread=thread, model=model)
+            send("ready", thread=thread, model=model, access=access, prefix=source)
             if sys.stdin.readline(128).strip() != thread:
                 raise RuntimeError("No durable dispatch acknowledgement")
             turn = None
@@ -135,7 +216,12 @@ async def exchange(q, model, request):
 
             try:
                 turn, answer = await rpc.run(
-                    client, thread, request["prompt"], started, images=images
+                    client,
+                    thread,
+                    request["prompt"],
+                    started,
+                    images=images,
+                    on_item=completed,
                 )
             except RuntimeError:
                 if not turn:
@@ -164,11 +250,16 @@ async def exchange(q, model, request):
     )
     failed = None
     if answer is None:
-        failed = "output_limit" if receipt["accepted"] >= limit else "turn_failed"
+        failed = "turn_failed"
+        if events and receipt["requests"] >= request.get("max_requests", 1):
+            failed = "request_limit"
+        elif receipt["accepted"] >= limit * receipt["requests"]:
+            failed = "output_limit"
     send(
         "complete",
         text=answer,
         failed=failed,
+        tools=events,
         usage={key: receipt[key] for key in fields},
     )
 

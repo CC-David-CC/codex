@@ -1,5 +1,6 @@
 import asyncio
 import io
+import json
 import os
 import tempfile
 from contextlib import asynccontextmanager
@@ -82,10 +83,43 @@ class WorkflowTests(TestCase):
                 asyncio.run(w.exchange(q, "model", ask))
             self.assertEqual(branch.await_args.args[-2:], tuple(self.parent.values()))
             self.sent.assert_called_once_with(
-                "ready", thread=self.thread, model="model"
+                "ready",
+                thread=self.thread,
+                model="model",
+                access="text",
+                prefix="legacy",
             )
             run.assert_not_awaited()
             q.turn_usage.assert_not_called()
+
+    def test_exact_manifest_and_ephemeral_tool_mode(self):
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(q, "codex_home", return_value=Path(tmp)),
+            patch.dict(os.environ, clear=True),
+        ):
+            args = {"parent": self.parent, "tools": True, "max_requests": 4}
+            root = Path(tmp) / "pcc-prefix-v1"
+            root.mkdir()
+            path = root / f"{self.parent['thread']}.{self.parent['turn']}.json"
+            path.write_text(json.dumps({"model": "target", "tools": []}))
+            with w.branch_environment(q, args, "target") as result:
+                self.assertEqual(result, ("read", "inherited"))
+                self.assertEqual(
+                    os.environ["QCODEX_PCC_FROM_TURN"], self.parent["turn"]
+                )
+                self.assertEqual(os.environ["QCODEX_PCC_REQUESTS"], "4")
+            self.assertNotIn("QCODEX_PCC_ACCESS", os.environ)
+            with (
+                self.assertRaises(RuntimeError),
+                w.branch_environment(q, args, "another"),
+            ):
+                pass
+            with (
+                self.assertRaises(ValueError),
+                w.branch_environment(q, {**args, "tools": False}, "target"),
+            ):
+                pass
 
     def test_only_read_existing_completed_turn(self):
         request = {
@@ -119,6 +153,27 @@ class WorkflowTests(TestCase):
         asyncio.run(w.exchange(q, "model", request))
         self.assertEqual(self.sent.call_args.kwargs["failed"], "output_limit")
         self.assertIsNone(self.sent.call_args.kwargs["text"])
+
+    def test_single_request_tool_limit_keeps_settled_usage(self):
+        self.row["turns"][0]["items"] = [
+            {"type": "commandExecution", "status": "completed", "command": "private"}
+        ]
+        args = {
+            "action": "read",
+            "thread": self.thread,
+            "turn": self.turn,
+            "tools": True,
+            "max_tokens": 100,
+            "max_requests": 1,
+        }
+        asyncio.run(w.exchange(q, "model", args))
+        response = self.sent.call_args.kwargs
+        self.assertEqual(response["failed"], "request_limit")
+        self.assertEqual(response["usage"]["cc"], 5)
+        self.assertIsNone(response["text"])
+        self.assertEqual(
+            response["tools"], [{"type": "commandExecution", "status": "completed"}]
+        )
 
     def test_anchor_exports_only_identifiers(self):
         with patch.dict(os.environ, QCODEX_FLEET_REMOTE=""):

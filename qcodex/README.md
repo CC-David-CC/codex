@@ -18,6 +18,20 @@ Start with `qcodex --graph design`. After completing a turn, enter the following
 
 Anchoring selects the latest completed turn in the local chat. All graph forks can use that history, so only open the graph with clients you trust. A new graph without an anchor can instead start from explicit facts with `/btw --on pcc --base FACTS`. That submits a billed acknowledgement. The three look-ahead turns have separate receipts. The displayed input reuse is measured for each turn and may be zero.
 
+### Inspect the project on a branch
+
+After anchoring, try these in the same chat.
+
+```text
+/btw --on pcc --tools --as inspect Read README.md. Quote the build command.
+/btw --on pcc --from inspect --as explain Explain that command.
+/btw --on pcc --from base --evidence explain --as revise Update the plan.
+```
+
+Graph questions default to text only. `--tools` permits local inspection and shell checks under the read-only sandbox for this turn. File content and command results can reach the selected model. Tools do not carry over to the next question. To enable inspection throughout a proposal, critique and revision, use `/btw --on pcc --ahead --tools --as review Check the build instructions.` Each step allows up to four model requests of 1,024 output tokens each. Adjust with `--max-requests` and `--max-tokens`. A tool result usually needs another model request for the answer. Receipts include follow-ups.
+
+Qcodex sends the fork through the WebOS Responses API. It saves the model, ordered tool definitions and reasoning effort for each new turn in the private `pcc-prefix-v1` directory in its Codex home. This lets a fork keep the parent prompt prefix across restarts. The native tool router checks actual access separately. It blocks tool execution for text-only turns and excludes MCP, edits and subagents from inspection turns. A parent from an older release may have no saved definitions. To start with a recorded prefix, launch the updated pair, finish a new turn and anchor it in a fresh graph.
+
 Use ordinary `/btw` for a quick side question. Use `/fork` for a full working chat, then `/tree pcc save finding "exact quote"` to save just that text from the most recent completed answer. Reopen `qcodex --graph design` and use `/tree pcc finding` or `/btw --on pcc --from base --evidence finding Revise the plan.`
 
 The private `--workflow-turn` interface uses the paired Qcodex app server. It waits for confirmation that the thread ID is saved before starting generation. It can reconcile an existing turn by ID without submitting the prompt again. Local credentials stay with Qcodex.

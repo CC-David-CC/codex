@@ -467,6 +467,25 @@ impl ToolRouter {
             ..
         } = call;
 
+        // An anchored Qcodex turn can present its parent's schema for prefix
+        // reuse. Only local, registered read-only tools can run in a tool aside.
+        if step_context.turn.config.model_provider_id == "ncodex_webos"
+            && let Some(access) = std::env::var_os("QCODEX_PCC_ACCESS")
+            && !(access == "read"
+                && tool_name.is_default_namespace()
+                && matches!(
+                    tool_name.name.as_str(),
+                    "read_file" | "view_image" | "exec_command" | "write_stdin"
+                )
+                && self
+                    .registered_tool(&tool_name)
+                    .is_some_and(|tool| tool.is_trusted && tool.runtime.mcp_tool_info().is_none()))
+        {
+            return Err(FunctionCallError::RespondToModel(
+                "This tool is unavailable in the current Qcodex aside. Answer using the available evidence.".to_string(),
+            ));
+        }
+
         // Only async messages require this dispatch restriction; other tools'
         // exposure remains advertisement policy.
         if self.tool_mode == ToolMode::CodeModeOnly
