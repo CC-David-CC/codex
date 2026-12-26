@@ -154,6 +154,30 @@ class WorkflowTests(TestCase):
         self.assertEqual(self.sent.call_args.kwargs["failed"], "output_limit")
         self.assertIsNone(self.sent.call_args.kwargs["text"])
 
+    def test_settled_worker_rejection_is_terminal_without_a_completion(self):
+        args = {
+            "action": "read",
+            "thread": self.thread,
+            "turn": self.turn,
+            "max_tokens": 80,
+        }
+        self.receipt.update(completed=0, cc=0, evaluated=0, resident=0, accepted=0)
+        with self.assertRaisesRegex(RuntimeError, "settled"):
+            asyncio.run(w.exchange(q, "model", args))
+        self.row["turns"][0].update(
+            status="failed",
+            error={"message": "unexpected status 503 Service Unavailable: private URL"},
+        )
+        asyncio.run(w.exchange(q, "model", args))
+        result = self.sent.call_args.kwargs
+        self.assertEqual(result["failed"], "worker_unavailable")
+        self.assertEqual(result["usage"]["completed"], 0)
+        self.assertIsNone(result["text"])
+        self.assertNotIn("private URL", str(result))
+        self.receipt.update(pending=1)
+        with self.assertRaisesRegex(RuntimeError, "settled"):
+            asyncio.run(w.exchange(q, "model", args))
+
     def test_single_request_tool_limit_keeps_settled_usage(self):
         self.row["turns"][0]["items"] = [
             {"type": "commandExecution", "status": "completed", "command": "private"}

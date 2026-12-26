@@ -26,6 +26,10 @@ def send(event, **values):
 class FailedTurn(RuntimeError):
     """A terminal failure may still have a settled usage receipt."""
 
+    def __init__(self, message, code="turn_failed"):
+        super().__init__(message)
+        self.code = code
+
 
 def server_args(q, model, limit=None):
     # A short-lived helper has no plugin tools. Starting the marketplace
@@ -46,6 +50,9 @@ def read_reply(row, thread, turn):
         raise RuntimeError("Wrong conversation returned")
     matches = [item for item in row["turns"] if item["id"] == turn]
     if len(matches) == 1 and matches[0]["status"] in ("failed", "interrupted"):
+        error = matches[0].get("error") or {}
+        if "status 503" in str(error.get("message", "")):
+            raise FailedTurn("The worker is unavailable", "worker_unavailable")
         raise FailedTurn("Turn ended without a final answer")
     if len(matches) != 1 or matches[0]["status"] != "completed":
         raise RuntimeError("Turn has no completed record")
@@ -155,6 +162,7 @@ async def exchange(q, model, request):
 
 async def run_turn(q, model, request, argv, folder, limit, access, source):
     events = []
+    failed = None
 
     def completed(item):
         if data := tool_event(item):
@@ -170,8 +178,9 @@ async def run_turn(q, model, request, argv, folder, limit, access, source):
                         for item in step["items"]:
                             completed(item)
                 answer = read_reply(row, thread, turn)
-            except FailedTurn:
+            except FailedTurn as exc:
                 answer = None
+                failed = exc.code
         else:
             parent = request.get("parent")
             if parent:
@@ -242,10 +251,16 @@ async def run_turn(q, model, request, argv, folder, limit, access, source):
                     answer = read_reply(
                         await rpc.read_thread(client, thread), thread, turn
                     )
-                except FailedTurn:
+                except FailedTurn as exc:
                     answer = None
+                    failed = exc.code
     receipt = q.turn_usage(thread, turn, True)
-    if receipt["workers"] != [model] or receipt["pending"] or not receipt["completed"]:
+    if (
+        receipt["workers"] != [model]
+        or receipt["pending"]
+        or not receipt["requests"]
+        or (not failed and receipt["completed"] != receipt["requests"])
+    ):
         raise RuntimeError("The matching turn has no settled receipt")
     fields = (
         "thread",
@@ -253,6 +268,7 @@ async def run_turn(q, model, request, argv, folder, limit, access, source):
         "workers",
         "requests",
         "completed",
+        "pending",
         "evaluated",
         "resident",
         "host_ram",
@@ -260,9 +276,7 @@ async def run_turn(q, model, request, argv, folder, limit, access, source):
         "accepted",
         "cc",
     )
-    failed = None
-    if answer is None:
-        failed = "turn_failed"
+    if failed == "turn_failed" and receipt["completed"] == receipt["requests"]:
         if events and receipt["requests"] >= request.get("max_requests", 1):
             failed = "request_limit"
         elif receipt["accepted"] >= limit * receipt["requests"]:
