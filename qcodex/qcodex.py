@@ -95,7 +95,7 @@ def load_registry(listing=None) -> dict:
                 continue
             key = entry.get("id", "")
             nano = info["kind"] == "nemochonk"
-            if nano and key != "nemochonk-llm-60-gpu":
+            if nano and info.get("processor") != "gpu":
                 raise RuntimeError("Unexpected Nano deployment")
             match = re.fullmatch(("nemochonk-" if nano else "qwen4-") + r"([a-z0-9]+(?:-[a-z0-9]+)*)-(cpu|gpu)", key)
             if (not match or len(key)>80 or match.groups() != (info.get("host"), info.get("processor"))
@@ -106,7 +106,7 @@ def load_registry(listing=None) -> dict:
                     or type(info.get("context_tokens")) is not int or not 1024 <= info["context_tokens"] <= 800000
                     or type(info.get("max_output_tokens")) is not int or not 0 < info["max_output_tokens"] <= 400000):
                 raise RuntimeError("Malformed WebOS worker capabilities.")
-            if (key in RETIRED_CPU or key == "qwen4-llm-60-gpu"
+            if (key in RETIRED_CPU
                     or info["host"] in registry.get("excluded_hosts", [])):
                 continue
             # Older launchers reject the entire catalog above 400K. The server
@@ -120,6 +120,7 @@ def load_registry(listing=None) -> dict:
         registry["worker_groups"] = groups
         registry["discovered"] = True
     workers = []
+    single_nano = sum(g.get("kind") == "nemochonk" for g in registry.get("worker_groups", [])) == 1
     for group in registry.get("worker_groups", []):
         host, processor = group["host"], group["processor"]
         if processor not in ("cpu", "gpu") or type(group["vision"]) is not bool or group["slots"] < int(not group.get("maintenance")):
@@ -142,8 +143,8 @@ def load_registry(listing=None) -> dict:
                      description=f"{group['hardware']} · {slots} {'slot' if slots == 1 else 'slots'}",
                      roles=[], worker_group=group)
         if group.get("kind") == "nemochonk":
-            model.update(id="nemochonk-llm-60-gpu", label="nemochonk-llm-60-gpu",
-                         roles=["chonk","nemochonk"], thinking_mode="low",
+            model.update(id=f"nemochonk-{alias}", label=f"nemochonk-{alias}",
+                         roles=["chonk","nemochonk"] if single_nano else [], thinking_mode="low",
                          context_status=f"{model['context_window']} tokens including generated output")
             model["thinking"] = dict(model["thinking"],
                 modes={k:dict(v,description="Max (NemoChonk)") if k=="xhigh" else v
@@ -193,7 +194,7 @@ def load_settings(registry: dict) -> dict:
         obj["default_model"] = registry["default_model"]
     if registry.get("discovered") and obj["default_model"] not in {m["id"] for m in registry["models"]}:
         # Keep the old preference on disk. An explicit -m still works.
-        if not re.fullmatch(r"(?:qwen4-[a-z0-9-]+-(?:gpu|cpu)|nemochonk-llm-60-gpu)", obj["default_model"]):
+        if not re.fullmatch(r"(?:qwen4-[a-z0-9-]+-(?:gpu|cpu)|nemochonk-[a-z0-9-]+-gpu)", obj["default_model"]):
             raise RuntimeError("Invalid saved default")
     else:
         obj["default_model"] = resolve_model(obj["default_model"], registry)
@@ -205,13 +206,13 @@ def load_settings(registry: dict) -> dict:
     if not isinstance(overrides, dict):
         raise RuntimeError("model_settings must be a JSON object")
     for model_id in overrides:
-        if not re.fullmatch(r"(?:qwen4-[a-z0-9-]+-(?:gpu|cpu)|nemochonk-llm-60-gpu)", model_id):
+        if not re.fullmatch(r"(?:qwen4-[a-z0-9-]+-(?:gpu|cpu)|nemochonk-[a-z0-9-]+-gpu)", model_id):
             raise RuntimeError("Saved model_settings keys must be canonical model IDs")
     reasoning_settings = obj.get("reasoning_settings", {})
     if not isinstance(reasoning_settings, dict):
         raise RuntimeError("reasoning_settings must be an object")
     for model_id, options in reasoning_settings.items():
-        if not re.fullmatch(r"(?:qwen4-[a-z0-9-]+-(?:gpu|cpu)|nemochonk-llm-60-gpu)", model_id) or not isinstance(options, dict):
+        if not re.fullmatch(r"(?:qwen4-[a-z0-9-]+-(?:gpu|cpu)|nemochonk-[a-z0-9-]+-gpu)", model_id) or not isinstance(options, dict):
             raise RuntimeError("Reasoning settings require canonical model IDs and objects")
         if set(options) - set(THINKING_FIELDS):
             raise RuntimeError("Unknown saved reasoning setting")
@@ -763,7 +764,8 @@ def launch(registry: dict, selected: str, forwarded: list[str], models: list[dic
         for var in ("WEBOS_API_KEY", "NVIDIA_API_KEY", "NVIDIA_NIM_API_KEY", "OPENAI_API_KEY"):
             env.pop(var, None)
         env.pop("QCODEX_LOCAL_TOKEN", None)
-        env.update(QCODEX_LAUNCHER="qcodex", QCODEX_PLACEMENT_HELPER=str(ROOT / "qcodex.py"),
+        env.update(QCODEX_WORKERS=",".join(m["id"] for m in models),
+                   QCODEX_LAUNCHER="qcodex", QCODEX_PLACEMENT_HELPER=str(ROOT / "qcodex.py"),
                    CODEX_HOME=str(home))
         env.pop("QCODEX_FLEET_REMOTE", None)
         for i, value in enumerate(forwarded):
@@ -809,7 +811,7 @@ def live_probe(model: str, timeout: int) -> int:
     say(f"Sending one billable WebOS inference request using {model}.")
     payload = {"model": model, "input": 'Reply with exactly connected.', "stream": False,
                "max_output_tokens": 32}
-    if model == "nemochonk-llm-60-gpu":
+    if model.startswith("nemochonk-"):
         # Reasoning uses the same output allowance as the visible reply.
         payload.update(max_output_tokens=512, reasoning={"effort": "low"})
     status, body = http_json(BASE + "/responses", key, payload, timeout + 10)
@@ -972,7 +974,7 @@ def copy_request(thread, target=None, *, confirm=None, max_cc=None, job=None):
     if (row.get("thread") != str(thread) or row.get("status") not in allowed
             or not re.fullmatch(r"qwen4-[a-z0-9-]+-gpu", str(row.get("source")))
             or not re.fullmatch(r"qwen4-[a-z0-9-]+-cpu", str(row.get("target")))
-            or row["source"] == "qwen4-llm-60-gpu" or row["source"][:-3] == row["target"][:-3]
+            or row["source"][:-3] == row["target"][:-3]
             or target and row["target"] != query["target"]
             or "job" in query and row["job"] != query["job"]
             or any(type(row.get(k)) is not int for k in ("payload_bytes","tokens","transfer_cc","charged_cc"))

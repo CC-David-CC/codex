@@ -108,6 +108,18 @@ class Fleet(unittest.TestCase):
             self.assertEqual((order["op"], order["cap"], order["proof"]), ("warm", 50, "proof"))
             submit.assert_not_awaited()
 
+    def test_swapped_worker_reads_policy_and_offers_local_side_fork(self):
+        self.model = "nemochonk-new-box-gpu"
+        group = dict(self.group, processor="gpu", kind="nemochonk", jobs=False, vision=True,
+                     native_forks=True, image_policy=dict(max_tokens_per_image=900, max_request_bytes=7340032))
+        registry = q.load_registry([dict(id=self.model, webos=group)])
+        self.assertEqual(q.resolve_model("new-box-gpu", registry), self.model)
+        with patch.object(f, "groups", return_value={self.model: group}):
+            view = self.view(op="worker", args="new-box gpu")
+        self.assertEqual(view["options"][0]["action"]["draft"], "/btw ")
+        self.assertIn("900 tokens/image", view["subtitle"])
+        self.assertIn("7 MiB/request", view["subtitle"])
+
     def test_no_switch_on_cpu(self):
         view = self.view(op="worker", args="new-box cpu")
         self.assertEqual(view["options"][0]["action"]["draft"], "/btw --cpu --on new-box ")

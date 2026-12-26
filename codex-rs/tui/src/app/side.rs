@@ -21,7 +21,7 @@ const SIDE_NO_STARTED_CONVERSATION_MESSAGE: &str = concat!(
 );
 const SIDE_ALREADY_OPEN_MESSAGE: &str =
     "A side conversation is already open. Press ctrl + c to return before starting another.";
-// A placement flag applies only to the first message of a Qwen side fork.
+// A placement flag applies only to the first message of a WebOS side fork.
 fn placement_flag(text: &str) -> Option<(&'static str, usize)> {
     let trimmed = text.trim_start();
     let token = trimmed.split_whitespace().next()?;
@@ -39,7 +39,7 @@ async fn side_worker_model(
     model: &str,
     processor: &str,
 ) -> Result<String, String> {
-    if ChatWidget::is_qwen_worker(model) {
+    if ChatWidget::is_webos_worker(model) {
         let (host, _) = model
             .rsplit_once('-')
             .expect("worker model includes processor");
@@ -60,7 +60,7 @@ async fn side_worker_model(
     }
     let target = String::from_utf8(output.stdout).map_err(|_| "Invalid worker placement.")?;
     let target = target.trim();
-    if !ChatWidget::is_qwen_worker(target) || !target.ends_with(&format!("-{processor}")) {
+    if !ChatWidget::is_webos_worker(target) || !target.ends_with(&format!("-{processor}")) {
         return Err("Invalid worker placement.".into());
     }
     Ok(target.to_owned())
@@ -983,7 +983,7 @@ impl App {
         let placement = user_message
             .as_ref()
             .and_then(|message| placement_flag(&message.text))
-            .filter(|_| parent_model.starts_with("qwen4-"));
+            .filter(|_| ChatWidget::is_webos_worker(&parent_model));
         let mut target_model = None;
         if let Some((processor, skipped)) = placement {
             let message = user_message
@@ -1224,7 +1224,7 @@ impl App {
                     return;
                 }
                 // Keep the original command for Retry until the fork and its boundary have succeeded.
-                if ChatWidget::is_qwen_worker(&forked.session.model)
+                if ChatWidget::is_webos_worker(&forked.session.model)
                     && let Some(message) = user_message.as_mut()
                     && let Some((_, skipped)) = placement_flag(&message.text)
                 {

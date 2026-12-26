@@ -904,7 +904,7 @@ impl ChatWidget {
     }
 
     pub(super) fn queue_webos_goal_receipt(&mut self, turn_id: &str) {
-        if !self.current_model().starts_with("qwen4-")
+        if !Self::is_webos_worker(self.current_model())
             || std::env::var_os("QCODEX_PLACEMENT_HELPER").is_none()
         {
             return;

@@ -58,7 +58,7 @@ impl ChatWidget {
             return;
         }
         if let Some(model) = action["switch"].as_str() {
-            if !model.starts_with("qwen4-")
+            if !Self::is_webos_worker(model)
                 || !model.ends_with("-gpu")
                 || self.is_user_turn_pending_or_running()
             {

@@ -234,8 +234,12 @@ impl ChatWidget {
         );
     }
 
-    pub(crate) fn is_qwen_worker(model: &str) -> bool {
-        model.starts_with("qwen4-") && (model.ends_with("-cpu") || model.ends_with("-gpu"))
+    pub(crate) fn is_webos_worker(model: &str) -> bool {
+        // The launcher supplies the active catalog. Keep older launchers usable.
+        match std::env::var("QCODEX_WORKERS") {
+            Ok(ids) => ids.split(',').any(|id| !id.is_empty() && id == model),
+            Err(_) => model.starts_with("qwen4-"),
+        }
     }
 
     pub(super) fn is_auto_model(model: &str) -> bool {

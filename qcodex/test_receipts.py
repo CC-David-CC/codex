@@ -16,6 +16,13 @@ class Receipts(TestCase):
                          "llm-49 CPU · 3.96s · 21 CC · 99.86% cache reuse\n"
                          "Input 8,393 · resident 8,381 · RAM 0 · disk 0\nNewly evaluated 12 · generated 23")
 
+    def test_nano_fork_receipt(self):
+        row = dict(self.row, workers=["nemochonk-new-box-gpu"], resident=23, evaluated=8, accepted=2, cc=32)
+        value = qcodex.turn_summary(row)
+        self.assertIn("32 CC · 74.19% cache reuse", value)
+        self.assertIn("Input 31 · resident 23", value)
+        self.assertIn("Newly evaluated 8 · generated 2", value)
+
     def test_mixed(self):
         value = qcodex.turn_summary(dict(self.row, resident=10, host_ram=5, local_disk=2, evaluated=3))
         self.assertIn("85.00%", value)

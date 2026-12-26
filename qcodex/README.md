@@ -1,6 +1,6 @@
 # Qcodex
 
-Qcodex runs this fork's Codex CLI against the WebOS Qwen fleet. It sends Responses API requests directly to `https://api.ksu.codes/v1/responses` using your WebOS account key. A shared service on the gateway translates the request. Shell and file tools run on the machine running Qcodex.
+Qcodex runs this fork's Codex CLI against the WebOS model catalog. It sends Responses API requests directly to `https://api.ksu.codes/v1/responses` using your WebOS account key. A shared service on the gateway translates the request. Shell and file tools run on the machine running Qcodex.
 
 Start with the [Linux quickstart](../README.md#build-qcodex-in-ubuntu) or [Windows 11 / WSL 2 quickstart](../README.md#set-up-ubuntu-with-wsl-2) to build the CLI, connect your WebOS key and run a first session. If you already have the command, run `qcodex key` and then `qcodex -m qwen4-llm-49-gpu`.
 
@@ -11,6 +11,20 @@ This version pairs the Qcodex launcher with this fork's Codex 0.179.0 runtime. O
 Plan mode uses an effort the WebOS worker offers. If its suggested level is missing, Qcodex keeps your selected level when available, then falls back to the worker's default. The context budget includes your input and the reply. On a 400,000-token worker, automatic compaction starts around 320,000 tokens.
 
 This release lists three GPU routes. Examples below that use CPU workers, CPU transfers or saved CPU branches apply only to older deployments with those services.
+
+### Worker capabilities
+
+Run `qcodex models --json` to inspect the live catalog. Image limits come from
+the selected worker’s `image_policy`. The tokenizer checks the remaining
+context after encoding the images. Use `/workers` to check the advertised
+per-image and upload budgets. A worker swap takes effect on the next launch.
+
+Use `/btw QUESTION` for a side conversation on the current model. A worker
+with native forks can restore a compatible prefix while keeping the parent
+available. A cold or evicted prefix can require a fresh prefill. Saved jobs
+and cross-host transfers have their own capability flags. Completed turns
+on catalog workers show settled CC, input reuse and generated tokens. To
+retrieve a delayed receipt, use `qcodex turn-usage --thread ID --turn ID --summary`.
 
 ## Start a project
 

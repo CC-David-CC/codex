@@ -80,14 +80,17 @@ def picker(catalog, current, op):
     )
 
 
-def worker(target, g):
+def worker(target, g, current=None):
     host, proc = g["host"], g["processor"]
     prompt = f"/btw --{proc} --on {host} "
     items = [
         option("Ask a saved side question", "Metered text answer in a separate branch", draft=prompt)
     ]
-    if target == "nemochonk-llm-60-gpu":
-        items.clear()  # No Nano checkpoint or side question.
+    if not g.get("jobs"):
+        items.clear()
+    if current == target and g.get("native_forks") is True:
+        items.insert(0, option("Ask in a side conversation",
+                               "Reuse this thread's matching prefix when available", draft="/btw "))
     if proc == "gpu":
         items.append(
             option(
@@ -108,6 +111,12 @@ def worker(target, g):
         if proc == "cpu"
         else "Full chat · tools available"
     )
+    policy = g.get("image_policy")
+    if g.get("vision") and isinstance(policy, dict):
+        limit = policy.get("max_tokens_per_image")
+        size = policy.get("max_request_bytes")
+        if type(limit) is int and type(size) is int and 0 < limit <= 2**31 and 0 < size <= 2**40:
+            text += f" · up to {limit:,} tokens/image · {size/2**20:g} MiB/request"
     return menu(label(target) + " · " + g["hardware"], text + " · " + pricing(g), items)
 
 
@@ -122,7 +131,7 @@ def parse(action):
         if not match:
             raise ValueError("Use /btw --cpu --on HOST QUESTION or /btw --gpu --on HOST QUESTION.")
         proc, host, turn, question = match.groups()
-        values.update(op="ask", target=f"qwen4-{host}-{proc}", question=question)
+        values.update(op="ask", location=(host, proc), question=question)
         if turn:
             values["turn"] = str(UUID(turn))
     elif op in ("worker", "workers", "transfer", "prepare") and args:
@@ -138,7 +147,7 @@ def parse(action):
             or (op in ("transfer", "prepare") and parts[1] != "cpu")
         ):
             raise ValueError("Use /worker HOST gpu, /worker HOST cpu, /transfer HOST or /prepare HOST.")
-        values["target"] = ("nemochonk-" if parts == ["llm-60","gpu"] else "qwen4-") + "-".join(parts)
+        values["location"] = tuple(parts)
     return values
 
 
@@ -526,8 +535,15 @@ def dispatch(data):
     if op in ("tree", "read"):
         return asyncio.run(tree(thread, a))
     catalog = groups()
-    if model == "nemochonk-llm-60-gpu" and op in ("transfer","prepare","ask"):
-        raise RuntimeError("Nano has no Qwen4 checkpoint. Start a separate Qwen4 conversation.")
+    if "location" in a:
+        location = a.pop("location")
+        matches = [name for name, info in catalog.items()
+                   if (info["host"], info["processor"]) == location]
+        if len(matches) != 1:
+            raise RuntimeError("Choose an available host and processor from /workers.")
+        a["target"] = matches[0]
+    if op in ("transfer", "prepare", "ask") and catalog.get(model, {}).get("jobs") is False:
+        raise RuntimeError("This worker has no saved jobs. Use /btw QUESTION to fork the current conversation.")
     if a.get("local") and not a.get("target"):
         a["target"] = placement(thread)["cpu"]
     if "target" not in a:
@@ -537,7 +553,7 @@ def dispatch(data):
     if not g or g["maintenance"]:
         raise RuntimeError("Worker unavailable. See /workers.")
     if op in ("worker", "workers"):
-        return worker(target, g)
+        return worker(target, g, current=model)
     if not g.get("jobs"):
         raise RuntimeError("Worker jobs are disabled.")
     if target.endswith("-cpu"):

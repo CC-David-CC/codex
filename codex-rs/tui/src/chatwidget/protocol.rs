@@ -560,7 +560,7 @@ impl ChatWidget {
             replay_kind.is_none() && self.last_turn_id() == Some(notification.turn.id.as_str());
         if live_turn
             && notification.turn.status == TurnStatus::Completed
-            && self.current_model().starts_with("qwen4-")
+            && Self::is_webos_worker(self.current_model())
             && std::env::var_os("QCODEX_PLACEMENT_HELPER").is_some()
         {
             self.request_webos_receipt(&notification.turn.id, "turn-usage");
