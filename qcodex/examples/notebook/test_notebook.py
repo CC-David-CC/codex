@@ -49,12 +49,19 @@ class TestNotebook(unittest.TestCase):
                 with self.assertRaises(Error):
                     call("read_cell", position=1)
                 self.assertEqual(call("read_cell", position=2)["cell"], 2)
+                call("read_cell", position=3)
+                with self.assertRaises(Error):
+                    call("write_cell", position=2, source="wrong cell")
+                with self.assertRaises(ValueError):
+                    call("write_cell", source="missing position")
+                self.assertEqual(call("read_cell")["source"], "print('Keep me')")
+                call("read_cell", position=2)
                 for bad in (0, -1, True, 1.5, "2"):
                     with self.assertRaises(ValueError):
                         call("read_cell", position=bad)
                 with self.assertRaises(Error):
                     call("insert_cell", position=5, source="a=4")
-                call("write_cell", source="a=3")
+                call("write_cell", position=2, source="a=3")
                 call("insert_cell", position=4, source="print(a*2)")
                 call("insert_cell", position=3, source="a += 1")
                 self.assertEqual(
@@ -63,7 +70,11 @@ class TestNotebook(unittest.TestCase):
                 result = call("run_all")
                 self.assertEqual(result["results"][-1]["text"], "8\n")
                 call("read_cell", position=2)
-                call("write_cell", source="# a is undefined in a clean kernel")
+                call(
+                    "write_cell",
+                    position=2,
+                    source="# a is undefined in a clean kernel",
+                )
                 failure = call("run_all")
                 self.assertEqual(failure["cell"], 3)
                 self.assertIn("NameError", failure["results"][-1]["text"])
@@ -72,7 +83,7 @@ class TestNotebook(unittest.TestCase):
                     load(root / "failed.ipynb", 1)["cells"][4]["outputs"], []
                 )
                 call("read_cell", position=2)
-                call("write_cell", source="a=10")
+                call("write_cell", position=2, source="a=10")
                 self.assertEqual(call("run_all")["results"][-1]["text"], "22\n")
                 call("save_copy", filename="ok.ipynb")
                 c = load(root / "ok.ipynb", 1)["cells"]
@@ -102,6 +113,7 @@ class TestNotebook(unittest.TestCase):
                 self.assertIn("ZeroDivisionError", call("read_output")["text"])
                 call(
                     "write_cell",
+                    position=2,
                     source="values=[5,10,15]\nprint(sum(values)/len(values))",
                 )
                 with self.assertRaises(Error):
@@ -113,7 +125,7 @@ class TestNotebook(unittest.TestCase):
                     """() => window.jupyterapp.shell.currentWidget.content.activeCell.model.sharedModel.setSource('print(123)')"""
                 )
                 for name, args in [
-                    ("write_cell", {"source": "print(99)"}),
+                    ("write_cell", {"position": 2, "source": "print(99)"}),
                     ("run_cell", {}),
                     ("save_copy", {"filename": "wrong.ipynb"}),
                 ]:
@@ -140,18 +152,19 @@ class TestNotebook(unittest.TestCase):
                 self.assertFalse((root / "wrong.ipynb").exists())
                 call(
                     "write_cell",
+                    position=2,
                     source="import asyncio\nawait asyncio.sleep(5)\nprint('done')",
                 )
                 self.assertEqual(call("run_cell")["status"], "running")
                 s.page.wait_for_timeout(1800)
                 self.assertEqual(call("read_output")["text"], "done\n")
-                call("write_cell", source="print('x' * 6100)")
+                call("write_cell", position=2, source="print('x' * 6100)")
                 call("run_cell")
                 result = call("read_output")
                 self.assertTrue(result["truncated"])
                 self.assertEqual(len(result["text"]), 6000)
                 with self.assertRaises(ValueError):
-                    call("write_cell", source="x" * 6001)
+                    call("write_cell", position=2, source="x" * 6001)
             finally:
                 s.browser.close()
 

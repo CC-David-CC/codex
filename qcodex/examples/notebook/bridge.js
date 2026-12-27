@@ -55,6 +55,12 @@ async ({content, index, owner}) => {
       expected = api.stamp();
     }
     if (!expected || expected !== api.stamp()) throw Error('Select one editable Python cell and read_cell again.');
+    if (name === 'write_cell') {
+      if (args.position !== book.activeCellIndex + 1) {
+        throw Error('Wrong target. Call read_cell with position '+args.position+' immediately before write_cell at the same position.');
+      }
+      args = {source:args.source};
+    }
     if (name === 'run_all') {
       idle();
       const kernel = widget.sessionContext.session.kernel;
