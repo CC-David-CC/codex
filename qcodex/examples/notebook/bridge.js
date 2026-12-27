@@ -1,5 +1,5 @@
 async ({content, index, owner}) => {
-  const {connectNotebookProgram} = await import('/program.mjs');
+  const {notebookCells} = await import('/cell-mcp.mjs');
   const {waitForNotebookApp, waitForPythonSpec, waitForPython} = await import('/kernel-start.mjs');
   const frame = document.querySelector('iframe');
   const valid = () => frame.isConnected;
@@ -17,118 +17,158 @@ async ({content, index, owner}) => {
   book.activeCellIndex = index;
   await book.scrollToItem(index);
   const current = () => app.shell.currentWidget === widget && widget.context.path === path;
-  const life = new AbortController();
-  let api, expected;
-  connectNotebookProgram({signal:life.signal, connectProgram(program) { api=program; }},
-    {app, widget, frame, current, path:()=>path});
-  const check = () => { if (!current()) throw Error('Notebook changed.'); };
-  check.refresh = async () => check();
-  const idle = () => {
-    if (widget.sessionContext.session.kernel.status !== 'idle')
-      throw Error('Python is busy. Check output first.');
+  // Use the same cell registry as browser QCodex. Only the agent's selection
+  // changes on reads. Never drive the Jupyter cursor to target an edit.
+  const context = widget.sessionContext;
+  const api = notebookCells(book, context);
+  const check = () => {
+    if (!current()) throw Error('Notebook changed. Return to the original notebook.');
   };
-  async function select(position) {
-    const at = position - 1;
-    const cell = book.widgets[at];
-    if (!cell || cell.model.type !== 'code')
-      throw Error('Choose a code cell from list_cells. Positions start at 1.');
-    book.deselectAll();
-    book.activeCellIndex = at;
-    await book.scrollToItem(at);
+  let snapshot, selected = index + 1, edit;
+  const pending = new Set();
+  const refresh = () => { snapshot = api.list(); };
+  const target = position => {
+    const cell = snapshot?.cells[position - 1];
+    if (!cell) throw Error('No such position. List cells and read the target.');
+    return {id:cell.id, revision:snapshot.revision};
+  };
+  const result = ({id,revision,...rest},position) =>
+    ({...rest, position, cell:position});
+  // Jupyter reports long cells as pending. Await the original execution
+  // on the next read, never call execute a second time to obtain a result.
+  const running = new Map();
+  async function settle(key) {
+    const done = running.get(key.id);
+    if (!done) return;
+    let timer;
+    try {
+      const reply = await Promise.race([done,
+        new Promise(resolve => { timer = setTimeout(() => resolve(null), 15000); })]);
+      check();
+      if (api.list().revision !== key.revision)
+        throw Error('Notebook changed while running. List cells again.');
+      if (!reply) return 'running';
+      running.delete(key.id);
+      return reply.content?.status === 'ok' ? 'completed' : 'error';
+    } finally { clearTimeout(timer); }
+  }
+  const run = async (key, position, batch = false) => {
+    const execution = api.run(key);
+    const done = book.widgets[position-1].outputArea?.future?.done?.catch(() => ({}));
+    const data = await execution;
     check();
-    if (book.activeCell !== cell || book.widgets[at] !== cell)
-      throw Error('Notebook changed. List cells and read again.');
+    running.delete(key.id);
+    if (data.status === 'running' && done) {
+      running.set(key.id,done);
+      if (batch) data.status = await settle(key);
+    }
+    pending.delete(key.id);
+    return result(data,position);
+  };
+  async function runAll() {
+    const {revision,cells} = snapshot;
+    const kernel = context.session.kernel;
+    const unchanged = () => {
+      check();
+      if (context.session.kernel !== kernel || api.list().revision !== revision)
+        throw Error('Notebook changed during run. Inspect the current cells before retrying.');
+    };
+    const code = cells.filter(c => c.type === 'code' &&
+      book.widgets[c.position-1].model.sharedModel.getSource().trim());
+    if (!code.length) throw Error('Add Python code first.');
+    running.clear();
+    await kernel.restart();
+    await waitForPython(widget, {valid: current});
+    unchanged();
+    api.verify(revision);
+    for (const {model} of book.widgets) {
+      if (model.type === 'code') {
+        model.clearExecution();
+        pending.add(model.id);
+      }
+    }
+    const results = [];
+    let remaining = 6000;
+    for (const {id, position} of code) {
+      unchanged();
+      selected = position;
+      const key = {id, revision};
+      const status = await run(key,position,true);
+      unchanged();
+      if (status.status === 'running') {
+        return {status:'running', cell:position, results,
+          next:'Poll read_output at this position. Remaining cells have not run.'};
+      }
+      const output = api.output(key);
+      const text = output.text.slice(0,remaining);
+      remaining -= text.length;
+      results.push({...status,text,truncated:output.truncated || text.length !== output.text.length});
+      if (status.status !== 'completed') return {status:'error',cell:position,results};
+    }
+    return {status:'completed',results};
   }
   window.operate = async ([name, args]) => {
     check();
+    const permit = edit;
+    edit = null;
     if (name === 'list_cells') {
-      return {selected:book.activeCellIndex+1, cells:book.widgets.map(({model},i) =>
-        ({position:i+1,type:model.type,preview:model.sharedModel.getSource().slice(0,120)}))};
+      refresh();
+      return {selected,cells:snapshot.cells.map(({id,...cell}) => cell)};
     }
+    const position = args.position ?? selected;
     if (name === 'read_cell') {
-      expected = null;
-      if (args.position !== undefined) {
-        idle();
-        await select(args.position);
-      }
-      args = {};
-      expected = api.stamp();
+      refresh();
+      const key = target(position);
+      const data = api.read(key);
+      selected = position;
+      if (!data.truncated && data.type !== 'raw') edit = key;
+      return result(data,position);
     }
-    if (!expected || expected !== api.stamp()) throw Error('Select one editable Python cell and read_cell again.');
-    if (name === 'write_cell') {
-      if (args.position !== book.activeCellIndex + 1) {
-        throw Error('Wrong target. Call read_cell with position '+args.position+' immediately before write_cell at the same position.');
-      }
-      args = {source:args.source};
-    }
-    if (name === 'run_all') {
-      idle();
-      const kernel = widget.sessionContext.session.kernel;
-      const snapshot = () => JSON.stringify(book.widgets.map(({model}) =>
-        [model.id, model.type, model.sharedModel.getSource()]));
-      const before = snapshot();
-      const results = [];
-      let remaining = 6000;
-      const unchanged = () => {
-        check();
-        if (widget.sessionContext.session.kernel !== kernel || snapshot() !== before)
-          throw Error('Notebook changed during run. Inspect the current cells before retrying.');
-      };
-      await kernel.restart();
-      await waitForPython(widget, {valid: current});
-      unchanged();
-      if (api.stamp() !== expected) throw Error('Selection changed during restart. Read again.');
-      for (const {model} of book.widgets) {
-        if (model.type === 'code') model.clearExecution();
-      }
-      for (const [i, cell] of book.widgets.entries()) {
-        if (cell.model.type !== 'code' || !cell.model.sharedModel.getSource().trim()) continue;
-        unchanged();
-        await window.operate(['read_cell', {position:i+1}]);
-        unchanged();
-        const run = await window.operate(['run_cell', {}]);
-        unchanged();
-        if (run.status === 'running') {
-          return {status:'running', cell:i+1, results, next:'Poll read_output. Remaining cells have not run.'};
-        }
-        const output = await window.operate(['read_output', {}]);
-        const text = output.text.slice(0,remaining);
-        remaining -= text.length;
-        results.push({...run, text, truncated:output.truncated || text.length !== output.text.length});
-        if (run.status !== 'completed') return {status:'error',cell:i+1,results};
-      }
-      return {status:'completed',results};
-    }
-    if (name === 'insert_cell') {
-      idle();
-      if (args.position > book.widgets.length+1)
-        throw Error('Insert at 1 through cell count + 1.');
-      expected = null;
-      const id = crypto.randomUUID();
-      book.model.sharedModel.insertCell(args.position-1, {
-        id,cell_type:'code',source:args.source,metadata:{},outputs:[],execution_count:null
-      });
-      await select(args.position);
-      if (book.activeCell.model.id !== id || book.activeCell.model.sharedModel.getSource() !== args.source)
-        throw Error('Insertion changed. Check list_cells before retrying.');
-      expected = api.stamp();
-      if (!expected) throw Error('Cell inserted. Read the new cell before running.');
-      return {cell:args.position,status:'inserted',count:book.widgets.length};
-    }
+    if (!snapshot) throw Error('Call list_cells or read_cell first.');
+    const {revision} = snapshot;
     if (name === 'save_copy') {
-      if (widget.sessionContext.session.kernel.status !== 'idle') throw Error('Python is busy. Check output first.');
+      api.verify(revision);
       return widget.context.model.toJSON();
     }
-    const id = {read_cell:'notebook-read', write_cell:'notebook-write',
-                run_cell:'notebook-run', read_output:'notebook-output'}[name];
-    api.review(id,args,expected);
-    const result = await api.execute(id,args,expected,check);
-    // Run and write each consume one snapshot. Never accept additional edits
-    // made during execution as part of the agent's own operation.
-    if (name === 'write_cell' || name === 'run_cell') {
-      const [token, seq] = expected.split(':');
-      expected = token + ':' + (Number(seq)+1);
+    if (name === 'run_all') {
+      api.verify(revision);
+      return runAll();
     }
-    return result;
+    if (name === 'insert_cell') {
+      api.verify(revision);
+      const type = args.type ?? 'code';
+      const data = api.insert({revision,position,type,source:args.source});
+      if (type === 'code') pending.add(data.id);
+      refresh();
+      selected = position;
+      return {...result(data,position),count:snapshot.cells.length};
+    }
+    const key = target(position);
+    if (name === 'write_cell' || name === 'delete_cell') {
+      if (permit?.id !== key.id || permit.revision !== revision)
+        throw Error('Read the complete code or Markdown cell at position '+position+' immediately before editing that position.');
+      api.verify(revision);
+      const remove = name === 'delete_cell';
+      const model = book.widgets[position-1].model;
+      if (remove && model.getMetadata('deletable') === false)
+        throw Error('Cell is protected against deletion.');
+      const data = remove ? api.remove(key) : api.write({...key, position, source:args.source});
+      running.delete(key.id);
+      if (remove) pending.delete(key.id);
+      else if (model.type === 'code') pending.add(key.id);
+      refresh();
+      selected = Math.min(position, snapshot.cells.length);
+      return {...result(data,position),count:snapshot.cells.length};
+    }
+    if (name === 'run_cell') {
+      selected = position;
+      return run(key,position);
+    }
+    if (await settle(key) === 'running')
+      throw Error('Python is still running. Poll read_output without resubmitting.');
+    if (pending.has(key.id)) throw Error('Run this cell before reading output.');
+    if (name === 'read_output') return result(api.output(key),position);
+    if (name === 'read_plot') return api.image({...key,index:args.index});
+    throw Error('Unknown notebook operation.');
   };
 }

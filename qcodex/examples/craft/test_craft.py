@@ -145,6 +145,119 @@ class Shortcuts(unittest.TestCase):
             self.invoke(qcodex, "--app", *names, ok=False)
         self.assertEqual(self.config.read_bytes(), self.original)
 
+    def test_notebook_is_optional_and_never_inherits_approval(self):
+        self.pair("word")
+        self.install("--approve")
+        self.assertEqual(list(self.servers("all")), ["wordcraft"])
+        self.invoke(self.bin / "qcodex", "--app", "notebook", "mcp", "list", ok=False)
+        runtime = self.home / ".local/share/qcodex/notebook"
+        adapter = runtime / "adapter.test"
+        adapter.mkdir(parents=True)
+        for name in ("source-pin", "notebook.py", "launch.py"):
+            (adapter / name).touch()
+        (self.bin / "qcodex-notebook").symlink_to(adapter / "launch.py")
+        python = runtime / ".venv/bin/python"
+        python.parent.mkdir(parents=True)
+        python.symlink_to(sys.executable)
+        servers = self.servers("all")
+        self.assertEqual(set(servers), {"wordcraft", "notebook"})
+        self.assertNotIn("default_tools_approval_mode", servers["notebook"])
+        self.assertEqual(servers["wordcraft"]["default_tools_approval_mode"], "approve")
+        self.assertEqual(
+            self.servers("all", "--apps", "notebook"), {"notebook": servers["notebook"]}
+        )
+        for option in ("--full-tools", "--no-examples"):
+            self.assertIn(
+                "--no-examples", self.servers("all", option)["notebook"]["args"]
+            )
+        self.assertEqual(self.servers("word"), {"wordcraft": servers["wordcraft"]})
+        self.invoke(
+            self.bin / "qcodex",
+            "--app",
+            "word",
+            "--approve-notebook",
+            "mcp",
+            "list",
+            ok=False,
+        )
+        doc = self.home / "test name.ipynb"
+        doc.touch()
+        args = json.loads(
+            self.invoke(
+                self.bin / "qcodex",
+                "--app=notebook,word",
+                "--open",
+                doc,
+                "--cell=2",
+                "--approve-notebook",
+                "--show",
+                "mcp",
+                "list",
+            )
+        )
+        pair = tomllib.loads("\n".join(args[1:-2:2]))["mcp_servers"]
+        self.assertEqual(set(pair), set(servers))
+        self.assertEqual(pair["wordcraft"], servers["wordcraft"])
+        self.assertEqual(
+            pair["notebook"]["args"][-5:], ["--cell", "2", "--open", str(doc), "--show"]
+        )
+        self.assertEqual(pair["notebook"]["default_tools_approval_mode"], "approve")
+        self.assertEqual(self.config.read_bytes(), self.original)
+        self.assertEqual(
+            json.loads(self.invoke(self.bin / "qcodex", "mcp", "list")), ["mcp", "list"]
+        )
+
+    def test_independent_silos_join_combined_menu(self):
+        self.pair("word")
+        self.install()
+        node = self.build / "node"
+        node.write_text("#!/bin/sh\nexit 1\n")
+        node.chmod(0o700)
+        entry = self.build / "index.js"
+        entry.write_text("// test fixture\n")
+        commands = {
+            "photo": [self.build / "wordcraft-cli"],
+            "note": [self.build / "wordcraft-cli"],
+            "prose": [node, "--entrypoint", entry],
+        }
+        for app, args in commands.items():
+            self.invoke(sys.executable, "-I", HERE / "install_silo.py", app, *args)
+        profiles = self.servers("all")
+        self.assertEqual(
+            set(profiles), {"wordcraft", "photocraft", "notecraft", "prosecraft"}
+        )
+        for app in commands:
+            profile = profiles[app + "craft"]
+            self.assertNotIn("default_tools_approval_mode", profile)
+            self.assertEqual(self.servers(app), {app + "craft": profile})
+            plain = self.servers(app, "--no-examples")[app + "craft"]
+            self.assertEqual(plain["command"], profile["args"][4])
+            self.assertEqual(plain["args"], profile["args"][5:])
+        workspace = self.home / "synthetic workspace"
+        workspace.mkdir()
+        for app in commands:
+            server = self.servers(app, "--workspace", str(workspace), "--approve-silo")[
+                app + "craft"
+            ]
+            self.assertEqual(server["default_tools_approval_mode"], "approve")
+            if app == "prose":
+                self.assertEqual(server["env"]["PROSECRAFT_OPEN_DIR"], str(workspace))
+            else:
+                self.assertIn(str(workspace), server["args"])
+        self.invoke(
+            self.bin / "qcodex-all",
+            "--workspace",
+            str(workspace),
+            "mcp",
+            "list",
+            ok=False,
+        )
+        self.assertEqual(self.config.read_bytes(), self.original)
+        self.invoke(
+            sys.executable, "-I", HERE / "install_silo.py", "photo", node, ok=False
+        )
+        self.assertTrue((self.bin / "qcodex-photo").is_symlink())
+
     def test_existing_base_is_not_replaced(self):
         self.pair("word")
         existing = self.bin / "qcodex-base"

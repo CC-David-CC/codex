@@ -7,7 +7,7 @@ from pathlib import Path
 home = Path.home()
 root = home / ".local/share/qcodex/notebook"
 portable = Path(__file__).resolve().parent / "runtime"
-if (portable / "source/program.mjs").is_file():
+if (portable / "source/cell-mcp.mjs").is_file():
     root = portable
 parser = ArgumentParser(
     prog="qcodex-notebook",
@@ -15,7 +15,7 @@ parser = ArgumentParser(
     allow_abbrev=False,
 )
 parser.add_argument("--open", type=Path, help="Existing .ipynb to copy into memory")
-parser.add_argument("--cell", type=int, default=1, help="1-based code cell position")
+parser.add_argument("--cell", type=int, default=1, help="1-based cell position")
 parser.add_argument(
     "--show",
     action="store_true",
@@ -25,7 +25,7 @@ parser.add_argument("--no-examples", action="store_true")
 parser.add_argument(
     "--approve-notebook",
     action="store_true",
-    help="Preapprove just the eight notebook tools for this session, including Python runs and copy saves.",
+    help="Preapprove just the notebook tools for this session, including Python runs and copy saves.",
 )
 options, rest = parser.parse_known_args()
 args = [

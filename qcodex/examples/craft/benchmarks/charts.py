@@ -404,7 +404,42 @@ def handoffs():
     save("handoffs")
 
 
+def silo_calls():
+    data = read("silo_calls")
+    start(
+        "07",
+        "Tool calls for multi-turn app trials",
+        "Single reasoning-off runs. Each row represents three requests and independently inspected saved content.",
+        690,
+    )
+    label(40, 176, "APP AND WORKFLOW", 15, soft, True)
+    label(965, 176, "CALLS", 15, soft, True, "end")
+    label(1065, 176, "ERRORS", 15, soft, True, "end")
+    for n, row in enumerate(data):
+        y = 205 + 56 * n
+        label(40, y + 21, row["app"] + " · " + row["workflow"], 17, ink, True)
+        box(390, y, int(row["mcp_calls"]) * 22, 24, teal if n % 2 == 0 else blue, 4)
+        label(965, y + 21, row["mcp_calls"], 18, ink, True, "end")
+        label(1065, y + 21, row["tool_errors"], 18, ink, True, "end")
+    label(
+        40,
+        635,
+        "Errors include deliberate missing-file tests. NoteCraft also attempted to open a window in headless mode.",
+        15,
+        soft,
+    )
+    label(
+        40,
+        663,
+        "Compare only within context. Tool calls do not measure quality or prove simultaneous editing.",
+        15,
+        soft,
+    )
+    save("silo_calls")
+
+
 if __name__ == "__main__":
+    silo_calls()
     workflows()
     reasoning()
     continuity()

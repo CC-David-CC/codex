@@ -78,3 +78,16 @@ Word, Grid and Solid passed on the first trial. All five passed eventually. Each
 * PDF initially opened a separate document and missed the unsaved change. Using the visible window and a tool hint recovered Inez but omitted the task. Another attempt edited the field correctly and printed a save command without executing it. The final example showed the registered save route. The saved Action read “Inez to check dates” and retained the other fields.
 
 The five additional [worked calls](../CALLS.md) came after these model trials. They have direct tool replay coverage. The charts do not measure their impact on model performance.
+
+## Additional app silo trials
+
+![Tool calls for three-turn app trials](silo_calls.svg)
+
+[Download the per-trial counts](silo_calls.csv). Each row is one ephemeral
+QCodex session with reasoning off. The takeover trials include a separate writer
+between requests and intentionally missing targets to test recovery. The
+NoteCraft takeover also attempted an unavailable desktop window. The model
+recovered by reading the page directly. The saved artifacts were checked after
+each trial. PhotoCraft opened the collaborator's saved copy, NoteCraft re-read
+the changed Markdown page, and ProseCraft re-read the changed scene and supplied
+its current revision. These checks do not prove safe simultaneous editing.

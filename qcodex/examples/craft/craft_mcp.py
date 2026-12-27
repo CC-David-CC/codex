@@ -16,7 +16,7 @@ def menu(tools, app, adapter, examples):
         return tools
     # Copy descriptions so repeated discovery never accumulates examples.
     by_name = {tool["name"]: dict(tool) for tool in tools}
-    for recipe in json.loads((HERE / "recipes.json").read_text())[app]:
+    for recipe in json.loads((HERE / "recipes.json").read_text()).get(app, []):
         target = by_name.get(recipe["tool"])
         if target is None:
             continue
@@ -77,7 +77,16 @@ def serve(child, app, adapter, examples):
 
 if __name__ == "__main__":
     app, mode, *command = sys.argv[1:]
-    if app not in ("word", "deck", "solid", "grid", "pdf") or mode not in (
+    if app not in (
+        "word",
+        "deck",
+        "solid",
+        "grid",
+        "pdf",
+        "photo",
+        "note",
+        "prose",
+    ) or mode not in (
         "examples",
         "plain",
     ):

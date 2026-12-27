@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="690" viewBox="0 0 1120 690" font-family="DejaVu Sans, sans-serif" role="img"><title>Tool calls for multi-turn app trials</title><desc>Single reasoning-off runs. Each row represents three requests and independently inspected saved content.</desc>
+<rect x="0" y="0" width="1120" height="690" rx="0" fill="#FFFFFF"/>
+<rect x="0" y="0" width="1120" height="7" rx="0" fill="#007966"/>
+<text x="38" y="44" font-size="15" font-weight="700" fill="#007966" text-anchor="start">QCODEX    /    CRAFT    +    07</text>
+<text x="38" y="92" font-size="34" font-weight="700" fill="#132B44" text-anchor="start">Tool calls for multi-turn app trials</text>
+<text x="38" y="128" font-size="18" font-weight="400" fill="#49627B" text-anchor="start">Single reasoning-off runs. Each row represents three requests and independently inspected saved content.</text>
+<text x="40" y="176" font-size="15" font-weight="700" fill="#49627B" text-anchor="start">APP AND WORKFLOW</text>
+<text x="965" y="176" font-size="15" font-weight="700" fill="#49627B" text-anchor="end">CALLS</text>
+<text x="1065" y="176" font-size="15" font-weight="700" fill="#49627B" text-anchor="end">ERRORS</text>
+<text x="40" y="226" font-size="17" font-weight="700" fill="#132B44" text-anchor="start">PhotoCraft · Create and revise</text>
+<rect x="390" y="205" width="308" height="24" rx="4" fill="#007966"/>
+<text x="965" y="226" font-size="18" font-weight="700" fill="#132B44" text-anchor="end">14</text>
+<text x="1065" y="226" font-size="18" font-weight="700" fill="#132B44" text-anchor="end">0</text>
+<text x="40" y="282" font-size="17" font-weight="700" fill="#132B44" text-anchor="start">PhotoCraft · Takeover and recovery</text>
+<rect x="390" y="261" width="308" height="24" rx="4" fill="#3F679F"/>
+<text x="965" y="282" font-size="18" font-weight="700" fill="#132B44" text-anchor="end">14</text>
+<text x="1065" y="282" font-size="18" font-weight="700" fill="#132B44" text-anchor="end">1</text>
+<text x="40" y="338" font-size="17" font-weight="700" fill="#132B44" text-anchor="start">NoteCraft · Create and revise</text>
+<rect x="390" y="317" width="264" height="24" rx="4" fill="#007966"/>
+<text x="965" y="338" font-size="18" font-weight="700" fill="#132B44" text-anchor="end">12</text>
+<text x="1065" y="338" font-size="18" font-weight="700" fill="#132B44" text-anchor="end">0</text>
+<text x="40" y="394" font-size="17" font-weight="700" fill="#132B44" text-anchor="start">NoteCraft · Takeover and recovery</text>
+<rect x="390" y="373" width="176" height="24" rx="4" fill="#3F679F"/>
+<text x="965" y="394" font-size="18" font-weight="700" fill="#132B44" text-anchor="end">8</text>
+<text x="1065" y="394" font-size="18" font-weight="700" fill="#132B44" text-anchor="end">2</text>
+<text x="40" y="450" font-size="17" font-weight="700" fill="#132B44" text-anchor="start">ProseCraft · Create and revise</text>
+<rect x="390" y="429" width="264" height="24" rx="4" fill="#007966"/>
+<text x="965" y="450" font-size="18" font-weight="700" fill="#132B44" text-anchor="end">12</text>
+<text x="1065" y="450" font-size="18" font-weight="700" fill="#132B44" text-anchor="end">0</text>
+<text x="40" y="506" font-size="17" font-weight="700" fill="#132B44" text-anchor="start">ProseCraft · Takeover and recovery</text>
+<rect x="390" y="485" width="176" height="24" rx="4" fill="#3F679F"/>
+<text x="965" y="506" font-size="18" font-weight="700" fill="#132B44" text-anchor="end">8</text>
+<text x="1065" y="506" font-size="18" font-weight="700" fill="#132B44" text-anchor="end">1</text>
+<text x="40" y="562" font-size="17" font-weight="700" fill="#132B44" text-anchor="start">Notebook · Combined launcher</text>
+<rect x="390" y="541" width="462" height="24" rx="4" fill="#007966"/>
+<text x="965" y="562" font-size="18" font-weight="700" fill="#132B44" text-anchor="end">21</text>
+<text x="1065" y="562" font-size="18" font-weight="700" fill="#132B44" text-anchor="end">0</text>
+<text x="40" y="635" font-size="15" font-weight="400" fill="#49627B" text-anchor="start">Errors include deliberate missing-file tests. NoteCraft also attempted to open a window in headless mode.</text>
+<text x="40" y="663" font-size="15" font-weight="400" fill="#49627B" text-anchor="start">Compare only within context. Tool calls do not measure quality or prove simultaneous editing.</text>
+</svg>

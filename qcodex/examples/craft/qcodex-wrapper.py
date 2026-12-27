@@ -24,15 +24,7 @@ def main():
     if selected == ["all"]:
         chosen = []
     else:
-        supported = {"word", "grid", "deck", "pdf", "solid"}
-        if (
-            not selected
-            or any(x not in supported for x in selected)
-            or len(set(selected)) != len(selected)
-        ):
-            sys.exit(
-                "qcodex: choose unique apps from word, grid, deck, pdf, solid, or use all"
-            )
+        # qcodex-all validates against its actual installed profiles.
         chosen = ["--apps", ",".join(selected)]
     launch = bindir / "qcodex-all"
     os.execv(launch, [str(launch), *chosen, *args])

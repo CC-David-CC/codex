@@ -417,5 +417,7 @@
         ["save",{"path":"plate.sc"}]
       ]
     }
-  ]
+  ],
+  "note": [{"tool": "tree", "note": "Headless sessions can read pages without a desktop window. Replace the path with one from tree.", "steps": [["tree", {}], ["read_page", {"path": "project/section/page"}]]}],
+  "prose": [{"tool": "read_scene", "note": "Use the revision just returned to avoid overwriting a later edit.", "steps": [["read_scene", {"projectId": "project-id", "sceneId": "scene-id"}], ["write_scene", {"projectId": "project-id", "sceneId": "scene-id", "expectedRevision": 1, "markdown": "Revised scene text."}]]}]
 }
