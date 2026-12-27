@@ -91,3 +91,14 @@ recovered by reading the page directly. The saved artifacts were checked after
 each trial. PhotoCraft opened the collaborator's saved copy, NoteCraft re-read
 the changed Markdown page, and ProseCraft re-read the changed scene and supplied
 its current revision. These checks do not prove safe simultaneous editing.
+
+### Cross-app repeat
+
+A fresh reasoning-off run used quote S-41 and explicitly requested two content
+slides and no unsupported approval claims. PDF to Grid took 15 calls, the Word
+memo took 7, and the Deck took 11. The workbook contained editable line-cost,
+total and remaining-budget formulas with cached values of $640, $330, $970 and
+$130. The saved Word file contained those figures. The saved presentation had
+exactly two slides and used the same figures. Neither saved deliverable asserted
+an approval rule. This was one new input with more explicit instructions than
+the earlier benchmark. It does not establish a general pass rate.

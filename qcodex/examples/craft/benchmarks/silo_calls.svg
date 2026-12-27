@@ -35,6 +35,10 @@
 <rect x="390" y="541" width="462" height="24" rx="4" fill="#007966"/>
 <text x="965" y="562" font-size="18" font-weight="700" fill="#132B44" text-anchor="end">21</text>
 <text x="1065" y="562" font-size="18" font-weight="700" fill="#132B44" text-anchor="end">0</text>
+<text x="40" y="618" font-size="17" font-weight="700" fill="#132B44" text-anchor="start">Four apps · PDF to Deck</text>
+<rect x="390" y="597" width="726" height="24" rx="4" fill="#3F679F"/>
+<text x="965" y="618" font-size="18" font-weight="700" fill="#132B44" text-anchor="end">33</text>
+<text x="1065" y="618" font-size="18" font-weight="700" fill="#132B44" text-anchor="end">0</text>
 <text x="40" y="635" font-size="15" font-weight="400" fill="#49627B" text-anchor="start">Errors include deliberate missing-file tests. NoteCraft also attempted to open a window in headless mode.</text>
 <text x="40" y="663" font-size="15" font-weight="400" fill="#49627B" text-anchor="start">Compare only within context. Tool calls do not measure quality or prove simultaneous editing.</text>
 </svg>
