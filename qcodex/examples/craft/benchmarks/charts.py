@@ -406,11 +406,12 @@ def handoffs():
 
 def silo_calls():
     data = read("silo_calls")
+    height = 265 + 56 * len(data)
     start(
         "07",
         "Tool calls for multi-turn app trials",
         "Single reasoning-off runs. Each row represents three requests and independently inspected saved content.",
-        690,
+        height,
     )
     label(40, 176, "APP AND WORKFLOW", 15, soft, True)
     label(965, 176, "CALLS", 15, soft, True, "end")
@@ -423,14 +424,14 @@ def silo_calls():
         label(1065, y + 21, row["tool_errors"], 18, ink, True, "end")
     label(
         40,
-        635,
+        height - 55,
         "Errors include deliberate missing-file tests. NoteCraft also attempted to open a window in headless mode.",
         15,
         soft,
     )
     label(
         40,
-        663,
+        height - 27,
         "Compare only within context. Tool calls do not measure quality or prove simultaneous editing.",
         15,
         soft,

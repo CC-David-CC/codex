@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="690" viewBox="0 0 1120 690" font-family="DejaVu Sans, sans-serif" role="img"><title>Tool calls for multi-turn app trials</title><desc>Single reasoning-off runs. Each row represents three requests and independently inspected saved content.</desc>
-<rect x="0" y="0" width="1120" height="690" rx="0" fill="#FFFFFF"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="825" viewBox="0 0 1120 825" font-family="DejaVu Sans, sans-serif" role="img"><title>Tool calls for multi-turn app trials</title><desc>Single reasoning-off runs. Each row represents three requests and independently inspected saved content.</desc>
+<rect x="0" y="0" width="1120" height="825" rx="0" fill="#FFFFFF"/>
 <rect x="0" y="0" width="1120" height="7" rx="0" fill="#007966"/>
 <text x="38" y="44" font-size="15" font-weight="700" fill="#007966" text-anchor="start">QCODEX    /    CRAFT    +    07</text>
 <text x="38" y="92" font-size="34" font-weight="700" fill="#132B44" text-anchor="start">Tool calls for multi-turn app trials</text>
@@ -39,6 +39,14 @@
 <rect x="390" y="597" width="726" height="24" rx="4" fill="#3F679F"/>
 <text x="965" y="618" font-size="18" font-weight="700" fill="#132B44" text-anchor="end">33</text>
 <text x="1065" y="618" font-size="18" font-weight="700" fill="#132B44" text-anchor="end">0</text>
-<text x="40" y="635" font-size="15" font-weight="400" fill="#49627B" text-anchor="start">Errors include deliberate missing-file tests. NoteCraft also attempted to open a window in headless mode.</text>
-<text x="40" y="663" font-size="15" font-weight="400" fill="#49627B" text-anchor="start">Compare only within context. Tool calls do not measure quality or prove simultaneous editing.</text>
+<text x="40" y="674" font-size="17" font-weight="700" fill="#132B44" text-anchor="start">NoteCraft · Fresh routine trial</text>
+<rect x="390" y="653" width="242" height="24" rx="4" fill="#007966"/>
+<text x="965" y="674" font-size="18" font-weight="700" fill="#132B44" text-anchor="end">11</text>
+<text x="1065" y="674" font-size="18" font-weight="700" fill="#132B44" text-anchor="end">0</text>
+<text x="40" y="730" font-size="17" font-weight="700" fill="#132B44" text-anchor="start">ProseCraft · Fresh routine trial</text>
+<rect x="390" y="709" width="242" height="24" rx="4" fill="#3F679F"/>
+<text x="965" y="730" font-size="18" font-weight="700" fill="#132B44" text-anchor="end">11</text>
+<text x="1065" y="730" font-size="18" font-weight="700" fill="#132B44" text-anchor="end">0</text>
+<text x="40" y="770" font-size="15" font-weight="400" fill="#49627B" text-anchor="start">Errors include deliberate missing-file tests. NoteCraft also attempted to open a window in headless mode.</text>
+<text x="40" y="798" font-size="15" font-weight="400" fill="#49627B" text-anchor="start">Compare only within context. Tool calls do not measure quality or prove simultaneous editing.</text>
 </svg>

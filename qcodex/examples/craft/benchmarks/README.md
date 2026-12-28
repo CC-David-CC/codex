@@ -102,3 +102,9 @@ $130. The saved Word file contained those figures. The saved presentation had
 exactly two slides and used the same figures. Neither saved deliverable asserted
 an approval rule. This was one new input with more explicit instructions than
 the earlier benchmark. It does not establish a general pass rate.
+
+Two additional fresh routine trials used the installed NoteCraft and
+ProseCraft shortcuts with reasoning off. Each completed three requests in 11
+tool calls with zero tool errors. Saved pages, scene text and the new chapter
+were checked independently. These are individual observations, not a claim of
+zero errors across every workflow.
