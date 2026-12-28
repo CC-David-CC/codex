@@ -1,0 +1,2 @@
+The two steps are
+1. Measure the input.

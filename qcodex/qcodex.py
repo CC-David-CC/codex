@@ -862,6 +862,7 @@ def help_text() -> str:
   /tree pcc                         Inspect the named branches and receipts
 
   qcodex                         Start Codex with the saved default
+  qcodex continue-reply --help   Continue a partial assistant reply without tools
   qcodex -m qwen4-llm-60-cpu     Work on llm-60's CPU
   qcodex -m chonk                Use NemoChonk on llm-60 for text, images and tools
   qcodex -m llm-49-gpu -i photo.png   Ask about an image on llm-49's GPU
@@ -1365,6 +1366,9 @@ def main(argv: list[str] | None = None) -> int:
     if args == ["--workflow-turn"]:
         from workflow_turn import main as workflow_turn
         return workflow_turn(sys.modules[__name__])
+    if args and args[0] == "continue-reply":
+        import continue_reply
+        return continue_reply.main(sys.modules[__name__], args[1:])
     if args and args[0] == "structured":
         return structured(args[1:])
     if args == ["team-api"]:

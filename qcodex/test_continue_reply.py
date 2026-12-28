@@ -1,0 +1,195 @@
+"""Use an offline WebOS catalog and an exact, recorded transport for each case."""
+import io
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import qcodex as q
+
+
+ROOT = Path(__file__).resolve().parent
+EXAMPLES = ROOT / "examples/continue-reply"
+MODEL = "qwen4-llm-49-gpu"
+BASE = ["continue-reply", "-m", MODEL]
+SIMPLE = ["--stdin", "--prompt", "Count to three."]
+PREFIX = b"One, two, "
+
+
+def worker():
+    return {
+        "id": MODEL,
+        "webos": {
+            "schema": 1, "kind": "worker_group", "host": "llm-49", "processor": "gpu",
+            "hardware": "test", "vision": False, "maintenance": False, "slots": 1,
+            "max_output_tokens": 1000, "context_tokens": 10000, "continue_final_message": True,
+        },
+    }
+
+
+def reply(suffix="three.", reason="stop"):
+    return {"choices": [{"message": {"role": "assistant", "content": suffix}, "finish_reason": reason}],
+            "usage": {"prompt_tokens": 50, "completion_tokens": 7}}
+
+
+class Command(unittest.TestCase):
+    def setUp(self):
+        self.listing = [worker()]
+        self.key = self.patch("get_key", return_value="fixture")
+        self.catalog = self.patch("discovery", return_value=self.listing)
+        self.http = self.patch("http_json", return_value=(200, reply()))
+
+    def patch(self, attr, **kwargs):
+        cm = patch.object(q, attr, **kwargs)
+        self.addCleanup(cm.stop)
+        return cm.start()
+
+    def run_cli(self, args, source=PREFIX):
+        sin = io.TextIOWrapper(io.BytesIO(source), encoding="utf-8")
+        sout = io.TextIOWrapper(io.BytesIO(), encoding="utf-8")
+        self.err = io.StringIO()
+        with patch.object(sys, "stdin", sin), patch.object(sys, "stdout", sout), patch.object(sys, "stderr", self.err):
+            status = q.main([*BASE, *args])
+            sout.flush()
+            data = sout.buffer.getvalue()
+        return status, data
+
+    def test_single_request_and_join(self):
+        self.assertEqual(self.run_cli([*SIMPLE, "--max-cc", "2500", "--output-tokens", "24"]),
+                         (0, PREFIX + b"three."))
+        self.assertEqual(self.http.call_count, 1)
+        url, key, data = self.http.call_args.args
+        self.assertEqual((url, key), (q.BASE + "/chat/completions", "fixture"))
+        self.assertEqual(data, {"model": MODEL, "messages": [
+            {"role": "user", "content": "Count to three."},
+            {"role": "assistant", "content": "One, two, "}],
+            "continue_final_message": True, "add_generation_prompt": False,
+            "stream": False, "max_tokens": 24, "webos_max_cc": 2500})
+        self.assertRegex(self.http.call_args.kwargs["extra_headers"]["Idempotency-Key"],
+                         r"^continue-reply-[0-9a-f]{32}$")
+
+    def test_suffix_does_not_echo_prefix(self):
+        self.assertEqual(self.run_cli([*SIMPLE, "--suffix-only"]), (0, b"three."))
+
+    def test_do_not_strip_intentional_repetition(self):
+        self.http.return_value = 200, reply("very good")
+        self.assertEqual(self.run_cli(SIMPLE, b"very "), (0, b"very very good"))
+
+    def test_file_exact_utf8_crlf_no_mutation(self):
+        raw = "\tλ = 3\r\n    ".encode("utf-8")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "notes"
+            path.write_bytes(raw)
+            result = self.run_cli(["--prefix-file", str(path), "--prompt", "Explain."])
+            self.assertEqual(result, (0, raw + b"three."))
+            self.assertEqual(path.read_bytes(), raw)
+
+    def test_example_history_content_and_accounting(self):
+        path = EXAMPLES / "history.json"
+        before = path.read_bytes()
+        self.http.return_value = 200, reply("Deimos.")
+        status, out = self.run_cli(["--messages", str(path), "--json"])
+        self.assertEqual(status, 0)
+        self.assertEqual(path.read_bytes(), before)
+        self.assertEqual(self.http.call_args.args[2]["messages"], json.loads(before))
+        self.assertEqual(json.loads(out), {"model": MODEL, "prefix": "The two moons are Phobos and ",
+                         "suffix": "Deimos.", "finish_reason": "stop", "usage": reply()["usage"]})
+
+    def test_dry_run_no_account_or_network(self):
+        args = ["--prefix-file", str(EXAMPLES / "prefix.txt"), "--prompt", "Check a filter.", "--dry-run"]
+        status, out = self.run_cli(args)
+        self.assertEqual(status, 0)
+        self.assertTrue(json.loads(out)["messages"][-1]["content"].endswith("input.\n"))
+        for fn in (self.key, self.catalog, self.http):
+            fn.assert_not_called()
+
+    def test_real_launcher_no_key_for_preview(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            result = subprocess.run([sys.executable, "-B", str(ROOT / "qcodex.py"), *BASE, *SIMPLE,
+                                     "--output-tokens", "24", "--dry-run"], env={"HOME": tmp, "LANG": "C.UTF-8"},
+                                    input=PREFIX, capture_output=True, check=True, timeout=10)
+            data = json.loads(result.stdout)
+            self.assertEqual(data["messages"][-1], {"role": "assistant", "content": "One, two, "})
+            self.assertEqual(data["max_tokens"], 24)
+            self.assertEqual(list(Path(tmp).iterdir()), [])
+
+    def test_refuse_missing_capability_false_and_invalid(self):
+        for flag in (False, 1, "true", None):
+            self.listing[0]["webos"]["continue_final_message"] = flag
+            with self.subTest(flag=flag), self.assertRaises(RuntimeError):
+                self.run_cli(SIMPLE)
+        del self.listing[0]["webos"]["continue_final_message"]
+        with self.assertRaises(RuntimeError):
+            self.run_cli(SIMPLE)
+        self.http.assert_not_called()
+
+    def test_maintenance_and_limits(self):
+        with self.assertRaises(RuntimeError):
+            self.run_cli([*SIMPLE, "--output-tokens", "1001"])
+        self.listing[0]["webos"]["maintenance"] = True
+        with self.assertRaises(RuntimeError):
+            self.run_cli(SIMPLE)
+        self.http.assert_not_called()
+
+    def test_invalid_input_never_asks_for_key(self):
+        for args in ([], ["--stdin"], ["--prompt", "X"], [*SIMPLE, "--prefix-file", "file"],
+                     [*SIMPLE, "--output-tokens", "0"], [*SIMPLE, "--max-cc", "2400001"],
+                     [*SIMPLE, "--json", "--suffix-only"], [*SIMPLE, "--tools"]):
+            with self.subTest(args=args), self.assertRaises(SystemExit):
+                self.run_cli(args)
+        for raw in (b"", b"\xff", b"\0"):
+            with self.subTest(raw=raw), self.assertRaises(ValueError):
+                self.run_cli(SIMPLE, raw)
+        self.key.assert_not_called()
+        self.http.assert_not_called()
+
+    def test_wrong_role_and_tools_refused_in_history(self):
+        user = {"role": "user", "content": "Q"}
+        assistant = {"role": "assistant", "content": "A"}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "input"
+            for rows in ([], [user], [assistant], [user, user, assistant], [user, dict(assistant, tool_calls=[])],
+                         [user, dict(assistant, reasoning_content="X")], [user, dict(assistant, content=None)]):
+                path.write_text(json.dumps(rows))
+                with self.subTest(rows=rows), self.assertRaises(ValueError):
+                    self.run_cli(["--messages", str(path)])
+        self.key.assert_not_called()
+        self.http.assert_not_called()
+
+    def test_length_returns_partial_and_distinct_status(self):
+        self.http.return_value = 200, reply("thr", "length")
+        self.assertEqual(self.run_cli(SIMPLE), (3, PREFIX + b"thr"))
+        self.assertIn("still partial", self.err.getvalue())
+        self.assertEqual(self.http.call_count, 1)
+
+    def test_empty_stop_is_a_valid_suffix(self):
+        self.http.return_value = 200, reply("")
+        self.assertEqual(self.run_cli(SIMPLE), (0, PREFIX))
+
+    def test_no_automatic_retry_on_uncertain_charge(self):
+        self.http.side_effect = TimeoutError("fixture")
+        with self.assertRaisesRegex(RuntimeError, "No retry"):
+            self.run_cli(SIMPLE)
+        self.assertEqual(self.http.call_count, 1)
+
+    def test_no_retry_on_rejection(self):
+        self.http.return_value = 402, {}
+        with self.assertRaisesRegex(RuntimeError, "402"):
+            self.run_cli(SIMPLE)
+        self.assertEqual(self.http.call_count, 1)
+
+    def test_bad_response_fails_closed(self):
+        tool = reply()
+        tool["choices"][0]["message"]["tool_calls"] = [{"name": "unexpected"}]
+        for response in ({}, {"choices": []}, reply(None), reply("ok", "tool_calls"), tool):
+            self.http.return_value = 200, response
+            with self.subTest(response=response), self.assertRaises(RuntimeError):
+                self.run_cli(SIMPLE)
+        self.assertEqual(self.http.call_count, 5)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,7 @@
+[
+  {"role": "system", "content": "Answer briefly."},
+  {"role": "user", "content": "Name the red planet."},
+  {"role": "assistant", "content": "Mars."},
+  {"role": "user", "content": "Name its two moons."},
+  {"role": "assistant", "content": "The two moons are Phobos and "}
+]

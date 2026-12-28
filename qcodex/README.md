@@ -4,6 +4,13 @@ Qcodex runs this fork's Codex CLI against the WebOS model catalog. It sends Resp
 
 Start with the [Linux quickstart](../README.md#build-qcodex-in-ubuntu) or [Windows 11 / WSL 2 quickstart](../README.md#set-up-ubuntu-with-wsl-2) to build the CLI, connect your WebOS key and run a first session. If you already have the command, run `qcodex key` and then `qcodex -m qwen4-llm-49-gpu`.
 
+## Continue a partial assistant reply
+
+Try [three copyable examples](examples/continue-reply/README.md) for stdin,
+a prefix file and a short conversation. Use the local preview first.
+The explicit command uses Chat Completions and generates one suffix without
+tools. Your normal Codex session and the source text stay intact.
+
 ## Explore a saved conversation
 
 Install [Workflows](https://github.com/CC-David-CC/workflows) at `~/.local/bin/workflows` or set `QCODEX_WORKFLOWS_BIN` to its absolute executable path. The launcher enables it for interactive sessions. `QCODEX_WORKFLOWS=off` turns off automatic startup. Scripted exec sessions and app servers remain independent.
