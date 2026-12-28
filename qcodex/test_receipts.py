@@ -40,3 +40,30 @@ class Receipts(TestCase):
         with patch.object(qcodex, "get_key", return_value="fixture"), \
                 patch.object(qcodex, "http_json", return_value=(200, self.row)), self.assertRaises(RuntimeError):
             qcodex.turn_usage(uuid4(), self.row["turn"], False)
+
+    def test_assessments_reported_without_double_counting(self):
+        row = dict(self.row, assessments=1, assessed_cc=87, waivers=1, cc=0,
+                   unknown=1111, assessment_reviews=1)
+        summary = qcodex.turn_summary(row)
+        self.assertIn("0 CC", summary)
+        self.assertIn("waived 1", summary)
+        self.assertIn("unknown tokens 1,111", summary)
+        self.assertNotIn("87 CC", summary)
+        self.assertIn("Incomplete assessment", qcodex.turn_summary(dict(row, unknown=False)))
+        with self.assertRaises(ValueError):
+            qcodex.usage_assessment(dict(row, waivers=2))
+
+    def test_goal_summary_and_identity(self):
+        goal = str(uuid4())
+        row = dict(self.row, goal=goal, assessments=1, assessed_cc=43, waivers=1,
+                   requests=3, unknown=9, assessment_reviews=0)
+        with patch.object(qcodex, "get_key", return_value="fixture"), \
+                patch.object(qcodex, "http_json", return_value=(200, row)), patch("builtins.print") as output:
+            self.assertEqual(qcodex.main(["goal-usage", "--goal", goal, "--summary"]), 0)
+            text = output.call_args.args[0]
+            self.assertIn("21 CC settled", text)
+            self.assertIn("waived 1", text)
+            self.assertNotIn("43 CC", text)
+            with self.assertRaisesRegex(RuntimeError, "identity"):
+                qcodex.main(["goal-usage", "--goal", str(uuid4())])
+            output.assert_called_once()

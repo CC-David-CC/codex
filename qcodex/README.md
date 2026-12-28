@@ -225,6 +225,12 @@ Qcodex 0.174.2 displays the worker, elapsed time, settled CC and cache counts af
 
 For a specific app-server turn use `qcodex turn-usage --thread THREAD_UUID --turn TURN_UUID --summary`. Omit `--summary` to read JSON. A pending receipt is provisional. Goal totals still use `qcodex goal-usage`.
 
+When the service assesses interrupted work, the summary also shows how
+many requests were assessed, waived or marked for review and how many
+tokens could not be classified. Use the settled `cc` field for actual
+spend. Keep `assessed_cc` separate and never add it to `cc`. A goal
+receipt covers the whole goal. Use turn receipts to see the worker names.
+
 Resident tokens remained on the worker. RAM and disk counts measure restored tokens. Newly evaluated tokens required input processing. A named tip preserves a conversation fork. It cannot guarantee that a worker retains the corresponding cache.
 
 ## Manage disk copies in Qcodex 0.174.4

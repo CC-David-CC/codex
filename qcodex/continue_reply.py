@@ -116,7 +116,8 @@ def read_receipt(q, thread, turn, model):
         if (type(row["completed"]) is not int or row["completed"] != 1
                 or any(type(row[k]) is not int or row[k] < 0 for k in fields)):
             return None
-        return {k: row[k] for k in ("pending", "requests", "workers", "completed", *fields)}
+        details = q.usage_assessment(row)
+        return {k: row[k] for k in ("pending", "requests", "workers", "completed", *fields)} | details
     except (RuntimeError, OSError, KeyError, ValueError, TypeError, AttributeError, http.client.HTTPException):
         return None
 

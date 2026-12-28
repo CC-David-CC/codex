@@ -112,6 +112,22 @@ class Command(unittest.TestCase):
                 self.assertIn("qcodex turn-usage --thread ", self.err.getvalue())
                 self.assertEqual(sum(len(c.args) == 3 for c in self.http.call_args_list), 1)
 
+    def test_assessment_keeps_actual_cc_separate(self):
+        extra = dict(assessments=1, assessed_cc=71, waivers=1, unknown=3, assessment_reviews=0)
+        self.receipt_fixture(cc=0, **extra)
+        status, out = self.run_cli([*SIMPLE, "--json", "--receipt"])
+        self.assertEqual(status, 0)
+        receipt = json.loads(out)["receipt"]
+        self.assertEqual(receipt["cc"], 0)
+        self.assertEqual({k: receipt[k] for k in extra}, extra)
+
+    def test_unusable_assessment_preserves_continuation(self):
+        self.receipt_fixture(assessments=1)
+        status, out = self.run_cli([*SIMPLE, "--json", "--receipt"])
+        row = json.loads(out)
+        self.assertEqual((status, row["suffix"], row["receipt"]), (0, "three.", None))
+        self.assertIn("receipt unavailable", self.err.getvalue())
+
     def test_receipt_network_failure_keeps_answer_and_lookup(self):
         self.receipt_fixture()
         self.http.side_effect = [(200, reply()), TimeoutError("fixture")]

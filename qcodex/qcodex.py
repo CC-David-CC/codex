@@ -1106,6 +1106,30 @@ def cache_summary(row, *, tui=False, tip=False):
     return "\n".join(lines)
 
 
+def usage_assessment(receipt: dict) -> dict:
+    """Keep optional review details separate from actual settled credit."""
+    fields = ("assessments", "assessed_cc", "unknown", "waivers", "assessment_reviews")
+    if not any(key in receipt for key in fields):
+        return {}
+    if any(type(receipt.get(key)) is not int or receipt[key] < 0 for key in fields):
+        raise ValueError("Incomplete usage assessment.")
+    if not (0 < receipt["assessments"] <= receipt["requests"]
+            and max(receipt["waivers"], receipt["assessment_reviews"]) <= receipt["assessments"]):
+        raise ValueError("Inconsistent usage assessment.")
+    return {key: receipt[key] for key in fields}
+
+
+def assessment_note(receipt: dict) -> str:
+    try:
+        details = usage_assessment(receipt)
+    except ValueError:
+        return "\nIncomplete assessment details. Check the original receipt."
+    if not details:
+        return ""
+    return (f"\nAssessed requests {details['assessments']:,} · waived {details['waivers']:,} · "
+            f"marked for review {details['assessment_reviews']:,} · unknown tokens {details['unknown']:,}")
+
+
 def turn_summary(receipt: dict) -> str:
     workers = ", ".join(name.removeprefix("qwen4-").replace("-cpu", " CPU").replace("-gpu", " GPU")
                         for name in receipt["workers"])
@@ -1117,7 +1141,8 @@ def turn_summary(receipt: dict) -> str:
     return (f"{workers} · {receipt['elapsed_ms'] / 1000:.2f}s · {receipt['cc']:,} CC · {percent} cache reuse\n"
             f"Input {total:,} · resident {receipt['resident']:,} · RAM {receipt['host_ram']:,} · "
             f"disk {receipt['local_disk']:,}\n"
-            f"Newly evaluated {receipt['evaluated']:,} · generated {receipt['accepted']:,}")
+            f"Newly evaluated {receipt['evaluated']:,} · generated {receipt['accepted']:,}"
+            + assessment_note(receipt))
 
 
 def turn_usage(thread: UUID, turn: UUID, summary: bool):
@@ -1468,6 +1493,9 @@ def main(argv: list[str] | None = None) -> int:
             status, receipt = http_json(f"{BASE}/goal-usage?{query}", token, timeout=4)
             if status != 200:
                 raise RuntimeError(f"Goal receipt unavailable (HTTP {status}).")
+            if (not isinstance(receipt, dict)
+                    or (options.goal and receipt.get("goal") != str(options.goal))):
+                raise RuntimeError("Unexpected goal receipt identity.")
             if not options.summary or not receipt["pending"] or attempt == 4:
                 break
             time.sleep(0.5)
@@ -1478,7 +1506,7 @@ def main(argv: list[str] | None = None) -> int:
                     f"{receipt['evaluated']:,} read\nOutput · {receipt['accepted']:,} accepted tokens")
             if receipt["pending"]:
                 text += f"\n{receipt['pending']} requests still awaiting settlement."
-            print(text)
+            print(text + assessment_note(receipt))
         else:
             print(json.dumps(receipt))
         return 0
