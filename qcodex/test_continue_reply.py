@@ -47,15 +47,89 @@ class Command(unittest.TestCase):
         self.addCleanup(cm.stop)
         return cm.start()
 
-    def run_cli(self, args, source=PREFIX):
+    def run_cli(self, args, source=PREFIX, model=MODEL):
         sin = io.TextIOWrapper(io.BytesIO(source), encoding="utf-8")
         sout = io.TextIOWrapper(io.BytesIO(), encoding="utf-8")
         self.err = io.StringIO()
         with patch.object(sys, "stdin", sin), patch.object(sys, "stdout", sout), patch.object(sys, "stderr", self.err):
-            status = q.main([*BASE, *args])
+            status = q.main(["continue-reply", "-m", model, *args])
             sout.flush()
             data = sout.buffer.getvalue()
         return status, data
+
+    def receipt_fixture(self, model=MODEL, **changes):
+        self.listing[0] = worker()
+        kind = "nemochonk" if model.startswith("nemochonk-") else "worker_group"
+        self.listing[0]["webos"].update(turn_usage=True, kind=kind, host=model.split("-", 1)[1][:-4])
+        self.listing[0]["id"] = model
+        def transport(url, key, *args, **kwargs):
+            if url == q.BASE + "/chat/completions":
+                self.sent = kwargs["extra_headers"]
+                return 200, reply()
+            thread = self.sent["X-WebOS-QCodex-Thread"]
+            turn = self.sent["X-WebOS-QCodex-Turn"]
+            self.assertNotEqual(thread, turn)
+            self.assertFalse(args, "receipt lookup must be GET")
+            self.assertEqual(url, f"{q.BASE}/goal-usage?scope=turn&thread={thread}&turn={turn}")
+            row = dict(scope="turn", thread=thread, turn=turn, workers=[model], pending=0,
+                       requests=1, completed=1, cc=31, resident=24, host_ram=1, local_disk=0,
+                       evaluated=25, accepted=7, elapsed_ms=1270)
+            return 200, {**row, **changes}
+        self.http.side_effect = transport
+
+    def test_receipt_on_stderr_keeps_suffix_exact(self):
+        self.receipt_fixture()
+        self.assertEqual(self.run_cli([*SIMPLE, "--receipt", "--suffix-only"]), (0, b"three."))
+        self.assertIn("31 CC · 50.00% cache reuse", self.err.getvalue())
+        self.assertIn("Newly evaluated 25 · generated 7", self.err.getvalue())
+        self.assertEqual(self.http.call_count, 2)
+
+    def test_receipt_on_nemo_and_qwen(self):
+        for model in ("nemochonk-llm-60-gpu", MODEL, "qwen4-r730-gpu"):
+            with self.subTest(model=model):
+                self.receipt_fixture(model)
+                status, out = self.run_cli([*SIMPLE, "--json", "--receipt"], model=model)
+                self.assertEqual(status, 0)
+                row = json.loads(out)
+                self.assertEqual(row["model"], model)
+                self.assertEqual(row["turn"], self.sent["X-WebOS-QCodex-Turn"])
+                self.assertEqual(row["thread"], self.sent["X-WebOS-QCodex-Thread"])
+                self.assertEqual(row["receipt"]["cc"], 31)
+                self.assertEqual(row["receipt"]["workers"], [model])
+                self.assertEqual(row["usage"], reply()["usage"])
+                self.assertEqual(self.err.getvalue(), "")
+
+    def test_unsettled_or_wrong_receipt_never_becomes_a_charge(self):
+        for more in (dict(thread="wrong"), dict(workers=["other"]), dict(requests=2),
+                     dict(cc=-1), dict(cc=True), dict(completed=0), dict(pending=1)):
+            with self.subTest(more=more), patch.object(q.time, "sleep"):
+                self.http.reset_mock()
+                self.receipt_fixture(**more)
+                status, out = self.run_cli([*SIMPLE, "--receipt", "--json"])
+                self.assertEqual(status, 0)
+                self.assertNotIn("cc", json.loads(out)["receipt"] or {})
+                self.assertEqual(json.loads(out)["suffix"], "three.")
+                self.assertIn("qcodex turn-usage --thread ", self.err.getvalue())
+                self.assertEqual(sum(len(c.args) == 3 for c in self.http.call_args_list), 1)
+
+    def test_receipt_network_failure_keeps_answer_and_lookup(self):
+        self.receipt_fixture()
+        self.http.side_effect = [(200, reply()), TimeoutError("fixture")]
+        self.assertEqual(self.run_cli([*SIMPLE, "--receipt"]), (0, PREFIX + b"three."))
+        self.assertIn("receipt unavailable", self.err.getvalue())
+        self.assertEqual(self.http.call_count, 2)
+
+    def test_no_receipt_support_fails_before_generation(self):
+        with self.assertRaisesRegex(RuntimeError, "receipts"):
+            self.run_cli([*SIMPLE, "--receipt"])
+        self.http.assert_not_called()
+
+    def test_unknown_post_prints_receipt_lookup_and_no_retry(self):
+        self.receipt_fixture()
+        self.http.side_effect = TimeoutError("fixture")
+        with self.assertRaisesRegex(RuntimeError, "qcodex turn-usage --thread"):
+            self.run_cli([*SIMPLE, "--receipt"])
+        self.assertEqual(self.http.call_count, 1)
 
     def test_single_request_and_join(self):
         self.assertEqual(self.run_cli([*SIMPLE, "--max-cc", "2500", "--output-tokens", "24"]),

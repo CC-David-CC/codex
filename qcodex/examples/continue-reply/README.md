@@ -72,7 +72,7 @@ to the input file would truncate it before Qcodex reads it.
 as input. `--max-cc` sets a spending ceiling on a metered route.
 Exit 0 means the model stopped. Exit 3 preserves a partial result when the
 limit was reached. To try again, review that text, supply it as the new
-prefix and choose a new limit. The command never retries automatically.
+prefix and choose a new limit. The command never resends a generation automatically.
 
 ## Run the local checks
 
@@ -83,3 +83,30 @@ prefix and choose a new limit. The command never retries automatically.
 The tests use a fixture catalog and scripted replies. They check the exact
 request, UTF-8 input, a file left unchanged, usage, refusals, timeouts,
 and the distinction between a clean stop and a partial result.
+
+## Check the cost of one reply
+
+Use `--receipt` to get the same token categories and settled CC as a
+Qcodex turn. The following command previews the body offline. Remove
+`--dry-run` for one paid request after checking the model and limits.
+
+```sh
+printf '%s' 'One, two, ' | python3 qcodex/qcodex.py continue-reply \
+  -m qwen4-llm-49-gpu --prompt 'Count to three.' --stdin \
+  --output-tokens 24 --max-cc 2500 --receipt --dry-run
+```
+
+Text mode writes only the reply to stdout. The receipt goes to stderr.
+With `--receipt --json`, read `receipt.cc` for the settled charge, alongside
+the original API token counts in `usage`. The output includes the thread
+and turn IDs. The receipt distinguishes resident input, RAM and disk
+restores, newly evaluated input and accepted output. The spending ceiling
+is a limit. Actual charges depend on the worker and the work it did.
+
+This option allocates a fresh thread and turn for accounting. It does
+not attach the reply to an existing chat or goal. Both continuation and
+turn receipts must be advertised before the paid request is sent.
+While settlement is pending, `receipt.pending` is 1 and the charge is
+omitted. If the receipt cannot be verified, `receipt` is null. The answer
+remains usable in either case. Use the printed `qcodex turn-usage`
+command to recheck without generating or paying for a second answer.

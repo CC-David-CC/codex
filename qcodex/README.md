@@ -9,7 +9,8 @@ Start with the [Linux quickstart](../README.md#build-qcodex-in-ubuntu) or [Windo
 Try [three copyable examples](examples/continue-reply/README.md) for stdin,
 a prefix file and a short conversation. Use the local preview first.
 The explicit command uses Chat Completions and generates one suffix without
-tools. Your normal Codex session and the source text stay intact.
+tools. Add `--receipt` to check settled CC and token counts on a metered
+worker. Your normal Codex session and the source text stay intact.
 
 ## Explore a saved conversation
 
@@ -209,6 +210,12 @@ For socket control, `qcodex placement THREAD_ID --turn TURN_ID --processor cpu` 
 Give each durable fork a distinct title with `/fork Descriptive name`. A socket client can name a new child using `thread/name/set` and reopen it using its thread ID.
 
 ## Read the cost of a goal
+
+When a live `/goal` completes on a catalog worker, Qcodex requests the
+receipt automatically. It covers all requests associated with that goal,
+including tool follow-ups. A goal can span models. Check the corresponding
+turn receipts to see which workers handled each turn. Pausing a goal or
+hitting its budget does not trigger the completion summary.
 
 Run `qcodex goal-usage --goal UUID --summary` to see settled CC, request count and the worker’s token counts. A controller can omit `--summary` to receive JSON. Already resident input is free. The API distinguishes verified RAM restores, disk restores, newly evaluated input and accepted output. The first side question on a different processor can reread the saved chat. Later questions can reuse that processor’s copy. [Live worker rates and measured side-question costs](https://github.com/CC-David-CC/WebOS/blob/webos/metered-inference/deploy/INFERENCE-PRICING.md)
 

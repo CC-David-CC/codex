@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import secrets
 import sys
+from uuid import uuid4
 
 
 MAX_INPUT = 8_000_000
@@ -58,6 +59,8 @@ def options(argv):
     source.add_argument("--messages", type=Path, help="JSON array ending with the assistant prefix")
     parser.add_argument("--output-tokens", type=int, default=256, help="maximum new tokens (default 256)")
     parser.add_argument("--max-cc", type=int, help="optional WebOS credit ceiling for this request")
+    parser.add_argument("--receipt", action="store_true",
+                        help="check settled CC and tokens on stderr or in --json (no effect with --dry-run)")
     output = parser.add_mutually_exclusive_group()
     output.add_argument("--suffix-only", action="store_true", help="print just the generated text")
     output.add_argument("--json", action="store_true", help="separate prefix, suffix, finish reason and usage")
@@ -100,6 +103,24 @@ def result_parts(response):
     return message["content"], choice["finish_reason"]
 
 
+def read_receipt(q, thread, turn, model):
+    """This turn is unique to one POST. Never let a missing receipt lose the reply."""
+    try:
+        row = q.turn_usage(thread, turn, True)
+        fields = ("cc", "resident", "host_ram", "local_disk", "evaluated", "accepted", "elapsed_ms")
+        if (row["workers"] != [model] or type(row["requests"]) is not int or row["requests"] != 1
+                or type(row["pending"]) is not int or row["pending"] not in (0, 1)):
+            return None
+        if row["pending"]:
+            return {"pending": 1, "requests": 1, "workers": [model]}
+        if (type(row["completed"]) is not int or row["completed"] != 1
+                or any(type(row[k]) is not int or row[k] < 0 for k in fields)):
+            return None
+        return {k: row[k] for k in ("pending", "requests", "workers", "completed", *fields)}
+    except (RuntimeError, OSError, KeyError, ValueError, TypeError, AttributeError, http.client.HTTPException):
+        return None
+
+
 def main(q, argv):
     args, data = options(argv)
     if args.dry_run:
@@ -118,20 +139,41 @@ def main(q, argv):
         raise RuntimeError("This model has a smaller output limit. Reduce --output-tokens.")
     data["model"] = model
     order = "continue-reply-" + secrets.token_hex(16)
+    headers = {"Idempotency-Key": order}
+    lookup = ""
+    if args.receipt:
+        if selected[0].get("turn_usage") is not True:
+            raise RuntimeError("This worker does not advertise turn receipts. No generation requested.")
+        thread, turn = uuid4(), uuid4()
+        headers.update({"X-WebOS-QCodex-Thread": str(thread), "X-WebOS-QCodex-Turn": str(turn)})
+        lookup = f" Check with qcodex turn-usage --thread {thread} --turn {turn} --summary"
     try:
         status, response = q.http_json(q.BASE + "/chat/completions", key, data, timeout=800000,
-                                       extra_headers={"Idempotency-Key": order})
+                                       extra_headers=headers)
     except (OSError, ValueError, http.client.HTTPException):
-        raise RuntimeError(f"Continuation outcome unknown. No retry sent. Check usage for {order}.") from None
+        raise RuntimeError(f"Continuation outcome unknown. No retry sent. Check usage for {order}.{lookup}") from None
     if status != 200:
-        raise RuntimeError(f"Continuation returned HTTP {status}. No retry sent. Request {order}.")
-    suffix, reason = result_parts(response)
+        raise RuntimeError(f"Continuation returned HTTP {status}. No retry sent. Request {order}.{lookup}")
+    try:
+        suffix, reason = result_parts(response)
+    except RuntimeError as exc:
+        raise RuntimeError(f"{exc} No retry sent. Request {order}.{lookup}") from None
     prefix = data["messages"][-1]["content"]
+    if not args.json:
+        sys.stdout.buffer.write((suffix if args.suffix_only else prefix + suffix).encode("utf-8"))
+        sys.stdout.buffer.flush()
+    extra = {}
+    if args.receipt:
+        receipt = read_receipt(q, thread, turn, model)
+        extra.update(thread=str(thread), turn=str(turn), receipt=receipt)
+        if not receipt or receipt["pending"]:
+            state = "pending" if receipt else "unavailable"
+            print(f"Turn receipt {state}.{lookup}", file=sys.stderr)
+        elif not args.json:
+            print(q.turn_summary(receipt), file=sys.stderr)
     if args.json:
         print(json.dumps({"model": model, "prefix": prefix, "suffix": suffix, "finish_reason": reason,
-                          "usage": response.get("usage")}, ensure_ascii=False))
-    else:
-        sys.stdout.buffer.write((suffix if args.suffix_only else prefix + suffix).encode("utf-8"))
+                          "usage": response.get("usage"), **extra}, ensure_ascii=False))
     if reason == "length":
         print("Output limit reached. The reply is still partial.", file=sys.stderr)
         return 3
