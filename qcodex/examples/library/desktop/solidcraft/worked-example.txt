@@ -1,0 +1,14 @@
+When working on separate parts, keep each new_design result's document_id. Finish the requested geometry in the first design before starting the next one. The title, file path and document ID are separate. Never select a design by name if two have the same title.
+
+These are calls to mcp__solidcraft. Use only registered tool functions. Use execute for document commands.
+• execute({"command":"document.list","params":{}}) returns documents and active_document_id. Use it to find open drafts, including unsaved changes.
+• execute({"command":"document.activate","params":{"document_id":"ID"}}) switches to an already open design. Replace ID with the actual ID returned by new_design or document.list. Keep the other designs open. To return to an unsaved design use its ID. Opening a file is a different operation.
+• measure({"document":"ID","summary":true}) verifies the right design without moving focus. Keep track of its dimensions and volume.
+• save({"document":"ID"}) uses the default filename for that design. If the user asked for a specific filename, add "path":"Tile.sc". A different path is Save As, leaving the old file untouched. Save in the requested order. Check the returned path every time, then execute document.list once to match each ID to its file. Only this MCP session owns its background designs. After that session ends use the saved files.
+
+Worked example for a request to build A first, then B. Substitute the actual titles and geometry. Draft operations are sequential. Wait for each result before choosing the next tool. Do not send two new_design calls together.
+1. new_design({"name":"Sample"}) → record its document_id as A.
+2. create_part({"length":24,"width":10,"thickness":3}) → check the first geometry is present and the volume is 720 mm³. Keep it unsaved if requested.
+3. Only now use new_design({"name":"Sample"}) → record the new ID as B.
+4. create_part({"diameter":16,"thickness":2}) → check the second geometry is present.
+5. execute({"command":"document.activate","params":{"document_id":"A"}}) using the actual first ID, then measure and save A by its ID. Measure and save B by its own ID. Check both receipts before reporting success. Never assume the active design is the one mentioned first.

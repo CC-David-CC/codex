@@ -1,0 +1,415 @@
+{
+  "solid": [
+    {
+      "tool": "execute",
+      "note": "Use a new design. Check that the opened document is the right one. Measure the exact extrusion before saving, then use the returned feature ID to change it. Verify the original is unchanged.",
+      "steps": [
+        [
+          "inspect_design",
+          {}
+        ],
+        [
+          "execute",
+          {
+            "command": "sketch.create",
+            "params": {
+              "plane": "XY"
+            }
+          }
+        ],
+        [
+          "execute",
+          {
+            "command": "sketch.rectangle.two_point",
+            "params": {
+              "p0": [
+                0,
+                0
+              ],
+              "p1": [
+                80,
+                50
+              ]
+            }
+          }
+        ],
+        [
+          "execute",
+          {
+            "command": "sketch.finish",
+            "params": {}
+          }
+        ],
+        [
+          "execute",
+          {
+            "command": "solid.extrude",
+            "params": {
+              "distance": 8
+            }
+          }
+        ],
+        [
+          "measure",
+          {}
+        ],
+        [
+          "save",
+          {
+            "path": "Plate.sc"
+          }
+        ],
+        [
+          "open",
+          {
+            "path": "Plate.sc"
+          }
+        ],
+        [
+          "inspect_design",
+          {}
+        ],
+        [
+          "execute",
+          {
+            "command": "timeline.edit",
+            "params": {
+              "feature": "$feature",
+              "set": {
+                "extent.distance": 10
+              }
+            }
+          }
+        ],
+        [
+          "measure",
+          {}
+        ],
+        [
+          "undo",
+          {}
+        ],
+        [
+          "measure",
+          {}
+        ],
+        [
+          "redo",
+          {}
+        ],
+        [
+          "measure",
+          {}
+        ],
+        [
+          "save",
+          {
+            "path": "Plate10.sc"
+          }
+        ],
+        [
+          "open",
+          {
+            "path": "Plate10.sc"
+          }
+        ],
+        [
+          "measure",
+          {}
+        ],
+        [
+          "screenshot",
+          {
+            "width": 560,
+            "height": 420,
+            "view": "isometric",
+            "fit": true
+          }
+        ]
+      ]
+    },
+    {
+      "tool": "create_part",
+      "note": "Empty design. Check volume near 2010.62 mm³.",
+      "steps": [
+        [
+          "create_part",
+          {
+            "diameter": 24,
+            "thickness": 5,
+            "holes": [
+              {
+                "x": 0,
+                "y": 0,
+                "diameter": 8
+              }
+            ]
+          }
+        ],
+        [
+          "measure",
+          {}
+        ],
+        [
+          "save",
+          {
+            "path": "spacer.sc"
+          }
+        ]
+      ]
+    },
+    {
+      "tool": "inspect_design",
+      "note": "Inspect with {}. In an empty design join upright to base. Subtract base thickness from total height.",
+      "steps": [
+        [
+          "inspect_design",
+          {}
+        ],
+        [
+          "batch",
+          {
+            "commands": [
+              {
+                "command": "solid.box",
+                "params": {
+                  "length": 30,
+                  "width": 20,
+                  "height": 5
+                }
+              },
+              {
+                "command": "solid.box",
+                "params": {
+                  "length": 5,
+                  "width": 20,
+                  "height": 15,
+                  "corner": [
+                    0,
+                    0,
+                    5
+                  ],
+                  "operation": "join"
+                }
+              }
+            ]
+          }
+        ],
+        [
+          "measure",
+          {}
+        ],
+        [
+          "save",
+          {
+            "path": "angle.sc"
+          }
+        ]
+      ]
+    },
+    {
+      "tool": "batch",
+      "note": "Finish the sketch before extruding the closed profile.",
+      "steps": [
+        [
+          "batch",
+          {
+            "commands": [
+              {
+                "command": "sketch.create",
+                "params": {
+                  "plane": "XY"
+                }
+              },
+              {
+                "command": "sketch.rectangle.two_point",
+                "params": {
+                  "p0": [
+                    0,
+                    0
+                  ],
+                  "p1": [
+                    30,
+                    10
+                  ]
+                }
+              },
+              {
+                "command": "sketch.finish",
+                "params": {}
+              },
+              {
+                "command": "solid.extrude",
+                "params": {
+                  "distance": 5
+                }
+              }
+            ]
+          }
+        ],
+        [
+          "measure",
+          {}
+        ],
+        [
+          "save",
+          {
+            "path": "profile.sc"
+          }
+        ]
+      ]
+    },
+    {
+      "tool": "batch",
+      "note": "Fillet and chamfer by midpoint [x,y,z]. Edge indices change after each cut. Never reuse pre-cut indices. Front is y=0.",
+      "steps": [
+        [
+          "batch",
+          {
+            "commands": [
+              {
+                "command": "solid.box",
+                "params": {
+                  "length": 30,
+                  "width": 20,
+                  "height": 5
+                }
+              },
+              {
+                "command": "solid.fillet",
+                "params": {
+                  "edges": [
+                    [
+                      15,
+                      0,
+                      5
+                    ]
+                  ],
+                  "radius": 1,
+                  "tangent_chain": false
+                }
+              },
+              {
+                "command": "solid.chamfer",
+                "params": {
+                  "edges": [
+                    [
+                      15,
+                      20,
+                      5
+                    ]
+                  ],
+                  "distance": 1,
+                  "tangent_chain": false
+                }
+              }
+            ]
+          }
+        ],
+        [
+          "measure",
+          {}
+        ],
+        [
+          "save",
+          {
+            "path": "edges.sc"
+          }
+        ]
+      ]
+    },
+    {
+      "tool": "open",
+      "note": "Resize the existing feature in place with timeline.edit. Inspect for the target name. Keep dependent holes. Save a copy.",
+      "steps": [
+        [
+          "open",
+          {
+            "path": "spacer.sc"
+          }
+        ],
+        [
+          "inspect_design",
+          {}
+        ],
+        [
+          "execute",
+          {
+            "command": "timeline.inspect",
+            "params": {
+              "feature": "Cylinder1"
+            }
+          }
+        ],
+        [
+          "execute",
+          {
+            "command": "timeline.edit",
+            "params": {
+              "feature": "Cylinder1",
+              "set": {
+                "height": "8"
+              }
+            }
+          }
+        ],
+        [
+          "measure",
+          {}
+        ],
+        [
+          "save",
+          {
+            "path": "taller.sc"
+          }
+        ]
+      ]
+    },
+    {
+      "tool": "measure",
+      "note": "40 by 30 plate, 5 thick. Hole centers are 5 mm from each edge. Check volume 5748.67 mm³.",
+      "steps": [
+        [
+          "create_part",
+          {
+            "length": 40,
+            "width": 30,
+            "thickness": 5,
+            "holes": [
+              {
+                "x": 5,
+                "y": 5,
+                "diameter": 4
+              },
+              {
+                "x": 5,
+                "y": 25,
+                "diameter": 4
+              },
+              {
+                "x": 35,
+                "y": 5,
+                "diameter": 4
+              },
+              {
+                "x": 35,
+                "y": 25,
+                "diameter": 4
+              }
+            ]
+          }
+        ],
+        [
+          "measure",
+          {}
+        ],
+        [
+          "save",
+          {
+            "path": "plate.sc"
+          }
+        ]
+      ]
+    }
+  ]
+}

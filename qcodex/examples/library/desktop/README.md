@@ -1,5 +1,7 @@
 # Desktop guide preferences
 
+[Practice with two unsaved SolidCraft designs](solidcraft) using an optional Linux MCP profile. The exercise includes six reference designs and a local test.
+
 Open **QCodex Examples** and choose **Manage**. Pick a public guide for an app or select **No guide**. Choose **Apply to QCodex**. The next session started for that single app uses the choice. Existing chats, multi-app sessions and account settings stay as they were. The offline ZIP can also export a profile.
 
 Installed Ubuntu shortcuts include these commands.
