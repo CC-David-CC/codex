@@ -1,0 +1,173 @@
+"""Test guide selection, persistence and the localhost boundary in a disposable profile."""
+
+import copy
+import http.client
+import json
+import os
+import tempfile
+import threading
+import tomllib
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import guide_manager as manager
+import public_guides as guides
+
+
+class GuideTest(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.temp = Path(temp.name)
+        env = patch.dict(
+            os.environ,
+            {
+                "XDG_CONFIG_HOME": temp.name,
+                "XDG_DATA_HOME": temp.name,
+                "CODEX_HOME": str(self.temp / "codex"),
+            },
+        )
+        env.start()
+        self.addCleanup(env.stop)
+        os.environ.pop("QCODEX_GUIDE", None)
+        self.items = guides.catalog()
+        self.profile = guides.defaults(self.items)
+
+    def guide(self, server):
+        args = guides.launch_options(server, ["exec"])
+        self.assertEqual(args[0], "-c")
+        return tomllib.loads(args[1])["developer_instructions"]
+
+    def save(self, data):
+        guides.save(json.dumps(data).encode(), self.items)
+
+    def test_selection(self):
+        self.assertEqual(len(self.profile["selection"]), 18)
+        for item in self.items.values():
+            app = item["app"]
+            self.profile["selection"][app] = guides.reference(item)
+            self.save(self.profile)
+            self.assertTrue(self.guide(app.lower()).startswith(item["guide"]))
+            self.assertEqual(guides.load(self.items), self.profile)
+            self.assertEqual(guides.config_path().stat().st_mode & 0o777, 0o600)
+            self.profile["selection"][app] = None
+            self.save(self.profile)
+            self.assertEqual(guides.launch_options(app.lower(), []), [])
+        self.assertEqual(guides.launch_options("notebook", []), [])
+        self.assertEqual(guides.launch_options("othercraft", []), [])
+
+    def test_do_not_replace_existing_instructions(self):
+        os.environ["QCODEX_GUIDE"] = "solidcraft.orbit"
+        self.assertIn("Orbit.sc", self.guide("solidcraft"))
+        for args in [
+            ["mcp", "list"],
+            ["--help"],
+            ["resume"],
+            ["fork"],
+            ["-c", 'developer_instructions="testing"'],
+            ["--config=model_instructions_file='setup'"],
+        ]:
+            self.assertEqual(guides.launch_options("solidcraft", args), [])
+        for place in ("codex", "qcodex/codex-home"):
+            p = self.temp / place / "config.toml"
+            p.parent.mkdir(parents=True)
+            for head in ("", "[profiles.test]\n"):
+                p.write_text(head + 'developer_instructions="mine"')
+                self.assertEqual(guides.launch_options("solidcraft", []), [])
+            p.unlink()
+        os.environ["QCODEX_GUIDE"] = "off"
+        self.assertEqual(guides.launch_options("solidcraft", []), [])
+
+    def test_reject_bad_profile_atomically(self):
+        self.save(self.profile)
+        for wrong in [
+            "../../guide",
+            {"guide": "outside"},
+            {"id": []},
+            {"id": "solidcraft.dawn"},
+            guides.reference(self.items["wordcraft.starter"]),
+            {**guides.reference(self.items["solidcraft.orbit"]), "release": "0"},
+            {**guides.reference(self.items["solidcraft.orbit"]), "sha256": "wrong"},
+        ]:
+            bad = copy.deepcopy(self.profile)
+            bad["selection"]["SolidCraft"] = wrong
+            with self.assertRaises(ValueError):
+                self.save(bad)
+        for raw in (
+            b'{"schema":1,"schema":1}',
+            b"{}",
+            b'{"schema":true}',
+            b"1" * 35000,
+            b"\xff",
+            b"[" * 4000 + b"]" * 4000,
+        ):
+            with self.assertRaises(ValueError):
+                guides.save(raw, self.items)
+        self.assertEqual(guides.load(self.items), self.profile)
+
+    def test_local_endpoint(self):
+        with manager.LocalView() as server:
+            worker = threading.Thread(target=server.serve_forever, daemon=True)
+            worker.start()
+            try:
+
+                def request(path, post=False, headers=None, data=None):
+                    client = http.client.HTTPConnection(server.address, timeout=5)
+                    try:
+                        client.request(
+                            "POST" if post else "GET",
+                            path,
+                            body=data,
+                            headers=headers or {},
+                        )
+                        response = client.getresponse()
+                        response.read()
+                        return response.status
+                    finally:
+                        client.close()
+
+                for name in [
+                    "",
+                    "index.html",
+                    "catalog.js",
+                    "app.js",
+                    "studio/Orbit/Try%20this.txt",
+                ]:
+                    self.assertEqual(request(server.prefix + name), 200)
+                for name in [
+                    "/",
+                    "/records.json",
+                    server.prefix + "%2e%2e%2fREADME.md",
+                    server.prefix + "%2fetc%2fhosts",
+                    server.prefix + "preferences",
+                ]:
+                    self.assertEqual(request(name), 404)
+                uri = server.prefix + "preferences"
+                headers = {
+                    "Content-Type": "application/json",
+                    "Origin": "http://" + server.address,
+                    "X-QCodex-Local": "1",
+                }
+                data = json.dumps(self.profile)
+                for patch_header in [
+                    {"Origin": "https://example.org"},
+                    {"Host": "other.invalid"},
+                    {"X-QCodex-Local": "0"},
+                    {"Content-Type": "text/plain"},
+                ]:
+                    self.assertEqual(
+                        request(uri, True, headers | patch_header, data), 403
+                    )
+                self.assertEqual(request("/preferences", True, headers, data), 403)
+                self.assertEqual(request(uri, True, headers, "{}"), 400)
+                self.assertFalse(guides.config_path().exists())
+                self.assertEqual(request(uri, True, headers, data), 204)
+                self.assertEqual(guides.load(self.items), self.profile)
+            finally:
+                server.shutdown()
+                worker.join(5)
+
+
+if __name__ == "__main__":
+    unittest.main()

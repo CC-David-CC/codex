@@ -1,0 +1,10 @@
+diff --git a/launch.py b/launch.py
+--- a/launch.py
++++ b/launch.py
+@@ -130,2 +130,6 @@
+         overrides.extend(["-c", f"mcp_servers.{server}=" + toml(definition)])
++    if examples and not full and len(selected) == 1:
++        sys.path.insert(0, str(Path(__file__).resolve().parent))
++        from public_guides import launch_options
++        overrides.extend(launch_options(apps[selected[0]], argv[i:]))
+     return [*before, *overrides, *argv[i:]]

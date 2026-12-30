@@ -1,0 +1,35 @@
+# Desktop guide preferences
+
+Open **QCodex Examples** and choose **Manage**. Pick a public guide for an app or select **No guide**. Choose **Apply to QCodex**. The next session started for that single app uses the choice. Existing chats, multi-app sessions and account settings stay as they were. The offline ZIP can also export a profile.
+
+Installed Ubuntu shortcuts include these commands.
+
+```sh
+qcodex-examples --manage
+qcodex-examples --list
+qcodex-examples --import qcodex-guides.json
+qcodex-examples --reset
+QCODEX_GUIDE=solidcraft.orbit qcodex-solid
+QCODEX_GUIDE=off qcodex-word
+```
+
+A starter guide is the default for a single Craft app. An explicit choice in the environment takes precedence over the saved selection. The launcher skips these optional guides for `--no-examples`, `--full-tools`, and existing custom developer instructions. The compact menu can add a short tool hint after the chosen guide. A guide cannot install an app. DiaCraft appears in the library even when a launcher has only the 17 primary Craft shortcuts.
+
+## Local scope
+
+The desktop view starts on loopback at a temporary address and closes after 30 minutes without a request. Apply writes a validated JSON selection to the user's QCodex configuration folder. Only IDs, releases, digests and disabled entries are stored. The manager has no access to a KSU administration endpoint. It does not send model requests or create shared inference caches. The launcher adds the selected, release-checked text to the new session. This version handles short instructions and checks the UTF-8 byte size before passing them on the command line. It does not implement a 400,000-token transport.
+
+## Packaging and verification
+
+Use Python 3.11 or later. From the parent library directory run `python3 desktop/prepare.py`. This verifies the shipped ZIP and assembles `build/desktop/` with the manager, launcher helper and public guides. Run `build/desktop/guide_manager.py --manage` to preview it locally.
+
+For a matching Linux Craft launcher build, stage the contents of that directory beside `launch.py`. In that staging folder, apply [the optional launcher hook](launch.patch) and install a command named `qcodex-examples` pointing at `guide_manager.py`. Keep the pinned app versions in sync with the guide versions. The helper expects the Craft launcher's `-c` configuration interface and the registered server names for the local menu. The signed desktop installer has a separate release process.
+
+For source tests, run both builds in the [library README](../README.md), then run the following in this folder.
+
+```sh
+python3 -m unittest -v test_guides
+python3 check_manager.py
+```
+
+The browser check needs Playwright with Chromium. It applies an Orbit guide, disables a WordCraft guide, starts a fresh view, confirms the chosen launcher arguments, exports a profile and tests the reset at four widths. All writes use temporary settings folders.

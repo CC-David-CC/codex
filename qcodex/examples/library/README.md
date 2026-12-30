@@ -1,6 +1,6 @@
 # QCodex examples and public instructions
 
-[Download the complete offline library](QCodex-Examples.zip?raw=true) · [Read the 22 guides](assets/guides) · [See the four SolidCraft projects](assets/studio) · [Get the desktop apps](https://cli-dl.ksu.codes/#downloads)
+[Download the complete offline library](QCodex-Examples.zip?raw=true) · [Read the 22 guides](assets/guides) · [Choose a desktop guide](desktop) · [See the four SolidCraft projects](assets/studio) · [Get the desktop apps](https://cli-dl.ksu.codes/#downloads)
 
 Extract the whole ZIP and open `Examples and Prefills/index.html`. Pick an app or a project, read its expected result and download the project. Work in a fresh folder. A **prefill** here is the public text that gives QCodex a worked example before you send a request. You can read the exact text for every project.
 

@@ -1,0 +1,112 @@
+"""Verify Apply through the browser, restart the server and read back the launcher settings."""
+
+import os
+import tempfile
+import threading
+import tomllib
+from pathlib import Path
+from unittest.mock import patch
+
+import guide_manager as manager
+import public_guides as guides
+from playwright.sync_api import expect, sync_playwright
+
+out = Path(__file__).resolve().parents[1] / "screens/desktop"
+out.mkdir(parents=True, exist_ok=True)
+
+
+def verify(browser, width):
+    with (
+        tempfile.TemporaryDirectory() as home,
+        patch.dict(
+            os.environ,
+            {
+                "XDG_CONFIG_HOME": home,
+                "XDG_DATA_HOME": home,
+                "CODEX_HOME": home,
+                "QCODEX_GUIDE": "",
+            },
+        ),
+    ):
+        ctx = browser.new_context(
+            viewport={"width": width, "height": 830}, accept_downloads=True
+        )
+        page = ctx.new_page()
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.on(
+            "console",
+            lambda msg: errors.append(msg.text[:130]) if msg.type == "error" else None,
+        )
+        for attempt in range(2):
+            with manager.LocalView() as server:
+                worker = threading.Thread(target=server.serve_forever, daemon=True)
+                worker.start()
+                try:
+                    page.goto(server.url + "#manage", wait_until="load")
+                    expect(page.locator(".manager select")).to_have_count(18)
+                    apply = page.locator('[data-action="apply"]')
+                    expect(apply).to_be_visible()
+                    assert (
+                        apply.evaluate("b => getComputedStyle(b).backgroundColor")
+                        == "rgb(186, 244, 140)"
+                    )
+                    pick = page.locator("#pref-SolidCraft")
+                    word = page.locator("#pref-WordCraft")
+                    if attempt == 0:
+                        expect(pick).to_have_value("solidcraft.starter")
+                        pick.select_option("solidcraft.orbit")
+                        word.select_option("off")
+                        expect(pick).to_have_value("solidcraft.orbit")
+                        assert not guides.config_path().exists()
+                    else:
+                        expect(pick).to_have_value("solidcraft.orbit")
+                        expect(word).to_have_value("off")
+                        with page.expect_download() as downloaded:
+                            page.locator('[data-action="export"]').click()
+                        assert guides.read_profile(
+                            downloaded.value.path(), server.items
+                        ) == guides.load(server.items)
+                        page.locator('[data-action="reset"]').click()
+                        page.locator('[data-action="resetNow"]').click()
+                    with page.expect_response(server.url + "preferences") as response:
+                        apply.click()
+                    assert response.value.status == 204
+                    assert (
+                        page.evaluate("document.documentElement.scrollWidth") <= width
+                    )
+                    if not attempt:
+                        assert guides.launch_options("wordcraft", []) == []
+                        assert (
+                            "Orbit.sc"
+                            in tomllib.loads(
+                                guides.launch_options("solidcraft", [])[1]
+                            )["developer_instructions"]
+                        )
+                        page.screenshot(path=out / f"manager-{width}.png")
+                    else:
+                        assert guides.load(server.items) == guides.defaults(
+                            server.items
+                        )
+                    assert not errors, errors
+                finally:
+                    server.shutdown()
+                    worker.join(5)
+        ctx.close()
+        print(width, "pass", flush=True)
+
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(
+        executable_path=os.environ.get("CHROMIUM"),
+        headless=True,
+        args=[
+            "--disable-dev-shm-usage",
+            "--disable-extensions",
+            "--no-first-run",
+            "--disable-gpu",
+        ],
+    )
+    for w in (1440, 860, 390, 320):
+        verify(browser, w)
+    browser.close()
