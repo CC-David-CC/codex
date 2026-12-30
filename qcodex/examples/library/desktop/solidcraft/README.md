@@ -1,5 +1,7 @@
 # Two tiles, one title
 
+[Open the SolidCraft Workshop](workshop) for a moving four-part assembly and a dimensioned drawing. Both desktop exercises include editable designs, QCodex guides and a repeatable offline check.
+
 [Download the six reference designs and three practice requests](Two-tiles.zip?raw=true) · [Read the worked example](worked-example.txt)
 
 Use this optional **Linux desktop** profile for a SolidCraft project with multiple unsaved designs. It runs the installed SolidCraft CLI. It leaves the signed KSU installer, the browser tools and other QCodex profiles alone.

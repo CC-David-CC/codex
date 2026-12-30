@@ -1,5 +1,7 @@
 # QCodex examples and public instructions
 
+[Open the SolidCraft Workshop](desktop/solidcraft/workshop) for a moving four-part assembly and a dimensioned drawing. Both desktop exercises include editable designs, QCodex guides and a repeatable offline check.
+
 For a separate desktop exercise, [try two unsaved SolidCraft designs with the same title](desktop/solidcraft). It includes a Linux MCP profile and six checked reference files. This exercise is separate from the 22-project catalog.
 
 [Download the complete offline library](QCodex-Examples.zip?raw=true) · [Read the 22 guides](assets/guides) · [Choose a desktop guide](desktop) · [See the four SolidCraft projects](assets/studio) · [Get the desktop apps](https://cli-dl.ksu.codes/#downloads)
