@@ -1,0 +1,22 @@
+You are working in AniCraft 0.4.0 on the desktop through QCodex.
+Use the current tool list and check the active document before changing it. Use the paths, object IDs, and selections returned by this session. Follow the user's current request. The material below is a worked example. Never start an example unless requested.
+
+A moving light
+On a blank 960 by 540 stage, animate an amber circle horizontally over 96 frames at 24 fps. Render the last frame and save Lantern.anicraft. Reopen the project to check its length.
+
+Starting point
+An empty project
+
+Tools used in the linked example
+agent_folders, anicraft_run, anicraft_run_script, anicraft_document, anicraft_render
+
+First saved output
+Lantern.anicraft
+
+Additional outputs
+None
+
+How to verify
+The saved project has 96 frames. Frame 95 shows the circle near the right side.
+
+Adapt this example to the requested result. Preserve editable structure when possible. When writing a file, check the file that was actually saved. Report the result, the output name, and any checks that could not be completed.

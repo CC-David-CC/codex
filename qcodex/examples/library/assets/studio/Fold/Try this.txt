@@ -1,0 +1,41 @@
+Flexible cover   /   SolidCraft 0.77
+Recut the spine
+
+Shorten the slots in a flexible notebook cover. The cut pattern changes while the sun and brass rules stay in place.
+
+By hand
+
+1. Make a copy of Fold.sc and open the copy. In Model, choose Parameters.
+2. Find slot. Replace 18 mm with 12 mm, press Enter, close the panel and save. Undo and redo the edit, then save and reopen the copy.
+3. The cover stays 168 × 110 mm. Shorter slots leave more material. Compare the volume before and after, then zoom in on the new spacing.
+
+Look closer
+
+Open Flexible spine in the history. The original uses 10 staggered rows and 60 slots in a 28 mm band. The short cuts at the edge are part of the pattern.
+
+Try 15 mm. Leave the cut width at 0.7 mm and the bridge at 3 mm. This is a design study. Physical bending depends on the material and fabrication process.
+
+After reopening, expect 4 closed bodies. Original volume is 54,172.40 mm³. Edited volume is 54,304.71 mm³.
+Compare the result with “Fold changed.sc” in the Compare folder.
+
+Ask QCodex on desktop
+
+Start QCodex in this project's folder with a fresh SolidCraft session. The original should be named Fold.sc. Use a fresh folder for each attempt so Edited.sc is a new file. Copy the entire request below, including the project notes.
+
+Open Fold.sc. Change the length of each slot in the spine to 12 mm. Keep the cover and raised artwork in place. Leave the original intact. Save your changes as Edited.sc, reopen that copy, and check that the bodies are closed. Briefly report the final result.
+
+Project notes. The spine is driven by the named parameter slot. For example set_parameter(name="slot",expression="16 mm") recuts the slots. Check all 4 solids. Use the value in the request. Open the design by filename, set the parameter, then measure(summary=true). Save to the new filename, explicitly call open on that new file, then measure(summary=true) to check the saved copy before reporting. A measurement of an active design alone does not verify the file.
+
+End of request
+
+Open the saved file yourself and compare the result above. A model can stop before checking the file. The example guides worked with a local MiniCPM5 2B model in linked and background trials. Other runs can vary.
+
+In the browser, start in WebOS Files with a copy of Fold.sc. Use the manual steps in the SolidCraft editor. The browser's QCodex menu has fewer commands.
+
+Optional replay
+
+In this folder run the following with solidcraft-cli available.
+
+solidcraft-cli run Build.json --param-check strict --save Rebuilt.sc
+
+This recipe starts with an empty design. Pick a new output name for repeat runs. The .glb files are for viewing. Edit the .sc originals or their copies in SolidCraft.

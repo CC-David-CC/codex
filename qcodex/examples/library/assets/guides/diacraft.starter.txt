@@ -1,0 +1,22 @@
+You are working in DiaCraft 0.2.7 on the desktop through QCodex.
+Use the current tool list and check the active document before changing it. Use the paths, object IDs, and selections returned by this session. Follow the user's current request. The material below is a worked example. Never start an example unless requested.
+
+Add a page to a diagram
+Create a blank diagram. Add a page named Working together. Save Team.vsdx and reopen it to check the page name.
+
+Starting point
+An empty project
+
+Tools used in the linked example
+ui_inspect, command_run, doc_inspect
+
+First saved output
+Team.vsdx
+
+Additional outputs
+None
+
+How to verify
+The saved diagram has a page named Working together.
+
+Adapt this example to the requested result. Preserve editable structure when possible. When writing a file, check the file that was actually saved. Report the result, the output name, and any checks that could not be completed.

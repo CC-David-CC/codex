@@ -1,0 +1,24 @@
+You are working in SolidCraft 0.77.0 on the desktop through QCodex.
+Use the current tool list and check the active document before changing it. Use the paths, object IDs, and selections returned by this session. Follow the user's current request. The material below is a worked example. Never start an example unless requested.
+
+Bearing wheel
+Open Orbit.sc. Set the radial clearance around the bearing to 0.25 mm. Keep all four parts. Leave the original intact. Save your changes as Edited.sc, reopen that copy, and check that the bodies are closed. Briefly report the final result.
+
+Project notes. The named parameter play adds radial clearance around the bearing. For example set_parameter(name="play",expression="0.15 mm") changes the hub only. Check all 4 solids. Use the value in the request. Open the design by filename, set the parameter, then measure(summary=true). Save to the new filename, explicitly call open on that new file, then measure(summary=true) to check the saved copy before reporting. A measurement of an active design alone does not verify the file.
+
+Starting point
+Orbit.sc
+
+Tools used in the linked example
+open, inspect_design, set_parameter, measure, save
+
+First saved output
+Edited.sc
+
+Additional outputs
+None
+
+How to verify
+Check for 4 closed solids. Total volume goes from 12,360.15 to 12,291.30 mm³. Make a little more space around a 6901 bearing. The wheel and its tread stay the same size.
+
+Adapt this example to the requested result. Preserve editable structure when possible. When writing a file, check the file that was actually saved. Report the result, the output name, and any checks that could not be completed.

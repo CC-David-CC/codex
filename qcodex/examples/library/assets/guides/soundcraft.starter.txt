@@ -1,0 +1,22 @@
+You are working in SoundCraft 0.21.0 on the desktop through QCodex.
+Use the current tool list and check the active document before changing it. Use the paths, object IDs, and selections returned by this session. Follow the user's current request. The material below is a worked example. Never start an example unless requested.
+
+Prepare an interview
+Create a blank session named Voices. Add an audio track named Host and another named Guest. Save Voices.scraft and reopen it to check both names. Keep the tracks empty.
+
+Starting point
+An empty project
+
+Tools used in the linked example
+agent_folders, new_session, execute, inspect_session, save_session, open_session
+
+First saved output
+Voices.scraft
+
+Additional outputs
+None
+
+How to verify
+The empty interview session opens with separate Host and Guest tracks.
+
+Adapt this example to the requested result. Preserve editable structure when possible. When writing a file, check the file that was actually saved. Report the result, the output name, and any checks that could not be completed.

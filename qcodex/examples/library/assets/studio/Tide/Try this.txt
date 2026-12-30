@@ -1,0 +1,41 @@
+Jointed box   /   SolidCraft 0.77
+Raise the sides
+
+Grow four walls together. Watch the interlocking tabs stretch to fill every corner while the base stays put.
+
+By hand
+
+1. Make a copy of Tide.sc and open the copy. In Model, choose Parameters.
+2. Find wallHeight. Replace 44 mm with 55 mm, press Enter, close the panel and save. Undo and redo the edit, then save and reopen the copy.
+3. The box grows to 112 × 74 × 55 mm. Its 102 × 64 × 5 mm floor stays inside the walls. Inspect → Interference should report five bodies and no interference.
+
+Look closer
+
+Look for Front teeth and Back teeth in the history. Each joins one long wall to both end walls. Each corner has seven alternating segments.
+
+For the original, a vertical XZ section at Y = 56 mm measures 950 mm². A horizontal section at Z = 20 mm can omit two walls. Never use the partial 740 mm² result as a total. The full wall area is 1,760 mm². Check the unmeasured list before using a result.
+
+After reopening, expect 5 closed bodies. Original volume is 110,080.00 mm³. Edited volume is 129,440.00 mm³.
+Compare the result with “Tide changed.sc” in the Compare folder.
+
+Ask QCodex on desktop
+
+Start QCodex in this project's folder with a fresh SolidCraft session. The original should be named Tide.sc. Use a fresh folder for each attempt so Edited.sc is a new file. Copy the entire request below, including the project notes.
+
+Open Tide.sc. Make all four walls 55 mm tall. Leave the floor and footprint unchanged. Leave the original intact. Save your changes as Edited.sc, reopen that copy, and check that the bodies are closed. Briefly report the final result.
+
+Project notes. The named parameter wallHeight drives every side. For example set_parameter(name="wallHeight",expression="48 mm") changes all four walls at once. Check all 5 solids. Use the value in the request. Open the design by filename, set the parameter, then measure(summary=true). Save to the new filename, explicitly call open on that new file, then measure(summary=true) to check the saved copy before reporting. A measurement of an active design alone does not verify the file.
+
+End of request
+
+Open the saved file yourself and compare the result above. A model can stop before checking the file. The example guides worked with a local MiniCPM5 2B model in linked and background trials. Other runs can vary.
+
+In the browser, start in WebOS Files with a copy of Tide.sc. Use the manual steps in the SolidCraft editor. The browser's QCodex menu has fewer commands.
+
+Optional replay
+
+In this folder run the following with solidcraft-cli available.
+
+solidcraft-cli run Build.json --param-check strict --save Rebuilt.sc
+
+This recipe starts with an empty design. Pick a new output name for repeat runs. The .glb files are for viewing. Edit the .sc originals or their copies in SolidCraft.

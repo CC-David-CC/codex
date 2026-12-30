@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="color-scheme" content="light"/>
+<meta name="referrer" content="no-referrer"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Examples &amp; Prefills · KSU QCodex</title>
+<link rel="stylesheet" href="style.css"/>
+<script src="catalog.js" defer></script>
+<script src="art.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Jump to examples</a>
+<header><div class="bar">
+ <a class="brand" href="#examples" aria-label="KSU QCodex home">
+ <svg viewBox="0 0 40 40" width="39" height="39" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#103d35"/><path fill="#b8f782" d="M8 13 20 6l12 7-12 7z"/><path fill="#f3ffe6" d="m8 16 10.5 6v12L8 28z"/><path fill="#75cba6" d="M32 16v12l-10.5 6V22Z"/></svg><span>KSU <strong>QCodex</strong></span></a>
+ <nav id="nav" aria-label="Library sections"></nav>
+ <div class="actions"><button id="help" class="icon" title="How it works" aria-label="How it works"></button><a href="All-projects.zip" class="btn dark" download id="all"></a></div>
+</div></header>
+<main id="content" tabindex="-1">
+ <div id="head"></div>
+ <div id="filters" hidden>
+   <div id="chips" role="group" aria-label="Filter by category"></div>
+   <div class="filterRight">
+     <label class="search"><span id="magnify"></span><input id="query" type="search" aria-label="Search workflows" placeholder="Find an app or task"/><kbd>/</kbd></label>
+     <select id="app" aria-label="Filter by app"></select>
+     <div id="layout" role="group" aria-label="Layout"></div>
+   </div>
+ </div>
+ <div id="area"></div>
+</main>
+<footer><span>KSU QCodex · <a href="records.json" download>Download test records</a></span><span id="date"></span></footer>
+<dialog id="detail" aria-label="Workflow details"></dialog>
+<div id="notice" role="status" aria-live="polite"></div>
+</body></html>

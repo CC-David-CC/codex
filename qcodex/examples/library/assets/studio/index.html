@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><title>SolidCraft · Four things to make</title>
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<header>
+ <div class="brand"><svg width="33" height="35" viewBox="0 0 34 36" fill="none" aria-hidden="true"><path d="M17 1 33 10 17 19 1 10z" fill="#ef9357"/><path d="M1 12 16 21V36L1 27Z" fill="#0c736d"/><path d="M33 12 18 21V36L33 27Z" fill="#153540"/></svg>SolidCraft<span>Studio</span></div>
+ <div class="edition"><span>Four hands-on projects</span><b>0.77</b></div>
+</header>
+<main>
+ <noscript>Open the project folders and read Try this.txt for the manual steps and the QCodex request.</noscript>
+ <nav id="projects" aria-label="Projects"></nav>
+ <section id="studio" aria-labelledby="title">
+  <div class="left">
+   <figure id="stage">
+    <div class="strip"><span id="mode">Original</span><span class="spinword" id="gesture">Drag to rotate</span></div>
+    <img id="photo" alt="">
+    <canvas id="model" width="900" height="650" hidden tabindex="0" aria-describedby="help" aria-label="Interactive 3D model"></canvas>
+    <figcaption>
+     <div class="toolbar" role="group" aria-label="Camera">
+      <button id="spin" type="button" aria-pressed="false">3D</button>
+      <button id="standard" type="button" aria-pressed="true">Studio</button>
+      <button id="plan" type="button" aria-pressed="false">Top</button>
+      <button id="angle" type="button" aria-pressed="false">Angle</button>
+     </div>
+     <div class="toolbar" id="zooms" role="group" aria-label="3D zoom" hidden>
+      <button id="less" type="button" title="Zoom out" aria-label="Zoom out">−</button>
+      <button id="reset" type="button" title="Fit to view">Fit</button>
+      <button id="more" type="button" title="Zoom in" aria-label="Zoom in">+</button>
+     </div>
+    </figcaption>
+   </figure>
+   <div class="compare">
+    <strong id="parameter"></strong>
+    <div id="pair" class="toolbar" role="group" aria-label="Compare the edit">
+     <button id="before" aria-pressed="true"></button><button id="after" aria-pressed="false"></button>
+    </div>
+   </div>
+   <div id="help">In 3D, drag or use the arrow keys. Use + and − to zoom and Home to reset.</div>
+  </div>
+  <div class="right">
+   <div class="kicker" id="topic"></div>
+   <h1 id="title"></h1>
+   <p id="intro"></p>
+   <div class="numbers" aria-live="polite"><div><small>Closed bodies</small><b id="count"></b></div><div><small>Volume · mm³</small><b id="volume"></b></div></div>
+   <div class="actions">
+    <a id="original" class="solid" download>Original .sc</a>
+    <a id="version" class="outline" download>Edited .sc</a>
+   </div>
+   <p class="hint">Open a copy in SolidCraft. Keep this folder intact so you can start again.</p>
+   <a id="glb" download>3D export · GLB</a><span class="sep">/</span><a id="recipe" download>Build recipe · JSON</a>
+  </div>
+ </section>
+ <section class="tasks">
+   <article><h2>Do it by hand</h2>
+    <ol><li id="step1"></li><li id="step2"></li><li id="step3"></li></ol>
+    <details><summary>Look closer</summary><p id="feature"></p><p id="bonus"></p></details>
+   </article>
+   <article class="ask"><h2>Ask QCodex</h2>
+    <p id="where"></p>
+    <div id="request" class="prompt" tabindex="0"></div>
+    <label for="notes"><input id="notes" type="checkbox" checked> Include the project guide</label>
+    <div class="copyrow"><button id="copy" class="solid">Copy request</button><span id="result" role="status" aria-live="polite"></span></div>
+    <a id="text">Open the full instructions</a>
+   </article>
+ </section>
+ <section class="faq">
+  <details><summary>Desktop and browser</summary>
+   <p>On desktop, open the original .sc in SolidCraft and use Model → Parameters. For QCodex, start in the project folder and select SolidCraft. A new editor tab keeps other work separate. Give the model the request with its guide.</p>
+   <p>In the KSU browser editor, put a copy of the project in WebOS Files and open it in SolidCraft. Use the same Parameters panel. The browser QCodex menu supports a smaller set of operations. Use the editor to make these four changes.</p>
+  </details>
+  <details><summary>Run the recipe</summary><p id="scriptInfo"></p><code id="cli"></code><p>Every recipe starts with a blank design. In a desktop session, send the commands in order in a fresh design. Check geometry and warnings before you save. Keep generated files separate from your originals.</p></details>
+  <details><summary>Version and measurement notes</summary>
+   <p>These designs use SolidCraft 0.77. They were also tested in 0.78. Keep designs with saved measurements in 0.78 or newer. Saving them in 0.77 can silently remove those measurements.</p>
+   <p>For section analysis, check for missing bodies. When <code>unmeasured</code> contains any entries, the reported area is partial. On Tide, use the vertical section described under Look closer.</p>
+  </details>
+ </section>
+</main>
+<footer><span>KSU · SolidCraft 0.77</span><a href="Start%20here.txt">Plain text guide</a></footer>
+<script src="projects.js"></script><script src="downloads.js"></script><script src="meshes.js"></script><script src="viewer.js"></script><script src="studio.js"></script>
+</body></html>

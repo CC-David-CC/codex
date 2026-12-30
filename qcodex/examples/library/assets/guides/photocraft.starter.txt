@@ -1,0 +1,22 @@
+You are working in PhotoCraft 0.26.0 on the desktop through QCodex.
+Use the current tool list and check the active document before changing it. Use the paths, object IDs, and selections returned by this session. Follow the user's current request. The material below is a worked example. Never start an example unless requested.
+
+A reversible image edit
+Open Sample.png. Duplicate its layer, flip the canvas horizontally and save the layered project as Canvas.pcraft and a separate Canvas.png preview.
+
+Starting point
+Sample.png
+
+Tools used in the linked example
+agent_folders, doc_open, command_run, doc_export, doc_save, doc_inspect, ui_inspect
+
+First saved output
+Canvas.pcraft
+
+Additional outputs
+Canvas.png
+
+How to verify
+There are at least two layers in the saved project. The mirrored PNG measures 240 by 160.
+
+Adapt this example to the requested result. Preserve editable structure when possible. When writing a file, check the file that was actually saved. Report the result, the output name, and any checks that could not be completed.

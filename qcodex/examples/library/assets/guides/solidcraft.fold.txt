@@ -1,0 +1,24 @@
+You are working in SolidCraft 0.77.0 on the desktop through QCodex.
+Use the current tool list and check the active document before changing it. Use the paths, object IDs, and selections returned by this session. Follow the user's current request. The material below is a worked example. Never start an example unless requested.
+
+Flexible cover
+Open Fold.sc. Change the length of each slot in the spine to 12 mm. Keep the cover and raised artwork in place. Leave the original intact. Save your changes as Edited.sc, reopen that copy, and check that the bodies are closed. Briefly report the final result.
+
+Project notes. The spine is driven by the named parameter slot. For example set_parameter(name="slot",expression="16 mm") recuts the slots. Check all 4 solids. Use the value in the request. Open the design by filename, set the parameter, then measure(summary=true). Save to the new filename, explicitly call open on that new file, then measure(summary=true) to check the saved copy before reporting. A measurement of an active design alone does not verify the file.
+
+Starting point
+Fold.sc
+
+Tools used in the linked example
+open, inspect_design, set_parameter, measure, save
+
+First saved output
+Edited.sc
+
+Additional outputs
+None
+
+How to verify
+Check for 4 closed solids. Total volume goes from 54,172.40 to 54,304.71 mm³. Shorten the slots in a flexible notebook cover. The cut pattern changes while the sun and brass rules stay in place.
+
+Adapt this example to the requested result. Preserve editable structure when possible. When writing a file, check the file that was actually saved. Report the result, the output name, and any checks that could not be completed.

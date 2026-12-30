@@ -1,0 +1,158 @@
+{
+  "commands": [
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "wallHeight",
+        "expression": "44 mm",
+        "favorite": true,
+        "comment": "Height of all four sides"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": 112,
+        "width": 5,
+        "height": "wallHeight",
+        "corner": [
+          0,
+          0,
+          0
+        ],
+        "body_name": "Front",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": 112,
+        "width": 5,
+        "height": "wallHeight",
+        "corner": [
+          0,
+          69,
+          0
+        ],
+        "body_name": "Back",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": 5,
+        "width": 74,
+        "height": "wallHeight",
+        "corner": [
+          0,
+          0,
+          0
+        ],
+        "body_name": "Left",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": 5,
+        "width": 74,
+        "height": "wallHeight",
+        "corner": [
+          107,
+          0,
+          0
+        ],
+        "body_name": "Right",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "solid.finger_joint",
+      "params": {
+        "bodies": [
+          "Front",
+          "Left",
+          "Right"
+        ],
+        "count": 3,
+        "clearance": 0,
+        "name": "Front teeth"
+      }
+    },
+    {
+      "command": "solid.finger_joint",
+      "params": {
+        "bodies": [
+          "Back",
+          "Left",
+          "Right"
+        ],
+        "count": 3,
+        "clearance": 0,
+        "name": "Back teeth"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": 102,
+        "width": 64,
+        "height": 5,
+        "corner": [
+          5,
+          5,
+          0
+        ],
+        "body_name": "Floor",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Front",
+          "Back"
+        ],
+        "color": "#be643d",
+        "pbr": {
+          "metallic": 0.03,
+          "roughness": 0.57,
+          "dielectric_ior": 1.5
+        }
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Left",
+          "Right"
+        ],
+        "color": "#ffcb7b",
+        "pbr": {
+          "metallic": 0.02,
+          "roughness": 0.6,
+          "dielectric_ior": 1.5
+        }
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Floor"
+        ],
+        "color": "#126361",
+        "pbr": {
+          "metallic": 0.07,
+          "roughness": 0.42,
+          "dielectric_ior": 1.5
+        }
+      }
+    }
+  ]
+}

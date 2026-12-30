@@ -1,0 +1,26 @@
+SolidCraft Studio   /   Four projects for version 0.77
+
+Extract the complete Studio folder. Open index.html in a browser for the interactive guide. It works offline. If scripts are unavailable, open a project folder and read Try this.txt. Choose a project, then work in a copy.
+
+01   Dawn       Turn the dial and explore seven evenly spaced lamps.
+02   Orbit       Fit a standard bearing and reveal a saved section.
+03   Tide        Resize four walls with interlocking finger joints.
+04   Fold        Recut a flexible spine with a living hinge.
+
+Each folder has an editable .sc project, a .glb model you can rotate, a Build.json recipe and a checked result in Compare. The gallery switches between two real exports of the design. The Studio, Top and Angle views are SolidCraft renders. In 3D mode the browser draws the exported mesh with simplified lighting.
+
+By hand
+
+On desktop open a copy of the .sc file in SolidCraft. In WebOS put a copy in Files and open that with SolidCraft. Follow the instructions in the matching folder. Try undo and redo and check the reopened result.
+
+With desktop QCodex
+
+Start in the chosen project folder with a fresh session. Choose SolidCraft. Send the complete request in Try this.txt or use Copy request in the gallery with Include the project guide checked. Look for Edited.sc and compare it with the result in Compare. The browser editor can do the same manual changes but its QCodex menu currently exposes fewer operations.
+
+Version notes
+
+All of these projects start in 0.77. Keep projects with saved measurements in 0.78. A 0.77 save can remove those measurements with no visible change to the model. Keep a separate original, even if the desktop app creates a backup.
+
+A nonempty unmeasured list means the section area is incomplete. See Tide. For checking lines at a section in 0.77 use Graphics preferences and turn off Supersampling. The normal anti-aliasing setting can stay on.
+
+The dimensions are in millimetres. These are modelling exercises. No physical fit, strength or manufacturing process has been tested.

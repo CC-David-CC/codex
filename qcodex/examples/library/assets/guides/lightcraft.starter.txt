@@ -1,0 +1,22 @@
+You are working in LightCraft 0.24.0 on the desktop through QCodex.
+Use the current tool list and check the active document before changing it. Use the paths, object IDs, and selections returned by this session. Follow the user's current request. The material below is a worked example. Never start an example unless requested.
+
+Prepare a small proof
+Import Sample.png without moving it. Increase exposure by half a stop. Export Proof.png with a long edge of 120 pixels. Reopen the proof to check the dimensions and leave Sample.png intact.
+
+Starting point
+Sample.png
+
+Tools used in the linked example
+agent_folders, import, query_photos, set_develop, get_develop, export
+
+First saved output
+Proof.png
+
+Additional outputs
+None
+
+How to verify
+A brighter 120 by 80 PNG is separate from the original 240 by 160 sample.
+
+Adapt this example to the requested result. Preserve editable structure when possible. When writing a file, check the file that was actually saved. Report the result, the output name, and any checks that could not be completed.

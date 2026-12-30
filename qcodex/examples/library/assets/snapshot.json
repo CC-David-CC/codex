@@ -1,0 +1,3807 @@
+{
+  "examples": [
+    {
+      "id": "wordcraft.starter",
+      "profile": "wordcraft.starter",
+      "group": "Documents",
+      "version": "0.22.0",
+      "name": "WordCraft",
+      "title": "Field notes",
+      "prompt": "Create a document with “Field notes” as the title and “Bring water.” underneath as normal text. Save notes.docx. Reopen it and verify the styles.",
+      "expected": "The file has two paragraphs. Only the first has the Title style.",
+      "source": null,
+      "outputs": [
+        "notes.docx"
+      ],
+      "level": "Starter",
+      "browser": {
+        "status": "Live editor",
+        "tools": 20
+      },
+      "linked": {
+        "timestamp": "2026-12-30T17:51:45+00:00",
+        "passed": true,
+        "seconds": 11.95,
+        "accepted": 46,
+        "expected": 2,
+        "names": [
+          "agent_folders",
+          "new_document",
+          "type_text",
+          "execute",
+          "save_document",
+          "open_document",
+          "inspect_document",
+          "list_documents",
+          "render_page"
+        ],
+        "artifacts": {
+          "notes.docx": {
+            "bytes": 6969,
+            "sha256": "134b7731d39064e50de7fd4071d81c1c67a2fcabbf615d5995d8959cc9571d43"
+          }
+        },
+        "tools": 20
+      },
+      "background": {
+        "timestamp": "2026-12-30T17:51:17+00:00",
+        "passed": true,
+        "seconds": 1.0,
+        "accepted": 44,
+        "expected": 2,
+        "names": [
+          "agent_folders",
+          "new_document",
+          "type_text",
+          "execute",
+          "save_document",
+          "open_document",
+          "inspect_document",
+          "render_page"
+        ],
+        "artifacts": {
+          "notes.docx": {
+            "bytes": 6967,
+            "sha256": "d6752cef948946c36087c135555f85b65675f73f147fecf5afe7993b3f515b5c"
+          }
+        },
+        "tools": 20
+      },
+      "collection": "KSU examples",
+      "file": "examples/wordcraft.starter.zip",
+      "bytes": 1042,
+      "checksum": "2e7dabd0d2aaa93b985abc3a5757e5f0fc8fe1b17c866555c62bc66b1513ed8a"
+    },
+    {
+      "id": "gridcraft.starter",
+      "profile": "gridcraft.starter",
+      "group": "Documents",
+      "version": "0.20.0",
+      "name": "GridCraft",
+      "title": "A budget you can change",
+      "prompt": "Set up a budget with Item and Cost in A1 and B1. Put Food and 40 on row 2, Travel and 20 on row 3, and Total and =SUM(B2:B3) on row 4. Save budget.xlsx. Reopen it and check B4.",
+      "expected": "B4 contains a formula and returns 60.",
+      "source": null,
+      "outputs": [
+        "budget.xlsx"
+      ],
+      "level": "Starter",
+      "browser": {
+        "status": "Live editor",
+        "tools": 23
+      },
+      "linked": {
+        "timestamp": "2026-12-30T17:51:57+00:00",
+        "passed": true,
+        "seconds": 4.29,
+        "accepted": 6,
+        "expected": 0,
+        "names": [
+          "agent_folders",
+          "new_workbook",
+          "write_range",
+          "save_workbook",
+          "open_workbook",
+          "get_cell"
+        ],
+        "artifacts": {
+          "budget.xlsx": {
+            "bytes": 4119,
+            "sha256": "8c5ecb99097d89ec0939725f1c99574ec923c7d06f0205b7942ce03c7f60bcec"
+          }
+        },
+        "tools": 23
+      },
+      "background": {
+        "timestamp": "2026-12-30T17:51:18+00:00",
+        "passed": true,
+        "seconds": 0.8,
+        "accepted": 6,
+        "expected": 0,
+        "names": [
+          "agent_folders",
+          "new_workbook",
+          "write_range",
+          "save_workbook",
+          "open_workbook",
+          "get_cell"
+        ],
+        "artifacts": {
+          "budget.xlsx": {
+            "bytes": 4119,
+            "sha256": "8c5ecb99097d89ec0939725f1c99574ec923c7d06f0205b7942ce03c7f60bcec"
+          }
+        },
+        "tools": 23
+      },
+      "collection": "KSU examples",
+      "file": "examples/gridcraft.starter.zip",
+      "bytes": 1049,
+      "checksum": "e99c7a39769b401469d54704df1e42e7dc8a2040d00b1bea8c5abf4b4f40cc78"
+    },
+    {
+      "id": "deckcraft.starter",
+      "profile": "deckcraft.starter",
+      "group": "Documents",
+      "version": "0.20.0",
+      "name": "DeckCraft",
+      "title": "A two-slide plan",
+      "prompt": "Make a two-slide presentation. Title the first slide Gardens and the second Planning. On the second slide add Check sunlight and Plan irrigation as editable lines. Save garden.pptx and check both lines in the saved deck.",
+      "expected": "The second slide has a heading and both editable points.",
+      "source": null,
+      "outputs": [
+        "garden.pptx"
+      ],
+      "level": "Starter",
+      "browser": {
+        "status": "Live editor",
+        "tools": 27
+      },
+      "linked": {
+        "timestamp": "2026-12-30T17:52:02+00:00",
+        "passed": true,
+        "seconds": 5.43,
+        "accepted": 11,
+        "expected": 0,
+        "names": [
+          "agent_folders",
+          "new_presentation",
+          "add_slide",
+          "add_text_box",
+          "save_presentation",
+          "open_presentation",
+          "go_to_slide",
+          "inspect_slide"
+        ],
+        "artifacts": {
+          "garden.pptx": {
+            "bytes": 22536,
+            "sha256": "509965ccb77dc0495f830ce6c7df87f28409f1f737a633bd533f44a7c0fa7830"
+          }
+        },
+        "tools": 28
+      },
+      "background": {
+        "timestamp": "2026-12-30T17:51:19+00:00",
+        "passed": true,
+        "seconds": 1.12,
+        "accepted": 11,
+        "expected": 0,
+        "names": [
+          "agent_folders",
+          "new_presentation",
+          "add_slide",
+          "add_text_box",
+          "save_presentation",
+          "open_presentation",
+          "go_to_slide",
+          "inspect_slide"
+        ],
+        "artifacts": {
+          "garden.pptx": {
+            "bytes": 22536,
+            "sha256": "509965ccb77dc0495f830ce6c7df87f28409f1f737a633bd533f44a7c0fa7830"
+          }
+        },
+        "tools": 28
+      },
+      "collection": "KSU examples",
+      "file": "examples/deckcraft.starter.zip",
+      "bytes": 1055,
+      "checksum": "b3cd55f23b026df80897af2d0a1a29e3f3606177afa6cb2d908fea932e431ecb"
+    },
+    {
+      "id": "pdfcraft.starter",
+      "profile": "pdfcraft.starter",
+      "group": "Documents",
+      "version": "0.24.0",
+      "name": "PDFCraft",
+      "title": "Extract a page",
+      "prompt": "From input.pdf, extract only page 2 to copy.pdf. Verify that the copy contains one page and that the input still has two.",
+      "expected": "The copy has one page headed Report Notes. The original still has two pages.",
+      "source": "input.pdf",
+      "outputs": [
+        "copy.pdf"
+      ],
+      "level": "Starter",
+      "browser": {
+        "status": "Live editor",
+        "tools": 150
+      },
+      "linked": {
+        "timestamp": "2026-12-30T17:52:07+00:00",
+        "passed": true,
+        "seconds": 4.53,
+        "accepted": 7,
+        "expected": 0,
+        "names": [
+          "agent_folders",
+          "doc_open",
+          "tool_call",
+          "doc_inspect",
+          "text_extract"
+        ],
+        "artifacts": {
+          "copy.pdf": {
+            "bytes": 857,
+            "sha256": "e10a7649c00713d1c29d54ea7b26466e72be649ff2c51f508fd93f511123f80f"
+          }
+        },
+        "tools": 25
+      },
+      "background": {
+        "timestamp": "2026-12-30T17:51:20+00:00",
+        "passed": true,
+        "seconds": 0.78,
+        "accepted": 6,
+        "expected": 0,
+        "names": [
+          "agent_folders",
+          "doc_open",
+          "tool_call",
+          "doc_inspect",
+          "text_extract"
+        ],
+        "artifacts": {
+          "copy.pdf": {
+            "bytes": 857,
+            "sha256": "49f8747f7e0fa7fcdfdd99e2cac9383066e87db2008369ba842f1e8236689dbc"
+          }
+        },
+        "tools": 25
+      },
+      "collection": "KSU examples",
+      "file": "examples/pdfcraft.starter.zip",
+      "bytes": 1518,
+      "checksum": "aaa3bc180f97a05e273c6684016938d2ebfba69a45313e7e8df58f4707754d98"
+    },
+    {
+      "id": "diacraft.starter",
+      "profile": "diacraft.starter",
+      "group": "Documents",
+      "version": "0.2.7",
+      "name": "DiaCraft",
+      "title": "Add a page to a diagram",
+      "prompt": "Create a blank diagram. Add a page named Working together. Save Team.vsdx and reopen it to check the page name.",
+      "expected": "The saved diagram has a page named Working together.",
+      "source": null,
+      "outputs": [
+        "Team.vsdx"
+      ],
+      "level": "Starter",
+      "browser": {
+        "status": "Unverified",
+        "tools": null
+      },
+      "linked": {
+        "timestamp": "2026-12-30T17:52:12+00:00",
+        "passed": true,
+        "seconds": 3.87,
+        "accepted": 7,
+        "expected": 0,
+        "names": [
+          "ui_inspect",
+          "command_run",
+          "doc_inspect"
+        ],
+        "artifacts": {
+          "Team.vsdx": {
+            "bytes": 6205,
+            "sha256": "821a412d960e0771aade7abddde90f0a3622e603073899b37173b5a38e05a158"
+          }
+        },
+        "tools": 6
+      },
+      "background": {
+        "timestamp": "2026-12-30T17:51:21+00:00",
+        "passed": true,
+        "seconds": 0.86,
+        "accepted": 6,
+        "expected": 0,
+        "names": [
+          "command_run",
+          "doc_inspect"
+        ],
+        "artifacts": {
+          "Team.vsdx": {
+            "bytes": 6204,
+            "sha256": "4928da0a5c54a9fdde2c56a5ffb20b2218a238eec4c52565d2c209a5ccdae787"
+          }
+        },
+        "tools": 6
+      },
+      "collection": "KSU examples",
+      "file": "examples/diacraft.starter.zip",
+      "bytes": 902,
+      "checksum": "bef6bbd0d042f9c5a171841a6770644d8b4bdf0853f14fc140fea960b9bd2a22"
+    },
+    {
+      "id": "photocraft.starter",
+      "profile": "photocraft.starter",
+      "group": "Visual design",
+      "version": "0.26.0",
+      "name": "PhotoCraft",
+      "title": "A reversible image edit",
+      "prompt": "Open Sample.png. Duplicate its layer, flip the canvas horizontally and save the layered project as Canvas.pcraft and a separate Canvas.png preview.",
+      "expected": "There are at least two layers in the saved project. The mirrored PNG measures 240 by 160.",
+      "source": "Sample.png",
+      "outputs": [
+        "Canvas.pcraft",
+        "Canvas.png"
+      ],
+      "level": "Starter",
+      "browser": {
+        "status": "Live editor",
+        "tools": 27
+      },
+      "linked": {
+        "timestamp": "2026-12-30T17:52:15+00:00",
+        "passed": true,
+        "seconds": 5.89,
+        "accepted": 12,
+        "expected": 0,
+        "names": [
+          "agent_folders",
+          "doc_open",
+          "command_run",
+          "doc_export",
+          "doc_save",
+          "doc_inspect",
+          "ui_inspect"
+        ],
+        "artifacts": {
+          "Canvas.pcraft": {
+            "bytes": 11134,
+            "sha256": "c60fcc1da969893e52a0cacd8894bd0e720f466035e4a5807179fe76aa268c7c"
+          },
+          "Canvas.png": {
+            "bytes": 969,
+            "sha256": "675a4c83aac9ff2ae1875172c296916e659f0ffebdefee1878ef281e24c19c61"
+          }
+        },
+        "tools": 21
+      },
+      "background": {
+        "timestamp": "2026-12-30T17:51:22+00:00",
+        "passed": true,
+        "seconds": 0.86,
+        "accepted": 11,
+        "expected": 0,
+        "names": [
+          "agent_folders",
+          "doc_open",
+          "command_run",
+          "doc_export",
+          "doc_save",
+          "doc_inspect"
+        ],
+        "artifacts": {
+          "Canvas.pcraft": {
+            "bytes": 11134,
+            "sha256": "c60fcc1da969893e52a0cacd8894bd0e720f466035e4a5807179fe76aa268c7c"
+          },
+          "Canvas.png": {
+            "bytes": 969,
+            "sha256": "675a4c83aac9ff2ae1875172c296916e659f0ffebdefee1878ef281e24c19c61"
+          }
+        },
+        "tools": 21
+      },
+      "collection": "KSU examples",
+      "file": "examples/photocraft.starter.zip",
+      "bytes": 1332,
+      "checksum": "0a5b5a206d0c1013af2d7b4a468abcf41be33387e874f9a5ce316c48506acd31"
+    },
+    {
+      "id": "vectorcraft.starter",
+      "profile": "vectorcraft.starter",
+      "group": "Visual design",
+      "version": "0.25.3",
+      "name": "VectorCraft",
+      "title": "Build a two-shape badge",
+      "prompt": "Use Shape.svg as the starting artboard. Add a teal ellipse 48 by 48 at (140, 56). Save Badge.vectorcraft and a separate Badge.svg. Reopen the native document and check both shapes.",
+      "expected": "The rectangle and ellipse are separate editable objects and the source stays intact.",
+      "source": "Shape.svg",
+      "outputs": [
+        "Badge.vectorcraft",
+        "Badge.svg"
+      ],
+      "level": "Starter",
+      "browser": {
+        "status": "Horizontal SVG copy only",
+        "tools": 1
+      },
+      "linked": {
+        "timestamp": "2026-12-30T17:52:21+00:00",
+        "passed": true,
+        "seconds": 4.91,
+        "accepted": 11,
+        "expected": 0,
+        "names": [
+          "agent_folders",
+          "open_file",
+          "draw_shape",
+          "doc_inspect",
+          "save_file",
+          "export"
+        ],
+        "artifacts": {
+          "Badge.vectorcraft": {
+            "bytes": 58979,
+            "sha256": "e31a1f34dfea0f2e0ec6135e3a1ebc68b0742ec3eaf6dfaa25183c482c5a8451"
+          },
+          "Badge.svg": {
+            "bytes": 407,
+            "sha256": "0c1c5a7b16a03e1cd171ff07b1b69b4de457fd0ba299a4a6af0c430a4028ac07"
+          }
+        },
+        "tools": 34
+      },
+      "background": {
+        "timestamp": "2026-12-30T17:51:23+00:00",
+        "passed": true,
+        "seconds": 0.82,
+        "accepted": 11,
+        "expected": 0,
+        "names": [
+          "agent_folders",
+          "open_file",
+          "draw_shape",
+          "doc_inspect",
+          "save_file",
+          "export"
+        ],
+        "artifacts": {
+          "Badge.vectorcraft": {
+            "bytes": 58815,
+            "sha256": "9817cfce424152a2904af02015a505ed96854056805210e56b15930d61ae59d5"
+          },
+          "Badge.svg": {
+            "bytes": 407,
+            "sha256": "0c1c5a7b16a03e1cd171ff07b1b69b4de457fd0ba299a4a6af0c430a4028ac07"
+          }
+        },
+        "tools": 34
+      },
+      "collection": "KSU examples",
+      "file": "examples/vectorcraft.starter.zip",
+      "bytes": 1319,
+      "checksum": "935a4e3b034b59b63d315a2b15277a93953e55674942d7927f14963b3a709bbe"
+    },
+    {
+      "id": "designcraft.starter",
+      "profile": "designcraft.starter",
+      "group": "Visual design",
+      "version": "0.23.0",
+      "name": "DesignCraft",
+      "title": "Set a one-page invitation",
+      "prompt": "Create a one-page A4 invitation. Add a text frame with Spring Fair on the first line and Saturday in the park on the second. Center the two lines, make the title 60 pt bold and the subtitle 26 pt. Render it, save the editable invitation as Fair.designcraft and reopen it to read the story.",
+      "expected": "The saved page has two lines in an editable text frame.",
+      "source": null,
+      "outputs": [
+        "Fair.designcraft"
+      ],
+      "level": "Starter",
+      "browser": {
+        "status": "Launch only",
+        "tools": 0
+      },
+      "linked": {
+        "timestamp": "2026-12-30T17:52:26+00:00",
+        "passed": true,
+        "seconds": 4.55,
+        "accepted": 17,
+        "expected": 0,
+        "names": [
+          "agent_folders",
+          "new_document",
+          "execute",
+          "get_story",
+          "render_page",
+          "save_document",
+          "open_document",
+          "inspect_document"
+        ],
+        "artifacts": {
+          "Fair.designcraft": {
+            "bytes": 8894,
+            "sha256": "6f1fc69a07eb3acbd4303515dd99d07434f10d0398d8c8ea2dab3c6ec0e54277"
+          }
+        },
+        "tools": 27
+      },
+      "background": {
+        "timestamp": "2026-12-30T17:51:23+00:00",
+        "passed": true,
+        "seconds": 0.86,
+        "accepted": 17,
+        "expected": 0,
+        "names": [
+          "agent_folders",
+          "new_document",
+          "execute",
+          "get_story",
+          "render_page",
+          "save_document",
+          "open_document",
+          "inspect_document"
+        ],
+        "artifacts": {
+          "Fair.designcraft": {
+            "bytes": 8895,
+            "sha256": "ae3f30886dd8b9e44d60d721760cfbb9bfa5d4ec958999fcadf03f30ca990299"
+          }
+        },
+        "tools": 27
+      },
+      "collection": "KSU examples",
+      "file": "examples/designcraft.starter.zip",
+      "bytes": 1146,
+      "checksum": "b130e6d691780bcd97e4adc19fc8189aa6d2c26e8167f39bc6da45b34c3ae1e6"
+    },
+    {
+      "id": "figcraft.starter",
+      "profile": "figcraft.starter",
+      "group": "Visual design",
+      "version": "0.21.0",
+      "name": "FigCraft",
+      "title": "A reusable welcome card",
+      "prompt": "Start a new file with a 320 by 180 frame called Welcome card. Inside, add an editable heading that says Welcome home. Save Card.figcraft and reopen it. Confirm the heading belongs to the frame.",
+      "expected": "The frame has one editable text child.",
+      "source": null,
+      "outputs": [
+        "Card.figcraft"
+      ],
+      "level": "Starter",
+      "browser": {
+        "status": "Launch only",
+        "tools": 0
+      },
+      "linked": {
+        "timestamp": "2026-12-30T17:52:31+00:00",
+        "passed": true,
+        "seconds": 5.34,
+        "accepted": 11,
+        "expected": 0,
+        "names": [
+          "agent_folders",
+          "run_command",
+          "create_node",
+          "inspect_document",
+          "save_file",
+          "open_file"
+        ],
+        "artifacts": {
+          "Card.figcraft": {
+            "bytes": 3219,
+            "sha256": "501a3aae0f63fdc3fb8937446ce4d0b365db68408c7d3f1db816549f889950eb"
+          }
+        },
+        "tools": 27
+      },
+      "background": {
+        "timestamp": "2026-12-30T17:51:24+00:00",
+        "passed": true,
+        "seconds": 1.47,
+        "accepted": 11,
+        "expected": 0,
+        "names": [
+          "agent_folders",
+          "run_command",
+          "create_node",
+          "inspect_document",
+          "save_file",
+          "open_file"
+        ],
+        "artifacts": {
+          "Card.figcraft": {
+            "bytes": 3222,
+            "sha256": "ab99f6946c623dbf72d0f069ef2e6dc488623289c6924f9612a1a71fed851440"
+          }
+        },
+        "tools": 27
+      },
+      "collection": "KSU examples",
+      "file": "examples/figcraft.starter.zip",
+      "bytes": 1033,
+      "checksum": "2c174066058810ba4e8d1fd2b5bf7a91be1bbe4eb955b52f7ab4f31f535481f1"
+    },
+    {
+      "id": "cadcraft.starter",
+      "profile": "cadcraft.starter",
+      "group": "3D & CAD",
+      "version": "0.22.1",
+      "name": "CADCraft",
+      "title": "A mounting plate",
+      "prompt": "Create a metric drawing with an 80 by 50 rectangle from the origin and a circle of radius 6 centered at (20, 25). Save Plan.dxf. Reopen and count the objects.",
+      "expected": "The DXF has a closed polyline and one circle.",
+      "source": null,
+      "outputs": [
+        "Plan.dxf"
+      ],
+      "level": "Starter",
+      "browser": {
+        "status": "Live editor",
+        "tools": 5
+      },
+      "linked": {
+        "timestamp": "2026-12-30T17:52:36+00:00",
+        "passed": true,
+        "seconds": 3.89,
+        "accepted": 10,
+        "expected": 0,
+        "names": [
+          "agent_folders",
+          "new_drawing",
+          "execute",
+          "inspect_drawing",
+          "save",
+          "open"
+        ],
+        "artifacts": {
+          "Plan.dxf": {
+            "bytes": 16984,
+            "sha256": "ace4d5cf308530e39e7bb437b3c8014df4e5fbe3b95262b8846e247073d021a0"
+          }
+        },
+        "tools": 16
+      },
+      "background": {
+        "timestamp": "2026-12-30T17:51:26+00:00",
+        "passed": true,
+        "seconds": 0.82,
+        "accepted": 10,
+        "expected": 0,
+        "names": [
+          "agent_folders",
+          "new_drawing",
+          "execute",
+          "inspect_drawing",
+          "save",
+          "open"
+        ],
+        "artifacts": {
+          "Plan.dxf": {
+            "bytes": 16984,
+            "sha256": "ace4d5cf308530e39e7bb437b3c8014df4e5fbe3b95262b8846e247073d021a0"
+          }
+        },
+        "tools": 16
+      },
+      "collection": "KSU examples",
+      "file": "examples/cadcraft.starter.zip",
+      "bytes": 1027,
+      "checksum": "5513bbd01600df9f38a12ddd9a9319f1343da120b573c08d4db26e973aa41c91"
+    },
+    {
+      "id": "anicraft.starter",
+      "profile": "anicraft.starter",
+      "group": "Motion & audio",
+      "version": "0.4.0",
+      "name": "AniCraft",
+      "title": "A moving light",
+      "prompt": "On a blank 960 by 540 stage, animate an amber circle horizontally over 96 frames at 24 fps. Render the last frame and save Lantern.anicraft. Reopen the project to check its length.",
+      "expected": "The saved project has 96 frames. Frame 95 shows the circle near the right side.",
+      "source": null,
+      "outputs": [
+        "Lantern.anicraft"
+      ],
+      "level": "Starter",
+      "browser": {
+        "status": "Launch only",
+        "tools": 0
+      },
+      "linked": {
+        "timestamp": "2026-12-30T17:52:40+00:00",
+        "passed": true,
+        "seconds": 4.36,
+        "accepted": 11,
+        "expected": 0,
+        "names": [
+          "agent_folders",
+          "anicraft_run",
+          "anicraft_run_script",
+          "anicraft_document",
+          "anicraft_render"
+        ],
+        "artifacts": {
+          "Lantern.anicraft": {
+            "bytes": 3744,
+            "sha256": "618b7fbc882dfe5f0d9be622eb43d10bbd538730c84c12426144c82ff3a95998"
+          }
+        },
+        "tools": 6
+      },
+      "background": {
+        "timestamp": "2026-12-30T17:51:27+00:00",
+        "passed": true,
+        "seconds": 0.74,
+        "accepted": 11,
+        "expected": 0,
+        "names": [
+          "agent_folders",
+          "anicraft_run",
+          "anicraft_run_script",
+          "anicraft_document",
+          "anicraft_render"
+        ],
+        "artifacts": {
+          "Lantern.anicraft": {
+            "bytes": 3744,
+            "sha256": "618b7fbc882dfe5f0d9be622eb43d10bbd538730c84c12426144c82ff3a95998"
+          }
+        },
+        "tools": 6
+      },
+      "collection": "KSU examples",
+      "file": "examples/anicraft.starter.zip",
+      "bytes": 1059,
+      "checksum": "813173189cbe298edd944eb7255fae90edaf1ff5e0eec56d2eef1bddf333315d"
+    },
+    {
+      "id": "filmcraft.starter",
+      "profile": "filmcraft.starter",
+      "group": "Motion & audio",
+      "version": "0.21.1",
+      "name": "FilmCraft",
+      "title": "Create an opening title",
+      "prompt": "Start a new project named First light. Add a 640 by 360 sequence called Opening at 24 fps. Add the title First light at size 64 with its first baseline starting at (175, 201). Render a preview, save Opening.fcproj and reopen the project.",
+      "expected": "The saved sequence is named Opening and has an editable title clip.",
+      "source": null,
+      "outputs": [
+        "Opening.fcproj"
+      ],
+      "level": "Starter",
+      "browser": {
+        "status": "Launch only",
+        "tools": 0
+      },
+      "linked": {
+        "timestamp": "2026-12-30T17:52:44+00:00",
+        "passed": true,
+        "seconds": 5.95,
+        "accepted": 12,
+        "expected": 0,
+        "names": [
+          "agent_folders",
+          "command_run",
+          "render_frame",
+          "project_inspect",
+          "sequence_inspect"
+        ],
+        "artifacts": {
+          "Opening.fcproj": {
+            "bytes": 5417,
+            "sha256": "cd8f422084ccc764ba2acaebc82d4d6ec90cef2ee8a34ab7e35ae0d68e0e29aa"
+          }
+        },
+        "tools": 18
+      },
+      "background": {
+        "timestamp": "2026-12-30T17:51:27+00:00",
+        "passed": true,
+        "seconds": 0.79,
+        "accepted": 12,
+        "expected": 0,
+        "names": [
+          "agent_folders",
+          "command_run",
+          "render_frame",
+          "project_inspect",
+          "sequence_inspect"
+        ],
+        "artifacts": {
+          "Opening.fcproj": {
+            "bytes": 5282,
+            "sha256": "66e5a4e02a2505bf42a6bc826b0c9a4bd12561bf8e8a2cc46c557633ccd1a272"
+          }
+        },
+        "tools": 18
+      },
+      "collection": "KSU examples",
+      "file": "examples/filmcraft.starter.zip",
+      "bytes": 1105,
+      "checksum": "f48d382ac8967ff434d09319e8066305265af1af349c2ce12473117ca68f7346"
+    },
+    {
+      "id": "soundcraft.starter",
+      "profile": "soundcraft.starter",
+      "group": "Motion & audio",
+      "version": "0.21.0",
+      "name": "SoundCraft",
+      "title": "Prepare an interview",
+      "prompt": "Create a blank session named Voices. Add an audio track named Host and another named Guest. Save Voices.scraft and reopen it to check both names. Keep the tracks empty.",
+      "expected": "The empty interview session opens with separate Host and Guest tracks.",
+      "source": null,
+      "outputs": [
+        "Voices.scraft"
+      ],
+      "level": "Starter",
+      "browser": {
+        "status": "Launch only",
+        "tools": 0
+      },
+      "linked": {
+        "timestamp": "2026-12-30T17:52:50+00:00",
+        "passed": true,
+        "seconds": 3.69,
+        "accepted": 11,
+        "expected": 0,
+        "names": [
+          "agent_folders",
+          "new_session",
+          "execute",
+          "inspect_session",
+          "save_session",
+          "open_session"
+        ],
+        "artifacts": {
+          "Voices.scraft": {
+            "bytes": 5373,
+            "sha256": "ac27270ba4d3600ae66bf2308d682755b999f88fa34a7dd529084b1d3dbcd56c"
+          }
+        },
+        "tools": 18
+      },
+      "background": {
+        "timestamp": "2026-12-30T17:51:28+00:00",
+        "passed": true,
+        "seconds": 0.76,
+        "accepted": 11,
+        "expected": 0,
+        "names": [
+          "agent_folders",
+          "new_session",
+          "execute",
+          "inspect_session",
+          "save_session",
+          "open_session"
+        ],
+        "artifacts": {
+          "Voices.scraft": {
+            "bytes": 5373,
+            "sha256": "ac27270ba4d3600ae66bf2308d682755b999f88fa34a7dd529084b1d3dbcd56c"
+          }
+        },
+        "tools": 18
+      },
+      "collection": "KSU examples",
+      "file": "examples/soundcraft.starter.zip",
+      "bytes": 1023,
+      "checksum": "8690042a9d60645d812c737544847ee6f91ad11aab5956e5c2a4a61924954855"
+    },
+    {
+      "id": "lightcraft.starter",
+      "profile": "lightcraft.starter",
+      "group": "Visual design",
+      "version": "0.24.0",
+      "name": "LightCraft",
+      "title": "Prepare a small proof",
+      "prompt": "Import Sample.png without moving it. Increase exposure by half a stop. Export Proof.png with a long edge of 120 pixels. Reopen the proof to check the dimensions and leave Sample.png intact.",
+      "expected": "A brighter 120 by 80 PNG is separate from the original 240 by 160 sample.",
+      "source": "Sample.png",
+      "outputs": [
+        "Proof.png"
+      ],
+      "level": "Starter",
+      "browser": {
+        "status": "Launch only",
+        "tools": 0
+      },
+      "linked": {
+        "timestamp": "2026-12-30T17:52:54+00:00",
+        "passed": true,
+        "seconds": 4.05,
+        "accepted": 11,
+        "expected": 0,
+        "names": [
+          "agent_folders",
+          "import",
+          "query_photos",
+          "set_develop",
+          "get_develop",
+          "export"
+        ],
+        "artifacts": {
+          "Proof.png": {
+            "bytes": 3343,
+            "sha256": "9e59d336f56732a1c0abba528f1ec7e7858e8d34e057f7fb76511b45578c8420"
+          }
+        },
+        "tools": 16
+      },
+      "background": {
+        "timestamp": "2026-12-30T17:51:29+00:00",
+        "passed": true,
+        "seconds": 1.86,
+        "accepted": 11,
+        "expected": 0,
+        "names": [
+          "agent_folders",
+          "import",
+          "query_photos",
+          "set_develop",
+          "get_develop",
+          "export"
+        ],
+        "artifacts": {
+          "Proof.png": {
+            "bytes": 3343,
+            "sha256": "7a1828d6164eaf16a2339211961755f87350c47c669d126f3d472cbc2d902300"
+          }
+        },
+        "tools": 16
+      },
+      "collection": "KSU examples",
+      "file": "examples/lightcraft.starter.zip",
+      "bytes": 1351,
+      "checksum": "d816a833e91fa19f2fa9826797c22cd91ef9e25a8210ca4ad8852dbc76d0965f"
+    },
+    {
+      "id": "effectcraft.starter",
+      "profile": "effectcraft.starter",
+      "group": "Motion & audio",
+      "version": "0.27.1",
+      "name": "EffectCraft",
+      "title": "Animate a welcome title",
+      "prompt": "Make a 640 by 360, 24 fps composition lasting 4 seconds. Animate a white Welcome title from offscreen left to the center over 1.5 seconds. Preview the motion, save Hello.ecproj and reopen to check the keyframes.",
+      "expected": "The composition has two position keyframes. At 1.5 seconds the title is at (320, 180).",
+      "source": null,
+      "outputs": [
+        "Hello.ecproj"
+      ],
+      "level": "Starter",
+      "browser": {
+        "status": "Launch only",
+        "tools": 0
+      },
+      "linked": {
+        "timestamp": "2026-12-30T17:52:58+00:00",
+        "passed": true,
+        "seconds": 4.93,
+        "accepted": 13,
+        "expected": 0,
+        "names": [
+          "agent_folders",
+          "open_project",
+          "execute_command",
+          "add_keyframe",
+          "render_frame",
+          "save_project",
+          "doc_inspect",
+          "get_property"
+        ],
+        "artifacts": {
+          "Hello.ecproj": {
+            "bytes": 36786,
+            "sha256": "eb8380c3a39de656abce31debf69ddbd3ea473a1488c3b72199817d2a3d2ef38"
+          }
+        },
+        "tools": 37
+      },
+      "background": {
+        "timestamp": "2026-12-30T17:51:31+00:00",
+        "passed": true,
+        "seconds": 0.78,
+        "accepted": 13,
+        "expected": 0,
+        "names": [
+          "agent_folders",
+          "open_project",
+          "execute_command",
+          "add_keyframe",
+          "render_frame",
+          "save_project",
+          "doc_inspect",
+          "get_property"
+        ],
+        "artifacts": {
+          "Hello.ecproj": {
+            "bytes": 36786,
+            "sha256": "eb8380c3a39de656abce31debf69ddbd3ea473a1488c3b72199817d2a3d2ef38"
+          }
+        },
+        "tools": 37
+      },
+      "collection": "KSU examples",
+      "file": "examples/effectcraft.starter.zip",
+      "bytes": 1132,
+      "checksum": "64ae70f1ebfa47976f3294d499b50f6e3b9554bdaf899997275688443f0df9bc"
+    },
+    {
+      "id": "texturecraft.starter",
+      "profile": "texturecraft.starter",
+      "group": "3D & CAD",
+      "version": "0.7.4",
+      "name": "TextureCraft",
+      "title": "Paint a test swatch",
+      "prompt": "Create a sphere with 256-pixel textures. Paint a short teal stroke across its center, save Swatch.tcraft, reopen it and render the sphere.",
+      "expected": "The editable sphere project reopens with the painted stroke visible across the surface.",
+      "source": null,
+      "outputs": [
+        "Swatch.tcraft"
+      ],
+      "level": "Starter",
+      "browser": {
+        "status": "Launch only",
+        "tools": 0
+      },
+      "linked": {
+        "timestamp": "2026-12-30T17:53:03+00:00",
+        "passed": true,
+        "seconds": 33.7,
+        "accepted": 10,
+        "expected": 0,
+        "names": [
+          "agent_folders",
+          "project_new",
+          "paint_stroke",
+          "project_save",
+          "project_open",
+          "session_inspect",
+          "viewport_screenshot"
+        ],
+        "artifacts": {
+          "Swatch.tcraft": {
+            "bytes": 20626,
+            "sha256": "b8c7c724b6dd9972d49591213480498fac4fefe0050756dbbfb2b55b957a5a7c"
+          }
+        },
+        "tools": 23
+      },
+      "background": {
+        "timestamp": "2026-12-30T17:51:31+00:00",
+        "passed": true,
+        "seconds": 2.01,
+        "accepted": 10,
+        "expected": 0,
+        "names": [
+          "agent_folders",
+          "project_new",
+          "paint_stroke",
+          "project_save",
+          "project_open",
+          "session_inspect",
+          "viewport_render"
+        ],
+        "artifacts": {
+          "Swatch.tcraft": {
+            "bytes": 20637,
+            "sha256": "01729699f601c035b36aa26246c0b756b52eac12227b25da8a4d4ca1eb2f5b78"
+          }
+        },
+        "tools": 23
+      },
+      "collection": "KSU examples",
+      "file": "examples/texturecraft.starter.zip",
+      "bytes": 1048,
+      "checksum": "db8de41012c6a4d464db134904280b7909d9765647c75ddff6d1e2a14c0560dc"
+    },
+    {
+      "id": "materialcraft.starter",
+      "profile": "materialcraft.starter",
+      "group": "3D & CAD",
+      "version": "0.5.1",
+      "name": "MaterialCraft",
+      "title": "Make a teal material graph",
+      "prompt": "Create a 256-pixel material named Tide in a new package. Wire a teal uniform color node into a levels node. Save Tide.mcraft, reopen it and verify the connected nodes.",
+      "expected": "Both editable nodes are present and connected in the saved graph.",
+      "source": null,
+      "outputs": [
+        "Tide.mcraft"
+      ],
+      "level": "Starter",
+      "browser": {
+        "status": "Launch only",
+        "tools": 0
+      },
+      "linked": {
+        "timestamp": "2026-12-30T17:53:37+00:00",
+        "passed": true,
+        "seconds": 20.15,
+        "accepted": 10,
+        "expected": 0,
+        "names": [
+          "agent_folders",
+          "graph_new",
+          "node_add",
+          "package_save",
+          "package_open",
+          "session_inspect"
+        ],
+        "artifacts": {
+          "Tide.mcraft": {
+            "bytes": 1523,
+            "sha256": "b8e4b69c51d2ed989a2402d6dec270636bf369a7db547d016db35811e623c389"
+          }
+        },
+        "tools": 21
+      },
+      "background": {
+        "timestamp": "2026-12-30T17:51:33+00:00",
+        "passed": true,
+        "seconds": 1.01,
+        "accepted": 10,
+        "expected": 0,
+        "names": [
+          "agent_folders",
+          "graph_new",
+          "node_add",
+          "package_save",
+          "package_open",
+          "session_inspect"
+        ],
+        "artifacts": {
+          "Tide.mcraft": {
+            "bytes": 1523,
+            "sha256": "b8e4b69c51d2ed989a2402d6dec270636bf369a7db547d016db35811e623c389"
+          }
+        },
+        "tools": 21
+      },
+      "collection": "KSU examples",
+      "file": "examples/materialcraft.starter.zip",
+      "bytes": 1051,
+      "checksum": "7e17acf3acf755756d3cd41f7fdd8927e926a5511930dcf1ede3774e061077e3"
+    },
+    {
+      "id": "solidcraft.starter",
+      "profile": "solidcraft.starter",
+      "group": "3D & CAD",
+      "version": "0.77.0",
+      "name": "SolidCraft",
+      "title": "Change the thickness of a plate",
+      "prompt": "Sketch an 80 by 50 mm rectangle on XY in a new design and extrude it by 8 mm. Measure the volume and save Plate.sc. Reopen the model, change the extrusion to 10 mm, undo, then redo. Save the thicker plate as a separate Plate10.sc. Reopen the copy and check its volume. Keep the first file unchanged.",
+      "expected": "The original is 32,000 cubic mm. The copy is 40,000 cubic mm.",
+      "source": null,
+      "outputs": [
+        "Plate.sc",
+        "Plate10.sc"
+      ],
+      "level": "Starter",
+      "browser": {
+        "status": "Live editor",
+        "tools": 8
+      },
+      "linked": {
+        "timestamp": "2026-12-30T17:53:57+00:00",
+        "passed": true,
+        "seconds": 5.67,
+        "accepted": 18,
+        "expected": 0,
+        "names": [
+          "new_design",
+          "execute",
+          "measure",
+          "save",
+          "open",
+          "inspect_design",
+          "undo",
+          "redo"
+        ],
+        "artifacts": {
+          "Plate.sc": {
+            "bytes": 33649,
+            "sha256": "1fba0ed6bf61194c0ee1ed1f31d37e5ee0e104e4dd7d5f7285d0174e8fd02a2a"
+          },
+          "Plate10.sc": {
+            "bytes": 33904,
+            "sha256": "433298c57572fa978f68043ec4ee2b3688b2ecee6c51aad3e9d494b9ba6370d1"
+          }
+        },
+        "tools": 42
+      },
+      "background": {
+        "timestamp": "2026-12-30T17:51:34+00:00",
+        "passed": true,
+        "seconds": 2.14,
+        "accepted": 18,
+        "expected": 0,
+        "names": [
+          "new_design",
+          "execute",
+          "measure",
+          "save",
+          "open",
+          "inspect_design",
+          "undo",
+          "redo"
+        ],
+        "artifacts": {
+          "Plate.sc": {
+            "bytes": 33649,
+            "sha256": "1fba0ed6bf61194c0ee1ed1f31d37e5ee0e104e4dd7d5f7285d0174e8fd02a2a"
+          },
+          "Plate10.sc": {
+            "bytes": 33899,
+            "sha256": "e20d5c8081bd72bdd6c12e414c5cbcafe6bf207c298baa97ba2494402bba5c0b"
+          }
+        },
+        "tools": 42
+      },
+      "collection": "KSU examples",
+      "file": "examples/solidcraft.starter.zip",
+      "bytes": 1173,
+      "checksum": "31eca02bfdf887e3b79855385f8d3e039a53981e7d19b07c9f30cae2dcccf85e"
+    },
+    {
+      "id": "solidcraft.dawn",
+      "name": "SolidCraft",
+      "title": "Sunrise dial",
+      "profile": "solidcraft.dawn",
+      "version": "0.77.0",
+      "level": "Studio",
+      "group": "3D & CAD",
+      "source": "Dawn.sc",
+      "outputs": [
+        "Edited.sc"
+      ],
+      "prompt": "Open Dawn.sc. Turn the pointer to 120 degrees from the right. Keep the seven lamps where they are and leave the hand the same width. Leave the original intact. Save your changes as Edited.sc, reopen that copy, and check that the bodies are closed. Briefly report the final result.",
+      "expected": "Check for 12 closed solids. Total volume goes from 130,318.35 to 130,318.35 mm³. Move the hand to the other side of noon. The seven domed lamps should stay exactly where they are.",
+      "collection": "SolidCraft Studio",
+      "browser": {
+        "status": "Editor tested",
+        "tools": 8
+      },
+      "asset": "Dawn",
+      "background": {
+        "passed": true,
+        "timestamp": "2026-12-30T18:25:52+00:00",
+        "commands": [
+          "parameters.add",
+          "sketch.create",
+          "sketch.arc.center_point",
+          "sketch.line",
+          "sketch.finish",
+          "solid.extrude",
+          "sketch.create",
+          "sketch.arc.center_point",
+          "sketch.line",
+          "sketch.finish",
+          "solid.extrude",
+          "sketch.create",
+          "sketch.arc.center_point",
+          "sketch.line",
+          "sketch.finish",
+          "solid.extrude",
+          "appearance.assign",
+          "appearance.assign",
+          "appearance.assign",
+          "solid.cylinder",
+          "solid.dome",
+          "sketch.create",
+          "sketch.arc.center_point",
+          "sketch.finish",
+          "solid.pattern.path",
+          "browser.visibility",
+          "appearance.assign",
+          "parameters.add",
+          "sketch.create",
+          "sketch.slot.center_to_center",
+          "sketch.finish",
+          "solid.extrude",
+          "appearance.assign",
+          "solid.cylinder",
+          "appearance.assign",
+          "parameters.change",
+          "inspect.interference"
+        ],
+        "volumes": {
+          "first": 130318.3538211054,
+          "reopened": 130318.3538211054,
+          "changed": 130318.35382110545,
+          "undone": 130318.3538211054,
+          "redone": 130318.35382110545,
+          "readBack": 130318.35382110545
+        }
+      },
+      "linked": {
+        "passed": true,
+        "timestamp": "2026-12-30T18:26:19+00:00",
+        "commands": [
+          "parameters.add",
+          "sketch.create",
+          "sketch.arc.center_point",
+          "sketch.line",
+          "sketch.finish",
+          "solid.extrude",
+          "sketch.create",
+          "sketch.arc.center_point",
+          "sketch.line",
+          "sketch.finish",
+          "solid.extrude",
+          "sketch.create",
+          "sketch.arc.center_point",
+          "sketch.line",
+          "sketch.finish",
+          "solid.extrude",
+          "appearance.assign",
+          "appearance.assign",
+          "appearance.assign",
+          "solid.cylinder",
+          "solid.dome",
+          "sketch.create",
+          "sketch.arc.center_point",
+          "sketch.finish",
+          "solid.pattern.path",
+          "browser.visibility",
+          "appearance.assign",
+          "parameters.add",
+          "sketch.create",
+          "sketch.slot.center_to_center",
+          "sketch.finish",
+          "solid.extrude",
+          "appearance.assign",
+          "solid.cylinder",
+          "appearance.assign",
+          "parameters.change",
+          "inspect.interference"
+        ],
+        "volumes": {
+          "first": 130318.3538211054,
+          "reopened": 130318.3538211054,
+          "changed": 130318.35382110545,
+          "undone": 130318.3538211054,
+          "redone": 130318.35382110545,
+          "readBack": 130318.35382110545
+        }
+      },
+      "edits": [
+        {
+          "mode": "background",
+          "passAll": true,
+          "bodyCount": 12,
+          "volumeMM3": 130318.35382110547,
+          "duration": 9.39,
+          "steps": [
+            "open",
+            "inspect_design",
+            "set_parameter",
+            "measure",
+            "save",
+            "open",
+            "measure"
+          ],
+          "route": "qwen4-llm-49-gpu",
+          "guide": "card"
+        },
+        {
+          "mode": "linked",
+          "passAll": true,
+          "bodyCount": 12,
+          "volumeMM3": 130318.35382110547,
+          "duration": 9.64,
+          "steps": [
+            "open",
+            "inspect_design (failed)",
+            "inspect_design",
+            "set_parameter",
+            "measure",
+            "save",
+            "open",
+            "measure"
+          ],
+          "route": "qwen4-llm-49-gpu",
+          "guide": "card"
+        }
+      ],
+      "file": "examples/solidcraft.dawn.zip",
+      "bytes": 962478,
+      "checksum": "144e9fd9a7148ae37611e4fde9542f4eb05a0d9860c62582979a36f7dba6c9eb"
+    },
+    {
+      "id": "solidcraft.orbit",
+      "name": "SolidCraft",
+      "title": "Bearing wheel",
+      "profile": "solidcraft.orbit",
+      "version": "0.77.0",
+      "level": "Studio",
+      "group": "3D & CAD",
+      "source": "Orbit.sc",
+      "outputs": [
+        "Edited.sc"
+      ],
+      "prompt": "Open Orbit.sc. Set the radial clearance around the bearing to 0.25 mm. Keep all four parts. Leave the original intact. Save your changes as Edited.sc, reopen that copy, and check that the bodies are closed. Briefly report the final result.",
+      "expected": "Check for 4 closed solids. Total volume goes from 12,360.15 to 12,291.30 mm³. Make a little more space around a 6901 bearing. The wheel and its tread stay the same size.",
+      "collection": "SolidCraft Studio",
+      "browser": {
+        "status": "Editor tested",
+        "tools": 8
+      },
+      "asset": "Orbit",
+      "background": {
+        "passed": true,
+        "timestamp": "2026-12-30T18:25:52+00:00",
+        "commands": [
+          "parameters.add",
+          "sketch.create",
+          "sketch.circle.center",
+          "sketch.circle.center",
+          "sketch.finish",
+          "solid.extrude",
+          "sketch.create",
+          "sketch.circle.center",
+          "sketch.circle.center",
+          "sketch.finish",
+          "solid.extrude",
+          "sketch.create",
+          "sketch.circle.center",
+          "sketch.circle.center",
+          "sketch.finish",
+          "solid.extrude",
+          "appearance.assign",
+          "appearance.assign",
+          "appearance.assign",
+          "parts.insert",
+          "inspect.section",
+          "inspect.section.save",
+          "inspect.section",
+          "note.add",
+          "inspect.section.measure",
+          "inspect.section.list",
+          "note.list",
+          "parameters.change",
+          "inspect.interference"
+        ],
+        "volumes": {
+          "first": 12360.150189392227,
+          "reopened": 12360.150189392227,
+          "changed": 12291.302186388806,
+          "undone": 12360.150189392227,
+          "redone": 12291.302186388806,
+          "readBack": 12291.302186388806
+        }
+      },
+      "linked": {
+        "passed": true,
+        "timestamp": "2026-12-30T18:26:19+00:00",
+        "commands": [
+          "parameters.add",
+          "sketch.create",
+          "sketch.circle.center",
+          "sketch.circle.center",
+          "sketch.finish",
+          "solid.extrude",
+          "sketch.create",
+          "sketch.circle.center",
+          "sketch.circle.center",
+          "sketch.finish",
+          "solid.extrude",
+          "sketch.create",
+          "sketch.circle.center",
+          "sketch.circle.center",
+          "sketch.finish",
+          "solid.extrude",
+          "appearance.assign",
+          "appearance.assign",
+          "appearance.assign",
+          "parts.insert",
+          "inspect.section",
+          "inspect.section.save",
+          "inspect.section",
+          "note.add",
+          "inspect.section.measure",
+          "inspect.section.list",
+          "note.list",
+          "parameters.change",
+          "inspect.interference"
+        ],
+        "volumes": {
+          "first": 12360.150189392227,
+          "reopened": 12360.150189392227,
+          "changed": 12291.302186388806,
+          "undone": 12360.150189392227,
+          "redone": 12291.302186388806,
+          "readBack": 12291.302186388806
+        }
+      },
+      "edits": [
+        {
+          "mode": "background",
+          "passAll": true,
+          "bodyCount": 4,
+          "volumeMM3": 12291.302186388806,
+          "duration": 12.1,
+          "steps": [
+            "open",
+            "inspect_design",
+            "set_parameter",
+            "measure",
+            "save",
+            "open",
+            "measure"
+          ],
+          "route": "qwen4-llm-49-gpu",
+          "guide": "card"
+        },
+        {
+          "mode": "linked",
+          "passAll": true,
+          "bodyCount": 4,
+          "volumeMM3": 12291.302186388806,
+          "duration": 9.85,
+          "steps": [
+            "open",
+            "inspect_design (failed)",
+            "inspect_design",
+            "set_parameter",
+            "measure",
+            "save",
+            "open",
+            "measure"
+          ],
+          "route": "qwen4-llm-49-gpu",
+          "guide": "card"
+        },
+        {
+          "mode": "background",
+          "passAll": true,
+          "bodyCount": 4,
+          "volumeMM3": 12291.302186388806,
+          "duration": 15.422,
+          "steps": [
+            "open",
+            "inspect_design",
+            "set_parameter",
+            "measure",
+            "save",
+            "open",
+            "measure"
+          ],
+          "route": "qwen4-llm-49-gpu",
+          "guide": "plain"
+        },
+        {
+          "mode": "linked",
+          "passAll": true,
+          "bodyCount": 4,
+          "volumeMM3": 12291.302186388806,
+          "duration": 18.919,
+          "steps": [
+            "open",
+            "inspect_design",
+            "set_parameter",
+            "save",
+            "open",
+            "measure",
+            "inspect_design"
+          ],
+          "route": "qwen4-llm-49-gpu",
+          "guide": "plain"
+        }
+      ],
+      "file": "examples/solidcraft.orbit.zip",
+      "bytes": 348515,
+      "checksum": "dc4dfcf7301df5af2794c9fb470b4706c81a79ab88f1ac37f0d231bb6dcd40a9"
+    },
+    {
+      "id": "solidcraft.tide",
+      "name": "SolidCraft",
+      "title": "Jointed box",
+      "profile": "solidcraft.tide",
+      "version": "0.77.0",
+      "level": "Studio",
+      "group": "3D & CAD",
+      "source": "Tide.sc",
+      "outputs": [
+        "Edited.sc"
+      ],
+      "prompt": "Open Tide.sc. Make all four walls 55 mm tall. Leave the floor and footprint unchanged. Leave the original intact. Save your changes as Edited.sc, reopen that copy, and check that the bodies are closed. Briefly report the final result.",
+      "expected": "Check for 5 closed solids. Total volume goes from 110,080.00 to 129,440.00 mm³. Grow four walls together. Watch the interlocking tabs stretch to fill every corner while the base stays put.",
+      "collection": "SolidCraft Studio",
+      "browser": {
+        "status": "Editor tested",
+        "tools": 8
+      },
+      "asset": "Tide",
+      "background": {
+        "passed": true,
+        "timestamp": "2026-12-30T18:25:52+00:00",
+        "commands": [
+          "parameters.add",
+          "solid.box",
+          "solid.box",
+          "solid.box",
+          "solid.box",
+          "solid.finger_joint",
+          "solid.finger_joint",
+          "solid.box",
+          "appearance.assign",
+          "appearance.assign",
+          "appearance.assign",
+          "inspect.section.measure",
+          "inspect.section.measure",
+          "parameters.change",
+          "inspect.interference"
+        ],
+        "volumes": {
+          "first": 110079.99999999999,
+          "reopened": 110079.99999999999,
+          "changed": 129440.0,
+          "undone": 110079.99999999999,
+          "redone": 129440.0,
+          "readBack": 129440.0
+        }
+      },
+      "linked": {
+        "passed": true,
+        "timestamp": "2026-12-30T18:26:19+00:00",
+        "commands": [
+          "parameters.add",
+          "solid.box",
+          "solid.box",
+          "solid.box",
+          "solid.box",
+          "solid.finger_joint",
+          "solid.finger_joint",
+          "solid.box",
+          "appearance.assign",
+          "appearance.assign",
+          "appearance.assign",
+          "inspect.section.measure",
+          "inspect.section.measure",
+          "parameters.change",
+          "inspect.interference"
+        ],
+        "volumes": {
+          "first": 110079.99999999999,
+          "reopened": 110079.99999999999,
+          "changed": 129440.0,
+          "undone": 110079.99999999999,
+          "redone": 129440.0,
+          "readBack": 129440.0
+        }
+      },
+      "edits": [
+        {
+          "mode": "background",
+          "passAll": true,
+          "bodyCount": 5,
+          "volumeMM3": 129440.0,
+          "duration": 9.17,
+          "steps": [
+            "open",
+            "inspect_design",
+            "set_parameter",
+            "measure",
+            "save",
+            "open",
+            "measure"
+          ],
+          "route": "qwen4-llm-49-gpu",
+          "guide": "card"
+        },
+        {
+          "mode": "linked",
+          "passAll": true,
+          "bodyCount": 5,
+          "volumeMM3": 129440.0,
+          "duration": 8.79,
+          "steps": [
+            "open",
+            "execute",
+            "set_parameter",
+            "measure",
+            "save",
+            "open",
+            "measure"
+          ],
+          "route": "qwen4-llm-49-gpu",
+          "guide": "card"
+        }
+      ],
+      "file": "examples/solidcraft.tide.zip",
+      "bytes": 147318,
+      "checksum": "8cc26d416a7fa71ad58fd4f68cb4423a4592fe813915f1f9f926d0025d502ed1"
+    },
+    {
+      "id": "solidcraft.fold",
+      "name": "SolidCraft",
+      "title": "Flexible cover",
+      "profile": "solidcraft.fold",
+      "version": "0.77.0",
+      "level": "Studio",
+      "group": "3D & CAD",
+      "source": "Fold.sc",
+      "outputs": [
+        "Edited.sc"
+      ],
+      "prompt": "Open Fold.sc. Change the length of each slot in the spine to 12 mm. Keep the cover and raised artwork in place. Leave the original intact. Save your changes as Edited.sc, reopen that copy, and check that the bodies are closed. Briefly report the final result.",
+      "expected": "Check for 4 closed solids. Total volume goes from 54,172.40 to 54,304.71 mm³. Shorten the slots in a flexible notebook cover. The cut pattern changes while the sun and brass rules stay in place.",
+      "collection": "SolidCraft Studio",
+      "browser": {
+        "status": "Editor tested",
+        "tools": 8
+      },
+      "asset": "Fold",
+      "background": {
+        "passed": true,
+        "timestamp": "2026-12-30T18:25:52+00:00",
+        "commands": [
+          "parameters.add",
+          "solid.box",
+          "sketch.create",
+          "sketch.rectangle.two_point",
+          "sketch.finish",
+          "solid.living_hinge",
+          "appearance.assign",
+          "solid.cylinder",
+          "appearance.assign",
+          "solid.box",
+          "solid.box",
+          "appearance.assign",
+          "parameters.change",
+          "inspect.interference"
+        ],
+        "volumes": {
+          "first": 54172.39873846631,
+          "reopened": 54172.39873846631,
+          "changed": 54304.708032462426,
+          "undone": 54172.39873846631,
+          "redone": 54304.708032462426,
+          "readBack": 54304.708032462426
+        }
+      },
+      "linked": {
+        "passed": true,
+        "timestamp": "2026-12-30T18:26:19+00:00",
+        "commands": [
+          "parameters.add",
+          "solid.box",
+          "sketch.create",
+          "sketch.rectangle.two_point",
+          "sketch.finish",
+          "solid.living_hinge",
+          "appearance.assign",
+          "solid.cylinder",
+          "appearance.assign",
+          "solid.box",
+          "solid.box",
+          "appearance.assign",
+          "parameters.change",
+          "inspect.interference"
+        ],
+        "volumes": {
+          "first": 54172.39873846631,
+          "reopened": 54172.39873846631,
+          "changed": 54304.708032462426,
+          "undone": 54172.39873846631,
+          "redone": 54304.708032462426,
+          "readBack": 54304.708032462426
+        }
+      },
+      "edits": [
+        {
+          "mode": "background",
+          "passAll": true,
+          "bodyCount": 4,
+          "volumeMM3": 54304.708032462426,
+          "duration": 12.11,
+          "steps": [
+            "open",
+            "inspect_design",
+            "set_parameter",
+            "measure",
+            "save",
+            "open",
+            "measure",
+            "screenshot"
+          ],
+          "route": "qwen4-llm-49-gpu",
+          "guide": "card"
+        },
+        {
+          "mode": "linked",
+          "passAll": true,
+          "bodyCount": 4,
+          "volumeMM3": 54304.708032462426,
+          "duration": 13.89,
+          "steps": [
+            "open",
+            "set_parameter (failed)",
+            "inspect_design (failed)",
+            "inspect_design",
+            "set_parameter",
+            "measure",
+            "save",
+            "open",
+            "measure",
+            "inspect_design",
+            "screenshot"
+          ],
+          "route": "qwen4-llm-49-gpu",
+          "guide": "card"
+        }
+      ],
+      "file": "examples/solidcraft.fold.zip",
+      "bytes": 297441,
+      "checksum": "48642fef84b00f50ff238b83f2cce8228c1592c26fa8e71cb75300814607bd82"
+    }
+  ],
+  "profiles": [
+    {
+      "id": "wordcraft.starter",
+      "title": "Getting started",
+      "app": "WordCraft",
+      "release": "0.22.0",
+      "platform": "Ubuntu",
+      "sha256": "44d07b75e88a204938202acee79debd6fb37250a7e9d1207e4b1ce40e23afa67",
+      "bytes": 1051,
+      "guide": null,
+      "live": {
+        "sha256": "44d07b75e88a204938202acee79debd6fb37250a7e9d1207e4b1ce40e23afa67",
+        "model": "qwen4-llm-49-gpu",
+        "first": {
+          "time": "2026-12-30T20:34:49+00:00",
+          "question": "Read the worked example. Reply only with the exact filename listed under First saved output. No formatting.",
+          "expected": "notes.docx",
+          "matched": true,
+          "input": 277,
+          "cached": 0,
+          "output": 4,
+          "seconds": 1.041,
+          "evaluated": 277,
+          "pending": false,
+          "reconciled": true
+        },
+        "next": {
+          "time": "2026-12-30T20:34:50+00:00",
+          "question": "Give that file a new name using Review as the name before the dot. Keep the exact file extension. Answer with only the filename.",
+          "expected": "Review.docx",
+          "matched": true,
+          "input": 319,
+          "cached": 280,
+          "output": 4,
+          "seconds": 0.767,
+          "evaluated": 39,
+          "pending": false,
+          "reconciled": true
+        }
+      },
+      "local": {
+        "initial": [
+          {
+            "action": "created",
+            "restored": 231,
+            "cached": 231,
+            "evaluated": 23,
+            "seconds": 0.0131,
+            "tokens": 254,
+            "generated": 3
+          },
+          {
+            "action": "restored",
+            "restored": 231,
+            "cached": 231,
+            "evaluated": 23,
+            "seconds": 0.0122,
+            "tokens": 254,
+            "generated": 3
+          }
+        ],
+        "restart": [
+          {
+            "action": "restored",
+            "restored": 231,
+            "cached": 231,
+            "evaluated": 23,
+            "seconds": 0.1412,
+            "tokens": 254,
+            "generated": 3
+          },
+          {
+            "action": "restored",
+            "restored": 231,
+            "cached": 231,
+            "evaluated": 23,
+            "seconds": 0.0121,
+            "tokens": 254,
+            "generated": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "gridcraft.starter",
+      "title": "Getting started",
+      "app": "GridCraft",
+      "release": "0.20.0",
+      "platform": "Ubuntu",
+      "sha256": "b3618d7b876cb0faeb15c260bf53d37952f843f52ad730a2306dad74a6017bf7",
+      "bytes": 1016,
+      "guide": null,
+      "live": {
+        "sha256": "b3618d7b876cb0faeb15c260bf53d37952f843f52ad730a2306dad74a6017bf7",
+        "model": "qwen4-llm-49-gpu",
+        "first": {
+          "time": "2026-12-30T20:34:51+00:00",
+          "question": "Read the worked example. Reply only with the exact filename listed under First saved output. No formatting.",
+          "expected": "budget.xlsx",
+          "matched": true,
+          "input": 300,
+          "cached": 0,
+          "output": 3,
+          "seconds": 0.954,
+          "evaluated": 300,
+          "pending": false,
+          "reconciled": true
+        },
+        "next": {
+          "time": "2026-12-30T20:34:52+00:00",
+          "question": "Give that file a new name using Review as the name before the dot. Keep the exact file extension. Answer with only the filename.",
+          "expected": "Review.xlsx",
+          "matched": true,
+          "input": 341,
+          "cached": 302,
+          "output": 3,
+          "seconds": 0.801,
+          "evaluated": 39,
+          "pending": false,
+          "reconciled": true
+        }
+      },
+      "local": {
+        "initial": [
+          {
+            "action": "created",
+            "restored": 250,
+            "cached": 250,
+            "evaluated": 23,
+            "seconds": 0.0127,
+            "tokens": 273,
+            "generated": 3
+          },
+          {
+            "action": "restored",
+            "restored": 250,
+            "cached": 250,
+            "evaluated": 23,
+            "seconds": 0.0123,
+            "tokens": 273,
+            "generated": 3
+          }
+        ],
+        "restart": [
+          {
+            "action": "restored",
+            "restored": 250,
+            "cached": 250,
+            "evaluated": 23,
+            "seconds": 0.0134,
+            "tokens": 273,
+            "generated": 3
+          },
+          {
+            "action": "restored",
+            "restored": 250,
+            "cached": 250,
+            "evaluated": 23,
+            "seconds": 0.0129,
+            "tokens": 273,
+            "generated": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "deckcraft.starter",
+      "title": "Getting started",
+      "app": "DeckCraft",
+      "release": "0.20.0",
+      "platform": "Ubuntu",
+      "sha256": "076cf27fe9f004ab7bb177ce68db235c58abad4058ce8e4eb558c1024f134f2f",
+      "bytes": 1114,
+      "guide": null,
+      "live": {
+        "sha256": "076cf27fe9f004ab7bb177ce68db235c58abad4058ce8e4eb558c1024f134f2f",
+        "model": "qwen4-llm-49-gpu",
+        "first": {
+          "time": "2026-12-30T20:34:53+00:00",
+          "question": "Read the worked example. Reply only with the exact filename listed under First saved output. No formatting.",
+          "expected": "garden.pptx",
+          "matched": true,
+          "input": 291,
+          "cached": 0,
+          "output": 6,
+          "seconds": 0.842,
+          "evaluated": 291,
+          "pending": false,
+          "reconciled": true
+        },
+        "next": {
+          "time": "2026-12-30T20:34:54+00:00",
+          "question": "Give that file a new name using Review as the name before the dot. Keep the exact file extension. Answer with only the filename.",
+          "expected": "Review.pptx",
+          "matched": true,
+          "input": 335,
+          "cached": 296,
+          "output": 5,
+          "seconds": 0.791,
+          "evaluated": 39,
+          "pending": false,
+          "reconciled": true
+        }
+      },
+      "local": {
+        "initial": [
+          {
+            "action": "created",
+            "restored": 246,
+            "cached": 246,
+            "evaluated": 23,
+            "seconds": 0.0126,
+            "tokens": 269,
+            "generated": 3
+          },
+          {
+            "action": "restored",
+            "restored": 246,
+            "cached": 246,
+            "evaluated": 23,
+            "seconds": 0.0122,
+            "tokens": 269,
+            "generated": 3
+          }
+        ],
+        "restart": [
+          {
+            "action": "restored",
+            "restored": 246,
+            "cached": 246,
+            "evaluated": 23,
+            "seconds": 0.0129,
+            "tokens": 269,
+            "generated": 3
+          },
+          {
+            "action": "restored",
+            "restored": 246,
+            "cached": 246,
+            "evaluated": 23,
+            "seconds": 0.0126,
+            "tokens": 269,
+            "generated": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "pdfcraft.starter",
+      "title": "Getting started",
+      "app": "PDFCraft",
+      "release": "0.24.0",
+      "platform": "Ubuntu",
+      "sha256": "94b17f3b038ad996ca7018022e2e3fd1bff8dd5090de146584e940813a4c9542",
+      "bytes": 961,
+      "guide": null,
+      "live": {
+        "sha256": "94b17f3b038ad996ca7018022e2e3fd1bff8dd5090de146584e940813a4c9542",
+        "model": "qwen4-llm-49-gpu",
+        "first": {
+          "time": "2026-12-30T20:34:55+00:00",
+          "question": "Read the worked example. Reply only with the exact filename listed under First saved output. No formatting.",
+          "expected": "copy.pdf",
+          "matched": true,
+          "input": 262,
+          "cached": 0,
+          "output": 3,
+          "seconds": 0.873,
+          "evaluated": 262,
+          "pending": false,
+          "reconciled": true
+        },
+        "next": {
+          "time": "2026-12-30T20:34:55+00:00",
+          "question": "Give that file a new name using Review as the name before the dot. Keep the exact file extension. Answer with only the filename.",
+          "expected": "Review.pdf",
+          "matched": true,
+          "input": 303,
+          "cached": 264,
+          "output": 3,
+          "seconds": 0.743,
+          "evaluated": 39,
+          "pending": false,
+          "reconciled": true
+        }
+      },
+      "local": {
+        "initial": [
+          {
+            "action": "created",
+            "restored": 215,
+            "cached": 215,
+            "evaluated": 23,
+            "seconds": 0.0118,
+            "tokens": 238,
+            "generated": 3
+          },
+          {
+            "action": "restored",
+            "restored": 215,
+            "cached": 215,
+            "evaluated": 23,
+            "seconds": 0.0118,
+            "tokens": 238,
+            "generated": 3
+          }
+        ],
+        "restart": [
+          {
+            "action": "restored",
+            "restored": 215,
+            "cached": 215,
+            "evaluated": 23,
+            "seconds": 0.0126,
+            "tokens": 238,
+            "generated": 3
+          },
+          {
+            "action": "restored",
+            "restored": 215,
+            "cached": 215,
+            "evaluated": 23,
+            "seconds": 0.0118,
+            "tokens": 238,
+            "generated": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "diacraft.starter",
+      "title": "Getting started",
+      "app": "DiaCraft",
+      "release": "0.2.7",
+      "platform": "Ubuntu",
+      "sha256": "e94b67fcdcfdf319d631a249408cf2907ed94d51f6a4e2ced3cd42a8cf0a82d5",
+      "bytes": 918,
+      "guide": null,
+      "live": {
+        "sha256": "e94b67fcdcfdf319d631a249408cf2907ed94d51f6a4e2ced3cd42a8cf0a82d5",
+        "model": "qwen4-llm-49-gpu",
+        "first": {
+          "time": "2026-12-30T20:34:56+00:00",
+          "question": "Read the worked example. Reply only with the exact filename listed under First saved output. No formatting.",
+          "expected": "Team.vsdx",
+          "matched": true,
+          "input": 252,
+          "cached": 0,
+          "output": 4,
+          "seconds": 0.859,
+          "evaluated": 252,
+          "pending": false,
+          "reconciled": true
+        },
+        "next": {
+          "time": "2026-12-30T20:34:57+00:00",
+          "question": "Give that file a new name using Review as the name before the dot. Keep the exact file extension. Answer with only the filename.",
+          "expected": "Review.vsdx",
+          "matched": true,
+          "input": 294,
+          "cached": 255,
+          "output": 4,
+          "seconds": 0.755,
+          "evaluated": 39,
+          "pending": false,
+          "reconciled": true
+        }
+      },
+      "local": {
+        "initial": [
+          {
+            "action": "created",
+            "restored": 206,
+            "cached": 206,
+            "evaluated": 23,
+            "seconds": 0.0116,
+            "tokens": 229,
+            "generated": 3
+          },
+          {
+            "action": "restored",
+            "restored": 206,
+            "cached": 206,
+            "evaluated": 23,
+            "seconds": 0.0122,
+            "tokens": 229,
+            "generated": 3
+          }
+        ],
+        "restart": [
+          {
+            "action": "restored",
+            "restored": 206,
+            "cached": 206,
+            "evaluated": 23,
+            "seconds": 0.0124,
+            "tokens": 229,
+            "generated": 3
+          },
+          {
+            "action": "restored",
+            "restored": 206,
+            "cached": 206,
+            "evaluated": 23,
+            "seconds": 0.012,
+            "tokens": 229,
+            "generated": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "photocraft.starter",
+      "title": "Getting started",
+      "app": "PhotoCraft",
+      "release": "0.26.0",
+      "platform": "Ubuntu",
+      "sha256": "cc5bdaf010859c81da85e5e6942a55f5861600b238ff06eff4f6b1549e13551d",
+      "bytes": 1045,
+      "guide": null,
+      "live": {
+        "sha256": "cc5bdaf010859c81da85e5e6942a55f5861600b238ff06eff4f6b1549e13551d",
+        "model": "qwen4-llm-49-gpu",
+        "first": {
+          "time": "2026-12-30T20:34:58+00:00",
+          "question": "Read the worked example. Reply only with the exact filename listed under First saved output. No formatting.",
+          "expected": "Canvas.pcraft",
+          "matched": true,
+          "input": 281,
+          "cached": 0,
+          "output": 4,
+          "seconds": 0.886,
+          "evaluated": 281,
+          "pending": false,
+          "reconciled": true
+        },
+        "next": {
+          "time": "2026-12-30T20:34:59+00:00",
+          "question": "Give that file a new name using Review as the name before the dot. Keep the exact file extension. Answer with only the filename.",
+          "expected": "Review.pcraft",
+          "matched": true,
+          "input": 323,
+          "cached": 284,
+          "output": 4,
+          "seconds": 0.8,
+          "evaluated": 39,
+          "pending": false,
+          "reconciled": true
+        }
+      },
+      "local": {
+        "initial": [
+          {
+            "action": "created",
+            "restored": 232,
+            "cached": 232,
+            "evaluated": 23,
+            "seconds": 0.0119,
+            "tokens": 255,
+            "generated": 3
+          },
+          {
+            "action": "restored",
+            "restored": 232,
+            "cached": 232,
+            "evaluated": 23,
+            "seconds": 0.0121,
+            "tokens": 255,
+            "generated": 3
+          }
+        ],
+        "restart": [
+          {
+            "action": "restored",
+            "restored": 232,
+            "cached": 232,
+            "evaluated": 23,
+            "seconds": 0.0121,
+            "tokens": 255,
+            "generated": 3
+          },
+          {
+            "action": "restored",
+            "restored": 232,
+            "cached": 232,
+            "evaluated": 23,
+            "seconds": 0.0126,
+            "tokens": 255,
+            "generated": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "vectorcraft.starter",
+      "title": "Getting started",
+      "app": "VectorCraft",
+      "release": "0.25.3",
+      "platform": "Ubuntu",
+      "sha256": "a3fda2b2ba19c846a44f4b92348403b34fc6bd7af1ac6366a0cfc4f7952f83d2",
+      "bytes": 1061,
+      "guide": null,
+      "live": {
+        "sha256": "a3fda2b2ba19c846a44f4b92348403b34fc6bd7af1ac6366a0cfc4f7952f83d2",
+        "model": "qwen4-llm-49-gpu",
+        "first": {
+          "time": "2026-12-30T20:35:00+00:00",
+          "question": "Read the worked example. Reply only with the exact filename listed under First saved output. No formatting.",
+          "expected": "Badge.vectorcraft",
+          "matched": true,
+          "input": 289,
+          "cached": 0,
+          "output": 4,
+          "seconds": 0.928,
+          "evaluated": 289,
+          "pending": false,
+          "reconciled": true
+        },
+        "next": {
+          "time": "2026-12-30T20:35:01+00:00",
+          "question": "Give that file a new name using Review as the name before the dot. Keep the exact file extension. Answer with only the filename.",
+          "expected": "Review.vectorcraft",
+          "matched": true,
+          "input": 331,
+          "cached": 292,
+          "output": 4,
+          "seconds": 0.822,
+          "evaluated": 39,
+          "pending": false,
+          "reconciled": true
+        }
+      },
+      "local": {
+        "initial": [
+          {
+            "action": "created",
+            "restored": 240,
+            "cached": 240,
+            "evaluated": 23,
+            "seconds": 0.0127,
+            "tokens": 263,
+            "generated": 3
+          },
+          {
+            "action": "restored",
+            "restored": 240,
+            "cached": 240,
+            "evaluated": 23,
+            "seconds": 0.0132,
+            "tokens": 263,
+            "generated": 3
+          }
+        ],
+        "restart": [
+          {
+            "action": "restored",
+            "restored": 240,
+            "cached": 240,
+            "evaluated": 23,
+            "seconds": 0.0124,
+            "tokens": 263,
+            "generated": 3
+          },
+          {
+            "action": "restored",
+            "restored": 240,
+            "cached": 240,
+            "evaluated": 23,
+            "seconds": 0.0129,
+            "tokens": 263,
+            "generated": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "designcraft.starter",
+      "title": "Getting started",
+      "app": "DesignCraft",
+      "release": "0.23.0",
+      "platform": "Ubuntu",
+      "sha256": "1a7056736858df5cecece88cf8669c4256a77910d6102eab535df04a8b3fdaca",
+      "bytes": 1184,
+      "guide": null,
+      "live": {
+        "sha256": "1a7056736858df5cecece88cf8669c4256a77910d6102eab535df04a8b3fdaca",
+        "model": "qwen4-llm-49-gpu",
+        "first": {
+          "time": "2026-12-30T20:35:02+00:00",
+          "question": "Read the worked example. Reply only with the exact filename listed under First saved output. No formatting.",
+          "expected": "Fair.designcraft",
+          "matched": true,
+          "input": 309,
+          "cached": 0,
+          "output": 4,
+          "seconds": 0.947,
+          "evaluated": 309,
+          "pending": false,
+          "reconciled": true
+        },
+        "next": {
+          "time": "2026-12-30T20:35:03+00:00",
+          "question": "Give that file a new name using Review as the name before the dot. Keep the exact file extension. Answer with only the filename.",
+          "expected": "Review.designcraft",
+          "matched": false,
+          "input": 351,
+          "cached": 312,
+          "output": 60,
+          "seconds": 1.223,
+          "evaluated": 39,
+          "pending": false,
+          "reconciled": true
+        }
+      },
+      "retry": {
+        "sha256": "1a7056736858df5cecece88cf8669c4256a77910d6102eab535df04a8b3fdaca",
+        "model": "qwen4-llm-49-gpu",
+        "first": {
+          "time": "2026-12-30T20:35:47+00:00",
+          "question": "Read the worked example. Reply only with the exact filename listed under First saved output. No formatting.",
+          "expected": "Fair.designcraft",
+          "matched": true,
+          "input": 309,
+          "cached": 0,
+          "output": 4,
+          "seconds": 0.905,
+          "observed": "Fair.designcraft",
+          "evaluated": 309,
+          "pending": false,
+          "reconciled": true
+        },
+        "next": {
+          "time": "2026-12-30T20:35:48+00:00",
+          "question": "Give that file a new name using Review as the name before the dot. Keep the exact file extension. Answer with only the filename.",
+          "expected": "Review.designcraft",
+          "matched": true,
+          "input": 351,
+          "cached": 312,
+          "output": 4,
+          "seconds": 0.799,
+          "observed": "Review.designcraft",
+          "evaluated": 39,
+          "pending": false,
+          "reconciled": true
+        }
+      },
+      "local": {
+        "initial": [
+          {
+            "action": "created",
+            "restored": 267,
+            "cached": 267,
+            "evaluated": 23,
+            "seconds": 0.0126,
+            "tokens": 290,
+            "generated": 3
+          },
+          {
+            "action": "restored",
+            "restored": 267,
+            "cached": 267,
+            "evaluated": 23,
+            "seconds": 0.0129,
+            "tokens": 290,
+            "generated": 3
+          }
+        ],
+        "restart": [
+          {
+            "action": "restored",
+            "restored": 267,
+            "cached": 267,
+            "evaluated": 23,
+            "seconds": 0.0122,
+            "tokens": 290,
+            "generated": 3
+          },
+          {
+            "action": "restored",
+            "restored": 267,
+            "cached": 267,
+            "evaluated": 23,
+            "seconds": 0.0124,
+            "tokens": 290,
+            "generated": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "figcraft.starter",
+      "title": "Getting started",
+      "app": "FigCraft",
+      "release": "0.21.0",
+      "platform": "Ubuntu",
+      "sha256": "2b97b98dd4d5d2372a63970125041d104138238034cbbb2d45e359e834db384e",
+      "bytes": 1034,
+      "guide": null,
+      "live": {
+        "sha256": "2b97b98dd4d5d2372a63970125041d104138238034cbbb2d45e359e834db384e",
+        "model": "qwen4-llm-49-gpu",
+        "first": {
+          "time": "2026-12-30T20:35:05+00:00",
+          "question": "Read the worked example. Reply only with the exact filename listed under First saved output. No formatting.",
+          "expected": "Card.figcraft",
+          "matched": true,
+          "input": 278,
+          "cached": 0,
+          "output": 4,
+          "seconds": 0.993,
+          "evaluated": 278,
+          "pending": false,
+          "reconciled": true
+        },
+        "next": {
+          "time": "2026-12-30T20:35:05+00:00",
+          "question": "Give that file a new name using Review as the name before the dot. Keep the exact file extension. Answer with only the filename.",
+          "expected": "Review.figcraft",
+          "matched": true,
+          "input": 320,
+          "cached": 281,
+          "output": 4,
+          "seconds": 0.812,
+          "evaluated": 39,
+          "pending": false,
+          "reconciled": true
+        }
+      },
+      "local": {
+        "initial": [
+          {
+            "action": "created",
+            "restored": 231,
+            "cached": 231,
+            "evaluated": 23,
+            "seconds": 0.0119,
+            "tokens": 254,
+            "generated": 3
+          },
+          {
+            "action": "restored",
+            "restored": 231,
+            "cached": 231,
+            "evaluated": 23,
+            "seconds": 0.0117,
+            "tokens": 254,
+            "generated": 3
+          }
+        ],
+        "restart": [
+          {
+            "action": "restored",
+            "restored": 231,
+            "cached": 231,
+            "evaluated": 23,
+            "seconds": 0.0118,
+            "tokens": 254,
+            "generated": 3
+          },
+          {
+            "action": "restored",
+            "restored": 231,
+            "cached": 231,
+            "evaluated": 23,
+            "seconds": 0.0119,
+            "tokens": 254,
+            "generated": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "cadcraft.starter",
+      "title": "Getting started",
+      "app": "CADCraft",
+      "release": "0.22.1",
+      "platform": "Ubuntu",
+      "sha256": "6a05aad875d63ea3701db549df92822f83ad0259e3f2c1feb00f03375529c5bc",
+      "bytes": 979,
+      "guide": null,
+      "live": {
+        "sha256": "6a05aad875d63ea3701db549df92822f83ad0259e3f2c1feb00f03375529c5bc",
+        "model": "qwen4-llm-49-gpu",
+        "first": {
+          "time": "2026-12-30T20:35:06+00:00",
+          "question": "Read the worked example. Reply only with the exact filename listed under First saved output. No formatting.",
+          "expected": "Plan.dxf",
+          "matched": true,
+          "input": 279,
+          "cached": 0,
+          "output": 4,
+          "seconds": 0.886,
+          "evaluated": 279,
+          "pending": false,
+          "reconciled": true
+        },
+        "next": {
+          "time": "2026-12-30T20:35:07+00:00",
+          "question": "Give that file a new name using Review as the name before the dot. Keep the exact file extension. Answer with only the filename.",
+          "expected": "Review.dxf",
+          "matched": true,
+          "input": 321,
+          "cached": 282,
+          "output": 4,
+          "seconds": 0.825,
+          "evaluated": 39,
+          "pending": false,
+          "reconciled": true
+        }
+      },
+      "local": {
+        "initial": [
+          {
+            "action": "created",
+            "restored": 225,
+            "cached": 225,
+            "evaluated": 23,
+            "seconds": 0.0117,
+            "tokens": 248,
+            "generated": 3
+          },
+          {
+            "action": "restored",
+            "restored": 225,
+            "cached": 225,
+            "evaluated": 23,
+            "seconds": 0.0117,
+            "tokens": 248,
+            "generated": 3
+          }
+        ],
+        "restart": [
+          {
+            "action": "restored",
+            "restored": 225,
+            "cached": 225,
+            "evaluated": 23,
+            "seconds": 0.0118,
+            "tokens": 248,
+            "generated": 3
+          },
+          {
+            "action": "restored",
+            "restored": 225,
+            "cached": 225,
+            "evaluated": 23,
+            "seconds": 0.0123,
+            "tokens": 248,
+            "generated": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "anicraft.starter",
+      "title": "Getting started",
+      "app": "AniCraft",
+      "release": "0.4.0",
+      "platform": "Ubuntu",
+      "sha256": "90730ff08e8145b09799cf1406d03913686c4441206f788e7fee99f06c187a09",
+      "bytes": 1060,
+      "guide": null,
+      "live": {
+        "sha256": "90730ff08e8145b09799cf1406d03913686c4441206f788e7fee99f06c187a09",
+        "model": "qwen4-llm-49-gpu",
+        "first": {
+          "time": "2026-12-30T20:35:08+00:00",
+          "question": "Read the worked example. Reply only with the exact filename listed under First saved output. No formatting.",
+          "expected": "Lantern.anicraft",
+          "matched": true,
+          "input": 301,
+          "cached": 0,
+          "output": 7,
+          "seconds": 0.925,
+          "evaluated": 301,
+          "pending": false,
+          "reconciled": true
+        },
+        "next": {
+          "time": "2026-12-30T20:35:09+00:00",
+          "question": "Give that file a new name using Review as the name before the dot. Keep the exact file extension. Answer with only the filename.",
+          "expected": "Review.anicraft",
+          "matched": true,
+          "input": 346,
+          "cached": 307,
+          "output": 5,
+          "seconds": 0.776,
+          "evaluated": 39,
+          "pending": false,
+          "reconciled": true
+        }
+      },
+      "local": {
+        "initial": [
+          {
+            "action": "created",
+            "restored": 249,
+            "cached": 249,
+            "evaluated": 23,
+            "seconds": 0.0136,
+            "tokens": 272,
+            "generated": 3
+          },
+          {
+            "action": "restored",
+            "restored": 249,
+            "cached": 249,
+            "evaluated": 23,
+            "seconds": 0.0124,
+            "tokens": 272,
+            "generated": 3
+          }
+        ],
+        "restart": [
+          {
+            "action": "restored",
+            "restored": 249,
+            "cached": 249,
+            "evaluated": 23,
+            "seconds": 0.013,
+            "tokens": 272,
+            "generated": 3
+          },
+          {
+            "action": "restored",
+            "restored": 249,
+            "cached": 249,
+            "evaluated": 23,
+            "seconds": 0.0124,
+            "tokens": 272,
+            "generated": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "filmcraft.starter",
+      "title": "Getting started",
+      "app": "FilmCraft",
+      "release": "0.21.1",
+      "platform": "Ubuntu",
+      "sha256": "a2f8e2a5a077390d40aa1ee907c70d6149f5fdf0cf369ac7de0480a1c8e14aea",
+      "bytes": 1105,
+      "guide": null,
+      "live": {
+        "sha256": "a2f8e2a5a077390d40aa1ee907c70d6149f5fdf0cf369ac7de0480a1c8e14aea",
+        "model": "qwen4-llm-49-gpu",
+        "first": {
+          "time": "2026-12-30T20:35:10+00:00",
+          "question": "Read the worked example. Reply only with the exact filename listed under First saved output. No formatting.",
+          "expected": "Opening.fcproj",
+          "matched": true,
+          "input": 302,
+          "cached": 0,
+          "output": 4,
+          "seconds": 0.96,
+          "evaluated": 302,
+          "pending": false,
+          "reconciled": true
+        },
+        "next": {
+          "time": "2026-12-30T20:35:11+00:00",
+          "question": "Give that file a new name using Review as the name before the dot. Keep the exact file extension. Answer with only the filename.",
+          "expected": "Review.fcproj",
+          "matched": true,
+          "input": 344,
+          "cached": 305,
+          "output": 4,
+          "seconds": 0.879,
+          "evaluated": 39,
+          "pending": false,
+          "reconciled": true
+        }
+      },
+      "local": {
+        "initial": [
+          {
+            "action": "created",
+            "restored": 246,
+            "cached": 246,
+            "evaluated": 23,
+            "seconds": 0.0124,
+            "tokens": 269,
+            "generated": 3
+          },
+          {
+            "action": "restored",
+            "restored": 246,
+            "cached": 246,
+            "evaluated": 23,
+            "seconds": 0.0122,
+            "tokens": 269,
+            "generated": 3
+          }
+        ],
+        "restart": [
+          {
+            "action": "restored",
+            "restored": 246,
+            "cached": 246,
+            "evaluated": 23,
+            "seconds": 0.013,
+            "tokens": 269,
+            "generated": 3
+          },
+          {
+            "action": "restored",
+            "restored": 246,
+            "cached": 246,
+            "evaluated": 23,
+            "seconds": 0.0125,
+            "tokens": 269,
+            "generated": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "soundcraft.starter",
+      "title": "Getting started",
+      "app": "SoundCraft",
+      "release": "0.21.0",
+      "platform": "Ubuntu",
+      "sha256": "6e4540bec3a7a3a7ff8211ff06476eabcffacbfa0ddbcf754d53bb8f6747ffcb",
+      "bytes": 1041,
+      "guide": null,
+      "live": {
+        "sha256": "6e4540bec3a7a3a7ff8211ff06476eabcffacbfa0ddbcf754d53bb8f6747ffcb",
+        "model": "qwen4-llm-49-gpu",
+        "first": {
+          "time": "2026-12-30T20:35:12+00:00",
+          "question": "Read the worked example. Reply only with the exact filename listed under First saved output. No formatting.",
+          "expected": "Voices.scraft",
+          "matched": true,
+          "input": 269,
+          "cached": 0,
+          "output": 5,
+          "seconds": 0.916,
+          "evaluated": 269,
+          "pending": false,
+          "reconciled": true
+        },
+        "next": {
+          "time": "2026-12-30T20:35:13+00:00",
+          "question": "Give that file a new name using Review as the name before the dot. Keep the exact file extension. Answer with only the filename.",
+          "expected": "Review.scraft",
+          "matched": true,
+          "input": 312,
+          "cached": 273,
+          "output": 4,
+          "seconds": 0.916,
+          "evaluated": 39,
+          "pending": false,
+          "reconciled": true
+        }
+      },
+      "local": {
+        "initial": [
+          {
+            "action": "created",
+            "restored": 219,
+            "cached": 219,
+            "evaluated": 23,
+            "seconds": 0.0118,
+            "tokens": 242,
+            "generated": 3
+          },
+          {
+            "action": "restored",
+            "restored": 219,
+            "cached": 219,
+            "evaluated": 23,
+            "seconds": 0.0117,
+            "tokens": 242,
+            "generated": 3
+          }
+        ],
+        "restart": [
+          {
+            "action": "restored",
+            "restored": 219,
+            "cached": 219,
+            "evaluated": 23,
+            "seconds": 0.0118,
+            "tokens": 242,
+            "generated": 3
+          },
+          {
+            "action": "restored",
+            "restored": 219,
+            "cached": 219,
+            "evaluated": 23,
+            "seconds": 0.0124,
+            "tokens": 242,
+            "generated": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "lightcraft.starter",
+      "title": "Getting started",
+      "app": "LightCraft",
+      "release": "0.24.0",
+      "platform": "Ubuntu",
+      "sha256": "f655835cd95dc2232cb77d08eedd62c6baa922bed66f72345585f01f48496652",
+      "bytes": 1045,
+      "guide": null,
+      "live": {
+        "sha256": "f655835cd95dc2232cb77d08eedd62c6baa922bed66f72345585f01f48496652",
+        "model": "qwen4-llm-49-gpu",
+        "first": {
+          "time": "2026-12-30T20:35:14+00:00",
+          "question": "Read the worked example. Reply only with the exact filename listed under First saved output. No formatting.",
+          "expected": "Proof.png",
+          "matched": true,
+          "input": 290,
+          "cached": 0,
+          "output": 3,
+          "seconds": 0.911,
+          "evaluated": 290,
+          "pending": false,
+          "reconciled": true
+        },
+        "next": {
+          "time": "2026-12-30T20:35:15+00:00",
+          "question": "Give that file a new name using Review as the name before the dot. Keep the exact file extension. Answer with only the filename.",
+          "expected": "Review.png",
+          "matched": true,
+          "input": 331,
+          "cached": 292,
+          "output": 3,
+          "seconds": 0.747,
+          "evaluated": 39,
+          "pending": false,
+          "reconciled": true
+        }
+      },
+      "local": {
+        "initial": [
+          {
+            "action": "created",
+            "restored": 233,
+            "cached": 233,
+            "evaluated": 23,
+            "seconds": 0.0119,
+            "tokens": 256,
+            "generated": 3
+          },
+          {
+            "action": "restored",
+            "restored": 233,
+            "cached": 233,
+            "evaluated": 23,
+            "seconds": 0.0118,
+            "tokens": 256,
+            "generated": 3
+          }
+        ],
+        "restart": [
+          {
+            "action": "restored",
+            "restored": 233,
+            "cached": 233,
+            "evaluated": 23,
+            "seconds": 0.0127,
+            "tokens": 256,
+            "generated": 3
+          },
+          {
+            "action": "restored",
+            "restored": 233,
+            "cached": 233,
+            "evaluated": 23,
+            "seconds": 0.0124,
+            "tokens": 256,
+            "generated": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "effectcraft.starter",
+      "title": "Getting started",
+      "app": "EffectCraft",
+      "release": "0.27.1",
+      "platform": "Ubuntu",
+      "sha256": "676a563eb7f3e46661540528538f7cd7451c55c836cc4f65cf71f71a85082827",
+      "bytes": 1136,
+      "guide": null,
+      "live": {
+        "sha256": "676a563eb7f3e46661540528538f7cd7451c55c836cc4f65cf71f71a85082827",
+        "model": "qwen4-llm-49-gpu",
+        "first": {
+          "time": "2026-12-30T20:35:16+00:00",
+          "question": "Read the worked example. Reply only with the exact filename listed under First saved output. No formatting.",
+          "expected": "Hello.ecproj",
+          "matched": true,
+          "input": 317,
+          "cached": 0,
+          "output": 4,
+          "seconds": 0.892,
+          "evaluated": 317,
+          "pending": false,
+          "reconciled": true
+        },
+        "next": {
+          "time": "2026-12-30T20:35:17+00:00",
+          "question": "Give that file a new name using Review as the name before the dot. Keep the exact file extension. Answer with only the filename.",
+          "expected": "Review.ecproj",
+          "matched": true,
+          "input": 359,
+          "cached": 320,
+          "output": 4,
+          "seconds": 0.809,
+          "evaluated": 39,
+          "pending": false,
+          "reconciled": true
+        }
+      },
+      "local": {
+        "initial": [
+          {
+            "action": "created",
+            "restored": 264,
+            "cached": 264,
+            "evaluated": 23,
+            "seconds": 0.0125,
+            "tokens": 287,
+            "generated": 3
+          },
+          {
+            "action": "restored",
+            "restored": 264,
+            "cached": 264,
+            "evaluated": 23,
+            "seconds": 0.0122,
+            "tokens": 287,
+            "generated": 3
+          }
+        ],
+        "restart": [
+          {
+            "action": "restored",
+            "restored": 264,
+            "cached": 264,
+            "evaluated": 23,
+            "seconds": 0.0125,
+            "tokens": 287,
+            "generated": 3
+          },
+          {
+            "action": "restored",
+            "restored": 264,
+            "cached": 264,
+            "evaluated": 23,
+            "seconds": 0.0124,
+            "tokens": 287,
+            "generated": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "texturecraft.starter",
+      "title": "Getting started",
+      "app": "TextureCraft",
+      "release": "0.7.4",
+      "platform": "Ubuntu",
+      "sha256": "33bd676dc38de9e8d6306b8bf9fa4409e85927fdcd94e26e5a0e5b7e0ef73132",
+      "bytes": 1054,
+      "guide": null,
+      "live": {
+        "sha256": "33bd676dc38de9e8d6306b8bf9fa4409e85927fdcd94e26e5a0e5b7e0ef73132",
+        "model": "qwen4-llm-49-gpu",
+        "first": {
+          "time": "2026-12-30T20:35:18+00:00",
+          "question": "Read the worked example. Reply only with the exact filename listed under First saved output. No formatting.",
+          "expected": "Swatch.tcraft",
+          "matched": true,
+          "input": 279,
+          "cached": 0,
+          "output": 5,
+          "seconds": 0.999,
+          "evaluated": 279,
+          "pending": false,
+          "reconciled": true
+        },
+        "next": {
+          "time": "2026-12-30T20:35:20+00:00",
+          "question": "Give that file a new name using Review as the name before the dot. Keep the exact file extension. Answer with only the filename.",
+          "expected": "Review.tcraft",
+          "matched": false,
+          "input": 322,
+          "cached": 283,
+          "output": 55,
+          "seconds": 1.127,
+          "evaluated": 39,
+          "pending": false,
+          "reconciled": true
+        }
+      },
+      "retry": {
+        "sha256": "33bd676dc38de9e8d6306b8bf9fa4409e85927fdcd94e26e5a0e5b7e0ef73132",
+        "model": "qwen4-llm-49-gpu",
+        "first": {
+          "time": "2026-12-30T20:35:49+00:00",
+          "question": "Read the worked example. Reply only with the exact filename listed under First saved output. No formatting.",
+          "expected": "Swatch.tcraft",
+          "matched": true,
+          "input": 279,
+          "cached": 0,
+          "output": 5,
+          "seconds": 0.854,
+          "observed": "Swatch.tcraft",
+          "evaluated": 279,
+          "pending": false,
+          "reconciled": true
+        },
+        "next": {
+          "time": "2026-12-30T20:35:50+00:00",
+          "question": "Give that file a new name using Review as the name before the dot. Keep the exact file extension. Answer with only the filename.",
+          "expected": "Review.tcraft",
+          "matched": true,
+          "input": 322,
+          "cached": 283,
+          "output": 4,
+          "seconds": 0.786,
+          "observed": "Review.tcraft",
+          "evaluated": 39,
+          "pending": false,
+          "reconciled": true
+        }
+      },
+      "local": {
+        "initial": [
+          {
+            "action": "created",
+            "restored": 231,
+            "cached": 231,
+            "evaluated": 23,
+            "seconds": 0.0119,
+            "tokens": 254,
+            "generated": 3
+          },
+          {
+            "action": "restored",
+            "restored": 231,
+            "cached": 231,
+            "evaluated": 23,
+            "seconds": 0.0118,
+            "tokens": 254,
+            "generated": 3
+          }
+        ],
+        "restart": [
+          {
+            "action": "restored",
+            "restored": 231,
+            "cached": 231,
+            "evaluated": 23,
+            "seconds": 0.012,
+            "tokens": 254,
+            "generated": 3
+          },
+          {
+            "action": "restored",
+            "restored": 231,
+            "cached": 231,
+            "evaluated": 23,
+            "seconds": 0.012,
+            "tokens": 254,
+            "generated": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "materialcraft.starter",
+      "title": "Getting started",
+      "app": "MaterialCraft",
+      "release": "0.5.1",
+      "platform": "Ubuntu",
+      "sha256": "24c99e91b0ea9e82f9a2d1a19f7a4f9dc6ce33b10f3b5a57acbfb44847522628",
+      "bytes": 1040,
+      "guide": null,
+      "live": {
+        "sha256": "24c99e91b0ea9e82f9a2d1a19f7a4f9dc6ce33b10f3b5a57acbfb44847522628",
+        "model": "qwen4-llm-49-gpu",
+        "first": {
+          "time": "2026-12-30T20:35:21+00:00",
+          "question": "Read the worked example. Reply only with the exact filename listed under First saved output. No formatting.",
+          "expected": "Tide.mcraft",
+          "matched": true,
+          "input": 277,
+          "cached": 0,
+          "output": 5,
+          "seconds": 0.924,
+          "evaluated": 277,
+          "pending": false,
+          "reconciled": true
+        },
+        "next": {
+          "time": "2026-12-30T20:35:22+00:00",
+          "question": "Give that file a new name using Review as the name before the dot. Keep the exact file extension. Answer with only the filename.",
+          "expected": "Review.mcraft",
+          "matched": true,
+          "input": 320,
+          "cached": 281,
+          "output": 4,
+          "seconds": 0.796,
+          "evaluated": 39,
+          "pending": false,
+          "reconciled": true
+        }
+      },
+      "local": {
+        "initial": [
+          {
+            "action": "created",
+            "restored": 229,
+            "cached": 229,
+            "evaluated": 23,
+            "seconds": 0.0117,
+            "tokens": 252,
+            "generated": 3
+          },
+          {
+            "action": "restored",
+            "restored": 229,
+            "cached": 229,
+            "evaluated": 23,
+            "seconds": 0.0116,
+            "tokens": 252,
+            "generated": 3
+          }
+        ],
+        "restart": [
+          {
+            "action": "restored",
+            "restored": 229,
+            "cached": 229,
+            "evaluated": 23,
+            "seconds": 0.012,
+            "tokens": 252,
+            "generated": 3
+          },
+          {
+            "action": "restored",
+            "restored": 229,
+            "cached": 229,
+            "evaluated": 23,
+            "seconds": 0.012,
+            "tokens": 252,
+            "generated": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "solidcraft.starter",
+      "title": "Getting started",
+      "app": "SolidCraft",
+      "release": "0.77.0",
+      "platform": "Ubuntu",
+      "sha256": "befb027635d416e6f5152c82d987e1c06309298815099190253bd2cd9f8f79e5",
+      "bytes": 1163,
+      "guide": null,
+      "live": {
+        "sha256": "befb027635d416e6f5152c82d987e1c06309298815099190253bd2cd9f8f79e5",
+        "model": "qwen4-llm-49-gpu",
+        "first": {
+          "time": "2026-12-30T20:35:23+00:00",
+          "question": "Read the worked example. Reply only with the exact filename listed under First saved output. No formatting.",
+          "expected": "Plate.sc",
+          "matched": true,
+          "input": 334,
+          "cached": 0,
+          "output": 3,
+          "seconds": 0.926,
+          "evaluated": 334,
+          "pending": false,
+          "reconciled": true
+        },
+        "next": {
+          "time": "2026-12-30T20:35:23+00:00",
+          "question": "Give that file a new name using Review as the name before the dot. Keep the exact file extension. Answer with only the filename.",
+          "expected": "Review.sc",
+          "matched": true,
+          "input": 375,
+          "cached": 336,
+          "output": 3,
+          "seconds": 0.764,
+          "evaluated": 39,
+          "pending": false,
+          "reconciled": true
+        }
+      },
+      "local": {
+        "initial": [
+          {
+            "action": "created",
+            "restored": 276,
+            "cached": 276,
+            "evaluated": 23,
+            "seconds": 0.0122,
+            "tokens": 299,
+            "generated": 3
+          },
+          {
+            "action": "restored",
+            "restored": 276,
+            "cached": 276,
+            "evaluated": 23,
+            "seconds": 0.0123,
+            "tokens": 299,
+            "generated": 3
+          }
+        ],
+        "restart": [
+          {
+            "action": "restored",
+            "restored": 276,
+            "cached": 276,
+            "evaluated": 23,
+            "seconds": 0.0125,
+            "tokens": 299,
+            "generated": 3
+          },
+          {
+            "action": "restored",
+            "restored": 276,
+            "cached": 276,
+            "evaluated": 23,
+            "seconds": 0.0126,
+            "tokens": 299,
+            "generated": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "solidcraft.dawn",
+      "title": "Even path pattern",
+      "app": "SolidCraft",
+      "release": "0.77.0",
+      "platform": "QCodex for Ubuntu",
+      "sha256": "5b94772c555d05bede1a8fb5785afcfc774e04344fb1280ab46111c164822960",
+      "bytes": 1797,
+      "guide": null,
+      "live": {
+        "sha256": "5b94772c555d05bede1a8fb5785afcfc774e04344fb1280ab46111c164822960",
+        "model": "qwen4-llm-49-gpu",
+        "first": {
+          "time": "2026-12-30T20:35:24+00:00",
+          "question": "Read the worked example. Reply only with the exact filename listed under First saved output. No formatting.",
+          "expected": "Edited.sc",
+          "matched": true,
+          "input": 467,
+          "cached": 0,
+          "output": 3,
+          "seconds": 0.929,
+          "evaluated": 467,
+          "pending": false,
+          "reconciled": true
+        },
+        "next": {
+          "time": "2026-12-30T20:35:25+00:00",
+          "question": "Give that file a new name using Review as the name before the dot. Keep the exact file extension. Answer with only the filename.",
+          "expected": "Review.sc",
+          "matched": true,
+          "input": 508,
+          "cached": 469,
+          "output": 3,
+          "seconds": 0.833,
+          "evaluated": 39,
+          "pending": false,
+          "reconciled": true
+        }
+      },
+      "local": {
+        "initial": [
+          {
+            "action": "created",
+            "restored": 404,
+            "cached": 404,
+            "evaluated": 23,
+            "seconds": 0.0125,
+            "tokens": 427,
+            "generated": 3
+          },
+          {
+            "action": "restored",
+            "restored": 404,
+            "cached": 404,
+            "evaluated": 23,
+            "seconds": 0.0126,
+            "tokens": 427,
+            "generated": 3
+          }
+        ],
+        "restart": [
+          {
+            "action": "restored",
+            "restored": 404,
+            "cached": 404,
+            "evaluated": 23,
+            "seconds": 0.0132,
+            "tokens": 427,
+            "generated": 3
+          },
+          {
+            "action": "restored",
+            "restored": 404,
+            "cached": 404,
+            "evaluated": 23,
+            "seconds": 0.0125,
+            "tokens": 427,
+            "generated": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "solidcraft.orbit",
+      "title": "Standard parts",
+      "app": "SolidCraft",
+      "release": "0.77.0",
+      "platform": "QCodex for Ubuntu",
+      "sha256": "63ee7e56ac7ac8f41fcec3567ece9b868c674e0732ff5668689ea3d1b344520f",
+      "bytes": 1654,
+      "guide": null,
+      "live": {
+        "sha256": "63ee7e56ac7ac8f41fcec3567ece9b868c674e0732ff5668689ea3d1b344520f",
+        "model": "qwen4-llm-49-gpu",
+        "first": {
+          "time": "2026-12-30T20:35:26+00:00",
+          "question": "Read the worked example. Reply only with the exact filename listed under First saved output. No formatting.",
+          "expected": "Edited.sc",
+          "matched": true,
+          "input": 433,
+          "cached": 0,
+          "output": 3,
+          "seconds": 0.965,
+          "evaluated": 433,
+          "pending": false,
+          "reconciled": true
+        },
+        "next": {
+          "time": "2026-12-30T20:35:27+00:00",
+          "question": "Give that file a new name using Review as the name before the dot. Keep the exact file extension. Answer with only the filename.",
+          "expected": "Review.sc",
+          "matched": true,
+          "input": 474,
+          "cached": 435,
+          "output": 3,
+          "seconds": 0.814,
+          "evaluated": 39,
+          "pending": false,
+          "reconciled": true
+        }
+      },
+      "local": {
+        "initial": [
+          {
+            "action": "created",
+            "restored": 373,
+            "cached": 373,
+            "evaluated": 23,
+            "seconds": 0.0124,
+            "tokens": 396,
+            "generated": 3
+          },
+          {
+            "action": "restored",
+            "restored": 373,
+            "cached": 373,
+            "evaluated": 23,
+            "seconds": 0.0128,
+            "tokens": 396,
+            "generated": 3
+          }
+        ],
+        "restart": [
+          {
+            "action": "restored",
+            "restored": 373,
+            "cached": 373,
+            "evaluated": 23,
+            "seconds": 0.0126,
+            "tokens": 396,
+            "generated": 3
+          },
+          {
+            "action": "restored",
+            "restored": 373,
+            "cached": 373,
+            "evaluated": 23,
+            "seconds": 0.0126,
+            "tokens": 396,
+            "generated": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "solidcraft.tide",
+      "title": "Finger joints",
+      "app": "SolidCraft",
+      "release": "0.77.0",
+      "platform": "QCodex for Ubuntu",
+      "sha256": "e9722e7d23762061741d24f5c3e29054bc9861ea92876e870846cbc28aed54b1",
+      "bytes": 1662,
+      "guide": null,
+      "live": {
+        "sha256": "e9722e7d23762061741d24f5c3e29054bc9861ea92876e870846cbc28aed54b1",
+        "model": "qwen4-llm-49-gpu",
+        "first": {
+          "time": "2026-12-30T20:35:28+00:00",
+          "question": "Read the worked example. Reply only with the exact filename listed under First saved output. No formatting.",
+          "expected": "Edited.sc",
+          "matched": true,
+          "input": 428,
+          "cached": 0,
+          "output": 3,
+          "seconds": 0.923,
+          "evaluated": 428,
+          "pending": false,
+          "reconciled": true
+        },
+        "next": {
+          "time": "2026-12-30T20:35:29+00:00",
+          "question": "Give that file a new name using Review as the name before the dot. Keep the exact file extension. Answer with only the filename.",
+          "expected": "Review.sc",
+          "matched": true,
+          "input": 469,
+          "cached": 430,
+          "output": 3,
+          "seconds": 0.777,
+          "evaluated": 39,
+          "pending": false,
+          "reconciled": true
+        }
+      },
+      "local": {
+        "initial": [
+          {
+            "action": "created",
+            "restored": 368,
+            "cached": 368,
+            "evaluated": 23,
+            "seconds": 0.0126,
+            "tokens": 391,
+            "generated": 3
+          },
+          {
+            "action": "restored",
+            "restored": 368,
+            "cached": 368,
+            "evaluated": 23,
+            "seconds": 0.0131,
+            "tokens": 391,
+            "generated": 3
+          }
+        ],
+        "restart": [
+          {
+            "action": "restored",
+            "restored": 368,
+            "cached": 368,
+            "evaluated": 23,
+            "seconds": 0.0125,
+            "tokens": 391,
+            "generated": 3
+          },
+          {
+            "action": "restored",
+            "restored": 368,
+            "cached": 368,
+            "evaluated": 23,
+            "seconds": 0.0125,
+            "tokens": 391,
+            "generated": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "solidcraft.fold",
+      "title": "Living hinge",
+      "app": "SolidCraft",
+      "release": "0.77.0",
+      "platform": "QCodex for Ubuntu",
+      "sha256": "e756439c0ca51450f073f56a0104502b549dcda2fd8176aef975dc08c6e6081f",
+      "bytes": 1675,
+      "guide": null,
+      "live": {
+        "sha256": "e756439c0ca51450f073f56a0104502b549dcda2fd8176aef975dc08c6e6081f",
+        "model": "qwen4-llm-49-gpu",
+        "first": {
+          "time": "2026-12-30T20:35:30+00:00",
+          "question": "Read the worked example. Reply only with the exact filename listed under First saved output. No formatting.",
+          "expected": "Edited.sc",
+          "matched": true,
+          "input": 432,
+          "cached": 0,
+          "output": 3,
+          "seconds": 0.929,
+          "evaluated": 432,
+          "pending": false,
+          "reconciled": true
+        },
+        "next": {
+          "time": "2026-12-30T20:35:31+00:00",
+          "question": "Give that file a new name using Review as the name before the dot. Keep the exact file extension. Answer with only the filename.",
+          "expected": "Review.sc",
+          "matched": true,
+          "input": 473,
+          "cached": 434,
+          "output": 3,
+          "seconds": 0.786,
+          "evaluated": 39,
+          "pending": false,
+          "reconciled": true
+        }
+      },
+      "local": {
+        "initial": [
+          {
+            "action": "created",
+            "restored": 377,
+            "cached": 377,
+            "evaluated": 23,
+            "seconds": 0.0136,
+            "tokens": 400,
+            "generated": 3
+          },
+          {
+            "action": "restored",
+            "restored": 377,
+            "cached": 377,
+            "evaluated": 23,
+            "seconds": 0.0126,
+            "tokens": 400,
+            "generated": 3
+          }
+        ],
+        "restart": [
+          {
+            "action": "restored",
+            "restored": 377,
+            "cached": 377,
+            "evaluated": 23,
+            "seconds": 0.0127,
+            "tokens": 400,
+            "generated": 3
+          },
+          {
+            "action": "restored",
+            "restored": 377,
+            "cached": 377,
+            "evaluated": 23,
+            "seconds": 0.0126,
+            "tokens": 400,
+            "generated": 3
+          }
+        ]
+      }
+    }
+  ],
+  "limits": {
+    "Ubuntu": [
+      800000,
+      600000,
+      400000
+    ],
+    "WebOS": [
+      400000,
+      320000,
+      160000
+    ]
+  },
+  "scope": [
+    {
+      "model": "qwen4-llm-49-gpu",
+      "case": "initial",
+      "seconds": 1.097,
+      "reference": "f6b684e65e0674d9655675f3a912568f287556e2c317b0221aea1df5ed8a4dbb",
+      "input": 869,
+      "reused": 0,
+      "output": 3,
+      "answered": true,
+      "receipt": {
+        "pending": 0,
+        "elapsed_ms": 854,
+        "cc": 1103,
+        "evaluated": 869
+      }
+    },
+    {
+      "model": "qwen4-llm-49-gpu",
+      "case": "continuation",
+      "seconds": 0.807,
+      "reference": "f6b684e65e0674d9655675f3a912568f287556e2c317b0221aea1df5ed8a4dbb",
+      "input": 892,
+      "reused": 871,
+      "output": 3,
+      "answered": true,
+      "receipt": {
+        "pending": 0,
+        "elapsed_ms": 589,
+        "cc": 43,
+        "evaluated": 21
+      }
+    },
+    {
+      "model": "qwen4-llm-49-gpu",
+      "case": "fork",
+      "seconds": 0.786,
+      "reference": "f6b684e65e0674d9655675f3a912568f287556e2c317b0221aea1df5ed8a4dbb",
+      "input": 915,
+      "reused": 894,
+      "output": 2,
+      "answered": true,
+      "receipt": {
+        "pending": 0,
+        "elapsed_ms": 572,
+        "cc": 38,
+        "evaluated": 21
+      }
+    },
+    {
+      "model": "qwen4-llm-49-gpu",
+      "case": "new",
+      "seconds": 1.023,
+      "reference": "f6b684e65e0674d9655675f3a912568f287556e2c317b0221aea1df5ed8a4dbb",
+      "input": 869,
+      "reused": 0,
+      "output": 3,
+      "answered": true,
+      "receipt": {
+        "pending": 0,
+        "elapsed_ms": 803,
+        "cc": 1103,
+        "evaluated": 869
+      }
+    },
+    {
+      "model": "qwen4-llm-49-gpu",
+      "case": "return",
+      "seconds": 1.032,
+      "reference": "f6b684e65e0674d9655675f3a912568f287556e2c317b0221aea1df5ed8a4dbb",
+      "input": 915,
+      "reused": 0,
+      "output": 3,
+      "answered": true,
+      "receipt": {
+        "pending": 0,
+        "elapsed_ms": 827,
+        "cc": 1161,
+        "evaluated": 915
+      }
+    }
+  ],
+  "time": "2026-12-30T20:35:31+00:00",
+  "admin": false
+}

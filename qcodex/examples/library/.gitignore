@@ -1,0 +1,4 @@
+/build/
+/screens/
+__pycache__/
+/.ruff_cache/

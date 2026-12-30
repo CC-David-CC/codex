@@ -1,0 +1,155 @@
+{
+  "commands": [
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "slot",
+        "expression": "18 mm",
+        "favorite": true,
+        "comment": "Length of one cut in the spine"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": 168,
+        "width": 110,
+        "height": 3,
+        "corner": [
+          0,
+          0,
+          0
+        ],
+        "body_name": "Cover",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "XY",
+        "name": "Spine",
+        "offset": 3
+      }
+    },
+    {
+      "command": "sketch.rectangle.two_point",
+      "params": {
+        "p0": [
+          70,
+          0
+        ],
+        "p1": [
+          98,
+          110
+        ]
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.living_hinge",
+      "params": {
+        "sketch": "Spine",
+        "slot_length": "slot",
+        "bridge": 3,
+        "row_spacing": 2.8,
+        "slot_width": 0.7,
+        "angle": "90 deg",
+        "name": "Flexible spine",
+        "targets": [
+          "Cover"
+        ]
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Cover"
+        ],
+        "color": "#196158",
+        "pbr": {
+          "metallic": 0.02,
+          "roughness": 0.56,
+          "dielectric_ior": 1.5
+        }
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "radius": 17,
+        "height": 0.65,
+        "base": [
+          133,
+          69,
+          3
+        ],
+        "body_name": "Sun",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Sun"
+        ],
+        "color": "#e38948",
+        "pbr": {
+          "metallic": 0.32,
+          "roughness": 0.44,
+          "dielectric_ior": 1.5
+        }
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": 42,
+        "width": 2,
+        "height": 0.65,
+        "corner": [
+          112,
+          42,
+          3
+        ],
+        "body_name": "Rule",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": 26,
+        "width": 2,
+        "height": 0.65,
+        "corner": [
+          120,
+          36,
+          3
+        ],
+        "body_name": "Short rule",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Rule",
+          "Short rule"
+        ],
+        "color": "#ffc779",
+        "pbr": {
+          "metallic": 0.39,
+          "roughness": 0.35,
+          "dielectric_ior": 1.5
+        }
+      }
+    }
+  ]
+}

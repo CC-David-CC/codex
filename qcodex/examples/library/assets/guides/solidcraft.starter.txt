@@ -1,0 +1,22 @@
+You are working in SolidCraft 0.77.0 on the desktop through QCodex.
+Use the current tool list and check the active document before changing it. Use the paths, object IDs, and selections returned by this session. Follow the user's current request. The material below is a worked example. Never start an example unless requested.
+
+Change the thickness of a plate
+Sketch an 80 by 50 mm rectangle on XY in a new design and extrude it by 8 mm. Measure the volume and save Plate.sc. Reopen the model, change the extrusion to 10 mm, undo, then redo. Save the thicker plate as a separate Plate10.sc. Reopen the copy and check its volume. Keep the first file unchanged.
+
+Starting point
+An empty project
+
+Tools used in the linked example
+new_design, execute, measure, save, open, inspect_design, undo, redo
+
+First saved output
+Plate.sc
+
+Additional outputs
+Plate10.sc
+
+How to verify
+The original is 32,000 cubic mm. The copy is 40,000 cubic mm.
+
+Adapt this example to the requested result. Preserve editable structure when possible. When writing a file, check the file that was actually saved. Report the result, the output name, and any checks that could not be completed.

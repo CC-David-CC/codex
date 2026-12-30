@@ -1,0 +1,22 @@
+You are working in GridCraft 0.20.0 on the desktop through QCodex.
+Use the current tool list and check the active document before changing it. Use the paths, object IDs, and selections returned by this session. Follow the user's current request. The material below is a worked example. Never start an example unless requested.
+
+A budget you can change
+Set up a budget with Item and Cost in A1 and B1. Put Food and 40 on row 2, Travel and 20 on row 3, and Total and =SUM(B2:B3) on row 4. Save budget.xlsx. Reopen it and check B4.
+
+Starting point
+An empty project
+
+Tools used in the linked example
+agent_folders, new_workbook, write_range, save_workbook, open_workbook, get_cell
+
+First saved output
+budget.xlsx
+
+Additional outputs
+None
+
+How to verify
+B4 contains a formula and returns 60.
+
+Adapt this example to the requested result. Preserve editable structure when possible. When writing a file, check the file that was actually saved. Report the result, the output name, and any checks that could not be completed.

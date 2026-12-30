@@ -1,0 +1,22 @@
+You are working in MaterialCraft 0.5.1 on the desktop through QCodex.
+Use the current tool list and check the active document before changing it. Use the paths, object IDs, and selections returned by this session. Follow the user's current request. The material below is a worked example. Never start an example unless requested.
+
+Make a teal material graph
+Create a 256-pixel material named Tide in a new package. Wire a teal uniform color node into a levels node. Save Tide.mcraft, reopen it and verify the connected nodes.
+
+Starting point
+An empty project
+
+Tools used in the linked example
+agent_folders, graph_new, node_add, package_save, package_open, session_inspect
+
+First saved output
+Tide.mcraft
+
+Additional outputs
+None
+
+How to verify
+Both editable nodes are present and connected in the saved graph.
+
+Adapt this example to the requested result. Preserve editable structure when possible. When writing a file, check the file that was actually saved. Report the result, the output name, and any checks that could not be completed.

@@ -1,0 +1,220 @@
+{
+  "commands": [
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "play",
+        "expression": "0.1 mm",
+        "favorite": true,
+        "comment": "Extra radius around the 24 mm bearing"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "XY",
+        "name": "Hub profile",
+        "offset": 0
+      }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": {
+        "center": [
+          0,
+          0
+        ],
+        "radius": 21
+      }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": {
+        "center": [
+          0,
+          0
+        ],
+        "radius": "12 mm + play"
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "distance": 6,
+        "body_name": "Hub",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "XY",
+        "name": "Tread profile",
+        "offset": -1
+      }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": {
+        "center": [
+          0,
+          0
+        ],
+        "radius": 25
+      }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": {
+        "center": [
+          0,
+          0
+        ],
+        "radius": 21
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "distance": 8,
+        "body_name": "Tread",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "XY",
+        "name": "Inset profile",
+        "offset": 6
+      }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": {
+        "center": [
+          0,
+          0
+        ],
+        "radius": 18
+      }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": {
+        "center": [
+          0,
+          0
+        ],
+        "radius": 15
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "distance": 0.75,
+        "body_name": "Inset",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Hub"
+        ],
+        "color": "#e2a550",
+        "pbr": {
+          "metallic": 0.57,
+          "roughness": 0.32,
+          "dielectric_ior": 1.5
+        }
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Tread"
+        ],
+        "color": "#137c77",
+        "pbr": {
+          "metallic": 0.01,
+          "roughness": 0.64,
+          "dielectric_ior": 1.5
+        }
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Inset"
+        ],
+        "color": "#b44930",
+        "pbr": {
+          "metallic": 0.37,
+          "roughness": 0.32,
+          "dielectric_ior": 1.5
+        }
+      }
+    },
+    {
+      "command": "parts.insert",
+      "params": {
+        "family": "bearing",
+        "size": "6901",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "command": "inspect.section",
+      "params": {
+        "plane": "XZ",
+        "at": 0,
+        "hatch": true
+      }
+    },
+    {
+      "command": "inspect.section.save",
+      "params": {
+        "name": "Through axle"
+      }
+    },
+    {
+      "command": "inspect.section",
+      "params": {
+        "clear": true
+      }
+    },
+    {
+      "command": "note.add",
+      "params": {
+        "text": "6901  /  12 × 24 × 6 mm",
+        "anchor": [
+          8,
+          0,
+          6
+        ],
+        "color": "blue",
+        "hidden": true
+      }
+    }
+  ]
+}

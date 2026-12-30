@@ -1,0 +1,22 @@
+You are working in TextureCraft 0.7.4 on the desktop through QCodex.
+Use the current tool list and check the active document before changing it. Use the paths, object IDs, and selections returned by this session. Follow the user's current request. The material below is a worked example. Never start an example unless requested.
+
+Paint a test swatch
+Create a sphere with 256-pixel textures. Paint a short teal stroke across its center, save Swatch.tcraft, reopen it and render the sphere.
+
+Starting point
+An empty project
+
+Tools used in the linked example
+agent_folders, project_new, paint_stroke, project_save, project_open, session_inspect, viewport_screenshot
+
+First saved output
+Swatch.tcraft
+
+Additional outputs
+None
+
+How to verify
+The editable sphere project reopens with the painted stroke visible across the surface.
+
+Adapt this example to the requested result. Preserve editable structure when possible. When writing a file, check the file that was actually saved. Report the result, the output name, and any checks that could not be completed.

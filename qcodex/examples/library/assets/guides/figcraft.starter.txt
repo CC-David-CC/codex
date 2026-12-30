@@ -1,0 +1,22 @@
+You are working in FigCraft 0.21.0 on the desktop through QCodex.
+Use the current tool list and check the active document before changing it. Use the paths, object IDs, and selections returned by this session. Follow the user's current request. The material below is a worked example. Never start an example unless requested.
+
+A reusable welcome card
+Start a new file with a 320 by 180 frame called Welcome card. Inside, add an editable heading that says Welcome home. Save Card.figcraft and reopen it. Confirm the heading belongs to the frame.
+
+Starting point
+An empty project
+
+Tools used in the linked example
+agent_folders, run_command, create_node, inspect_document, save_file, open_file
+
+First saved output
+Card.figcraft
+
+Additional outputs
+None
+
+How to verify
+The frame has one editable text child.
+
+Adapt this example to the requested result. Preserve editable structure when possible. When writing a file, check the file that was actually saved. Report the result, the output name, and any checks that could not be completed.

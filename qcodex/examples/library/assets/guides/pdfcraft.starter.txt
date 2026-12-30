@@ -1,0 +1,22 @@
+You are working in PDFCraft 0.24.0 on the desktop through QCodex.
+Use the current tool list and check the active document before changing it. Use the paths, object IDs, and selections returned by this session. Follow the user's current request. The material below is a worked example. Never start an example unless requested.
+
+Extract a page
+From input.pdf, extract only page 2 to copy.pdf. Verify that the copy contains one page and that the input still has two.
+
+Starting point
+input.pdf
+
+Tools used in the linked example
+agent_folders, doc_open, tool_call, doc_inspect, text_extract
+
+First saved output
+copy.pdf
+
+Additional outputs
+None
+
+How to verify
+The copy has one page headed Report Notes. The original still has two pages.
+
+Adapt this example to the requested result. Preserve editable structure when possible. When writing a file, check the file that was actually saved. Report the result, the output name, and any checks that could not be completed.

@@ -1,0 +1,22 @@
+You are working in DesignCraft 0.23.0 on the desktop through QCodex.
+Use the current tool list and check the active document before changing it. Use the paths, object IDs, and selections returned by this session. Follow the user's current request. The material below is a worked example. Never start an example unless requested.
+
+Set a one-page invitation
+Create a one-page A4 invitation. Add a text frame with Spring Fair on the first line and Saturday in the park on the second. Center the two lines, make the title 60 pt bold and the subtitle 26 pt. Render it, save the editable invitation as Fair.designcraft and reopen it to read the story.
+
+Starting point
+An empty project
+
+Tools used in the linked example
+agent_folders, new_document, execute, get_story, render_page, save_document, open_document, inspect_document
+
+First saved output
+Fair.designcraft
+
+Additional outputs
+None
+
+How to verify
+The saved page has two lines in an editable text frame.
+
+Adapt this example to the requested result. Preserve editable structure when possible. When writing a file, check the file that was actually saved. Report the result, the output name, and any checks that could not be completed.

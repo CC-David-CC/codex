@@ -1,0 +1,41 @@
+Bearing wheel   /   SolidCraft 0.77
+Fit a bearing
+
+Make a little more space around a 6901 bearing. The wheel and its tread stay the same size.
+
+By hand
+
+1. Make a copy of Orbit.sc and open the copy. In Model, choose Parameters.
+2. Find play. Replace 0.1 mm with 0.25 mm, press Enter, close the panel and save. Undo and redo the edit, then save and reopen the copy.
+3. The 24 mm bearing fits inside a 24.5 mm seat. Open Inspect → Interference and choose Compute with no selection. The nearest distance between Body1 and Hub is 0.25 mm. All four bodies are clear.
+
+Look closer
+
+Expand Analysis in the browser panel. Turn on Through axle with the eye icon. Under Annotations, expand Notes and show the blue bearing note. You can turn the cut on again after reopening.
+
+Try 0.15 mm for a 24.3 mm bore. The clearance adds to the radius, so a 0.05 mm change adds 0.1 mm to the diameter. The clearance is for a geometry exercise.
+
+After reopening, expect 4 closed bodies. Original volume is 12,360.15 mm³. Edited volume is 12,291.30 mm³.
+Compare the result with “Orbit changed.sc” in the Compare folder.
+
+Ask QCodex on desktop
+
+Start QCodex in this project's folder with a fresh SolidCraft session. The original should be named Orbit.sc. Use a fresh folder for each attempt so Edited.sc is a new file. Copy the entire request below, including the project notes.
+
+Open Orbit.sc. Set the radial clearance around the bearing to 0.25 mm. Keep all four parts. Leave the original intact. Save your changes as Edited.sc, reopen that copy, and check that the bodies are closed. Briefly report the final result.
+
+Project notes. The named parameter play adds radial clearance around the bearing. For example set_parameter(name="play",expression="0.15 mm") changes the hub only. Check all 4 solids. Use the value in the request. Open the design by filename, set the parameter, then measure(summary=true). Save to the new filename, explicitly call open on that new file, then measure(summary=true) to check the saved copy before reporting. A measurement of an active design alone does not verify the file.
+
+End of request
+
+Open the saved file yourself and compare the result above. A model can stop before checking the file. The example guides worked with a local MiniCPM5 2B model in linked and background trials. Other runs can vary.
+
+In the browser, start in WebOS Files with a copy of Orbit.sc. Use the manual steps in the SolidCraft editor. The browser's QCodex menu has fewer commands.
+
+Optional replay
+
+In this folder run the following with solidcraft-cli available.
+
+solidcraft-cli run Build.json --param-check strict --save Rebuilt.sc
+
+This recipe starts with an empty design. Pick a new output name for repeat runs. The .glb files are for viewing. Edit the .sc originals or their copies in SolidCraft.

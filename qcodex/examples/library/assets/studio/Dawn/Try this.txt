@@ -1,0 +1,41 @@
+Sunrise dial   /   SolidCraft 0.77
+Turn the dial
+
+Move the hand to the other side of noon. The seven domed lamps should stay exactly where they are.
+
+By hand
+
+1. Make a copy of Dawn.sc and open the copy. In Model, choose Parameters.
+2. Find pointer. Replace 60 deg with 120 deg, press Enter, close the panel and save. Undo and redo the edit, then save and reopen the copy.
+3. Viewed from the top, the hand moves from the third light on the right to the third on the left. Its width stays 3.6 mm. The total volume stays the same.
+
+Look closer
+
+One domed lamp and a semicircle make seven stops with Even spacing. Find Seven stops in the history. Each lamp sits 48 mm from the pin, 30° from its neighbours.
+
+Try 90 deg to point straight up. Open the GLB in a viewer that supports emissive strength to see all seven amber lamps with their glow setting of 2. The editor may show the colour alone.
+
+After reopening, expect 12 closed bodies. Volume is 130,318.35 mm³ before and after the edit.
+Compare the result with “Dawn changed.sc” in the Compare folder.
+
+Ask QCodex on desktop
+
+Start QCodex in this project's folder with a fresh SolidCraft session. The original should be named Dawn.sc. Use a fresh folder for each attempt so Edited.sc is a new file. Copy the entire request below, including the project notes.
+
+Open Dawn.sc. Turn the pointer to 120 degrees from the right. Keep the seven lamps where they are and leave the hand the same width. Leave the original intact. Save your changes as Edited.sc, reopen that copy, and check that the bodies are closed. Briefly report the final result.
+
+Project notes. The hand is driven by the named parameter pointer. For example to move the hand to the very top, use set_parameter(name="pointer",expression="90 deg"). The view stays where it is. Do not change pointerWidth. Check the 12 closed bodies including Lamp 1 to Lamp 7. Use the value in the request. Open the design by filename, set the parameter, then measure(summary=true). Save to the new filename, explicitly call open on that new file, then measure(summary=true) to check the saved copy before reporting. A measurement of an active design alone does not verify the file.
+
+End of request
+
+Open the saved file yourself and compare the result above. A model can stop before checking the file. The example guides worked with a local MiniCPM5 2B model in linked and background trials. Other runs can vary.
+
+In the browser, start in WebOS Files with a copy of Dawn.sc. Use the manual steps in the SolidCraft editor. The browser's QCodex menu has fewer commands.
+
+Optional replay
+
+In this folder run the following with solidcraft-cli available.
+
+solidcraft-cli run Build.json --param-check strict --save Rebuilt.sc
+
+This recipe starts with an empty design. Pick a new output name for repeat runs. The .glb files are for viewing. Edit the .sc originals or their copies in SolidCraft.
