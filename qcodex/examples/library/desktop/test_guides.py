@@ -174,6 +174,59 @@ class GuideTest(unittest.TestCase):
             self.assertNotIn("untrusted", self.guide("cadcraft"))
             self.assertNotIn("printedScale", self.guide("cadcraft"))
 
+    def test_workshop_selection_keeps_exact_instructions_and_user_choice(self):
+        self.assertEqual(len(self.items), 25)
+        original = self.profile["selection"]["SolidCraft"]
+        self.assertEqual(original["id"], "solidcraft.starter")
+        for key in guides.WORKSHOP_GUIDES:
+            with self.subTest(key=key):
+                entry = self.items[key]
+                with patch.dict(os.environ, {"QCODEX_GUIDE": key}):
+                    self.assertEqual(self.guide("solidcraft"), entry["guide"])
+                    self.assertEqual(
+                        guides.launch_options("solidcraft", ["resume"]), []
+                    )
+                    self.assertEqual(
+                        guides.launch_options(
+                            "solidcraft", ["-c", 'developer_instructions="custom"']
+                        ),
+                        [],
+                    )
+                    self.assertEqual(guides.launch_options("cadcraft", []), [])
+                    self.assertEqual(
+                        guides.workflow_options(["solidcraft", "cadcraft"], []), []
+                    )
+                self.assertEqual(guides.load(self.items), self.profile)
+                self.profile["selection"]["SolidCraft"] = guides.reference(entry)
+                self.save(self.profile)
+                self.assertEqual(self.guide("solidcraft"), entry["guide"])
+                self.assertEqual(guides.load(self.items), self.profile)
+                self.assertEqual(
+                    tomllib.loads(
+                        guides.workflow_options(["solidcraft", "cadcraft"], [])[1]
+                    )["developer_instructions"],
+                    guides.DRAWING_GUIDE,
+                )
+                with patch.dict(os.environ, {"QCODEX_GUIDE": "off"}):
+                    self.assertEqual(guides.launch_options("solidcraft", []), [])
+                self.profile["selection"]["SolidCraft"] = original
+                self.save(self.profile)
+
+    def test_workshop_text_must_match_the_release(self):
+        (self.temp / "records.json").write_bytes(
+            (guides.SITE / "records.json").read_bytes()
+        )
+        (self.temp / "guides").mkdir()
+        bad_path = self.temp / "guides/solidcraft.atlas.txt"
+        bad_path.write_text("untrusted", encoding="utf-8")
+        with patch.object(guides, "SITE", self.temp):
+            with self.assertRaisesRegex(ValueError, "solidcraft.atlas"):
+                guides.catalog()
+            with patch.dict(os.environ, {"QCODEX_GUIDE": "solidcraft.atlas"}):
+                self.assertEqual(guides.launch_options("solidcraft", []), [])
+                bad_path.unlink()
+                self.assertEqual(guides.launch_options("solidcraft", []), [])
+
     def test_selection(self):
         self.assertEqual(len(self.profile["selection"]), 18)
         for item in self.items.values():

@@ -75,6 +75,37 @@ class Catalog(unittest.TestCase):
         cls.records = json.loads(cls.files["records.json"])
         cls.index = json.loads(cls.files["public.json"])
 
+    def test_solidcraft_workshop_guides(self):
+        practice = json.loads(self.files["workshops.json"])
+        guides = contents(self.files["Guides.zip"])
+        by_id = {project["id"]: project for project in practice["workshops"]}
+        profiles = {item["id"]: item for item in practice["profiles"]}
+        self.assertEqual(
+            set(profiles),
+            {"solidcraft.atlas", "solidcraft.cove", "solidcraft.meridian"},
+        )
+        self.assertFalse(profiles.keys() & self.index.keys())
+        for key, item in profiles.items():
+            with self.subTest(key=key):
+                project = by_id[item["workshop"]]
+                self.assertEqual(project["apps"], [item["app"]])
+                self.assertEqual(item["release"], "0.78.0")
+                files = contents(self.files[project["file"]])
+                (original,) = (v for k, v in files.items() if k.endswith("/Guide.txt"))
+                blob = original.decode().strip().encode()
+                self.assertEqual(sha(blob), item["sha256"])
+                self.assertEqual(len(blob), item["bytes"])
+                self.assertEqual(item["guide"].encode(), blob)
+                self.assertEqual(self.files[f"guides/{key}.txt"], blob)
+                for kind in ("desktop", "guides"):
+                    self.assertEqual(guides[f"{kind}/{key}.txt"], blob)
+                self.assertIn(self.files[project["preview"]], files.values())
+                for task in project["tasks"]:
+                    self.assertEqual(task["guide"], key)
+                    self.assertEqual(
+                        task["command"], f"QCODEX_GUIDE={key} qcodex --app solid"
+                    )
+
     def test_public_snapshot(self):
         self.assertFalse(self.records["admin"])
         self.assertEqual(len({e["name"] for e in self.records["examples"]}), 18)
@@ -103,7 +134,8 @@ class Catalog(unittest.TestCase):
         )
         self.assertEqual(
             {file for file in guides if file.startswith("guides/")},
-            {item["guide"] for item in self.index.values()},
+            {item["guide"] for item in self.index.values()}
+            | {f"guides/{item['id']}.txt" for item in practice["profiles"]},
         )
         self.assertEqual(guides["workshops.json"], self.files["workshops.json"])
         self.assertEqual(
@@ -157,7 +189,7 @@ class Catalog(unittest.TestCase):
 
     def test_extract_all_projects(self):
         projects = contents(self.files["All-projects.zip"])
-        self.assertEqual(len(projects), 27)
+        self.assertEqual(len(projects), 30)
         folders = set()
         for name, archive in projects.items():
             with self.subTest(project=name):
@@ -195,8 +227,8 @@ class Catalog(unittest.TestCase):
         self.assertEqual(info["paired"], public_guides.DRAWING_GUIDE)
         self.assertEqual(info["notes"], public_guides.NATIVE_HINTS)
         slides = info["workshops"]
-        self.assertEqual(len({x["id"] for x in slides}), 5)
-        self.assertEqual(sum(len(x["tasks"]) for x in slides), 15)
+        self.assertEqual(len({x["id"] for x in slides}), 8)
+        self.assertEqual(sum(len(x["tasks"]) for x in slides), 19)
         extracted = contents(self.files["All-projects.zip"])
         for project in slides:
             with self.subTest(project=project["id"]):
@@ -246,6 +278,11 @@ class Catalog(unittest.TestCase):
             full,
             (ROOT / "desktop/solidcraft/from-pdf/Full menu.txt").read_text().strip(),
         )
+
+    def test_download_checksum_in_readme(self):
+        archive = ROOT / "QCodex-Examples.zip"
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn(f"SHA-256 `{sha(archive.read_bytes())}`", readme)
 
     def test_manager_preparation_from_release(self):
         import shutil

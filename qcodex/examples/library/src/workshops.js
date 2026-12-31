@@ -20,12 +20,14 @@ function workshopList() {
  const heading = page === 'prefills' ? 'Desktop workshop instructions' : 'Desktop workshops';
  const compact = layout === 'list' || page === 'prefills';
  const cards = items.map(item => {
-  const picture = workshopDiagram(item.id);
+  const fixed = P.get(item.tasks[0].guide);
+  const picture = fixed ? '<img class="art work-image" loading="lazy" src="'+h(item.preview)+'" alt="">' : workshopDiagram(item.id);
+  const titles = item.apps.join(' + ')+(fixed?' · '+fixed.release:'');
   return '<article class="work panel">'+(compact?'':picture)+saved(item)+
-    '<div class="work-body"><span class="meta">'+h(item.apps.join(' + '))+'</span>'+
+    '<div class="work-body"><span class="meta">'+h(titles)+'</span>'+
     '<button class="work-name" data-action="workshop" data-id="'+item.id+'">'+h(item.title)+'</button>'+
     '<p>'+h(item.summary)+'</p><div class="wrap">'+
-    '<span class="small">'+item.tasks.length+' tasks</span>'+
+    '<span class="small">'+item.tasks.length+(item.tasks.length===1?' task':' tasks')+'</span>'+
     download('Download ZIP',item.file)+'</div></div></article>';
  }).join('');
  return '<section class="workshops" aria-labelledby="work-heading"><div class="row"><h2 id="work-heading">'+
@@ -65,20 +67,26 @@ function pairedStatus() {
 
 function instructionPreview(task) {
  const pair = task.profile === 'pair';
- const selected = pair ? 'pair' : DATA.admin ? choice(task.profile) : optionsFor(task.profile)[0].id;
+ const selected = task.guide || (pair ? 'pair' : DATA.admin ? choice(task.profile) : optionsFor(task.profile)[0].id);
+ const profile = P.get(selected);
  const on = pair ? pairedEnabled() : selected!=='off';
  let info;
  if (pair) {
   info = on ? 'With both guides enabled the desktop launcher uses this shared workflow in place of the individual guides.' :
    'You have turned off at least one guide. The paired text below is available for reference.';
+ } else if (task.guide) {
+  info = 'The command selects '+selected+' for this session. Your saved default stays the same.';
+ } else if (profile?.workshop) {
+  info = 'Your default is '+selected+'. That guide is for another project. Choose the starter in Manage for this task.';
  } else {
   info = on ? 'This combines '+selected+' with the compact desktop instructions.' :
    'This app’s guide is off. No optional desktop instructions will be added.';
  }
- const text = pair ? PRACTICE.paired : on ? nativeText(task.profile,P.get(selected).guide) : '';
+ const text = pair ? PRACTICE.paired : !on ? '' : profile.workshop ? profile.guide : nativeText(task.profile,profile.guide);
  const label = pair ? 'Shared PDF instructions' : 'Desktop instructions';
  return '<details class="extra"><summary>'+label+'</summary><p>'+h(info)+'</p>'+
   (text?copyBlock('work-guide',text,'Copy instructions'):'')+
+  (task.guide?download('Download guide','guides/'+task.guide+'.txt'):'')+
   '<p class="small">Preview for the Linux example profile. A signed installer can have a different menu. Custom instructions or --no-examples can disable this text.</p></details>'+
   (task.example?'<details class="extra"><summary>Worked example from the ZIP</summary>'+
    '<p>Optional practice text. Copy this before the request if you want the extra example.</p>'+
@@ -121,9 +129,11 @@ function openWorkshop(id,index=0,focusTask=false) {
   (task.full ? 'Check SolidCraft in the MCP menu. If it includes <code>import_dxf</code>, use the compact steps below. Otherwise, choose Full desktop menu below.' :
    'Run the command below in a terminal in that folder.')+'</p>'+
   (task.full ? '<h3>Compact Linux profile</h3>' : '')+
+  (task.guide?'<p>Use the 0.78 example profile for this one session. If your launcher has no guide selector, copy the guide and request together into a new SolidCraft chat.</p>':'')+
   '<div class="run-line"><code id="work-command">'+h(task.command)+'</code>'+control('Copy command','copy','copyPractice','work-command')+'</div>'+
   '<h3>Ask for this change</h3><pre id="work-request">'+h(task.prompt)+'</pre>'+
-  btn('Copy request','copy','copyPractice','dark','work-request')+
+  '<div class="wrap">'+btn('Copy request','copy','copyPractice','dark','work-request')+
+  (task.guide?btn('Copy guide and request','copy','copyWorkshop','',index):'')+'</div>'+
   '<h3>What to check</h3><p>'+h(task.check)+'</p>'+instructionPreview(task)+fullDesktopRequest(task)+
   (item.preview?'<details class="extra"><summary>Preview the offline workshop</summary><img class="work-preview" loading="lazy" alt="'+h(item.title)+' workshop" src="'+h(item.preview)+'"></details>':'')+
   '<details class="extra"><summary>Download checksum</summary><p>SHA-256</p><pre>'+h(item.sha256)+'</pre></details></div>';

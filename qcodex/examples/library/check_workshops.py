@@ -16,6 +16,8 @@ def check(browser, name, width, full):
     data = json.loads((site / "workshops.json").read_text(encoding="utf-8"))
     catalog = json.loads((site / "records.json").read_text(encoding="utf-8"))
     examples = {row["id"]: row["guide"] for row in catalog["profiles"]}
+    fixed = {row["id"]: row for row in data["profiles"]}
+    assert len(fixed) == 3
     url = (site / "index.html").as_uri()
     ctx = browser.new_context(
         viewport={"width": width, "height": 900},
@@ -78,7 +80,7 @@ def check(browser, name, width, full):
     dlg = page.locator("dialog")
     page.goto(url + "#examples/workshops")
     work = page.locator(".work")
-    expect(work).to_have_count(5)
+    expect(work).to_have_count(8)
     expect(page.locator(".card")).to_have_count(0)
     fit()
     shot("list")
@@ -91,7 +93,7 @@ def check(browser, name, width, full):
             )
             show.click()
             expect(dlg.locator("h2")).to_have_text(item["title"])
-            download(dlg.locator("a[download]"), item)
+            download(dlg.locator('a[download][href$=".zip"]'), item)
             for i, task in enumerate(item["tasks"]):
                 if i:
                     dlg.locator(
@@ -105,7 +107,27 @@ def check(browser, name, width, full):
                 copy("work-request", task["prompt"])
                 dlg.locator("details").first.locator("summary").click()
                 profile = task["profile"]
-                if profile == "pair":
+                if key_id := task.get("guide"):
+                    meta = fixed[key_id]
+                    guide = meta["guide"]
+                    assert (
+                        task["command"] == f"QCODEX_GUIDE={key_id} qcodex --app solid"
+                    )
+                    assert meta["workshop"] == slug
+                    download(
+                        dlg.locator('a[download][href$=".txt"]'),
+                        {"sha256": meta["sha256"], "file": f"guides/{key_id}.txt"},
+                    )
+                    page.evaluate("window.lastCopy=null")
+                    dlg.locator('[data-action="copyWorkshop"]').click()
+                    assert (
+                        page.evaluate("window.lastCopy")
+                        == guide + "\n\n" + task["prompt"]
+                    )
+                    audit["copies"] += 1
+                    if slug == "solidcraft-atlas" and i == 0:
+                        shot("atlas")
+                elif profile == "pair":
                     guide = data["paired"]
                 else:
                     guide = (
@@ -129,12 +151,16 @@ def check(browser, name, width, full):
                 fit()
                 audit["tasks"] += 1
             close()
+        assert audit["tasks"] == 19
     query = page.locator("#query")
     query.fill("pdf 12 mm")
     expect(work).to_have_count(3)
     query.fill("")
+    query.fill("atlas 505")
+    expect(work).to_have_count(1)
+    query.fill("")
     page.locator("#app").select_option("SolidCraft")
-    expect(work).to_have_count(3)
+    expect(work).to_have_count(6)
     page.locator('[data-action="list"]').click()
     fit()
     page.locator('[data-action="mark"][data-id="pdf-sketch"]').click()
@@ -142,7 +168,7 @@ def check(browser, name, width, full):
     expect(work).to_have_count(1)
     page.locator("nav a[href='#prefills']").click()
     page.locator('.chip[data-id="Workshops"]').click()
-    expect(work).to_have_count(5)
+    expect(work).to_have_count(8)
     fit()
     page.locator(".work-name").first.click()
     fit()
@@ -153,6 +179,13 @@ def check(browser, name, width, full):
     close()
     if name == "manager":
         page.locator("nav [href='#manage']").click()
+        for key_id, meta in fixed.items():
+            page.locator("#pref-SolidCraft").select_option(key_id)
+            page.locator('[data-action="guide"][data-id="' + key_id + '"]').click()
+            expect(dlg.locator("#work-guide")).to_be_visible()
+            assert dlg.locator("#work-guide").text_content() == meta["guide"]
+            fit()
+            close()
         page.locator("#pref-SolidCraft").select_option("solidcraft.orbit")
         page.locator("#pref-CADCraft").select_option("off")
         expect(page.locator(".pair-setting .tag")).to_have_text("Pair off")

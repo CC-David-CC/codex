@@ -78,6 +78,30 @@ def verify(browser, width):
                         assert guides.read_profile(
                             downloaded.value.path(), server.items
                         ) == guides.load(server.items)
+                        for key in guides.WORKSHOP_GUIDES:
+                            pick.select_option(key)
+                            expect(pick).to_have_value(key)
+                            page.locator(
+                                f'[data-action="guide"][data-id="{key}"]'
+                            ).click()
+                            expected = server.items[key]["guide"]
+                            expect(preview).to_be_visible()
+                            assert preview.text_content() == expected
+                            page.keyboard.press("Escape")
+                            with page.expect_response(
+                                server.url + "preferences"
+                            ) as saved:
+                                apply.click()
+                            assert saved.value.status == 204
+                            page.reload(wait_until="load")
+                            expect(pick).to_have_value(key)
+                            assert (
+                                tomllib.loads(
+                                    guides.launch_options("solidcraft", [])[1]
+                                )["developer_instructions"]
+                                == expected
+                            )
+                            assert guides.launch_options("wordcraft", []) == []
                         page.locator('[data-action="reset"]').click()
                         page.locator('[data-action="resetNow"]').click()
                     with page.expect_response(server.url + "preferences") as response:

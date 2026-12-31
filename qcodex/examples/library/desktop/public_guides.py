@@ -16,10 +16,45 @@ SITE = (
 # ID but cannot introduce text or supply a path to an instruction file.
 RECORDS_SHA256 = "04f13ba37e5df907b0cb31e3af8709dd1dd07b556bc64c88758449ddb931c6d1"
 CHECKED_PDF_WORKSHOPS = (
-    "332f761906bec50db61aed4d6c747ecf86be362d5ab81498a2debe2f9ecb41a7"
+    "af009c97a58de8ff63b2936a5650afb9eb5f019b7d8a08780a033c50859be464"
 )
 MAX_PROFILE_BYTES = 32768
 MAX_GUIDE_BYTES = 16384
+
+# Workshop guides are complete model instructions. Keep their release and
+# fingerprints independent of the historical starter and cache measurements.
+WORKSHOP_GUIDES = {
+    "solidcraft.meridian": (
+        "Meridian · Polar coordinates",
+        "aba50241cddecacb2565623f715b9b651e172a423587a4bf354eb5ca205243db",
+    ),
+    "solidcraft.cove": (
+        "Cove · Sheet metal",
+        "a70f7a7b81c239b680358229bf63fc9d8978c7ceff30fdafef7437e642aed513",
+    ),
+    "solidcraft.atlas": (
+        "Atlas · Drawer assembly",
+        "ca20c40999a4b0cc1f3ac9d6ebd6d8e63bddab89a878b99fdd6b19c072f04ada",
+    ),
+}
+
+
+def workshop_profile(name, text):
+    title, digest = WORKSHOP_GUIDES[name]
+    if len(text) > MAX_GUIDE_BYTES or hashlib.sha256(text).hexdigest() != digest:
+        raise ValueError(f"The {name} guide does not match this release")
+    return {
+        "id": name,
+        "title": title,
+        "app": "SolidCraft",
+        "platform": "Ubuntu",
+        "release": "0.78.0",
+        "guide": text.decode("utf-8"),
+        "sha256": digest,
+        "bytes": len(text),
+    }
+
+
 NATIVE_HINTS = {
     "cadcraft": """PDF conversion procedure for CADCraft
 
@@ -75,6 +110,11 @@ def catalog():
         ):
             raise ValueError("Guide digest mismatch")
         result[item["id"]] = item
+    for name in WORKSHOP_GUIDES:
+        path = SITE / "guides" / (name + ".txt")
+        if path.is_file():
+            with path.open("rb") as stream:
+                result[name] = workshop_profile(name, stream.read(MAX_GUIDE_BYTES + 1))
     return result
 
 
@@ -208,7 +248,7 @@ def checked_pdf_guides():
     path = SITE / "workshops.json"
     try:
         with path.open("rb") as f:
-            data = f.read(65537)
+            data = f.read(131073)
     except OSError:
         return None
     if hashlib.sha256(data).hexdigest() != CHECKED_PDF_WORKSHOPS:
@@ -283,7 +323,7 @@ def launch_options(server, argv):
         print(f"QCodex skipped the optional guide. {exc}", file=sys.stderr)
         return []
     text = record["guide"]
-    if server in NATIVE_HINTS:
+    if server in NATIVE_HINTS and record["id"] not in WORKSHOP_GUIDES:
         checked = checked_pdf_guides() if server == "cadcraft" else None
         hints = checked["notes"] if checked else NATIVE_HINTS
         text += "\n" + hints[server]

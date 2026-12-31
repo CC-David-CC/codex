@@ -1,6 +1,6 @@
 # QCodex examples and public instructions
 
-**Choose Workshops** in the examples viewer to find 15 desktop exercises in five downloads. Search by app, filename or task. The checks for these exercises are separate from the original 22 project tests. Each download opens into its own folder. You can extract all 27 projects together in a fresh directory.
+**Choose Workshops** in the examples viewer to find 19 desktop exercises in eight downloads. Search by app, filename or task. The checks for these exercises are separate from the original 22 project tests. Each download opens into its own folder. You can extract all 30 projects together in a fresh directory.
 
 | Workshop | What you can do |
 | --- | --- |
@@ -9,10 +9,17 @@
 | [Four types of PDF](desktop/cadcraft/More%20PDFs) | Work with a second page, a rotated drawing, notes and outlined letters. |
 | [Shuttle and Span](desktop/solidcraft/workshop) | Test a moving four-part assembly and review a saved drawing. |
 | [Two tiles](desktop/solidcraft) | Keep two designs with the same name separate. Check Save As and try a different pair. |
+| [Meridian](desktop/solidcraft/meridian) | Raise a wire sculpture. Check the saved post volume and base diameter. |
+| [Cove](desktop/solidcraft/cove) | Fold a tray and match its flat DXF and bend table to the saved model. |
+| [Atlas](desktop/solidcraft/atlas) | Move either of two sliders in a 100-drawer cabinet and check a 25-pose motion study. |
+
+**The last three workshops require SolidCraft 0.78 on desktop.** Check the version in the editor first. Saving Meridian with 0.77 can drop its named measurements. The comparison pages work offline in your browser. Editing uses the desktop app.
+
+In each of those workshops you can copy the command for a single session, then send the request. You can also copy the guide and request together. To remember a guide for later, choose it under **Manage → SolidCraft** in the matching desktop profile. The original starter stays selected until you change it.
 
 For the two-editor example, open **From PDF to sketch → Both apps**. Copy only Shelf.pdf to an empty working directory. With the compact Linux example profile, run `qcodex --apps cad,solid` there and paste the short request. A client with the native SolidCraft menu uses [the full request](desktop/solidcraft/from-pdf/Full%20menu.txt) instead. [Check which menu you have](desktop/solidcraft/from-pdf#choose-the-desktop-menu) before starting. The [checked runs](desktop/cadcraft/checks.json) use the example PDF. Other PDFs may require tracing, text recognition and a known length on each axis.
 
-[Download the complete offline library](QCodex-Examples.zip?raw=true) · [Read the 22 guides](assets/guides) · [Choose a desktop guide](desktop) · [See the four SolidCraft projects](assets/studio) · [Get the desktop apps](https://cli-dl.ksu.codes/#downloads)
+[Download the complete offline library](QCodex-Examples.zip?raw=true) · [Read the 22 original guides](assets/guides) · [Choose a desktop guide](desktop) · [See the four SolidCraft projects](assets/studio) · [Get the desktop apps](https://cli-dl.ksu.codes/#downloads)
 
 Extract the whole ZIP and open `Examples and Prefills/index.html`. Pick an app or a project, read its expected result and download the project. Work in a fresh folder. A **prefill** here is the public text that gives QCodex a worked example before you send a request. You can read the exact text for every project. The desktop launcher may add app instructions. Use **Full desktop instructions** to see the combination. The paired PDF workflow uses its own text. Optional worked examples from a workshop are available to copy separately.
 
@@ -43,7 +50,7 @@ python3 build.py --manager
 python3 -m unittest -v test_library
 ```
 
-Publish the contents of `build/public/` together, preserving relative paths. The all-project download includes the 22 original projects and the five desktop ZIPs. The guide download contains the original guides, desktop additions, shared PDF guide and optional worked examples. Keep `build/manager/` local. Each output contains a manifest and has an adjacent ZIP. The distributed archive has SHA-256 `7f605af8bc586135374b536888a973e5ad72a236a307048932459b09b79166cc`. A different zlib release can produce different compressed bytes.
+Publish the contents of `build/public/` together, preserving relative paths. The all-project download includes the 22 original projects and the eight desktop ZIPs. The guide download contains the 22 original guides, three SolidCraft 0.78 guides, desktop additions, shared PDF guide and optional worked examples. Keep `build/manager/` local. Each output contains a manifest and has an adjacent ZIP. The distributed archive has SHA-256 `3fca70696f7be97201fa1057e088af86dfe4628626cb34be79802c010e1671ca`. A different zlib release can produce different compressed bytes.
 
 To exercise the interface, run `python3 check_browser.py` and `python3 check_workshops.py` in a Python environment with Playwright and Chromium. Set `CHROMIUM` to an alternate browser executable if needed. The test uses isolated contexts for six viewport sizes and checks navigation, filters, exported choices and download hashes. Use `--quick` to skip the full download checks.
 

@@ -23,6 +23,20 @@ QCODEX_GUIDE=off qcodex-word
 
 A starter guide is the default for a single Craft app. An explicit choice in the environment takes precedence over the saved selection. The launcher skips these optional guides for `--no-examples`, `--full-tools`, and existing custom developer instructions. The compact menu can add a short tool hint after the chosen guide. A guide cannot install an app. DiaCraft appears in the library even when a launcher has only the 17 primary Craft shortcuts.
 
+## Use a SolidCraft 0.78 workshop
+
+[Meridian](solidcraft/meridian), [Cove](solidcraft/cove) and [Atlas](solidcraft/atlas) each include a complete guide. Start in a new folder containing just the starter design. Use one of these commands with the matching 0.78 Linux profile.
+
+```sh
+QCODEX_GUIDE=solidcraft.meridian qcodex --app solid
+QCODEX_GUIDE=solidcraft.cove qcodex --app solid
+QCODEX_GUIDE=solidcraft.atlas qcodex --app solid
+```
+
+The command uses that workshop’s exact instructions once. Your saved choice stays the same. For repeated practice, select the project under **Manage → SolidCraft** and use **Apply to QCodex**. The next SolidCraft session will use that project’s guide. Switch back to the starter when working on another project. A different account can choose its own guide.
+
+The shared CADCraft and SolidCraft command still uses the PDF guide when both apps have guides enabled. To use a worksheet with an installer that lacks the guide selector, choose **Copy guide and request** in the workshop and paste it into a new SolidCraft session.
+
 ## Look up a workflow
 
 Choose **Workshops** in Examples or Prefills. Each task shows the input to copy, the exact terminal command, the request and the expected result. Expand **Desktop instructions** to check your selection. Extra worked examples have their own copy button. Choose **Manage → CADCraft + SolidCraft → View paired guide** to inspect the shared PDF instructions. Turning either individual guide off also turns off the pair. Existing saved choices carry over.

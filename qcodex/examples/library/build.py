@@ -216,6 +216,8 @@ def build(manager=False):
             instructions[f"desktop/{item['id']}.txt"] = (
                 item["guide"] + "\n" + note
             ).encode()
+    for item in practice["profiles"]:
+        instructions[f"desktop/{item['id']}.txt"] = item["guide"].encode()
     for workshop in practice["workshops"]:
         for task in workshop["tasks"]:
             if task["full"]:

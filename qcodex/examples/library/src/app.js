@@ -1,6 +1,8 @@
 'use strict';
 const $=id=>document.getElementById(id);
-const E=DATA.examples, P=new Map(DATA.profiles.map(p=>[p.id,p]));
+const E=DATA.examples, profiles=[...DATA.profiles,...PRACTICE.profiles];
+const P=new Map(profiles.map(p=>[p.id,p]));
+const workshopOptions=PRACTICE.profiles.map(p=>({name:p.app,id:p.id,title:p.title,version:p.release}));
 const apps=[...new Set(E.map(x=>x.name))].sort(), samples=new Map(E.map(x=>[x.id,x]));
 const h=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=x=>Number(x).toLocaleString('en-US');
@@ -107,7 +109,7 @@ function results(){
  '<section class="pad panel"><h2>Instruction budgets</h2><p>Proposed ceilings reserve room for the actual task. Tool descriptions, files, requests and replies also use the context window. Use smaller guides when possible.</p></section>'+
  table(['Client','Maximum context','Automatic compaction','Proposed guide ceiling','Work before compaction'],Object.entries(DATA.limits).map(([k,[window,trigger,cap]])=>'<tr><td>'+h(k)+'</td><td>'+num(window)+'</td><td>'+num(trigger)+'</td><td>'+num(cap)+'</td><td>'+num(trigger-cap)+'</td></tr>').join(''))
 }
-const optionsFor=name=>E.filter(x=>x.name===name);
+const optionsFor=name=>[...E,...workshopOptions].filter(x=>x.name===name);
 function choice(name){
  const k=prefs[name];return k==='off'||optionsFor(name).some(x=>x.id===k)?k:optionsFor(name)[0].id
 }
@@ -126,7 +128,7 @@ document.addEventListener('click',ev=>{
  const link=ev.target.closest('a[download]');if(!link)return;
  const path=link.getAttribute('href');
  if(path==='records.json'){ev.preventDefault();saveText('records.json',RECORDS,'application/json');return}
- const found=DATA.profiles.find(p=>path==='guides/'+p.id+'.txt');
+ const found=profiles.find(p=>path==='guides/'+p.id+'.txt');
  if(found){ev.preventDefault();saveText(found.id+'.txt',found.guide)}
 });
 function exportFile(name,obj){
@@ -244,7 +246,15 @@ document.addEventListener('click',e=>{
   case 'order':reverse=sortby===id?!reverse:false;sortby=id;draw();break;
   case 'show':detail(x,page==='prefills'?'guide':'task');break;
   case 'tab':if(current)detail(current,id,true);break;
-  case 'guide':case 'evidence':detail(x,action);break;
+  case 'guide':
+   if(P.get(id)?.workshop){openWorkshop(P.get(id).workshop);revealWorkflowGuide();break}
+   detail(x,'guide');break;
+  case 'evidence':detail(x,action);break;
+  case 'copyWorkshop':{
+   const task=current.tasks[Number(id)];
+   copy(P.get(task.guide).guide+'\n\n'+task.prompt,'Guide and request copied');
+   break;
+  }
   case 'close':$('detail').close();break;
   case 'help':help();break;
   case 'mark':

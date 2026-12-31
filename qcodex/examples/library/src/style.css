@@ -36,6 +36,7 @@ dialog{padding:0;border:0;position:fixed;inset:0 0 0 auto;margin:0;width:min(590
 .work-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:18px;margin-top:16px}
 .work{position:relative;display:flex;transition:box-shadow .16s,transform .16s;flex-direction:column;min-width:0;overflow:hidden}
 .work .art{height:clamp(130px,10.5vw,168px);background:#e6efe8}
+.work .work-image{display:block;width:100%;object-fit:cover;object-position:50% 50%}
 .work:hover{box-shadow:0 7px 24px #253e3112;transform:translateY(-2px);border-color:#bccfc1}
 .work-body{padding:18px;display:flex;flex-direction:column;flex:1;align-items:flex-start}
 .work-body p{margin:7px 0 22px;font-size:14px;line-height:1.55}

@@ -17,9 +17,9 @@ from urllib.parse import unquote
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import public_guides as guides
 
-MANIFEST = "c7aeb9a08d80f37b9955ab680a733a85e45b57b6d06a044584ab7931b5d2d2d0"
+MANIFEST = "46707e705657017d75523aa952304e1e7ee4601090bcbe4bc678115f588ba15a"
 CHECKED_PDF_MANIFEST = (
-    "c597ec4ce7fe69fd8254af780d6a560d17c4366e29f2c1f8e22713c7b76eeaea"
+    "361c20942cd49b007d8cb6ab1ce66e42093a0e3012f316f35ee61e1d9d28990e"
 )
 DEFAULT_IDLE = 30 * 60
 

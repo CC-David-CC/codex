@@ -6,7 +6,12 @@ from hashlib import sha256
 from pathlib import Path, PurePosixPath
 from zipfile import ZipFile
 
-from desktop.public_guides import DRAWING_GUIDE, NATIVE_HINTS
+from desktop.public_guides import (
+    DRAWING_GUIDE,
+    NATIVE_HINTS,
+    WORKSHOP_GUIDES,
+    workshop_profile,
+)
 
 DESKTOP = Path(__file__).resolve().parent / "desktop"
 CAD = "CADCraft"
@@ -37,7 +42,8 @@ class Workshop:
     summary: str
     notes: str
     tasks: tuple
-    preview: bool = True
+    preview: bool | str = True
+    guide: str = ""
 
 
 WORKSHOPS = {
@@ -187,6 +193,63 @@ WORKSHOPS = {
         ),
         False,
     ),
+    "solidcraft-meridian": Workshop(
+        "Meridian · Raise a wire sculpture",
+        "solidcraft/Meridian-0.78.zip",
+        (SOLID,),
+        "Adjust one height and check the saved measurements on a sculpture drawn with polar coordinates.",
+        "Use SolidCraft 0.78 on desktop. Saving in 0.77 can remove the named measurements. Open Meridian/index.html to compare the three views.",
+        (
+            Task(
+                "Raise the post",
+                "Try-it.txt",
+                "Meridian.sc",
+                "Reopen Afternoon.sc. Look for eight closed bodies, a height of 76.900 mm, a post volume of 326.726 mm³ and an unchanged 52 mm base diameter.",
+            ),
+        ),
+        preview="Views/Tall-iso.png",
+        guide="solidcraft.meridian",
+    ),
+    "solidcraft-cove": Workshop(
+        "Cove · Fold a stationery tray",
+        "solidcraft/Cove-0.78.zip",
+        (SOLID,),
+        "Raise both sides of a sheet metal tray. Check the flat pattern and bend table against the folded model.",
+        "Use SolidCraft 0.78 on desktop. Open Cove/index.html to compare the folded tray and blank. Work in a new folder so your files stay separate from the references.",
+        (
+            Task(
+                "Raise both sides",
+                "Try-it.txt",
+                "Cove.sc",
+                "High.sc keeps the 164 × 92 mm footprint and three holes. High.dxf is 164 × 138.283 mm. In High.csv check both 90° bends for a 3.142 mm allowance each.",
+            ),
+        ),
+        preview="High.png",
+        guide="solidcraft.cove",
+    ),
+    "solidcraft-atlas": Workshop(
+        "Atlas · Move one of 100 drawers",
+        "solidcraft/Atlas-0.78.zip",
+        (SOLID,),
+        "Drive one of two sliding drawers and check a 505-solid cabinet for collisions in a 25-pose motion study.",
+        "Use SolidCraft 0.78 on desktop. Start each task from the original Atlas.sc. If you move a drawer by hand, choose Capture Position when saving. Open Atlas/index.html to compare the two drawers.",
+        (
+            Task(
+                "Open Maps",
+                "Try-it.txt",
+                "Atlas.sc",
+                "Reopen Maps-72.sc. The Maps tip is at Y = −86 mm and Prints stays at −14 mm. Maps can move 24 mm farther. Check all 25 poses for contact.",
+            ),
+            Task(
+                "Open Prints",
+                "Switch.txt",
+                "Atlas.sc",
+                "Reopen Prints-48.sc. The Maps tip stays at Y = −14 mm and Prints reaches −62 mm. Prints can move 48 mm farther. Check all 25 poses for contact.",
+            ),
+        ),
+        preview="Maps-72-Drawers.png",
+        guide="solidcraft.atlas",
+    ),
 }
 
 
@@ -220,6 +283,7 @@ def _read(archive):
 def collect(output):
     """Return a separate inventory so dated starter records and guide IDs stay stable."""
     sets = []
+    profiles = {}
     for slug, spec in WORKSHOPS.items():
         path = DESKTOP / spec.archive
         archive = path.read_bytes()
@@ -231,7 +295,18 @@ def collect(output):
         preview = ""
         if spec.preview:
             preview = f"workshops/{slug}.png"
-            output[preview] = (path.parent / "preview.png").read_bytes()
+            output[preview] = (
+                files[spec.preview]
+                if isinstance(spec.preview, str)
+                else (path.parent / "preview.png").read_bytes()
+            )
+        if spec.guide:
+            text = files["Guide.txt"].decode().strip().encode()
+            profile = workshop_profile(spec.guide, text)
+            if spec.guide in profiles or spec.apps != (profile["app"],):
+                raise ValueError(f"Unexpected guide in {slug}")
+            profiles[spec.guide] = dict(profile, workshop=slug)
+            output[f"guides/{spec.guide}.txt"] = text
         tasks = []
         for task in spec.tasks:
             if task.source and not files[task.source]:
@@ -241,7 +316,9 @@ def collect(output):
                 {
                     "title": task.name,
                     "input": task.source,
-                    "command": COMMAND[editor],
+                    "command": (f"QCODEX_GUIDE={spec.guide} " if spec.guide else "")
+                    + COMMAND[editor],
+                    **({"guide": spec.guide} if spec.guide else {}),
                     "prompt": files[task.request].decode().strip(),
                     "check": task.check,
                     "profile": "pair" if editor == PAIR else editor,
@@ -265,4 +342,11 @@ def collect(output):
                 "tasks": tasks,
             }
         )
-    return {"workshops": sets, "paired": DRAWING_GUIDE, "notes": NATIVE_HINTS}
+    if profiles.keys() != WORKSHOP_GUIDES.keys():
+        raise ValueError("Incomplete desktop workshop guides")
+    return {
+        "workshops": sets,
+        "paired": DRAWING_GUIDE,
+        "notes": NATIVE_HINTS,
+        "profiles": list(profiles.values()),
+    }
