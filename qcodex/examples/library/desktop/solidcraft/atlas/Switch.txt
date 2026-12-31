@@ -1,0 +1,1 @@
+Open the original Atlas.sc. This time pull Prints out to 48 mm and keep Maps closed. Check both drawers against the cabinet and each other in the saved study. Save Prints-48.sc as a separate design. Report both front tip Y positions and how much farther Prints can open.

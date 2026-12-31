@@ -1,0 +1,162 @@
+{
+  "solidcraft": "0.78.0",
+  "runs": [
+    {
+      "model": "qwen4-llm-49-gpu",
+      "version": "0.179.0",
+      "editor_sha256": "357a2d629a8a03b522edc0e94962099e10829bf9847d8c3542f49b520e6e5abd",
+      "cli_sha256": "40a430534d15de5e0b7255f23f53fe8c0b220eb0c19f4dada2476f1126dff184",
+      "guide_sha256": "ca20c40999a4b0cc1f3ac9d6ebd6d8e63bddab89a878b99fdd6b19c072f04ada",
+      "time": "2026-12-31T11:53:12+00:00",
+      "seconds": 80.887,
+      "mode": "background",
+      "build": "fix78",
+      "task": "Prints",
+      "completed": 12,
+      "failed": 0,
+      "source_unchanged": true,
+      "output": "Prints-48.sc",
+      "result_sha256": "3acfe3ad25f59f24a80d325fd477f36bd32400b01deca442bd91a6a6efa04b24",
+      "reopened": true,
+      "travel_mm": [
+        0,
+        48
+      ],
+      "tip_y_mm": [
+        -14,
+        -62
+      ],
+      "clear_poses": 25,
+      "pairs": 13
+    },
+    {
+      "model": "qwen4-llm-49-gpu",
+      "version": "0.179.0",
+      "editor_sha256": "357a2d629a8a03b522edc0e94962099e10829bf9847d8c3542f49b520e6e5abd",
+      "cli_sha256": "40a430534d15de5e0b7255f23f53fe8c0b220eb0c19f4dada2476f1126dff184",
+      "guide_sha256": "ca20c40999a4b0cc1f3ac9d6ebd6d8e63bddab89a878b99fdd6b19c072f04ada",
+      "time": "2026-12-31T11:54:13+00:00",
+      "seconds": 69.328,
+      "mode": "linked",
+      "build": "fix78",
+      "task": "Maps",
+      "completed": 15,
+      "failed": 0,
+      "source_unchanged": true,
+      "output": "Maps-72.sc",
+      "result_sha256": "043a69b102f58112aa04346e5d805f8403eda5c21e50a7b7b5f199c2e3666a5b",
+      "reopened": true,
+      "travel_mm": [
+        72,
+        0
+      ],
+      "tip_y_mm": [
+        -86,
+        -14
+      ],
+      "clear_poses": 25,
+      "pairs": 13
+    },
+    {
+      "model": "qwen4-llm-49-gpu",
+      "version": "0.179.0",
+      "editor_sha256": "357a2d629a8a03b522edc0e94962099e10829bf9847d8c3542f49b520e6e5abd",
+      "cli_sha256": "40a430534d15de5e0b7255f23f53fe8c0b220eb0c19f4dada2476f1126dff184",
+      "guide_sha256": "ca20c40999a4b0cc1f3ac9d6ebd6d8e63bddab89a878b99fdd6b19c072f04ada",
+      "time": "2026-12-31T11:54:58+00:00",
+      "seconds": 64.655,
+      "mode": "background",
+      "build": "fix78",
+      "task": "Maps",
+      "completed": 15,
+      "failed": 0,
+      "source_unchanged": true,
+      "output": "Maps-72.sc",
+      "result_sha256": "043a69b102f58112aa04346e5d805f8403eda5c21e50a7b7b5f199c2e3666a5b",
+      "reopened": true,
+      "travel_mm": [
+        72,
+        0
+      ],
+      "tip_y_mm": [
+        -86,
+        -14
+      ],
+      "clear_poses": 25,
+      "pairs": 13
+    },
+    {
+      "model": "qwen4-llm-49-gpu",
+      "version": "0.179.0",
+      "editor_sha256": "357a2d629a8a03b522edc0e94962099e10829bf9847d8c3542f49b520e6e5abd",
+      "cli_sha256": "40a430534d15de5e0b7255f23f53fe8c0b220eb0c19f4dada2476f1126dff184",
+      "guide_sha256": "ca20c40999a4b0cc1f3ac9d6ebd6d8e63bddab89a878b99fdd6b19c072f04ada",
+      "time": "2026-12-31T11:55:28+00:00",
+      "seconds": 51.116,
+      "mode": "linked",
+      "build": "fix78",
+      "task": "Prints",
+      "completed": 15,
+      "failed": 0,
+      "source_unchanged": true,
+      "output": "Prints-48.sc",
+      "result_sha256": "3acfe3ad25f59f24a80d325fd477f36bd32400b01deca442bd91a6a6efa04b24",
+      "reopened": true,
+      "travel_mm": [
+        0,
+        48
+      ],
+      "tip_y_mm": [
+        -14,
+        -62
+      ],
+      "clear_poses": 25,
+      "pairs": 13
+    }
+  ],
+  "completed": 57,
+  "negative_cases": 5,
+  "placements": 202,
+  "solids": 505,
+  "study_poses": 25,
+  "rigid_joints": 199,
+  "sliders": 2,
+  "min_shelf_gap_mm": 1,
+  "min_divider_gap_mm": 2,
+  "rebuild": true,
+  "files": {
+    "Atlas-Cabinet.png": "c35b633816dcd93f1c331da7fcc4b771202e3ab2936fae410522ee79e522d0ad",
+    "Atlas-Drawers.png": "b66d126f3470be499ba0705ac7d8b3b6202235520c5f89a422025634c1eb109e",
+    "Atlas.sc": "3b80b67fff55caf9132808e45b02719f14999b54dc1c7f26881ae6a8224ef579",
+    "Build.json": "bea8e6fb8d320f9cbe3d52977a8b1a078cd16716960ff883b23497a874d67e86",
+    "Guide.txt": "2034d12cca1dcb2b3ca54a6ccb8766071376a7889f8ca319459edd3611ead724",
+    "Maps-72-Cabinet.png": "d5b9938fcc0fdef6835a17639d67842e210d2bdb821c6f8eb0bc03fb7b4c9dfc",
+    "Maps-72-Drawers.png": "e748e407c4d3580e4d13df4e368829822f8b658b6e3e20171851d6c5202ba67d",
+    "Maps-72.sc": "0272e16fbd7e8b53130aa18d87082cf13240bb2f5266fab260b3755d826a696c",
+    "Prints-48-Cabinet.png": "659eaf770cf47692680a1efa95ab2cd90a14a9669b95f64dd4cc9726db7cd427",
+    "Prints-48-Drawers.png": "940cff5cb9008a6c7b84a76f45016e5d9a3540553ad331a0bb0a436a8ff57e39",
+    "Prints-48.sc": "a89fc5ed35285f78246fd459f6f54d91319a4ad3fc1f288e00bc2ad27299b100",
+    "README.md": "6d00d7fb8040406092a44735fc416769b78c0dba7e3916fc1be35f877df16a82",
+    "Switch.txt": "0791fb1ce1debbf42f60eea51b7c12b8dcf71c19a2a25f7161b31ef2fdc00a02",
+    "Try-it.txt": "e54d2eea6f98db27f1f869894b1fdde413fd3d66f6a68e8b1b82893a14657798",
+    "index.html": "1b1fa28ce84b0ac75d72c82ad4e7f90369750e11c59ecda5da0220998cd0f3dd",
+    "verify.py": "cd102b209f03dc2f6ac2e5977a8e9b12e66e512d7821fddfaef42a34a1699ee5"
+  },
+  "archive_sha256": "91f03aa248589d7538479beaeb13aa496aca25051133d08f5ef8a391d69391d3",
+  "browser_checks": {
+    "browser": "159.0.8154.112",
+    "preview_only": true,
+    "widths": [
+      1200,
+      390,
+      320,
+      832,
+      962,
+      1440
+    ],
+    "downloads_compared": 36,
+    "previewed_poses": 3,
+    "saved_views": 2
+  },
+  "scope": "Ubuntu desktop 0.78 candidate using the two Atlas requests. One earlier trial needed an argument correction. The four runs listed here used the revised guide with the explicit joint.drive value example."
+}

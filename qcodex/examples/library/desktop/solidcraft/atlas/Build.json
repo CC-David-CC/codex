@@ -1,0 +1,3082 @@
+{
+  "commands": [
+    {
+      "command": "solid.box",
+      "params": {
+        "length": 8,
+        "width": 154,
+        "height": 706,
+        "corner": [
+          0,
+          0,
+          28
+        ],
+        "body_name": "Left",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": 8,
+        "width": 154,
+        "height": 706,
+        "corner": [
+          1008,
+          0,
+          28
+        ],
+        "body_name": "Right",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": 1016,
+        "width": 6,
+        "height": 706,
+        "corner": [
+          0,
+          154,
+          28
+        ],
+        "body_name": "Back",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": 992,
+        "width": 130,
+        "height": 28,
+        "corner": [
+          12,
+          12,
+          0
+        ],
+        "body_name": "Plinth",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Left",
+          "Right",
+          "Back"
+        ],
+        "color": "#182f3c",
+        "pbr": {
+          "metallic": 0.22,
+          "roughness": 0.35,
+          "dielectric_ior": 1.5
+        }
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Plinth"
+        ],
+        "color": "#a26633",
+        "pbr": {
+          "metallic": 0.58,
+          "roughness": 0.3,
+          "dielectric_ior": 1.5
+        }
+      }
+    },
+    {
+      "command": "component.create",
+      "params": {
+        "name": "Case",
+        "parent": "root",
+        "activate": false
+      }
+    },
+    {
+      "command": "component.move_bodies",
+      "params": {
+        "bodies": [
+          "Left",
+          "Right",
+          "Back",
+          "Plinth"
+        ],
+        "component": "Case"
+      }
+    },
+    {
+      "command": "occurrence.ground",
+      "params": {
+        "occurrence": "Case:1",
+        "grounded": true
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": 1000,
+        "width": 154,
+        "height": 6,
+        "corner": [
+          8,
+          0,
+          28
+        ],
+        "body_name": "Shelf board",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Shelf board"
+        ],
+        "color": "#233f4e",
+        "pbr": {
+          "metallic": 0.18,
+          "roughness": 0.4,
+          "dielectric_ior": 1.5
+        }
+      }
+    },
+    {
+      "command": "component.create",
+      "params": {
+        "name": "Shelf",
+        "parent": "root",
+        "activate": false
+      }
+    },
+    {
+      "command": "component.move_bodies",
+      "params": {
+        "bodies": [
+          "Shelf board"
+        ],
+        "component": "Shelf"
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Shelf:1",
+        "translate": [
+          0,
+          0,
+          70
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Shelf:1",
+        "translate": [
+          0,
+          0,
+          140
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Shelf:1",
+        "translate": [
+          0,
+          0,
+          210
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Shelf:1",
+        "translate": [
+          0,
+          0,
+          280
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Shelf:1",
+        "translate": [
+          0,
+          0,
+          350
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Shelf:1",
+        "translate": [
+          0,
+          0,
+          420
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Shelf:1",
+        "translate": [
+          0,
+          0,
+          490
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Shelf:1",
+        "translate": [
+          0,
+          0,
+          560
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Shelf:1",
+        "translate": [
+          0,
+          0,
+          630
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Shelf:1",
+        "translate": [
+          0,
+          0,
+          700
+        ]
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": 4,
+        "width": 154,
+        "height": 64,
+        "corner": [
+          106,
+          0,
+          34
+        ],
+        "body_name": "Partition",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Partition"
+        ],
+        "color": "#233f4e",
+        "pbr": {
+          "metallic": 0.18,
+          "roughness": 0.4,
+          "dielectric_ior": 1.5
+        }
+      }
+    },
+    {
+      "command": "component.create",
+      "params": {
+        "name": "Divider",
+        "parent": "root",
+        "activate": false
+      }
+    },
+    {
+      "command": "component.move_bodies",
+      "params": {
+        "bodies": [
+          "Partition"
+        ],
+        "component": "Divider"
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          100,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          200,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          300,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          400,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          500,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          600,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          700,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          800,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          0,
+          0,
+          70
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          100,
+          0,
+          70
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          200,
+          0,
+          70
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          300,
+          0,
+          70
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          400,
+          0,
+          70
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          500,
+          0,
+          70
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          600,
+          0,
+          70
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          700,
+          0,
+          70
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          800,
+          0,
+          70
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          0,
+          0,
+          140
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          100,
+          0,
+          140
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          200,
+          0,
+          140
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          300,
+          0,
+          140
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          400,
+          0,
+          140
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          500,
+          0,
+          140
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          600,
+          0,
+          140
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          700,
+          0,
+          140
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          800,
+          0,
+          140
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          0,
+          0,
+          210
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          100,
+          0,
+          210
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          200,
+          0,
+          210
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          300,
+          0,
+          210
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          400,
+          0,
+          210
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          500,
+          0,
+          210
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          600,
+          0,
+          210
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          700,
+          0,
+          210
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          800,
+          0,
+          210
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          0,
+          0,
+          280
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          100,
+          0,
+          280
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          200,
+          0,
+          280
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          300,
+          0,
+          280
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          400,
+          0,
+          280
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          500,
+          0,
+          280
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          600,
+          0,
+          280
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          700,
+          0,
+          280
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          800,
+          0,
+          280
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          0,
+          0,
+          350
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          100,
+          0,
+          350
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          200,
+          0,
+          350
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          300,
+          0,
+          350
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          400,
+          0,
+          350
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          500,
+          0,
+          350
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          600,
+          0,
+          350
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          700,
+          0,
+          350
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          800,
+          0,
+          350
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          0,
+          0,
+          420
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          100,
+          0,
+          420
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          200,
+          0,
+          420
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          300,
+          0,
+          420
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          400,
+          0,
+          420
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          500,
+          0,
+          420
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          600,
+          0,
+          420
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          700,
+          0,
+          420
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          800,
+          0,
+          420
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          0,
+          0,
+          490
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          100,
+          0,
+          490
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          200,
+          0,
+          490
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          300,
+          0,
+          490
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          400,
+          0,
+          490
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          500,
+          0,
+          490
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          600,
+          0,
+          490
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          700,
+          0,
+          490
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          800,
+          0,
+          490
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          0,
+          0,
+          560
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          100,
+          0,
+          560
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          200,
+          0,
+          560
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          300,
+          0,
+          560
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          400,
+          0,
+          560
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          500,
+          0,
+          560
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          600,
+          0,
+          560
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          700,
+          0,
+          560
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          800,
+          0,
+          560
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          0,
+          0,
+          630
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          100,
+          0,
+          630
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          200,
+          0,
+          630
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          300,
+          0,
+          630
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          400,
+          0,
+          630
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          500,
+          0,
+          630
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          600,
+          0,
+          630
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          700,
+          0,
+          630
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Divider:1",
+        "translate": [
+          800,
+          0,
+          630
+        ]
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": 90,
+        "width": 146,
+        "height": 56,
+        "corner": [
+          13,
+          3,
+          38
+        ],
+        "body_name": "Tray bin",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": 82,
+        "width": 138,
+        "height": 53,
+        "corner": [
+          17,
+          7,
+          42
+        ],
+        "participants": [
+          "Tray bin"
+        ],
+        "operation": "cut",
+        "name": "Tray pocket"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": 92,
+        "width": 5,
+        "height": 62,
+        "corner": [
+          12,
+          -2,
+          35
+        ],
+        "body_name": "Tray face",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "radius": 8,
+        "height": 12,
+        "axis": [
+          0,
+          -1,
+          0
+        ],
+        "base": [
+          58,
+          -2,
+          54
+        ],
+        "body_name": "Tray pull",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": 48,
+        "width": 1,
+        "height": 13,
+        "corner": [
+          34,
+          -3,
+          74
+        ],
+        "body_name": "Tray label",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Tray bin"
+        ],
+        "color": "#a86636",
+        "pbr": {
+          "metallic": 0.11,
+          "roughness": 0.44,
+          "dielectric_ior": 1.5
+        }
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Tray face"
+        ],
+        "color": "#316a70",
+        "pbr": {
+          "metallic": 0.15,
+          "roughness": 0.38,
+          "dielectric_ior": 1.5
+        }
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Tray pull"
+        ],
+        "color": "#d99b4a",
+        "pbr": {
+          "metallic": 0.66,
+          "roughness": 0.24,
+          "dielectric_ior": 1.5
+        }
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Tray label"
+        ],
+        "color": "#fff0cb",
+        "pbr": {
+          "metallic": 0.06,
+          "roughness": 0.52,
+          "dielectric_ior": 1.5
+        }
+      }
+    },
+    {
+      "command": "component.create",
+      "params": {
+        "name": "Tray",
+        "parent": "root",
+        "activate": false
+      }
+    },
+    {
+      "command": "component.move_bodies",
+      "params": {
+        "bodies": [
+          "Tray bin",
+          "Tray face",
+          "Tray pull",
+          "Tray label"
+        ],
+        "component": "Tray"
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          100,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          200,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          300,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          400,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          500,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          600,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          700,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          800,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          900,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          0,
+          0,
+          70
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          100,
+          0,
+          70
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          200,
+          0,
+          70
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          300,
+          0,
+          70
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          400,
+          0,
+          70
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          500,
+          0,
+          70
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          600,
+          0,
+          70
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          700,
+          0,
+          70
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          800,
+          0,
+          70
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          900,
+          0,
+          70
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          0,
+          0,
+          140
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          100,
+          0,
+          140
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          200,
+          0,
+          140
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          300,
+          0,
+          140
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          400,
+          0,
+          140
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          500,
+          0,
+          140
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          600,
+          0,
+          140
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          700,
+          0,
+          140
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          800,
+          0,
+          140
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          900,
+          0,
+          140
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          0,
+          0,
+          210
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          100,
+          0,
+          210
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          200,
+          0,
+          210
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          300,
+          0,
+          210
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          400,
+          0,
+          210
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          500,
+          0,
+          210
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          600,
+          0,
+          210
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          700,
+          0,
+          210
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          800,
+          0,
+          210
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          900,
+          0,
+          210
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          0,
+          0,
+          280
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          100,
+          0,
+          280
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          200,
+          0,
+          280
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          300,
+          0,
+          280
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          600,
+          0,
+          280
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          700,
+          0,
+          280
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          800,
+          0,
+          280
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          900,
+          0,
+          280
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          0,
+          0,
+          350
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          100,
+          0,
+          350
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          200,
+          0,
+          350
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          300,
+          0,
+          350
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          400,
+          0,
+          350
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          500,
+          0,
+          350
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          600,
+          0,
+          350
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          700,
+          0,
+          350
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          800,
+          0,
+          350
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          900,
+          0,
+          350
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          0,
+          0,
+          420
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          100,
+          0,
+          420
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          200,
+          0,
+          420
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          300,
+          0,
+          420
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          400,
+          0,
+          420
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          500,
+          0,
+          420
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          600,
+          0,
+          420
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          700,
+          0,
+          420
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          800,
+          0,
+          420
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          900,
+          0,
+          420
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          0,
+          0,
+          490
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          100,
+          0,
+          490
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          200,
+          0,
+          490
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          300,
+          0,
+          490
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          400,
+          0,
+          490
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          500,
+          0,
+          490
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          600,
+          0,
+          490
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          700,
+          0,
+          490
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          800,
+          0,
+          490
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          900,
+          0,
+          490
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          0,
+          0,
+          560
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          100,
+          0,
+          560
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          200,
+          0,
+          560
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          300,
+          0,
+          560
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          400,
+          0,
+          560
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          500,
+          0,
+          560
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          600,
+          0,
+          560
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          700,
+          0,
+          560
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          800,
+          0,
+          560
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          900,
+          0,
+          560
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          0,
+          0,
+          630
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          100,
+          0,
+          630
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          200,
+          0,
+          630
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          300,
+          0,
+          630
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          400,
+          0,
+          630
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          500,
+          0,
+          630
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          600,
+          0,
+          630
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          700,
+          0,
+          630
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          800,
+          0,
+          630
+        ]
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Tray:1",
+        "translate": [
+          900,
+          0,
+          630
+        ]
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": 90,
+        "width": 146,
+        "height": 56,
+        "corner": [
+          413,
+          3,
+          318
+        ],
+        "body_name": "Index bin",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": 82,
+        "width": 138,
+        "height": 53,
+        "corner": [
+          417,
+          7,
+          322
+        ],
+        "participants": [
+          "Index bin"
+        ],
+        "operation": "cut",
+        "name": "Index pocket"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": 92,
+        "width": 5,
+        "height": 62,
+        "corner": [
+          412,
+          -2,
+          315
+        ],
+        "body_name": "Index face",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "radius": 8,
+        "height": 12,
+        "axis": [
+          0,
+          -1,
+          0
+        ],
+        "base": [
+          458,
+          -2,
+          334
+        ],
+        "body_name": "Index pull",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": 48,
+        "width": 1,
+        "height": 13,
+        "corner": [
+          434,
+          -3,
+          354
+        ],
+        "body_name": "Index label",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Index bin"
+        ],
+        "color": "#a86636",
+        "pbr": {
+          "metallic": 0.11,
+          "roughness": 0.44,
+          "dielectric_ior": 1.5
+        }
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Index face"
+        ],
+        "color": "#e57f28",
+        "pbr": {
+          "metallic": 0.15,
+          "roughness": 0.38,
+          "dielectric_ior": 1.5
+        }
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Index pull"
+        ],
+        "color": "#d99b4a",
+        "pbr": {
+          "metallic": 0.66,
+          "roughness": 0.24,
+          "dielectric_ior": 1.5
+        }
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Index label"
+        ],
+        "color": "#fff0cb",
+        "pbr": {
+          "metallic": 0.06,
+          "roughness": 0.52,
+          "dielectric_ior": 1.5
+        }
+      }
+    },
+    {
+      "command": "component.create",
+      "params": {
+        "name": "Index",
+        "parent": "root",
+        "activate": false
+      }
+    },
+    {
+      "command": "component.move_bodies",
+      "params": {
+        "bodies": [
+          "Index bin",
+          "Index face",
+          "Index pull",
+          "Index label"
+        ],
+        "component": "Index"
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": "Index:1",
+        "translate": [
+          100,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "command": "joint.rigid_group",
+      "params": {
+        "occurrences": [
+          "Case:1",
+          "Shelf:1",
+          "Shelf:2",
+          "Shelf:3",
+          "Shelf:4",
+          "Shelf:5",
+          "Shelf:6",
+          "Shelf:7",
+          "Shelf:8",
+          "Shelf:9",
+          "Shelf:10",
+          "Shelf:11",
+          "Divider:1",
+          "Divider:2",
+          "Divider:3",
+          "Divider:4",
+          "Divider:5",
+          "Divider:6",
+          "Divider:7",
+          "Divider:8",
+          "Divider:9",
+          "Divider:10",
+          "Divider:11",
+          "Divider:12",
+          "Divider:13",
+          "Divider:14",
+          "Divider:15",
+          "Divider:16",
+          "Divider:17",
+          "Divider:18",
+          "Divider:19",
+          "Divider:20",
+          "Divider:21",
+          "Divider:22",
+          "Divider:23",
+          "Divider:24",
+          "Divider:25",
+          "Divider:26",
+          "Divider:27",
+          "Divider:28",
+          "Divider:29",
+          "Divider:30",
+          "Divider:31",
+          "Divider:32",
+          "Divider:33",
+          "Divider:34",
+          "Divider:35",
+          "Divider:36",
+          "Divider:37",
+          "Divider:38",
+          "Divider:39",
+          "Divider:40",
+          "Divider:41",
+          "Divider:42",
+          "Divider:43",
+          "Divider:44",
+          "Divider:45",
+          "Divider:46",
+          "Divider:47",
+          "Divider:48",
+          "Divider:49",
+          "Divider:50",
+          "Divider:51",
+          "Divider:52",
+          "Divider:53",
+          "Divider:54",
+          "Divider:55",
+          "Divider:56",
+          "Divider:57",
+          "Divider:58",
+          "Divider:59",
+          "Divider:60",
+          "Divider:61",
+          "Divider:62",
+          "Divider:63",
+          "Divider:64",
+          "Divider:65",
+          "Divider:66",
+          "Divider:67",
+          "Divider:68",
+          "Divider:69",
+          "Divider:70",
+          "Divider:71",
+          "Divider:72",
+          "Divider:73",
+          "Divider:74",
+          "Divider:75",
+          "Divider:76",
+          "Divider:77",
+          "Divider:78",
+          "Divider:79",
+          "Divider:80",
+          "Divider:81",
+          "Divider:82",
+          "Divider:83",
+          "Divider:84",
+          "Divider:85",
+          "Divider:86",
+          "Divider:87",
+          "Divider:88",
+          "Divider:89",
+          "Divider:90",
+          "Tray:1",
+          "Tray:2",
+          "Tray:3",
+          "Tray:4",
+          "Tray:5",
+          "Tray:6",
+          "Tray:7",
+          "Tray:8",
+          "Tray:9",
+          "Tray:10",
+          "Tray:11",
+          "Tray:12",
+          "Tray:13",
+          "Tray:14",
+          "Tray:15",
+          "Tray:16",
+          "Tray:17",
+          "Tray:18",
+          "Tray:19",
+          "Tray:20",
+          "Tray:21",
+          "Tray:22",
+          "Tray:23",
+          "Tray:24",
+          "Tray:25",
+          "Tray:26",
+          "Tray:27",
+          "Tray:28",
+          "Tray:29",
+          "Tray:30",
+          "Tray:31",
+          "Tray:32",
+          "Tray:33",
+          "Tray:34",
+          "Tray:35",
+          "Tray:36",
+          "Tray:37",
+          "Tray:38",
+          "Tray:39",
+          "Tray:40",
+          "Tray:41",
+          "Tray:42",
+          "Tray:43",
+          "Tray:44",
+          "Tray:45",
+          "Tray:46",
+          "Tray:47",
+          "Tray:48",
+          "Tray:49",
+          "Tray:50",
+          "Tray:51",
+          "Tray:52",
+          "Tray:53",
+          "Tray:54",
+          "Tray:55",
+          "Tray:56",
+          "Tray:57",
+          "Tray:58",
+          "Tray:59",
+          "Tray:60",
+          "Tray:61",
+          "Tray:62",
+          "Tray:63",
+          "Tray:64",
+          "Tray:65",
+          "Tray:66",
+          "Tray:67",
+          "Tray:68",
+          "Tray:69",
+          "Tray:70",
+          "Tray:71",
+          "Tray:72",
+          "Tray:73",
+          "Tray:74",
+          "Tray:75",
+          "Tray:76",
+          "Tray:77",
+          "Tray:78",
+          "Tray:79",
+          "Tray:80",
+          "Tray:81",
+          "Tray:82",
+          "Tray:83",
+          "Tray:84",
+          "Tray:85",
+          "Tray:86",
+          "Tray:87",
+          "Tray:88",
+          "Tray:89",
+          "Tray:90",
+          "Tray:91",
+          "Tray:92",
+          "Tray:93",
+          "Tray:94",
+          "Tray:95",
+          "Tray:96",
+          "Tray:97",
+          "Tray:98"
+        ]
+      }
+    },
+    {
+      "command": "joint.create",
+      "params": {
+        "name": "Maps",
+        "type": "slider",
+        "limits": [
+          [
+            0,
+            96
+          ]
+        ],
+        "flip": true,
+        "a": {
+          "occurrence": "Case:1",
+          "point": [
+            458,
+            0,
+            346
+          ],
+          "z": [
+            0,
+            -1,
+            0
+          ]
+        },
+        "b": {
+          "occurrence": "Index:1",
+          "point": [
+            458,
+            0,
+            346
+          ],
+          "z": [
+            0,
+            -1,
+            0
+          ]
+        },
+        "quiet": true
+      }
+    },
+    {
+      "command": "joint.create",
+      "params": {
+        "name": "Prints",
+        "type": "slider",
+        "limits": [
+          [
+            0,
+            96
+          ]
+        ],
+        "flip": true,
+        "a": {
+          "occurrence": "Case:1",
+          "point": [
+            558,
+            0,
+            346
+          ],
+          "z": [
+            0,
+            -1,
+            0
+          ]
+        },
+        "b": {
+          "occurrence": "Index:2",
+          "point": [
+            558,
+            0,
+            346
+          ],
+          "z": [
+            0,
+            -1,
+            0
+          ]
+        },
+        "quiet": true
+      }
+    },
+    {
+      "command": "motion.study",
+      "params": {
+        "name": "Lookup",
+        "steps": 24,
+        "keys": [
+          {
+            "joint": "Maps",
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                6,
+                96
+              ],
+              [
+                12,
+                96
+              ],
+              [
+                18,
+                0
+              ],
+              [
+                24,
+                0
+              ]
+            ]
+          },
+          {
+            "joint": "Prints",
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                6,
+                0
+              ],
+              [
+                12,
+                96
+              ],
+              [
+                18,
+                96
+              ],
+              [
+                24,
+                0
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "command": "view.save",
+      "params": {
+        "name": "Cabinet",
+        "camera": {
+          "target": [
+            508,
+            73,
+            356
+          ],
+          "yaw": -0.32,
+          "pitch": 0.205,
+          "distance": 1210
+        }
+      }
+    },
+    {
+      "command": "view.save",
+      "params": {
+        "name": "Drawers",
+        "camera": {
+          "target": [
+            508,
+            -42,
+            347
+          ],
+          "yaw": -0.71,
+          "pitch": 0.42,
+          "distance": 380
+        }
+      }
+    },
+    {
+      "command": "design_notes.add",
+      "params": {
+        "text": "Atlas · The two amber drawers slide independently. Maps on the left, Prints on the right. Travel is 0–96 mm. Play Lookup to exercise both, or open the Drawers view to examine the centre. Return both to zero to close them."
+      }
+    }
+  ]
+}
