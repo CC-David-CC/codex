@@ -37,6 +37,18 @@ The pair uses a shared guide in place of the two individual examples. Choosing *
 
 The desktop view starts on loopback at a temporary address and closes after 30 minutes without a request. Apply writes a validated JSON selection to the user's QCodex configuration folder. Only IDs, releases, digests and disabled entries are stored. The manager has no access to a KSU administration endpoint. It does not send model requests or create shared inference caches. The launcher adds the selected, release-checked text to the new session. This version handles short instructions and checks the UTF-8 byte size before passing them on the command line. It does not implement a 400,000-token transport.
 
+## Check dimensions before importing a PDF
+
+[Download Check a PDF](cadcraft/Check-a-PDF.zip) or [read the four examples](cadcraft/Check-a-PDF/README.md). Extract the ZIP and open `index.html`. The local checker compares your DXF to the example on the device. Choose Desktop or WebOS to see the corresponding request and file paths.
+
+For a CADCraft package with matching editor and CLI support for `printedScale` and `expectedSizeMm`, run `python3 desktop/prepare.py --checked-pdf` from the library folder. The tested [CADCraft build](https://github.com/CC-David-CC/cadcraft/commit/e9ea6fa9ae80eaadf6db6933e1dc5c299e4678d3) supports both. This option prepares the CADCraft guide, the shared CADCraft and SolidCraft guide, the local preview and the guide download together. Existing preferences still apply. The ordinary package command below keeps numeric scaling for older engines.
+
+> Convert page 2 of Both.pdf to an editable drawing in millimetres. The print scale is 1:2. Check the 120 × 60 mm outline before importing. Change only REV A to REV C. Save as Bookcase.dxf, reopen it and report the size and number of editable labels. Leave the PDF unchanged.
+
+A 1:2 plot represents a part twice the size shown on paper. For that example, QCodex sends `"printedScale":"1:2"` and `"expectedSizeMm":[120,60]` together. CADCraft looks for a closed polyline or circle with the requested width and height before adding anything. It allows rounding of up to 0.05 mm or 1% on each axis, whichever is smaller. This verifies an outline. Check the intended part, holes and notes after opening the saved drawing.
+
+For an image-only page, the guide stops before saving. A scan needs tracing for geometry and text recognition for labels. Compare any reconstruction against a known dimension.
+
 ## Packaging and verification
 
 Use Python 3.11 or later. From the parent library directory run `python3 desktop/prepare.py`. This verifies the shipped ZIP and assembles `build/desktop/` with the manager, launcher helper and public guides. Run `build/desktop/guide_manager.py --manage` to preview it locally.

@@ -21,6 +21,53 @@ def contents(blob):
         return {name: z.read(name) for name in names}
 
 
+class PDFKit(unittest.TestCase):
+    def test_reference_drawings_match_the_offline_checker_and_download(self):
+        folder = ROOT / "desktop/cadcraft/Check-a-PDF"
+        stored = contents(folder.with_suffix(".zip").read_bytes())
+        files = {
+            name.removeprefix("Check a PDF/"): data for name, data in stored.items()
+        }
+        for name, data in files.items():
+            self.assertEqual(stored["Check a PDF/" + name], data)
+            self.assertEqual((folder / name).read_bytes(), data)
+        self.assertEqual(
+            files["SHA256SUMS"].decode(),
+            "".join(
+                f"{sha(files[n])}  {n}\n" for n in sorted(files) if n != "SHA256SUMS"
+            ),
+        )
+        _, lessons, downloads = files["lessons.js"].decode().splitlines()
+        cases = json.loads(lessons.removeprefix("const lessons = ").removesuffix(";"))
+        embedded = json.loads(
+            downloads.removeprefix("const exampleFiles = ").removesuffix(";")
+        )
+        self.assertEqual(
+            {k: base64.b64decode(v, validate=True) for k, v in embedded.items()},
+            {n: v for n, v in files.items() if "/" in n},
+        )
+        self.assertEqual([c["id"] for c in cases], ["Both", "Shelf", "Notes", "Scan"])
+        for case in cases:
+            for mode in ("Desktop", "WebOS"):
+                self.assertEqual(
+                    case[mode], files[f"{mode}/{case['id']}.txt"].decode().strip()
+                )
+            self.assertEqual(case["Desktop"], case["WebOS"].replace("Documents/", ""))
+            if case["id"] == "Scan":
+                self.assertIsNone(case["output"])
+                self.assertEqual(case["expected"], [])
+                continue
+            lines = files["Expected/" + case["output"]].decode("utf-8-sig").splitlines()
+            pairs = [[int(k), v] for k, v in zip(lines[::2], lines[1::2], strict=True)]
+            first = pairs.index([2, "ENTITIES"]) + 1
+            records = []
+            for pair in pairs[first : pairs.index([0, "ENDSEC"], first)]:
+                if pair[0] == 0:
+                    records.append([])
+                records[-1].append(pair)
+            self.assertEqual(case["expected"], records)
+
+
 class Catalog(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

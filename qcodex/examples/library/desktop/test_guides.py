@@ -2,6 +2,7 @@
 
 import copy
 import http.client
+import io
 import json
 import os
 import tempfile
@@ -10,8 +11,10 @@ import tomllib
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+from zipfile import ZipFile
 
 import guide_manager as manager
+import prepare
 import public_guides as guides
 
 
@@ -122,6 +125,54 @@ class GuideTest(unittest.TestCase):
             profile["selection"][app] = None
             self.save(profile)
             self.assertFalse(guides.workflow_options(apps, ["exec"]))
+
+    def test_pdf_size_guard_matches_the_installed_guide_and_export(self):
+        legacy = prepare.ui_assets(checked_pdf=False)
+        checked = prepare.ui_assets(checked_pdf=True)
+        self.assertEqual(
+            {k for k in legacy if legacy[k] != checked[k]},
+            {"workshops.json", "Guides.zip", "catalog.js", "SHA256SUMS"},
+        )
+        self.assertNotIn("printedScale", self.guide("cadcraft"))
+        with patch.object(guides, "SITE", self.temp):
+            for name in ("records.json", "workshops.json", "SHA256SUMS"):
+                (self.temp / name).write_bytes(checked[name])
+            self.assertEqual(
+                manager.files()["SHA256SUMS"], prepare.sha(checked["SHA256SUMS"])
+            )
+            practice = json.loads(checked["workshops.json"])
+            single = self.guide("cadcraft")
+            args = guides.workflow_options(("cadcraft", "solidcraft"), ["exec"])
+            pair = tomllib.loads(args[1])["developer_instructions"]
+            self.assertEqual(pair, practice["paired"])
+            reopen = pair.split("4. Call CADCraft save", 1)[1].split("5. If", 1)[0]
+            self.assertIn("inspect_drawing({})", reopen)
+            self.assertIn("find_text", reopen)
+            self.assertIn("continue directly with import_dxf", reopen)
+            self.assertTrue(single.endswith(practice["notes"]["cadcraft"]))
+            for text in (single, pair):
+                self.assertIn('"printedScale":"1:2"', text)
+                self.assertIn('"expectedSizeMm":[120,60]', text)
+                self.assertIn("verifiedSizeMm", text)
+                self.assertNotIn("requires scale 2", text)
+            self.assertNotIn("printedScale", self.guide("solidcraft"))
+            with ZipFile(io.BytesIO(checked["Guides.zip"])) as z:
+                self.assertEqual(z.read("workshops.json"), checked["workshops.json"])
+                self.assertEqual(
+                    z.read("desktop/cadcraft.starter.txt"), single.encode()
+                )
+                self.assertEqual(
+                    z.read("desktop/cadcraft-solidcraft.txt"), pair.encode()
+                )
+            with patch.dict(os.environ, {"QCODEX_GUIDE": "off"}):
+                self.assertFalse(
+                    guides.workflow_options(("cadcraft", "solidcraft"), [])
+                )
+            (self.temp / "workshops.json").write_bytes(
+                checked["workshops.json"].replace(b"printedScale", b"untrusted")
+            )
+            self.assertNotIn("untrusted", self.guide("cadcraft"))
+            self.assertNotIn("printedScale", self.guide("cadcraft"))
 
     def test_selection(self):
         self.assertEqual(len(self.profile["selection"]), 18)

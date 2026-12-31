@@ -1,0 +1,1 @@
+I need page 2 of Both.pdf as an editable full-size 2D drawing in CADCraft. The source was printed at 1:2 in millimetres. Change only REV A to REV C. Verify that the actual plate outline is 120 by 60 mm, check the label and save the result in Bookcase.dxf. Reopen it, report the measured size and count the objects and editable text items. Keep the PDF intact.

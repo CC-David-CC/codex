@@ -1,0 +1,1 @@
+Convert Notes.pdf into Notes.dxf in CADCraft. This is a one-page text sheet. Keep paper size in millimetres. Change REV A to REV C. Check for exactly five editable text objects before saving. Reopen it and confirm the number of labels. Preserve the original.

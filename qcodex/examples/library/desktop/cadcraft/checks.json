@@ -239,7 +239,7 @@
       "expected_refusals": 1
     }
   ],
-  "archive_sha256": "f93e1280671e924251bb0bf05009a380c16af7746b14416be370126b8d4cea7a",
+  "archive_sha256": "3f3b7b697fd0dd11900c847fc1566e779074afbf18ddf39aee9d384783c5a9f8",
   "browser": {
     "widths": [
       1248,
@@ -439,5 +439,13 @@
         "tool_calls": 6
       }
     ]
+  },
+  "offline_downloads": {
+    "test": "Extract the desktop ZIP and click every download in offline Chromium",
+    "browser": "159.0.8154.112",
+    "verified_bytes": 6,
+    "same_page": true,
+    "window_width": 390,
+    "script_sha256": "e5c817e99d93e6d78104b5b4cb948459c3b5ace93ef8a2293686d94afe89d968"
   }
 }

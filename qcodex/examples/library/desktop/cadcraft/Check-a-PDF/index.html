@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Check a PDF import · CADCraft</title>
+<link rel="stylesheet" href="workshop.css">
+<script src="lessons.js" defer></script>
+<script src="workshop.js" defer></script>
+</head>
+<body>
+<header><div class="wrap top">
+<div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M7 22 16 7 25 22ZM8 17H24" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16" cy="17" r="2.5" fill="#b7f2cf"/></svg>CADCraft <span> / &nbsp; QCodex</span></div>
+<span class="privacy"><i aria-hidden="true"></i> Local file check</span>
+</div></header>
+<main class="wrap">
+<div class="heading">
+<div><h1>Check a PDF import</h1><p>Try a sample, then compare the saved drawing with the reference.</p></div>
+<div class="modes" role="group" aria-label="Choose instructions"><button class="mode" aria-pressed="true" data-mode="Desktop">Desktop</button><button class="mode" aria-pressed="false" data-mode="WebOS">WebOS</button></div>
+</div>
+<noscript>This workshop needs JavaScript. You can also open the Desktop or WebOS folder and read the request files directly.</noscript>
+<nav id="cases" aria-label="Choose a sample"></nav>
+<div class="grid">
+<section class="card prep">
+<div class="pair"><h2 id="filename"></h2><a id="get" class="download" download>Get PDF <span aria-hidden="true">↓</span></a></div>
+<p id="summary"></p>
+<div class="setup">
+<div class="subhead" id="where">Desktop setup</div>
+<div id="setup"></div>
+</div>
+<div class="pair"><h3>Ask QCodex</h3><a id="getRequest" download>Save request</a></div>
+<div class="request"><p id="prompt"></p>
+<button type="button" id="copy">Copy request</button><span id="copyState" role="status"></span></div>
+<p class="fine" id="availability"></p>
+</section>
+<section class="card compare">
+<div class="pair"><h2 id="viewTitle">Reference</h2><a download id="expected">Get reference</a></div>
+<div class="drawing" id="view"></div>
+<dl id="counts"></dl>
+<p id="verify"></p>
+<div id="drop">
+<label id="uploadLabel" for="upload">Choose your DXF</label>
+<input type="file" id="upload" accept=".dxf" aria-describedby="dropExplain">
+<span id="dropExplain">or drop it here</span>
+</div>
+<div id="result" role="status" aria-live="polite" aria-atomic="true"></div>
+</section>
+</div>
+<details><summary>What the check covers</summary>
+<p>This page compares these sample outputs with the supplied CADCraft reference drawings. It checks millimetres, object types, order, positions, curves, layers and label text. It ignores regenerated object IDs and allows tiny differences in floating point numbers. Another editor may write an equivalent drawing differently.</p>
+<p>The preview shows geometry and labels from the reference. Open the DXF in CADCraft to see fills and fonts. The checker reads only the selected file on this device. The separate QCodex request uses your configured model service.</p>
+</details>
+<details><summary>Try a PDF of your own</summary>
+<p>Use a copy. Choose a page with lines or editable text. Tell QCodex the print scale and a known outline size if you have them. Without a scale, ask for paper size. A scan needs tracing and text recognition.</p>
+<p>Ask QCodex to reopen the saved file, measure a known distance and verify a label. Compare against the original PDF before using the result. This sample checker only grades the files in this workshop.</p>
+</details>
+</main>
+<footer class="wrap"><span>CADCraft &nbsp;·&nbsp; PDF to DXF</span><a href="README.md">Read the guide</a></footer>
+</body></html>

@@ -15,6 +15,9 @@ SITE = (
 # The release contains only reviewed UTF-8 guides. Settings files can select an
 # ID but cannot introduce text or supply a path to an instruction file.
 RECORDS_SHA256 = "04f13ba37e5df907b0cb31e3af8709dd1dd07b556bc64c88758449ddb931c6d1"
+CHECKED_PDF_WORKSHOPS = (
+    "5ad6028e53639a0664027e1eb0a1c4ec05f3258d082ee7cb4958e496420dcd85"
+)
 MAX_PROFILE_BYTES = 32768
 MAX_GUIDE_BYTES = 16384
 NATIVE_HINTS = {
@@ -200,6 +203,19 @@ Check path and scale against the request before sending. On a file error, compar
 7. Keep the design flat unless asked to extrude. Use mcp__solidcraft.save once to a new SC file. Reopen that exact path once. A disk_check with status opened is a separate read-only reopen. Keep the tab open and do not call document.close. Check the disk_check result and inspect BOTH the Drawing curve page and the Text label page again. Do not claim the drawing is verified if geometry or text disagrees. Report file names, verified dimensions in model units, revisions and label counts. End with a separate line for each import. Give the original PDF import warnings, including any font substitutions or approximations. Then give the DXF import warnings, including any omitted hatch fill. A successful reopen cannot clear an earlier warning."""
 
 
+def checked_pdf_guides():
+    """Read only the reviewed text shipped in the checked desktop package."""
+    path = SITE / "workshops.json"
+    try:
+        with path.open("rb") as f:
+            data = f.read(65537)
+    except OSError:
+        return None
+    if hashlib.sha256(data).hexdigest() != CHECKED_PDF_WORKSHOPS:
+        return None
+    return json.loads(data)
+
+
 def workflow_options(servers, argv):
     """Choose a single guide for the explicitly selected desktop tools."""
     if len(servers) == 1:
@@ -212,9 +228,11 @@ def workflow_options(servers, argv):
     # Disabling either guide disables the shared workflow as well.
     if not all(launch_options(server, argv) for server in servers):
         return []
+    checked = checked_pdf_guides()
+    guide = checked["paired"] if checked else DRAWING_GUIDE
     return [
         "-c",
-        "developer_instructions=" + json.dumps(DRAWING_GUIDE, ensure_ascii=False),
+        "developer_instructions=" + json.dumps(guide, ensure_ascii=False),
     ]
 
 
@@ -266,5 +284,7 @@ def launch_options(server, argv):
         return []
     text = record["guide"]
     if server in NATIVE_HINTS:
-        text += "\n" + NATIVE_HINTS[server]
+        checked = checked_pdf_guides() if server == "cadcraft" else None
+        hints = checked["notes"] if checked else NATIVE_HINTS
+        text += "\n" + hints[server]
     return ["-c", "developer_instructions=" + json.dumps(text, ensure_ascii=False)]
