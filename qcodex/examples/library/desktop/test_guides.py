@@ -47,6 +47,11 @@ class GuideTest(unittest.TestCase):
         self.assertIn('new_drawing({"metric":true})', text)
         self.assertIn('"command":"pdfimport"', text)
         self.assertIn("INSUNITS", text)
+        self.assertIn('1:2 plot needs "scale":2', text)
+        self.assertIn("scale 1, uncalibrated", text)
+        self.assertIn('"command":"dist"', text)
+        self.assertIn("absolute dx and dy", text)
+        self.assertIn("image-only scan", text)
         self.assertNotIn("pdfimport", self.guide("pdfcraft"))
         self.profile["selection"]["CADCraft"] = None
         self.save(self.profile)

@@ -1,0 +1,1 @@
+Import the first page of Plotted.pdf into a new metric CAD drawing at full size. It's printed at 1:2. Save a copy as Outline.dxf and reopen it. Can I change the revision as text? Check, don't draw replacement labels. Leave the original intact.

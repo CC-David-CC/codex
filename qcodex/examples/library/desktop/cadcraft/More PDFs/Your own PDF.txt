@@ -1,0 +1,5 @@
+Convert page 1 of Plan.pdf into a new editable metric 2D drawing called Plan.dxf. Preserve the original and other drawings. Keep paper size throughout. I have supplied no calibration. Use scale 1 in pdfimport and never resize the drawing, even if the sheet has a scale label. Report the result as uncalibrated. Report any printed size separately from measured geometry.
+
+Start with a new millimetre drawing and import the page once. Check the import warnings. If it is only a scan, stop without saving an empty file. Tell me how to trace it and recognize the text. If labels are outlines or images, do not invent replacements.
+
+Save a new DXF and reopen it. Compare counts for linework, editable text and fills. Verify one editable note if present. If there's a rectangular outline, use the distance tool on opposite corners and report the measured horizontal and vertical spans. Don't calculate any hole diameters. Mention skipped content, substituted fonts and anything I need to review. Finish with a short report.

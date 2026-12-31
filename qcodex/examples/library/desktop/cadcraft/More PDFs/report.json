@@ -1,0 +1,132 @@
+{
+  "model": "qwen4-llm-49-gpu",
+  "app": "CADCraft 0.22.1",
+  "platform": "Ubuntu",
+  "cases": [
+    {
+      "source": "Both.pdf",
+      "page": 2,
+      "scale": 2,
+      "save": "Bookcase.dxf",
+      "source_sha256": "0eaf090ab81902e61093e0f710ddcf6ff36dd52cbe1b02022833a7e757eae575",
+      "output_sha256": "6254fe7114815b08bb454101c65e4df119c7b453721cd8cb2a126f4ec0c89cd9",
+      "objects": {
+        "LWPOLYLINE": 3,
+        "LINE": 5,
+        "TEXT": 7
+      },
+      "tool_calls": 16,
+      "mode": "linked",
+      "prompt": "Turn the drawing on page 2 of Both.pdf into an editable 2D DXF called Bookcase.dxf in millimetres. It was printed at 1:2. Only change the revision from REV A to REV C. Reopen it and tell me the actual outline dimensions and whether the hole note survived. Do not edit the original.",
+      "actions": [
+        "inspect_drawing",
+        "agent_folders",
+        "new_drawing",
+        "getvar",
+        "pdfimport",
+        "query_entities",
+        "query_entities",
+        "find_text",
+        "find_text",
+        "query_entities",
+        "textedit",
+        "save",
+        "open",
+        "query_entities",
+        "find_text",
+        "find_text"
+      ]
+    },
+    {
+      "source": "Plotted.pdf",
+      "page": 1,
+      "scale": 2,
+      "save": "Outline.dxf",
+      "source_sha256": "496f9fac546d88c504ef153d7365bcf65e19d37a539061b44f90c2d3545ece92",
+      "output_sha256": "875c08aa2f1bebe7f86690ac1541e41e01503cd53c4352f7027bd9b5453b011d",
+      "objects": {
+        "LWPOLYLINE": 42,
+        "LINE": 92,
+        "HATCH": 1
+      },
+      "tool_calls": 14,
+      "mode": "background",
+      "prompt": "Import the first page of Plotted.pdf into a new metric CAD drawing at full size. It's printed at 1:2. Save a copy as Outline.dxf and reopen it. Can I change the revision as text? Check, don't draw replacement labels. Leave the original intact.",
+      "actions": [
+        "agent_folders",
+        "inspect_drawing",
+        "new_drawing",
+        "getvar",
+        "pdfimport",
+        "query_entities",
+        "inspect_drawing",
+        "find_text",
+        "find_text",
+        "query_entities",
+        "save",
+        "open",
+        "inspect_drawing",
+        "find_text"
+      ]
+    },
+    {
+      "source": "Notes.pdf",
+      "page": 1,
+      "scale": 1,
+      "save": "Notes.dxf",
+      "source_sha256": "3ee8705c11346f4a6d1e5ba141bfc0b80d02c8770e8eb1958e0f9dbad6bb702d",
+      "output_sha256": "c186ccce3b3d0ccbb8aae565cc9989ac6a4d1fe589b5a9c0d4cb6681452b62a5",
+      "objects": {
+        "TEXT": 5
+      },
+      "tool_calls": 13,
+      "mode": "linked",
+      "prompt": "Convert Notes.pdf into a 2D drawing called Notes.dxf. It's a text-only sheet. Keep it at paper size in millimetres. Change only REV A to REV C and reopen it to verify the text, including the diameter symbol. Do not add geometry or touch the PDF.",
+      "actions": [
+        "inspect_drawing",
+        "new_drawing",
+        "getvar",
+        "pdfimport",
+        "find_text",
+        "query_entities",
+        "query_entities",
+        "textedit",
+        "save",
+        "open",
+        "query_entities",
+        "find_text",
+        "find_text"
+      ]
+    },
+    {
+      "source": "Rotate.pdf",
+      "page": 1,
+      "scale": 2,
+      "save": "Turn.dxf",
+      "source_sha256": "b4d109273b5f8f8d2b2483362d68c77aaf35b398c7683ae6ee5d81a00c1904aa",
+      "output_sha256": "defb521191c7e74dbe574dca5f35d086c0b1c219f67e02c02cbb06e76bc2b4c5",
+      "objects": {
+        "LWPOLYLINE": 3,
+        "LINE": 5,
+        "TEXT": 7
+      },
+      "tool_calls": 12,
+      "mode": "background",
+      "prompt": "Make a full-size metric DXF of Rotate.pdf. The sheet was plotted at 1:2 and then turned 90 degrees. Preserve that orientation. Save it as Turn.dxf, reopen it and tell me how wide and tall the actual plate outline is. Leave the text and the PDF alone.",
+      "actions": [
+        "inspect_drawing",
+        "agent_folders",
+        "new_drawing",
+        "getvar",
+        "pdfimport",
+        "query_entities",
+        "query_entities",
+        "find_text",
+        "query_entities",
+        "save",
+        "open",
+        "query_entities"
+      ]
+    }
+  ]
+}

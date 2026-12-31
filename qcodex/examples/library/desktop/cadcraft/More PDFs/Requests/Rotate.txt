@@ -1,0 +1,1 @@
+Make a full-size metric DXF of Rotate.pdf. The sheet was plotted at 1:2 and then turned 90 degrees. Preserve that orientation. Save it as Turn.dxf, reopen it and tell me how wide and tall the actual plate outline is. Leave the text and the PDF alone.

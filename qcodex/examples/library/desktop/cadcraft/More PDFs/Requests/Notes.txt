@@ -1,0 +1,1 @@
+Convert Notes.pdf into a 2D drawing called Notes.dxf. It's a text-only sheet. Keep it at paper size in millimetres. Change only REV A to REV C and reopen it to verify the text, including the diameter symbol. Do not add geometry or touch the PDF.

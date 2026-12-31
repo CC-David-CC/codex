@@ -2,9 +2,17 @@
 
 [Download the workshop](PDF-to-CAD.zip?raw=true) · [Open the PDF](Shelf.pdf) · [Try the conversion](Try%20this.txt) · [Test the scan](Try%20the%20scan.txt)
 
+[Try your own file](More%20PDFs/Your%20own%20PDF.txt) · [Four more worked examples](More%20PDFs) · [Download all four](More-PDFs.zip?raw=true)
+
 Unzip the whole folder and open `From PDF/index.html`. Compare the actual CAD files at the same magnification, zoom into the corners, and copy a prompt for QCodex. To try an existing vector PDF in the browser, use [standalone CADCraft](https://ksu.codes/cadcraft/index.html).
 
 ![Side by side comparison of the vector and raster routes](preview.png)
+
+## Bring your own drawing
+
+If the scale is unknown, keep **Scale factor** at **1** and label the result uncalibrated. Give QCodex the file name, the page and your units. To restore a known 1:2 plot to actual size in the same units, specify **Scale factor 2**. Verify the size of a real feature on each axis with the distance tool. A title block can describe a different scale than the PDF you received.
+
+[More PDFs](More%20PDFs) includes a two-page document, a rotated drawing, notes from a word processor and a CAD plot whose labels are already outlines. Each has an editable DXF reference and a request to try. These separate downloads leave the original workshop unchanged.
 
 ## Start with a vector PDF
 
