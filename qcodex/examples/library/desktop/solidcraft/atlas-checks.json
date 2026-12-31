@@ -136,13 +136,37 @@
     "Prints-48-Cabinet.png": "659eaf770cf47692680a1efa95ab2cd90a14a9669b95f64dd4cc9726db7cd427",
     "Prints-48-Drawers.png": "940cff5cb9008a6c7b84a76f45016e5d9a3540553ad331a0bb0a436a8ff57e39",
     "Prints-48.sc": "a89fc5ed35285f78246fd459f6f54d91319a4ad3fc1f288e00bc2ad27299b100",
-    "README.md": "6d00d7fb8040406092a44735fc416769b78c0dba7e3916fc1be35f877df16a82",
+    "README.md": "7a3642b63c6a0f691d1ad1cd5c810c2217d7cd5f2a3d12e1218d226a1a26bb89",
     "Switch.txt": "0791fb1ce1debbf42f60eea51b7c12b8dcf71c19a2a25f7161b31ef2fdc00a02",
     "Try-it.txt": "e54d2eea6f98db27f1f869894b1fdde413fd3d66f6a68e8b1b82893a14657798",
-    "index.html": "1b1fa28ce84b0ac75d72c82ad4e7f90369750e11c59ecda5da0220998cd0f3dd",
-    "verify.py": "cd102b209f03dc2f6ac2e5977a8e9b12e66e512d7821fddfaef42a34a1699ee5"
+    "index.html": "e2dd06af596fa4aaf57d3cfdf820a23a6662ebe4480beb2471024217b8818af0",
+    "verify.py": "92976c120ea9401af21e0a8c667dead9c7a171962a5fc13fca27c26fbbc60f1d"
   },
-  "archive_sha256": "91f03aa248589d7538479beaeb13aa496aca25051133d08f5ef8a391d69391d3",
+  "desktop_saves": [
+    {
+      "action": "Capture Maps",
+      "steps": 31,
+      "maps": 72,
+      "prints": 0,
+      "saved_sha256": "e4139de2457c9e5023ebecced12aaac9a1bd6d10ce74cca7485210f3d1986897"
+    },
+    {
+      "action": "Capture Prints",
+      "steps": 31,
+      "maps": 0,
+      "prints": 48,
+      "saved_sha256": "1708d42866440e8fce5388bba44d9f9e0de1568fbe8b4df01d3cd303452c7730"
+    },
+    {
+      "action": "Revert Maps",
+      "steps": 30,
+      "maps": 0,
+      "prints": 0,
+      "saved_sha256": "25f3b6231132446254fe6a9e59cb1969963d4b85a7d8ed2011174362c5c4763b"
+    }
+  ],
+  "rejected_history_edits": 5,
+  "archive_sha256": "74b00dcf4243a1030a732cd853bbf3678cbd92b80006a13a13fc4bd9fa2c7a17",
   "browser_checks": {
     "browser": "159.0.8154.112",
     "preview_only": true,

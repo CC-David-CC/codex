@@ -7,6 +7,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+from zipfile import BadZipFile, ZipFile
 
 HOME = Path(__file__).resolve().parent
 SOURCE_HASH = "3b80b67fff55caf9132808e45b02719f14999b54dc1c7f26881ae6a8224ef579"
@@ -199,6 +200,31 @@ def query_joints():
             *(command("occurrence.properties", occurrence=name) for name in PARTS)]
 
 
+def read_features(path):
+    with ZipFile(path) as archive:
+        entry = archive.getinfo("document.json")
+        require(entry.file_size < 8 * 1024 * 1024, "Unexpected Atlas document size")
+        return json.loads(archive.read(entry))["features"]
+
+
+def check_history(folder, filename, timeline, travel):
+    # Save in the editor adds a position capture. An MCP save can store the
+    # same pose without a capture. Keep every modeling step in either case.
+    original = read_features(folder / "Atlas.sc")
+    features = read_features(folder / filename)
+    require(len(original) == 30 and features[:30] == original, "Original modeling steps changed")
+    require(len(timeline) == len(features), "Unexpected number of history entries")
+    for step, item in zip(features[30:], timeline[30:]):
+        require(step["type"] == "capture_position" and item["type"] == "CapturePositionFeature",
+                "Unexpected modeling step after the cabinet")
+        poses = {pose["joint"]: pose["values"] for pose in step["joints"]}
+        require(len(step["joints"]) == 2 and set(poses) == {437, 438}, "Unexpected captured joints")
+        for joint in (437, 438):
+            require(len(poses[joint]) == 1 and 0 <= poses[joint][0] <= 96, "Capture outside the stops")
+    if len(features) > 30:
+        vector((poses[437][0], poses[438][0]), travel, "Last captured drawer position")
+
+
 def inspect_file(exe, folder, filename, travel):
     near = ["Case:1", "Shelf:5", "Shelf:6", "Divider:40", "Divider:41", "Divider:42"]
     queries = [
@@ -218,7 +244,8 @@ def inspect_file(exe, folder, filename, travel):
                                **{"from": 0, "to": 96, "step": 8}))
     rows = check_readback(exe, folder, filename, queries)
     info, bill, measures, joints, left, right, study, *clearance = rows
-    require(len(info["bodies"]) == 505 and len(info["timeline"]) == 30, "Model structure changed")
+    require(len(info["bodies"]) == 505, "Model structure changed")
+    check_history(folder, filename, info["timeline"], travel)
     for item in info["timeline"]:
         require(not any(item[key] for key in ("error", "warning", "rolled_back", "suppressed")),
                 f"Review feature {item['name']}")
@@ -291,5 +318,5 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (KeyError, OSError, ValueError, TypeError, subprocess.TimeoutExpired) as error:
+    except (BadZipFile, KeyError, OSError, ValueError, TypeError, subprocess.TimeoutExpired) as error:
         raise SystemExit(f"Check failed. {error}") from error

@@ -14,6 +14,8 @@ Open [the comparison page](index.html) in the extracted folder. Switch between t
 2. Start QCodex for SolidCraft in the working folder, linked to the editor or in the background. Paste the guide as instructions, then send one of the two requests. The comparison page also has a combined copy button.
 3. Open the new file in a separate session and check the two sliders. Saved views **Cabinet** and **Drawers** show the whole model and its centre. Repeat with a fresh starter for the other request.
 
+If you move a slider by hand, choose **Capture Position** when you save to keep the new position. **Revert** puts it back. QCodex can save the pose directly. The checker accepts both save formats and checks the last capture against the requested distances.
+
 | File | Maps travel | Prints travel | Maps tip Y | Prints tip Y | Remaining travel on the open drawer |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | [Atlas.sc](Atlas.sc?raw=true) | 0 | 0 | −14 | −14 | Both can move 96 |
