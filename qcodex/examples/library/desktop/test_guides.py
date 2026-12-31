@@ -145,6 +145,10 @@ class GuideTest(unittest.TestCase):
             args = guides.workflow_options(("cadcraft", "solidcraft"), ["exec"])
             pair = tomllib.loads(args[1])["developer_instructions"]
             self.assertEqual(pair, practice["paired"])
+            reopen = pair.split("4. Call CADCraft save", 1)[1].split("5. If", 1)[0]
+            self.assertIn("inspect_drawing({})", reopen)
+            self.assertIn("find_text", reopen)
+            self.assertIn("continue directly with import_dxf", reopen)
             self.assertTrue(single.endswith(practice["notes"]["cadcraft"]))
             for text in (single, pair):
                 self.assertIn('"printedScale":"1:2"', text)

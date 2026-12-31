@@ -39,6 +39,8 @@ The desktop view starts on loopback at a temporary address and closes after 30 m
 
 ## Check dimensions before importing a PDF
 
+[Download Check a PDF](cadcraft/Check-a-PDF.zip) or [read the four examples](cadcraft/Check-a-PDF/README.md). Extract the ZIP and open `index.html`. The local checker compares your DXF to the example on the device. Choose Desktop or WebOS to see the corresponding request and file paths.
+
 For a CADCraft package with matching editor and CLI support for `printedScale` and `expectedSizeMm`, run `python3 desktop/prepare.py --checked-pdf` from the library folder. The tested [CADCraft build](https://github.com/CC-David-CC/cadcraft/commit/e9ea6fa9ae80eaadf6db6933e1dc5c299e4678d3) supports both. This option prepares the CADCraft guide, the shared CADCraft and SolidCraft guide, the local preview and the guide download together. Existing preferences still apply. The ordinary package command below keeps numeric scaling for older engines.
 
 > Convert page 2 of Both.pdf to an editable drawing in millimetres. The print scale is 1:2. Check the 120 × 60 mm outline before importing. Change only REV A to REV C. Save as Bookcase.dxf, reopen it and report the size and number of editable labels. Leave the PDF unchanged.

@@ -43,6 +43,11 @@ def checked_pdf_assets(assets):
     practice["paired"] = replace_line(
         practice["paired"], "- scale is the number", "- " + PDF_SCALE
     )
+    practice["paired"] = replace_line(
+        practice["paired"],
+        "4. Save the new DXF",
+        '4. Call CADCraft save once, then open the saved DXF. Call inspect_drawing({}) for units and counts. Keep this small. Omit the entities option. Check the changed label with find_text using contains, then check the outline with query_entities({"type":"Polyline","brief":true}). If the size, content or units are wrong, stop. Leave the DXF unchanged. For a SolidCraft request, continue directly with import_dxf. You are finished only after reopening and checking the requested SolidCraft file. Use native tool calls throughout. Never print tool calls in the answer.',
+    )
     assets["workshops.json"] = (
         json.dumps(practice, ensure_ascii=False, indent=2) + "\n"
     ).encode()

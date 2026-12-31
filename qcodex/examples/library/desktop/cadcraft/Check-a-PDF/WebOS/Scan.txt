@@ -1,0 +1,1 @@
+Convert page 1 of Documents/Scan.pdf to editable CAD geometry at paper size in millimetres. Save to Documents/Plan.dxf only if it contains editable geometry. If it is a scan, explain what I need to do and stop. Do not guess or trace anything.
