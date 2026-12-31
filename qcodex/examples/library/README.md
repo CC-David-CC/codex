@@ -43,7 +43,7 @@ python3 build.py --manager
 python3 -m unittest -v test_library
 ```
 
-Publish the contents of `build/public/` together, preserving relative paths. The all-project download includes the 22 original projects and the five desktop ZIPs. The guide download contains the original guides, desktop additions, shared PDF guide and optional worked examples. Keep `build/manager/` local. Each output contains a manifest and has an adjacent ZIP. The distributed archive has SHA-256 `4f13ecc827f8822b9a5fe62b2ed2ea5a5ca9f66a329be2641b52040d445b11fa`. A different zlib release can produce different compressed bytes.
+Publish the contents of `build/public/` together, preserving relative paths. The all-project download includes the 22 original projects and the five desktop ZIPs. The guide download contains the original guides, desktop additions, shared PDF guide and optional worked examples. Keep `build/manager/` local. Each output contains a manifest and has an adjacent ZIP. The distributed archive has SHA-256 `7f605af8bc586135374b536888a973e5ad72a236a307048932459b09b79166cc`. A different zlib release can produce different compressed bytes.
 
 To exercise the interface, run `python3 check_browser.py` and `python3 check_workshops.py` in a Python environment with Playwright and Chromium. Set `CHROMIUM` to an alternate browser executable if needed. The test uses isolated contexts for six viewport sizes and checks navigation, filters, exported choices and download hashes. Use `--quick` to skip the full download checks.
 
