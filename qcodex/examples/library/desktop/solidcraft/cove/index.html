@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Cove · SolidCraft 0.78 workshop</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f8f7f2;--ink:#102e40;--muted:#465e69;--orange:#b63a20;--line:#c9d3d4;--accent:#ef603f;--blue:#164873}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.52 system-ui,sans-serif}
+main,header,footer{width:min(1200px,92vw);margin:auto}
+button,a{touch-action:manipulation}
+a{color:var(--blue);text-underline-offset:4px}
+button{font:inherit;color:inherit;background:transparent;border:0;cursor:pointer;font-weight:620}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #0378d8;outline-offset:4px}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+header{padding:1.3rem 0;border-bottom:1px solid var(--line)}
+.brand,nav{display:flex;align-items:center;gap:1.3rem;flex-wrap:wrap;font-size:.94rem}
+.brand{gap:.7rem;font-weight:710}
+.brand svg{width:2.2rem;height:2.2rem}
+nav a{font-weight:600}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{font:normal clamp(3.8rem,6.3vw,6rem)/1 Georgia,serif;letter-spacing:-.05em}
+h2{font-size:clamp(2rem,3.3vw,3.2rem);letter-spacing:-.036em}
+p{max-width:68ch;color:var(--muted)}
+.tag{display:block;text-transform:uppercase;letter-spacing:.16em;font-size:.74rem;font-weight:760;color:var(--orange)}
+.head{display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:clamp(1.3rem,4vw,4.8rem);padding:2.5rem 0 3.5rem}
+.scene{background:#eef2f5;border:1px solid #c8d3db;position:relative;border-radius:1.1rem;overflow:hidden}
+.scene img{display:block;width:100%;height:auto;aspect-ratio:1/1}
+.scene figcaption{background:#fff;border-top:1px solid var(--line);padding:.88rem 1.1rem;display:flex;align-items:center;justify-content:space-between;gap:.7rem;flex-wrap:wrap}
+.angle{display:inline-flex;gap:.2rem}
+.angle button{padding:.54rem .72rem;font-size:.91rem;border-radius:.48rem}
+.angle button[aria-pressed=true]{background:#e7eef3;color:#153f56}
+.file{font:600 .85rem/1.4 ui-monospace,monospace}
+.intro{display:grid;gap:1.15rem;align-content:center}
+.intro h1{margin:.27rem 0 .75rem}
+.lead{font-size:1.13rem}
+.picker{display:flex;gap:.58rem}
+.picker button{border:1px solid #acbcc0;border-radius:.8rem;text-align:left;padding:.9rem 1rem;flex:1;background:white;line-height:1.35}
+.picker span{display:block;font-weight:440;margin-top:.2rem;font-size:.91rem}
+.picker button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}
+.stats{display:grid;grid-template-columns:1fr 1fr;column-gap:1rem;margin:0}
+.stats div{padding:.65rem 0;border-top:1px solid var(--line)}
+dt{font-size:.93rem;color:var(--muted)}
+dd{font-size:clamp(1.25rem,2.2vw,1.72rem);font-weight:660;font-variant-numeric:tabular-nums;letter-spacing:-.03em;margin:.13rem 0 0}
+dd small{font-size:.63em;font-weight:550}
+.note{font-size:.99rem}
+.cta{font-size:.96rem;background:var(--ink);color:white;text-decoration:none;padding:.85rem 1.2rem;display:inline-block;border-radius:.6rem;font-weight:640}
+.intro .cta{justify-self:start}
+.cta:hover{background:var(--blue)}
+#experiment,.under{border-top:1px solid var(--line);padding:2.4rem 0 3rem}
+#experiment h2,.under h2{margin:.45rem 0 1.4rem}
+.half{display:grid;grid-template-columns:1fr 1fr;gap:2.6rem}
+ol{margin:0;padding-inline-start:1.6rem;display:grid;gap:.75rem}
+li{padding-inline-start:.35rem}
+li::marker{font-weight:bold;color:var(--orange)}
+.ask{background:#fff;border:1px solid var(--line);border-radius:1rem;padding:1.3rem}
+.ask .row{margin-top:1.2rem}
+.ask p{color:var(--ink)}
+pre,code{font-family:ui-monospace,monospace;overflow-wrap:anywhere}
+pre{background:#eef1f2;font-size:.94rem;white-space:pre-wrap;padding:1rem;border-radius:.6rem}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem}
+.card{border-top:3px solid var(--ink);padding:1rem .1rem}
+.card h3{margin:.15rem 0 .55rem}
+.card code{display:block;color:var(--blue);margin-top:.85rem;font-size:.94rem}
+details{border-block-start:1px solid var(--line);padding:1.2rem 0}
+details p{margin-top:.75rem}
+summary{font-weight:680;cursor:pointer}
+footer{border-top:1px solid var(--line);padding:1.3rem 0 3rem;font-size:.93rem}
+@media(max-width:830px){.head,.half,.cards{grid-template-columns:1fr}.head{padding-top:1.4rem}.intro{display:contents}.title{grid-row:1}.scene{max-width:580px;width:100%;justify-self:center}.half{gap:1.35rem}.cards{gap:.5rem}nav{gap:.85rem}.tag{font-size:.71rem}}
+@media(max-width:480px){header{gap:.6rem}.scene figcaption{padding:.65rem}.angle{width:100%}.angle button{flex:1}.head{gap:1rem;padding-bottom:2rem}.stats{column-gap:.6rem}.picker button{padding:.8rem}.lead{font-size:1rem}.ask{padding:1rem}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg aria-hidden="true" viewBox="0 0 44 44"><rect x="1" y="1" width="42" height="42" rx="11" fill="#153645"/><path d="M9 14v15h26V14" stroke="#91e6d6" fill="none" stroke-width="3"/><circle cx="22" cy="19" r="4" fill="#f89e71"/></svg>SolidCraft workshop</div>
+<nav aria-label="Workshop files"><a href="Cove.sc" download>Starter file</a><a href="Guide.txt">QCodex guide</a><a href="Build.json">Build steps</a></nav>
+</header>
+<main>
+<section class="head" aria-labelledby="main-title">
+<figure class="scene">
+<img id="model" width="1000" height="1000" src="Cove.png" alt="Cove at 18 mm, a teal stationery tray with two side rails and three circular holes.">
+<figcaption><span class="file" id="filename">Cove.sc</span>
+<div class="angle" role="group" aria-label="View">
+<button type="button" data-view="folded" aria-pressed="true">Folded</button>
+<button type="button" data-view="flat" aria-pressed="false">Flat DXF</button>
+</div></figcaption></figure>
+<div class="intro"><div class="title"><span class="tag">SolidCraft 0.78 · CADCraft</span>
+<h1 id="main-title">Cove</h1>
+<p class="lead">Raise both sides of a stationery tray. Watch the flat sheet grow while its three holes and two bend lines stay in place.</p></div>
+<div role="group" aria-label="Choose a saved tray" class="picker">
+<button type="button" data-size="18" aria-pressed="true">Original<span>18 mm sides</span></button>
+<button type="button" data-size="26" aria-pressed="false">Deep<span>26 mm sides</span></button></div>
+<div aria-live="polite" aria-atomic="true">
+<dl class="stats">
+<div><dt>Folded footprint</dt><dd>164 × 92 <small>mm</small></dd></div>
+<div><dt>Side height</dt><dd><span id="rail">18</span> <small>mm</small></dd></div>
+<div><dt>Flat depth</dt><dd><span id="blank">122.283</span> <small>mm</small></dd></div>
+<div><dt>Allowance per bend</dt><dd>3.142 <small>mm</small></dd></div>
+</dl>
+<p class="note" id="explain">Choose Flat DXF to see where the two bends lie. They run along the long edges of the tray.</p>
+</div>
+<nav aria-label="Selected design files"><a class="cta" href="#experiment">Try the edit ↓</a><a id="sc" href="Cove.sc" download>Model</a><a id="dxf" href="Cove.dxf" download>Drawing</a><a id="csv" href="Cove.csv" download>Bend table</a></nav>
+</div>
+</section>
+<section id="experiment">
+<span class="tag">Three files from one request</span>
+<h2>Why does 8 mm need 16 mm more sheet?</h2>
+<div class="half">
+<ol>
+<li>Place a copy of <a href="Cove.sc" download>Cove.sc</a> in an empty working folder. Keep these reference files here.</li>
+<li>Use QCodex with the SolidCraft 0.78 desktop profile in that folder. Supply the <a href="Guide.txt">short guide</a> as instructions, then give it this request.</li>
+<li>Open the new model in SolidCraft and its DXF in CADCraft. Open the CSV in a spreadsheet. Compare the size and bend positions with the deeper tray shown here.</li>
+</ol>
+<div class="ask"><p id="prompt">Open Cove.sc in SolidCraft and make a deeper stationery tray. Raise both folded sides from 18 to 26 mm. Keep the footprint and all three existing holes. Leave the original alone. Save the new model as High.sc. Export its flat drawing as High.dxf and the bend table as High.csv. Check the saved model. Tell me the folded size, the flat size, the number of holes, and the allowance for each bend.</p>
+<div class="row"><button class="cta" type="button" id="copy">Copy request</button><a href="Try-it.txt">Open request</a></div>
+<span id="message" role="status"></span></div>
+</div>
+</section>
+<section class="under">
+<span class="tag">Read the drawing</span>
+<h2>What stays the same?</h2>
+<div class="cards">
+<article class="card"><h3>01 · The three holes</h3><p>Look for three circles on the CUT layer in CADCraft. Their centres sit on Y = 46 mm, at X = 24, 82 and 140 mm. Each is 12 mm across.</p></article>
+<article class="card"><h3>02 · The two folds</h3><p>The BEND_UP lines in the DXF appear dashed in red in the preview. Each bend turns through 90°. For this model, the radius halfway through the sheet is 2 mm.</p><code>Allowance = π / 2 × 2 ≈ 3.142 mm</code></article>
+<article class="card"><h3>03 · The footprint</h3><p>Both sides rise by 8 mm. Unfold them and the sheet grows by 8 mm on each side. The original floor, holes and bends stay put.</p><code>122.283 + 2 × 8 = 138.283 mm</code></article>
+</div>
+<p>The flat preview reads the same outline, bend lines and circles as the DXF. The dimensions and red dashes are reading aids. The folded view is a SolidCraft rendering.</p>
+</section>
+<details><summary>Verify the model, both drawings and the CSV</summary>
+<p>Open a terminal in this extracted folder. With Python 3, the first command checks both flat drawings and their bend tables. Add the paths to trusted SolidCraft and CADCraft executables for the full check.</p>
+<pre>python3 verify.py
+python3 verify.py --solid /path/to/solidcraft-cli --cad /path/to/cadcraft-cli</pre>
+<p>The <a href="verify.py">checker</a> opens the folded models, regenerates the files, then uses CADCraft to save and reopen each DXF. It tests 18, 26 and 22 mm side heights.</p>
+</details>
+<details><summary>What does this example cover?</summary>
+<p>One body, two parallel bends, a 2 mm sheet, a 1 mm inside radius and a K factor of 0.5. These values describe a learning model. Free-form panels, overlapping walls and perforations across bends require separate checks.</p></details>
+</main>
+<footer><span>Cove · SolidCraft 0.78</span><a href="#main-title">Return to the tray ↑</a></footer>
+<script>
+const select = q => document.querySelector(q);
+const sizeButtons = [...document.querySelectorAll('[data-size]')];
+const viewButtons = [...document.querySelectorAll('[data-view]')];
+function display() {
+  const size = select('[data-size][aria-pressed="true"]').dataset.size;
+  const flat = select('[data-view][aria-pressed="true"]').dataset.view === 'flat';
+  const deep = size === '26';
+  const design = deep ? 'High' : 'Cove';
+  const model = select('#model');
+  model.src = design + (flat ? '-flat.svg' : '.png');
+  model.alt = flat ? 'Flat drawing for ' + size + ' mm rails. Three circles and two dashed red bend lines.' : 'Cove with ' + size + ' mm sides. A folded tray with two side rails and three round holes.';
+  select('#filename').textContent = design + (flat ? '.dxf' : '.sc');
+  for (const ext of ['sc','dxf','csv']) select('#' + ext).href = design + '.' + ext;
+  select('#rail').textContent = size;
+  select('#blank').textContent = deep ? '138.283' : '122.283';
+  select('#explain').textContent = flat ? 'The red dashed lines show the folds. Switch between Original and Deep to compare the outer edges.' : deep ? 'The two sides are each 8 mm taller. The flat drawing grows 16 mm in depth.' : 'Choose Flat DXF to see where the two bends lie. They run along the long edges of the tray.';
+}
+for (const group of [sizeButtons, viewButtons]) {
+  for (const button of group) button.addEventListener('click', () => {
+    group.forEach(x => x.setAttribute('aria-pressed',String(x === button)));
+    display();
+  });
+}
+select('#copy').addEventListener('click', async () => {
+  const target = select('#prompt');
+  try {
+    await navigator.clipboard.writeText(target.textContent);
+    select('#message').textContent = 'Request copied.';
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(target);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    select('#message').textContent = 'Request selected. Choose Copy or press Ctrl+C or ⌘C.';
+  }
+});
+</script>
+</body>
+</html>

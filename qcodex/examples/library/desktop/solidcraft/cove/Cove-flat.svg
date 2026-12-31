@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-22 -104 208 208" role="img" aria-labelledby="title desc">
+<title id="title">Cove flat drawing</title>
+<desc id="desc">Width 164 mm, flat depth 122.283 mm, two upward bends and three diameter 12 mm circles.</desc>
+<rect x="-22" y="-104" width="208" height="208" fill="#ffffff"/>
+<g stroke="#163745" stroke-width=".6" stroke-linecap="round">
+<circle cx="24.0" cy="0.0" r="6.0" fill="#e5f0f4"/>
+<line x1="22.0" y1="0" x2="26.0" y2="0" stroke-width=".36"/>
+<line x1="24.0" y1="-2" x2="24.0" y2="2" stroke-width=".36"/>
+<circle cx="82.0" cy="0.0" r="6.0" fill="#e5f0f4"/>
+<line x1="80.0" y1="0" x2="84.0" y2="0" stroke-width=".36"/>
+<line x1="82.0" y1="-2" x2="82.0" y2="2" stroke-width=".36"/>
+<circle cx="140.0" cy="0.0" r="6.0" fill="#e5f0f4"/>
+<line x1="138.0" y1="0" x2="142.0" y2="0" stroke-width=".36"/>
+<line x1="140.0" y1="-2" x2="140.0" y2="2" stroke-width=".36"/>
+<line x1="0.0" y1="-61.14159265399999" x2="0.0" y2="61.141592654" />
+<line x1="0.0" y1="61.141592654" x2="164.0" y2="61.141592654" />
+<line x1="164.0" y1="61.141592654" x2="164.0" y2="-61.14159265399999" />
+<line x1="164.0" y1="-61.14159265399999" x2="0.0" y2="-61.14159265399999" />
+<line x1="0.0" y1="44.570796327" x2="164.0" y2="44.570796327" stroke="#b43b28" stroke-dasharray="3 1.4"/>
+<line x1="164.0" y1="-44.570796327" x2="0.0" y2="-44.570796327" stroke="#b43b28" stroke-dasharray="3 1.4"/>
+</g>
+<g stroke="#35636d" stroke-width=".33">
+<line x1="0" y1="-63.1415926535898" x2="0" y2="-84" />
+<line x1="164" y1="-63.1415926535898" x2="164" y2="-84" />
+<line x1="0" y1="-80" x2="164" y2="-80" />
+<line x1="-15" y1="-61.1415926535898" x2="-2" y2="-61.1415926535898" />
+<line x1="-15" y1="61.1415926535898" x2="-2" y2="61.1415926535898" />
+<line x1="-12" y1="-61.1415926535898" x2="-12" y2="61.1415926535898" />
+<line x1="-1.6" y1="-78.4" x2="1.6" y2="-81.6" />
+<line x1="162.4" y1="-78.4" x2="165.6" y2="-81.6" />
+<line x1="-13.6" y1="-59.541592653589795" x2="-10.4" y2="-62.7415926535898" />
+<line x1="-13.6" y1="62.7415926535898" x2="-10.4" y2="59.541592653589795" />
+</g>
+<g font-family="system-ui,sans-serif" font-size="6" font-weight="600" text-anchor="middle" fill="#153641">
+<text x="82" y="-83">164 mm</text>
+<text transform="translate(-15 0) rotate(-90)">122.283 mm</text>
+<text x="82" y="20">3 × Ø12 mm</text>
+<text x="82" y="-49" fill="#a23325">90° up</text>
+<text x="82" y="54" fill="#a23325">90° up</text>
+</g>
+</svg>

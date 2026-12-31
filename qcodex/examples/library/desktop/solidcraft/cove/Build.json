@@ -1,0 +1,122 @@
+{
+  "commands": [
+    {
+      "command": "sheet.manage_rules",
+      "params": {
+        "name": "Cove 2",
+        "thickness": "2 mm",
+        "k_factor": 0.5,
+        "bend_radius": "1 mm",
+        "active": true
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "rail",
+        "expression": "18 mm",
+        "favorite": true,
+        "comment": "Side height of the two tray lips"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "name": "Floor",
+        "plane": "XY"
+      }
+    },
+    {
+      "command": "sketch.rectangle.two_point",
+      "params": {
+        "p0": [
+          0,
+          0
+        ],
+        "p1": [
+          164,
+          92
+        ]
+      }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": {
+        "center": [
+          24,
+          46
+        ],
+        "radius": 6
+      }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": {
+        "center": [
+          82,
+          46
+        ],
+        "radius": 6
+      }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": {
+        "center": [
+          140,
+          46
+        ],
+        "radius": 6
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "sheet.flange",
+      "params": {
+        "sketch": "Floor",
+        "body_name": "Cove"
+      }
+    },
+    {
+      "command": "sheet.flange",
+      "params": {
+        "edges": [
+          [
+            82,
+            0,
+            2
+          ],
+          [
+            82,
+            92,
+            2
+          ]
+        ],
+        "height": "rail",
+        "angle": "90 deg",
+        "position": "inside"
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Cove"
+        ],
+        "color": "#25818a",
+        "pbr": {
+          "metallic": 0.37,
+          "roughness": 0.34,
+          "dielectric_ior": 1.5
+        }
+      }
+    },
+    {
+      "command": "view.isometric",
+      "params": {}
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+Use the SolidCraft desktop tools only. This exercise starts with an existing, folded, single-body sheet called Cove. Use the file names and dimensions in the request. Keep the source untouched when saving a new variant.
+
+Use open with just the path of the source, then inspect_design. Use execute with command parameters.list and params {} to check the user parameter rail and its units. The same parameter drives both side flanges. Execute parameters.change with params containing the name rail and the requested expression including mm. Do not create new flanges, holes or solids. Measure the folded body and check it is closed and error free. Save to the new .sc path. Reopen that path for verification. If already_open is true, check the dirty flag and read disk_check for the result of opening the saved file separately.
+
+Use execute on sheet.flat_pattern with params {"body":"Cove"}. Read flat_size_mm and the bends array. Count the circle entries in cutout_shapes. The folded footprint and the flat blank are different measurements. For this tray the fixed width stays 164 mm. The folded depth stays 92 mm and changing a rail by one mm should change the total flat depth by two mm.
+
+For a flat drawing, use execute with command sheet.export_dxf. Pass body and path in params. For the table use execute with command sheet.export_bend_table. Again pass body and path in params. Use the requested new file names. Check the paths and bend counts returned by both file operations. The generic 3D export tool is for other jobs. Do not paste raw DXF text into the answer. Report any missing output or error plainly.
+
+For the final answer, copy the two bend allowance numbers from the flat pattern, in mm, to three decimal places. Check each one by multiplying the angle in radians by (inside radius + k_factor × thickness). The angle alone is not a length. Give decimal measurements without symbolic shortcuts. Keep the folded depth separate from the flat blank depth. Report the saved model, drawing and bend table, and stop.
+
+This example has ordinary straight bends. Do not generalize this check to curved seams, perforation patterns or overlapping flat shapes.

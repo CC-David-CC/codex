@@ -6,6 +6,8 @@
 
 [Check a cross-section without editing the design](SECTIONS.md). Try two cuts through a finger joint and see when the measurement leaves out a wall.
 
+[Download the Cove workshop](Cove-0.78.zip?raw=true) or [read the sheet metal example](cove). Raise the sides of a desk tray in SolidCraft 0.78, compare the DXF in CADCraft and check both rows of the bend table.
+
 ## Two tiles, one title
 
 [Open the SolidCraft Workshop](workshop) for a moving four-part assembly and a dimensioned drawing. Both desktop exercises include editable designs, QCodex guides and a repeatable offline check.
