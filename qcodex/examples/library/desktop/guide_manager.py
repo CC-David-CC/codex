@@ -18,14 +18,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import public_guides as guides
 
 MANIFEST = "ef522c68ef7b0298a99c6010db2aae9742a085b8537615c2fcac9bf1abc1ad58"
+CHECKED_PDF_MANIFEST = (
+    "524e84c05b7990084e669b19487af72ec443b116dc2d4039c0b53ce61119d8a6"
+)
 DEFAULT_IDLE = 30 * 60
 
 
 def files():
     manifest = (guides.SITE / "SHA256SUMS").read_bytes()
-    if hashlib.sha256(manifest).hexdigest() != MANIFEST:
+    digest = hashlib.sha256(manifest).hexdigest()
+    if digest not in (MANIFEST, CHECKED_PDF_MANIFEST):
         raise ValueError("Use the QCodex manager package matching this desktop release")
-    paths = {"SHA256SUMS": MANIFEST}
+    paths = {"SHA256SUMS": digest}
     for row in manifest.decode().splitlines():
         checksum, name = row.split("  ", 1)
         paths[name] = checksum
