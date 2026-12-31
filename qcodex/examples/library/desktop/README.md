@@ -43,6 +43,12 @@ Use Python 3.11 or later. From the parent library directory run `python3 desktop
 
 For a matching Linux Craft launcher build, stage the contents of that directory beside `launch.py`. In that staging folder, apply [the optional launcher hook](launch.patch) and install a command named `qcodex-examples` pointing at `guide_manager.py`. Keep the pinned app versions in sync with the guide versions. The helper expects the Craft launcher's `-c` configuration interface and the registered server names for the local menu. The signed desktop installer has a separate release process.
 
+### Wait for the selected tools
+
+A slow editor can miss the first QCodex request even with a 95-second startup timeout. On a Linux launcher with managed Craft sessions, apply [the readiness patch](ready.patch) to the staged `launch.py`. It waits for the apps requested for this session. If an app cannot start, QCodex reports which one failed before sending the request. Leave an explicitly optional server set to `required = false` to allow the session to proceed without it. Approval and file settings stay the same.
+
+Run `python3 check_ready.py /path/to/staged/launcher` against the trusted staging directory. This checks how the launcher sets up each profile without starting an editor or contacting a model. The [first-request checks](ready.json) used real desktop servers and a local test endpoint with simulated startup delays. They count tools present when the request was sent. The separate app workshops check whether those tools perform the requested edits.
+
 For source tests, run both builds in the [library README](../README.md), then run the following in this folder.
 
 ```sh

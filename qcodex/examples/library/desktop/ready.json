@@ -1,0 +1,62 @@
+{
+  "client": "0.179",
+  "profiles": 17,
+  "mode": "Local first-turn capture with an isolated client and delayed real MCP servers. Synthetic final message, no external model request.",
+  "examples": {
+    "background": {
+      "menus": {
+        "anicraft": 6,
+        "cadcraft": 13,
+        "deckcraft": 13,
+        "designcraft": 27,
+        "effectcraft": 28,
+        "figcraft": 27,
+        "filmcraft": 18,
+        "gridcraft": 23,
+        "lightcraft": 16,
+        "materialcraft": 21,
+        "pdfcraft": 17,
+        "photocraft": 20,
+        "solidcraft": 18,
+        "soundcraft": 18,
+        "texturecraft": 23,
+        "vectorcraft": 34,
+        "wordcraft": 12
+      },
+      "total": 334,
+      "full_pair": {
+        "cadcraft": 13,
+        "solidcraft": 42
+      }
+    },
+    "linked": {
+      "menus": {
+        "anicraft": 6,
+        "cadcraft": 16,
+        "deckcraft": 13,
+        "designcraft": 27,
+        "effectcraft": 37,
+        "figcraft": 27,
+        "filmcraft": 18,
+        "gridcraft": 23,
+        "lightcraft": 27,
+        "materialcraft": 21,
+        "pdfcraft": 25,
+        "photocraft": 21,
+        "solidcraft": 18,
+        "soundcraft": 18,
+        "texturecraft": 23,
+        "vectorcraft": 34,
+        "wordcraft": 12
+      },
+      "total": 366,
+      "full_pair": {
+        "cadcraft": 16,
+        "solidcraft": 42
+      }
+    }
+  },
+  "unavailable": "The client reported the failed SolidCraft initialization before any model request.",
+  "startup": "A five-second delay before SolidCraft initialization previously omitted all 42 full tools. The revised configuration waited for the menu in both a 5- and a 35-second trial.",
+  "overrides": "Per-server required=false was preserved for every client option tested."
+}

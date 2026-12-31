@@ -1,0 +1,11 @@
+diff --git a/launch.py b/launch.py
+--- a/launch.py
++++ b/launch.py
+@@ -303,4 +303,7 @@
+             from session_paths import configure
+             definition = configure(short, definition, options)
++            # Wait for selected Craft tools before sending the first request.
++            # A startup timeout alone lets a slow editor disappear from the menu.
++            definition.setdefault("required", True)
+         cli = Path(definition["command"])
+         binaries = (
