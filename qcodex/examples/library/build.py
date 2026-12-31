@@ -9,6 +9,8 @@ import re
 import zipfile
 from pathlib import Path
 
+from workshops import collect
+
 ROOT = Path(__file__).resolve().parent
 ASSETS = ROOT / "assets"
 STARTERS = "81c01fad5b198cc1bb1ea6486e0fc12e4e269d1ada7c36b01e25c60cefe3b982"
@@ -151,27 +153,46 @@ def build(manager=False):
         set(index) == {p.stem for p in (ASSETS / "guides").glob("*.txt")},
         "Unlisted guides",
     )
+    practice = collect(output)
+    output["workshops.json"] = json_bytes(practice)
     output["public.json"] = json_bytes(index)
     output["All-projects.zip"] = pack(
         {
             k.replace("examples/", "Projects/"): v
             for k, v in output.items()
             if k.startswith("examples/")
+            or (k.startswith("workshops/") and k.endswith(".zip"))
         }
     )
-    output["Guides.zip"] = pack(
-        {
-            k: v
-            for k, v in output.items()
-            if k == "public.json" or k.startswith("guides/")
-        }
-    )
+    # Leave the dated guides unchanged. The desktop examples also show the
+    # exact launcher text, including its app-specific additions.
+    instructions = {
+        k: v
+        for k, v in output.items()
+        if k in ("public.json", "workshops.json") or k.startswith("guides/")
+    }
+    instructions["desktop/cadcraft-solidcraft.txt"] = practice["paired"].encode()
+    for item in profiles:
+        note = practice["notes"].get(item["app"].lower())
+        if note:
+            instructions[f"desktop/{item['id']}.txt"] = (
+                item["guide"] + "\n" + note
+            ).encode()
+    for workshop in practice["workshops"]:
+        for task in workshop["tasks"]:
+            if task["example"]:
+                key = f"worked-examples/{workshop['id']}/{task['title']}.txt"
+                instructions[key] = task["example"].encode()
+    output["Guides.zip"] = pack(instructions)
     output["records.json"] = json_bytes(data)
     encoded = json.dumps(output["records.json"].decode(), ensure_ascii=False)
     output["catalog.js"] = (
         f"const RECORDS={encoded};\nconst DATA=JSON.parse(RECORDS);\n".encode()
     )
-    for filename in ("index.html", "app.js", "art.js", "style.css"):
+    output["catalog.js"] += (
+        "const PRACTICE=" + json.dumps(practice, ensure_ascii=False) + ";\n"
+    ).encode()
+    for filename in ("index.html", "app.js", "art.js", "style.css", "workshops.js"):
         output[filename] = (ROOT / "src" / filename).read_bytes()
     output["SHA256SUMS"] = "".join(
         sha(blob) + "  " + name + "\n" for name, blob in sorted(output.items())

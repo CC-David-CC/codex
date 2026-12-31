@@ -65,6 +65,10 @@ class GuideTest(unittest.TestCase):
         self.assertIn("import_dxf", solid)
         self.assertIn("label_offset", solid)
         self.assertIn("curve_offset", solid)
+        self.assertIn("document.activate", solid)
+        self.assertIn("document_id", solid)
+        self.assertIn("inspect.section.measure", solid)
+        self.assertIn("render.preflight", solid)
         self.assertNotIn("import_dxf", self.guide("cadcraft"))
         self.assertNotIn("label_offset", self.guide("wordcraft"))
 

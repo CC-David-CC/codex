@@ -42,14 +42,14 @@ const restored=DATA.profiles.filter(p=>p.local?.restart.every(x=>x.action==='res
 function nav(){
  $('nav').innerHTML=Object.entries(tabs).map(([k,[s,t]])=>'<a href="#'+k+'" '+(k===page?'aria-current="page"':'')+'>'+icon(s,17)+t+'</a>').join('');
  const [t,b]=titles[page];document.title=t+' · KSU QCodex';
- $('head').innerHTML='<div><h1>'+t+'</h1><p>'+b+'</p></div>'+(page==='examples'?'<div class="counts">'+[[apps.length,'Apps'],[E.length,'Examples'],[P.size,'Guides']].map(([n,s])=>'<div class="count"><strong>'+n+'</strong>'+s+'</div>').join('')+'</div>':page==='prefills'?download('All guides','Guides.zip'):page==='results'?download('Test records','records.json'):btn('Export profile','download','export','dark'));
+ $('head').innerHTML='<div><h1>'+t+'</h1><p>'+b+'</p></div>'+(page==='examples'?'<div class="counts">'+[[apps.length,'Apps'],[E.length,'Projects'],[PRACTICE.workshops.length,'Workshops']].map(([n,s])=>'<div class="count"><strong>'+n+'</strong>'+s+'</div>').join('')+'</div>':page==='prefills'?download('All guides','Guides.zip'):page==='results'?download('Test records','records.json'):btn('Export profile','download','export','dark'));
  $('filters').hidden=!['examples','prefills'].includes(page);
  $('layout').hidden=page!=='examples';
  $('layout').innerHTML=control('Grid layout','gallery','grid','',layout==='grid')+control('List layout','list','list','',layout==='list');
  chips()
 }
 function chips(){
- const names=page==='prefills'?['All','Needs review','Reuse measured','Local restore']:['All',...new Set(E.map(x=>x.group)),'Saved'];
+ const names=page==='prefills'?['All','Workshops','Needs review','Reuse measured','Local restore']:['All','Workshops',...new Set(E.map(x=>x.group)),'Saved'];
  $('chips').innerHTML=names.map(s=>'<button class="chip" data-action="filter" data-id="'+h(s)+'" aria-pressed="'+(filter===s)+'">'+h(s)+(s==='Saved'?'<span>'+marks.size+'</span>':'')+'</button>').join('')
 }
 function filtered(){
@@ -85,8 +85,9 @@ function draw(){
  if(page==='results')html=results();
  else if(page==='manage')html=manage();
  else{
-  const a=filtered();
-  html=!a.length?'<div class="empty"><h2>'+(filter==='Saved'&&!marks.size?'No saved examples yet':'No matches')+'</h2><p>'+(filter==='Saved'&&!marks.size?'Use the star on an example to save it on this device.':'Try an app name, a file extension or a different filter.')+'</p>'+btn('Show all examples','','clear','dark')+'</div>':page==='prefills'?guides(a):layout==='list'?listView(a):'<div class="grid">'+a.map(card).join('')+'</div>';
+  const a=filtered(),extras=workshopList();
+  html=!a.length?extras||'<div class="empty"><h2>'+(filter==='Saved'&&!marks.size?'No saved examples yet':'No matches')+'</h2><p>'+(filter==='Saved'&&!marks.size?'Use the star on an example to save it on this device.':'Try an app name, a file extension or a different filter.')+'</p>'+btn('Show all examples','','clear','dark')+'</div>':page==='prefills'?guides(a):layout==='list'?listView(a):'<div class="grid">'+a.map(card).join('')+'</div>';
+  if(a.length)html=$('query').value.trim()?extras+html:html+extras;
  }
  $('area').innerHTML=html;
  for(const t of $('area').querySelectorAll('table')){
@@ -114,7 +115,7 @@ function manage(){
  return '<div class="intro row"><div><h3>Local profile</h3><p>Save choices in this browser. Export them to use with the local launcher. Changing a choice here leaves the live KSU service unchanged.</p></div>'+btn('Reset choices','','reset')+'</div><div class="manager">'+apps.map(name=>{
   const sel=choice(name),opts=optionsFor(name);
   return '<article class="panel pad"><div class="row"><label for="pref-'+name+'">'+h(name)+'</label>'+tag(sel==='off'?'Off':'Guide selected',sel==='off'?'dim':'')+'</div><select id="pref-'+name+'" data-pref="'+name+'"><option value="off" '+(sel==='off'?'selected':'')+'>No guide</option>'+opts.map(x=>'<option value="'+x.id+'" '+(sel===x.id?'selected':'')+'>'+h(x.title)+' · '+h(x.version)+'</option>').join('')+'</select><div class="row" style="margin-top:14px"><span class="small">'+(sel==='off'?'Use only the task request':h(P.get(sel).id))+'</span>'+(sel==='off'?'':'<button class="minor" data-action="guide" data-id="'+sel+'">Read guide</button>')+'</div></article>'
- }).join('')+'</div>'
+ }).join('')+'</div>'+pairedStatus()
 }
 function saveText(name,text,type='text/plain'){
  const blob=new Blob([text],{type}), link=document.createElement('a');
@@ -155,7 +156,7 @@ function content(x,k){
  const p=profile(x);
  if(k==='evidence')return toolResults(x);
  if(k==='guide')return '<div class="row"><h3>'+h(p.title)+'</h3>'+tag('Public text')+'</div><p>'+h(p.platform)+' · '+h(p.app)+' '+h(p.release)+'</p><div class="wrap">'+btn('Copy guide','copy','copyGuide','dark',x.id)+download('Guide text','guides/'+p.id+'.txt')+'</div>'+
- '<pre id="instructions">'+h(p.guide)+'</pre><p class="small">The guide is a public starting point. Your own files and questions belong in the private conversation that follows.</p>'+
+ '<pre id="instructions">'+h(p.guide)+'</pre>'+nativeExtra(x,p)+'<p class="small">The guide is a public starting point. Your own files and questions belong in the private conversation that follows.</p>'+
  (p.live?'<div class="panel"><h3>Last KSU follow-up</h3>'+dl([['Model',p.live.model],['Input tokens',num(p.live.next.input)],['Reused tokens',num(p.live.next.cached)],['New tokens',num(p.live.next.evaluated)],['Test date',p.live.next.time.slice(0,10)]])+'<button class="under" data-action="tab" data-id="evidence">See both turns and retries</button></div>':'')+
  '<h3>Version identity</h3>'+dl([['Guide ID',p.id],['UTF-8 bytes',num(p.bytes)]])+'<p class="small">SHA-256</p><pre>'+h(p.sha256)+'</pre>'+
  (DATA.admin?btn(choice(x.name)===x.id?'Selected for this app':'Set as my default','gear','choose','',x.id):'');
@@ -181,7 +182,7 @@ function detail(x,k,focus=false){
 }
 function help(){
  current=null;
- openPanel('<div class="top"><div class="row"><h2>How it works</h2>'+control('Close','close','close')+'</div></div><div class="pane"><h3>Use an example</h3><p>Choose a card and download its project. Each contains an exercise and a plain-text guide. Work in a new folder to keep your own files separate. Copy the prompt to QCodex, then compare the file with the expected result.</p><h3>What is a prefill?</h3><p>A model can read the shared instructions before your task starts. A compatible worker can reuse that computation on the next turn. A script calling the app directly does not need a model.</p><h3>What is being measured?</h3><p>The KSU numbers come from real responses to short filename questions. They describe those test turns, not current GPU residency. The local GPU experiment tested restoring shared instructions after a restart for two synthetic accounts.</p><h3>Privacy</h3><p>Each public guide contains a worked example. It contains no one’s private conversation. Stars and profile choices stay in this browser.</p><h3>What runs in a browser?</h3><p>Some apps support linked editing. Others can open but have no browser tools. See each project’s Test results for the browser count and the separate desktop checks.</p><div class="wrap">'+download('All guides','Guides.zip')+download('Records','records.json')+'</div></div>','[data-action=close]')
+ openPanel('<div class="top"><div class="row"><h2>How it works</h2>'+control('Close','close','close')+'</div></div><div class="pane"><h3>Use an example</h3><p>Choose a card and download its project. Each contains an exercise and a plain-text guide. Work in a new folder to keep your own files separate. Copy the prompt to QCodex, then compare the file with the expected result.</p><h3>Try a workshop</h3><p>Choose Workshops for the PDF, assembly, drawing and multi-file exercises. Download a workshop ZIP and extract it into a separate folder. Pick one task to see its exact request, desktop instructions and checks.</p><h3>What is a prefill?</h3><p>A model can read the shared instructions before your task starts. A compatible worker can reuse that computation on the next turn. A script calling the app directly does not need a model.</p><h3>What is being measured?</h3><p>The KSU numbers come from real responses to short filename questions. They describe those test turns, not current GPU residency. The local GPU experiment tested restoring shared instructions after a restart for two synthetic accounts.</p><h3>Privacy</h3><p>Each public guide contains a worked example. It contains no one’s private conversation. Stars and profile choices stay in this browser.</p><h3>What runs in a browser?</h3><p>Some apps support linked editing. Others can open but have no browser tools. See each project’s Test results for the browser count and the separate desktop checks.</p><div class="wrap">'+download('All guides','Guides.zip')+download('Records','records.json')+'</div></div>','[data-action=close]')
 }
 async function copy(value,note){
  let done=false;
@@ -202,13 +203,19 @@ function showPage(){
  if(page!==hash[0]){
   page=Object.hasOwn(tabs,hash[0])?hash[0]:'examples';filter='All';sortby='default';reverse=false;$('app').value='';$('query').value='';
  }
+ if(hash[1]==='workshops'&&['examples','prefills'].includes(page))filter='Workshops';
+ else if(!hash[1]&&filter==='Workshops')filter='All';
  nav();draw();window.scrollTo(0,0);
+ if(workshopById.has(hash[1])){
+  openWorkshop(hash[1]);
+  if(page==='prefills')revealWorkflowGuide();
+ }
  if(samples.has(hash[1]))detail(samples.get(hash[1]),page==='prefills'?'guide':page==='results'?'evidence':'task');
 }
-$('all').innerHTML=icon('download',17)+'All examples';$('all').title='Download all example projects';$('all').ariaLabel='Download all example projects';
+$('all').innerHTML=icon('download',17)+'All examples';$('all').title='Download all projects and workshops';$('all').ariaLabel='Download all projects and workshops';
 $('help').innerHTML=icon('help',21);$('help').onclick=help;
 $('magnify').innerHTML=icon('search',17);
-$('date').textContent='Snapshot · '+DATA.time.slice(0,10)+' · Ubuntu & WebOS';
+$('date').textContent='Project tests · '+DATA.time.slice(0,10)+' · Ubuntu & WebOS';
 $('app').innerHTML='<option value="">All apps</option>'+apps.map(x=>'<option>'+h(x)+'</option>').join('');
 $('app').onchange=draw;$('query').oninput=draw;
 $('detail').addEventListener('close',()=>{current=null;if(!document.body.contains($('notice'))||$('detail').contains($('notice')))document.body.append($('notice'));if(lastFocus?.isConnected)lastFocus.focus({preventScroll:true})});
@@ -227,6 +234,10 @@ document.addEventListener('click',e=>{
  const el=e.target.closest('[data-action]');if(!el)return;
  const action=el.dataset.action,id=el.dataset.id,x=samples.get(id);
  switch(action){
+  case 'workshop':openWorkshop(id);break;
+  case 'pairedGuide':openWorkshop('pdf-sketch');revealWorkflowGuide();break;
+  case 'workTask':openWorkshop(current.id,Number(id),true);break;
+  case 'copyPractice':copy($(id).textContent,el.dataset.note||'Copied');break;
   case 'filter':filter=id;chips();draw();$('chips').querySelector('[aria-pressed=true]')?.focus({preventScroll:true});break;
   case 'clear':filter='All';$('query').value='';$('app').value='';chips();draw();break;
   case 'grid':case 'list':layout=action;persist();nav();draw();break;

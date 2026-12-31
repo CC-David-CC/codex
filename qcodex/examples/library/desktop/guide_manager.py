@@ -17,7 +17,7 @@ from urllib.parse import unquote
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import public_guides as guides
 
-MANIFEST = "e0df366d7c50e9cb731da3106ac01664ad086dc1afb7642b4d2a053cf19bbb08"
+MANIFEST = "06fdf16f6b4eb8069654740386c61f3ddf1aae94c66a96dee1bf829f542737c1"
 DEFAULT_IDLE = 30 * 60
 
 
@@ -43,7 +43,7 @@ def app_script(original, profile):
         ("prefs=state.prefs||{}", "prefs=" + json.dumps(seed)),
         (
             "Save choices in this browser. Export them to use with the local launcher. Changing a choice here leaves the live KSU service unchanged.",
-            "Apply your choices to new desktop sessions with one selected Craft app. This leaves your account and your current chat unchanged.",
+            "Apply your choices to new desktop sessions. The paired PDF guide uses both the CADCraft and SolidCraft choices. Your account and current chat stay unchanged.",
         ),
         (
             "+btn('Reset choices','','reset')",

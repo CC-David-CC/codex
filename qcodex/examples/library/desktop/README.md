@@ -23,6 +23,10 @@ QCODEX_GUIDE=off qcodex-word
 
 A starter guide is the default for a single Craft app. An explicit choice in the environment takes precedence over the saved selection. The launcher skips these optional guides for `--no-examples`, `--full-tools`, and existing custom developer instructions. The compact menu can add a short tool hint after the chosen guide. A guide cannot install an app. DiaCraft appears in the library even when a launcher has only the 17 primary Craft shortcuts.
 
+## Look up a workflow
+
+Choose **Workshops** in Examples or Prefills. Each task shows the input to copy, the exact terminal command, the request and the expected result. Expand **Desktop instructions** to check your selection. Extra worked examples have their own copy button. Choose **Manage → CADCraft + SolidCraft → View paired guide** to inspect the shared PDF instructions. Turning either individual guide off also turns off the pair. Existing saved choices carry over.
+
 ## Use CADCraft and SolidCraft together
 
 The compact desktop launcher also recognizes one two-app workflow. Start `qcodex --apps cad,solid` in the folder with your PDF. The same guide applies with the app names reversed, or with `--headless` after the names. It walks QCodex through scaling a PDF, keeping text editable, saving a DXF and checking a separate SolidCraft drawing when requested. [Try the combined exercise](solidcraft/from-pdf/Both%20apps.txt).

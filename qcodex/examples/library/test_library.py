@@ -45,8 +45,32 @@ class Catalog(unittest.TestCase):
         projects = contents(self.files["All-projects.zip"])
         guides = contents(self.files["Guides.zip"])
         self.assertEqual(json.loads(guides["public.json"]), self.index)
-        self.assertEqual(len(projects), len(self.index))
-        self.assertEqual(len(guides), len(self.index) + 1)
+        practice = json.loads(self.files["workshops.json"])
+        self.assertEqual(
+            set(projects),
+            {"Projects/" + key + ".zip" for key in self.index}
+            | {row["file"] for row in practice["workshops"]},
+        )
+        self.assertEqual(
+            {file for file in guides if file.startswith("guides/")},
+            {item["guide"] for item in self.index.values()},
+        )
+        self.assertEqual(guides["workshops.json"], self.files["workshops.json"])
+        self.assertEqual(
+            guides["desktop/cadcraft-solidcraft.txt"].decode(), practice["paired"]
+        )
+        for item in self.records["profiles"]:
+            note = practice["notes"].get(item["app"].lower())
+            if note:
+                self.assertEqual(
+                    guides[f"desktop/{item['id']}.txt"].decode(),
+                    item["guide"] + "\n" + note,
+                )
+        for row in practice["workshops"]:
+            for task in row["tasks"]:
+                if task["example"]:
+                    filename = f"worked-examples/{row['id']}/{task['title']}.txt"
+                    self.assertEqual(guides[filename].decode(), task["example"])
         for key, item in self.index.items():
             with self.subTest(guide=key):
                 guide = guides[item["guide"]]
@@ -65,6 +89,74 @@ class Catalog(unittest.TestCase):
                     self.assertTrue(
                         json.loads(project[root + "/Build.json"])["commands"]
                     )
+
+    def test_workshops(self):
+        from desktop import public_guides
+
+        info = json.loads(self.files["workshops.json"])
+        self.assertEqual(info["paired"], public_guides.DRAWING_GUIDE)
+        self.assertEqual(info["notes"], public_guides.NATIVE_HINTS)
+        slides = info["workshops"]
+        self.assertEqual(len({x["id"] for x in slides}), 5)
+        self.assertEqual(sum(len(x["tasks"]) for x in slides), 15)
+        extracted = contents(self.files["All-projects.zip"])
+        for project in slides:
+            with self.subTest(project=project["id"]):
+                archive = self.files[project["file"]]
+                self.assertEqual(sha(archive), project["sha256"])
+                self.assertEqual(archive, extracted[project["file"]])
+                self.assertEqual(len(archive), project["size"])
+                if project["preview"]:
+                    self.assertTrue(
+                        self.files[project["preview"]].startswith(b"\x89PNG")
+                    )
+                raw = contents(archive)
+                names = {key.split("/", 1)[1] for key in raw}
+                instructions = {
+                    b.decode().strip() for k, b in raw.items() if k.endswith(".txt")
+                }
+                for task in project["tasks"]:
+                    self.assertIn(task["prompt"], instructions)
+                    if task["input"]:
+                        self.assertIn(task["input"], names)
+                    if task["example"]:
+                        self.assertIn(task["example"].strip(), instructions)
+                    self.assertTrue(task["check"])
+        pair = next(x for x in slides if x["id"] == "pdf-sketch")
+        self.assertEqual(pair["tasks"][0]["command"], "qcodex --apps cad,solid")
+        self.assertEqual(pair["tasks"][0]["input"], "Shelf.pdf")
+
+    def test_manager_preparation_from_release(self):
+        import shutil
+        import subprocess
+        import sys
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as d:
+            temp = Path(d)
+            (temp / "desktop").mkdir()
+            shutil.copyfile(ROOT / "QCodex-Examples.zip", temp / "QCodex-Examples.zip")
+            for file in ("prepare.py", "guide_manager.py", "public_guides.py"):
+                shutil.copyfile(ROOT / "desktop" / file, temp / "desktop" / file)
+            subprocess.run(
+                [sys.executable, "-B", temp / "desktop/prepare.py"],
+                check=True,
+                cwd=temp,
+                capture_output=True,
+                timeout=60,
+            )
+            ui = temp / "build/desktop/manager"
+            records = json.loads((ui / "records.json").read_bytes())
+            self.assertTrue(records["admin"])
+            self.assertEqual(
+                (ui / "workshops.json").read_bytes(), self.files["workshops.json"]
+            )
+            self.assertIn(b"const PRACTICE=", (ui / "catalog.js").read_bytes())
+            shipped = contents((ROOT / "QCodex-Examples.zip").read_bytes())
+            downloads = contents(shipped["Examples and Prefills/All-projects.zip"])
+            for item in json.loads(self.files["workshops.json"])["workshops"]:
+                self.assertEqual(sha(downloads[item["file"]]), item["sha256"])
 
     def test_published_bundle(self):
         # ZIP byte streams may vary with zlib. Check their members and the

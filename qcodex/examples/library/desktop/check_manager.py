@@ -51,6 +51,17 @@ def verify(browser, width):
                         apply.evaluate("b => getComputedStyle(b).backgroundColor")
                         == "rgb(186, 244, 140)"
                     )
+                    pair = page.locator(".pair-setting")
+                    expect(pair.locator(".tag")).to_have_text("Pair enabled")
+                    pair.locator("button").click()
+                    preview = page.locator("dialog #work-guide")
+                    expect(preview).to_be_visible()
+                    active = guides.workflow_options(["cadcraft", "solidcraft"], [])
+                    assert (
+                        preview.text_content()
+                        == tomllib.loads(active[1])["developer_instructions"]
+                    )
+                    page.keyboard.press("Escape")
                     pick = page.locator("#pref-SolidCraft")
                     word = page.locator("#pref-WordCraft")
                     if attempt == 0:

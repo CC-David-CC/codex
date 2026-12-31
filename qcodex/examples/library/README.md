@@ -1,20 +1,28 @@
 # QCodex examples and public instructions
 
-[Convert a PDF into an editable 2D drawing](desktop/cadcraft). Compare a vector page with a traced scan, check the actual size and edit a revision label in CADCraft.
+**Choose Workshops** in the examples viewer to find 15 desktop exercises in five downloads. Search by app, filename or task. The checks for these exercises are separate from the original 22 project tests. To keep each workshop intact, extract its ZIP to a separate directory.
 
-[Open the SolidCraft Workshop](desktop/solidcraft/workshop) for a moving four-part assembly and a dimensioned drawing. Both desktop exercises include editable designs, QCodex guides and a repeatable offline check.
+| Workshop | What you can do |
+| --- | --- |
+| [PDF to CADCraft](desktop/cadcraft) | Compare a vector drawing with a scan. Check the printed scale, two holes and eight labels. |
+| [PDF to SolidCraft](desktop/solidcraft/from-pdf) | Use both editors to produce a DXF and a flat sketch. Prepare a profile and optionally make a plate. |
+| [Four types of PDF](desktop/cadcraft/More%20PDFs) | Work with a second page, a rotated drawing, notes and outlined letters. |
+| [Shuttle and Span](desktop/solidcraft/workshop) | Test a moving four-part assembly and review a saved drawing. |
+| [Two tiles](desktop/solidcraft) | Keep two designs with the same name separate. Check Save As and try a different pair. |
 
-For a separate desktop exercise, [try two unsaved SolidCraft designs with the same title](desktop/solidcraft). It includes a Linux MCP profile and six checked reference files. This exercise is separate from the 22-project catalog.
+For the two-editor example, copy only Shelf.pdf to a fresh directory. Start `qcodex --apps cad,solid` there with the updated desktop profile. Choose **From PDF to sketch → Both apps**. Paste the request and compare the two saved revisions. The [checked runs](desktop/cadcraft/checks.json) use the example PDF. Other PDFs may require tracing, text recognition and a known length on each axis.
 
 [Download the complete offline library](QCodex-Examples.zip?raw=true) · [Read the 22 guides](assets/guides) · [Choose a desktop guide](desktop) · [See the four SolidCraft projects](assets/studio) · [Get the desktop apps](https://cli-dl.ksu.codes/#downloads)
 
-Extract the whole ZIP and open `Examples and Prefills/index.html`. Pick an app or a project, read its expected result and download the project. Work in a fresh folder. A **prefill** here is the public text that gives QCodex a worked example before you send a request. You can read the exact text for every project.
+Extract the whole ZIP and open `Examples and Prefills/index.html`. Pick an app or a project, read its expected result and download the project. Work in a fresh folder. A **prefill** here is the public text that gives QCodex a worked example before you send a request. You can read the exact text for every project. The desktop launcher may add app instructions. Use **Full desktop instructions** to see the combination. The paired PDF workflow uses its own text. Optional worked examples from a workshop are available to copy separately.
 
 For an example, choose **SolidCraft → Bearing wheel**. Open a copy of Orbit.sc and increase the bearing clearance to 0.25 mm. The four solids should remain closed. The volume should decrease from 12,360.15 to 12,291.30 mm³. Compare your result with the edited model in the 3D viewer. The SolidCraft examples use 0.77. A 0.77 save can discard saved measurements from 0.78 files. Keep originals with measurements in 0.78.
 
 ## What was tested
 
-This December 30, 2026 snapshot covers 17 Craft apps plus DiaCraft. Each has a desktop starter. Four additional SolidCraft projects have editable files, repeatable build commands, comparison models and their own instructions. Most starters create a file from a request. Projects that need an input include it.
+The December 31 workshop update includes a separate index in `workshops.json`. It preserves the original records and profile IDs. The public and local viewers were exercised at widths from 320 to 1,440 CSS pixels. Four complete runs checked every request, command and workshop guide, both download controls, the contents of each ZIP and the paired opt-out. The opt-out and preference checks use the local manager. These checks cover the viewer. The app-specific pages above describe the actual editor and model runs.
+
+The December 30, 2026 project snapshot covers 17 Craft apps plus DiaCraft. Each has a desktop starter. Four additional SolidCraft projects have editable files, repeatable build commands, comparison models and their own instructions. Most starters create a file from a request. Projects that need an input include it.
 
 | Check | What it establishes |
 | --- | --- |
@@ -35,8 +43,8 @@ python3 build.py --manager
 python3 -m unittest -v test_library
 ```
 
-Publish the contents of `build/public/` together, preserving relative paths. Keep `build/manager/` local. Each output contains a manifest and has an adjacent ZIP. The distributed archive has SHA-256 `4f13ecc827f8822b9a5fe62b2ed2ea5a5ca9f66a329be2641b52040d445b11fa`. A different zlib release can produce different compressed bytes.
+Publish the contents of `build/public/` together, preserving relative paths. The all-project download includes the 22 original projects and the five desktop ZIPs. The guide download contains the original guides, desktop additions, shared PDF guide and optional worked examples. Keep `build/manager/` local. Each output contains a manifest and has an adjacent ZIP. The distributed archive has SHA-256 `4f13ecc827f8822b9a5fe62b2ed2ea5a5ca9f66a329be2641b52040d445b11fa`. A different zlib release can produce different compressed bytes.
 
-To exercise the interface, run `python3 check_browser.py` in a Python environment with Playwright and Chromium. Set `CHROMIUM` to an alternate browser executable if needed. The test uses isolated contexts for six viewport sizes and checks navigation, filters, exported choices and download hashes. Use `--quick` to skip the full download checks.
+To exercise the interface, run `python3 check_browser.py` and `python3 check_workshops.py` in a Python environment with Playwright and Chromium. Set `CHROMIUM` to an alternate browser executable if needed. The test uses isolated contexts for six viewport sizes and checks navigation, filters, exported choices and download hashes. Use `--quick` to skip the full download checks.
 
 The source snapshot pairs each example with an app version, guide hash and dated results. Guide files are UTF-8 with LF line endings. Refresh the checks when changing a guide. Keep personal data, account identifiers, API keys, logs and private model state out of these public assets.

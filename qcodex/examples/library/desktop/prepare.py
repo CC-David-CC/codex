@@ -9,7 +9,7 @@ from zipfile import ZipFile
 from guide_manager import MANIFEST
 
 ROOT = Path(__file__).resolve().parents[1]
-RELEASE = "4f13ecc827f8822b9a5fe62b2ed2ea5a5ca9f66a329be2641b52040d445b11fa"
+RELEASE = "c7a4057183e7d28f579a0e4320f53667e99e06ff05750ae78472ba9a35a03741"
 
 
 def sha(data):
@@ -35,6 +35,9 @@ def prepare():
         "const RECORDS="
         + json.dumps(text, ensure_ascii=False)
         + ";\nconst DATA=JSON.parse(RECORDS);\n"
+        + "const PRACTICE="
+        + json.dumps(json.loads(assets["workshops.json"]), ensure_ascii=False)
+        + ";\n"
     ).encode()
     assets["SHA256SUMS"] = "".join(
         f"{sha(blob)}  {name}\n"
