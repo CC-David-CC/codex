@@ -2,28 +2,30 @@
 
 import json
 import math
+import os
 import sys
 from pathlib import Path
 
 GUIDE = (
     "A new design is an unsaved draft. To resume a design, execute document.list with params {}, then document.activate with its document_id. "
-    "Save all intended work before ending a background session. "
+    "Save requested edits. A blank tab can stay unsaved. Reopen the output for read-only verification. "
     "For section areas use execute inspect.section.measure, read unmeasured and report any subtotal and independent estimate separately. Never edit or undo to measure. "
     "Use create_part on an empty design for plates, disks, spacers and through holes. "
+    "For a flat .dxf use import_dxf directly. Save separately. "
     "For other work inspect_design, then list_commands and describe_command before batch. "
     "For fillets and chamfers use edge midpoint coordinates. Edge indices change after edits. Measure before saving. Dimensions are in mm."
 )
 TOOLS = {
-    "inspect_design": "Use {} for full design, bodies and timeline. For dimensions run execute parameters.list.",
+    "inspect_design": "Use {} for a design overview. For sketch details use execute sketch.inspect with label_offset or curve_offset set to 0.",
     "measure": "Check dimensions, volume and closure. Defaults to summary.",
     "body_topology": "Inspect body faces and edges for precise editing.",
-    "open": "Open a design or STEP file. To switch to an open draft, execute document.activate with its document_id.",
+    "open": "Open an existing design or STEP file. Edit it and save to a new path for Save As. Use document.activate to switch tabs.",
     "save": "Save in place. First save without a path uses an available title.sc in the project directory. A new path is Save As and becomes current. Pass overwrite for a requested replacement.",
     "export": "Export the design, for example to STEP or STL.",
     "screenshot": "Render a view to check the design.",
     "list_commands": "Search for command ids by filter. Shows up to 12 by default.",
     "describe_command": "Get exact parameters for a command id before use.",
-    "execute": "Execute one documented command.",
+    "execute": "Execute one documented command. For sketch.inspect, use label_offset 0 for text IDs or curve_offset 0 for profiles and curve IDs.",
     "batch": "Run documented commands in sequence with rollback on error by default.",
     "set_parameter": "Set a named design parameter by value or expression.",
     "undo": "Undo the last design edit.",
@@ -64,8 +66,113 @@ PART = {
 }
 
 
+DXF = {
+    "name": "import_dxf",
+    "description": (
+        "Open a flat DXF as a new unsaved XY design. Creates a Drawing sketch for linework and a Text sketch for editable labels. "
+        "Use this directly for a DXF. It starts its own design and reads the drawing at its existing scale. Save separately."
+    ),
+    "inputSchema": {
+        "type": "object",
+        "required": ["path"],
+        "additionalProperties": False,
+        "properties": {
+            "path": {
+                "type": "string",
+                "minLength": 1,
+                "description": "An existing .dxf drawing in the project or at another permitted path.",
+            },
+            "title": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Optional title for the unsaved design.",
+            },
+            "sketch_name": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Name of the linework sketch. Defaults to Drawing.",
+            },
+        },
+    },
+}
+
+
+def import_dxf(call, path, title=None, sketch_name="Drawing"):
+    """Read through the native file policy and pin insertion to the new document."""
+    from solid_documents import check_title
+
+    if not isinstance(path, str) or Path(path).suffix.lower() != ".dxf":
+        raise ValueError(
+            "Choose an existing DXF. For a PDF, first export an editable DXF with CADCraft."
+        )
+    if title is not None:
+        check_title(title)
+    check_title(sketch_name)
+    if sketch_name.casefold() == "text":
+        raise ValueError(
+            "Choose another name for the linework. Text is used for editable labels."
+        )
+
+    # The read is independent of the active sketch. Reject missing or inaccessible
+    # drawings before opening a tab. Let the editor enforce its own read roots.
+    size = read(
+        call,
+        "execute",
+        command="sketch.drawing_bounds",
+        params={"path": path, "format": "dxf"},
+    )
+    opts = {"new_tab": True}
+    if title is not None:
+        opts["name"] = title
+    created = read(call, "new_design", **opts)
+    document = created.get("document_id")
+    if not isinstance(document, str) or not document.strip():
+        raise ValueError(
+            "Could not identify the new draft. No insert was sent. Check document.list."
+        )
+    try:
+        result = read(
+            call,
+            "execute",
+            document=document,
+            command="sketch.insert_dxf",
+            params={
+                "path": path,
+                "name": sketch_name,
+                "plane": "XY",
+                "text_sketch": True,
+            },
+        )
+    except (ValueError, KeyError, TypeError) as error:
+        raise ValueError(
+            f"Check unsaved document {document} before retrying the DXF import. {error}"
+        ) from error
+    if not isinstance(result, dict) or result.get("sketch") is None:
+        raise ValueError(
+            f"Check unsaved document {document}. The importer did not identify a linework sketch."
+        )
+    if result.get("texts") and result.get("text_sketch") in (None, result["sketch"]):
+        return message(
+            {
+                "document_id": document,
+                "error": "The labels were not separated. Inspect the draft before saving.",
+                "receipt": result,
+            },
+            True,
+        )
+    return message(
+        {
+            **result,
+            "document_id": document,
+            "source_bounds_mm": size,
+            "saved": False,
+            "next": "Check warnings and dimensions. Use execute sketch.inspect with curve_offset 0 for linework or label_offset 0 on the text_sketch ID for editable text. Save to a new .sc path when ready.",
+        }
+    )
+
+
 def compact(tools):
-    out = [PART]
+    out = [PART, DXF]
 
     def shorten(schema):
         if isinstance(schema, dict):
@@ -85,7 +192,8 @@ def compact(tools):
         if "document" in props and "--headless" in sys.argv:
             props["document"] = {
                 "type": "string",
-                "description": "Use the document_id returned by execute document.list.",
+                "minLength": 1,
+                "description": "Omit for the active design. For a specific design use the document_id from document.list.",
             }
         if name in ("new_design", "open") and "new_tab" in props:
             props["new_tab"]["description"] = (
@@ -100,12 +208,34 @@ def compact(tools):
                 }
             )
         if name == "inspect_design":
+            if "sketches" in props:
+                props["sketches"]["description"] = (
+                    "Omit for a summary. Large all-sketch reads return counts. Use execute sketch.inspect for one sketch."
+                )
+                for option in props["sketches"].get("anyOf", []):
+                    if option.get("type") == "string":
+                        option["enum"] = ["summary", "full", "all"]
             # The native schema accepts arbitrary strings, but the CLI rejects
             # all except these two compact views. Keep the boolean alternatives.
             for key, view in (("timeline", "summary"), ("bodies", "names")):
                 for option in props.get(key, {}).get("anyOf", []):
                     if option.get("type") == "string":
                         option["enum"] = [view]
+        if name == "execute":
+            props["raw_sketch"] = {
+                "type": "boolean",
+                "description": "Only for sketch.inspect. Set true to include all glyph curves even in a very large text sketch.",
+            }
+            props["curve_offset"] = {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Only for sketch.inspect. Start at 0 for the profile summary, actual curve IDs and construction states. Use next_offset for more.",
+            }
+            props["label_offset"] = {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Only for sketch.inspect. Start at 0 to return just text labels, then use next_offset.",
+            }
         if name in ("execute", "batch"):
             for key in (
                 "expect",
@@ -129,7 +259,7 @@ def message(value, error=False):
     }
 
 
-def read(call, name, **args):
+def read(call, name, /, **args):
     r = call(name, **args)
     s = r["content"][0]["text"]
     if r.get("isError"):
@@ -224,15 +354,286 @@ def create(call, thickness, length=None, width=None, diameter=None, holes=()):
     return message(dict(verified=True, holes=len(holes), saved=False, **body))
 
 
+def label_page(reply, offset, *, automatic=False):
+    """Fetch text links without the curves that describe the outlines of their glyphs."""
+    if reply.get("isError"):
+        return reply
+    sketch = json.loads(reply["content"][0]["text"])
+    links = sketch.get("links")
+    if automatic and (
+        not isinstance(links, list)
+        or not any(
+            isinstance(item, dict) and item.get("kind") == "text" for item in links
+        )
+    ):
+        return reply
+    if not isinstance(links, list):
+        raise TypeError("The sketch inspection did not include its links.")
+    sources = [link for link in links if link.get("kind") == "text"]
+    if offset > len(sources):
+        raise ValueError("label_offset is past the end of the sketch labels.")
+    labels = []
+    used = 0
+    for link in sources[offset : offset + 32]:
+        source = link.get("source")
+        if (
+            not isinstance(source, dict)
+            or not isinstance(source.get("text"), str)
+            or not link.get("id")
+        ):
+            raise ValueError(
+                "A sketch label has incomplete metadata. Inspect the full sketch."
+            )
+        text = source["text"]
+        label = {"id": link["id"]}
+        if "at" in source:
+            label["at"] = source["at"]
+        if len(text) > 400:
+            label.update(preview=text[:240], truncated=True, characters=len(text))
+        else:
+            label["text"] = text
+        size = len(json.dumps(label))
+        if size > 7500:
+            raise ValueError(
+                "A sketch label exceeds this view. Inspect the full sketch."
+            )
+        if used + size > 7500:
+            break
+        labels.append(label)
+        used += size
+    end = offset + len(labels)
+    view = {
+        "sketch": sketch.get("id"),
+        "name": sketch.get("name"),
+        "total_labels": len(sources),
+        "offset": offset,
+        "labels": labels,
+        "edit_order": (
+            "Only for a requested change, first run sketch.edit with this sketch's ID. "
+            "Then use sketch.edit_text with link and text. Finish with sketch.finish. "
+            "Skip edits during verification."
+        ),
+        "next_offset": end if end < len(sources) else None,
+    }
+    if automatic:
+        view.update(
+            geometry_omitted=True,
+            total_curves=len(sketch["curves"])
+            if isinstance(sketch.get("curves"), list)
+            else None,
+            details="Large sketch. Use label_offset for additional labels, curve_offset 0 for geometry or raw_sketch true for all data.",
+        )
+    return message(view)
+
+
+def curve_page(reply, offset):
+    """Summarise an existing inspection. An outline is a reference, never an edit selection."""
+    if reply.get("isError"):
+        return reply
+    sketch = json.loads(reply["content"][0]["text"])
+    curves, profiles = sketch.get("curves"), sketch.get("profiles")
+    if not isinstance(curves, list) or not isinstance(profiles, list):
+        raise TypeError("Inspect the full sketch for its curve and profile data.")
+    if offset > len(curves):
+        raise ValueError("curve_offset is past the end of the sketch curves.")
+    if any(
+        not isinstance(c, dict)
+        or not c.get("id")
+        or not c.get("type")
+        or type(c.get("construction")) is not bool
+        for c in curves
+    ):
+        raise ValueError("A curve has incomplete metadata. Inspect the full sketch.")
+    largest = None
+    outer = None
+    if profiles and all(
+        isinstance(p, dict) and number(p.get("area_mm2")) for p in profiles
+    ):
+        face = max(profiles, key=lambda p: p["area_mm2"])
+        ids = face.get("curves")
+        if isinstance(ids, list) and ids and all(isinstance(v, str) for v in ids):
+            outer = set(ids)
+            largest = {"area_mm2": face["area_mm2"]}
+            if isinstance(face.get("hole_pieces"), list):
+                largest["opening_count"] = len(face["hole_pieces"])
+    rows = []
+    used = 0
+    for c in curves[offset : offset + 32]:
+        item = {
+            key: c[key]
+            for key in (
+                "id",
+                "type",
+                "construction",
+                "start_at",
+                "end_at",
+                "center_at",
+                "radius",
+            )
+            if key in c
+        }
+        if outer is not None:
+            item["on_largest_outline"] = c["id"] in outer
+        size = len(json.dumps(item))
+        if size > 7100:
+            raise ValueError("A curve exceeds this view. Inspect the full sketch.")
+        if used + size > 7100:
+            break
+        used += size
+        rows.append(item)
+    end = offset + len(rows)
+    result = {
+        "sketch": sketch.get("id"),
+        "name": sketch.get("name"),
+        "profile_count": len(profiles),
+        "largest_profile": largest,
+        "total_curves": len(curves),
+        "construction_count": sum(c["construction"] for c in curves),
+        "offset": offset,
+        "curves": rows,
+        "next_offset": end if end < len(curves) else None,
+    }
+    if outer is not None:
+        result["page_lines_off_outline"] = [
+            r["id"] for r in rows if r["type"] == "line" and not r["on_largest_outline"]
+        ]
+    return message(result)
+
+
+def sketch_overview(reply):
+    """Keep the design and counts if all-sketch output would swamp a model request."""
+    if reply.get("isError"):
+        return reply
+    text = reply["content"][0]["text"]
+    if len(text.encode("utf-8")) <= 32000:
+        return reply
+    data = json.loads(text)
+    if not isinstance(data, dict) or not isinstance(data.get("sketches"), list):
+        return reply
+    ids = []
+    for i, sketch in enumerate(data["sketches"]):
+        if (
+            not isinstance(sketch, dict)
+            or "id" not in sketch
+            or "error" in sketch
+            or not isinstance(sketch.get("curves"), list)
+        ):
+            continue
+        summary = {
+            k: sketch[k]
+            for k in (
+                "id",
+                "name",
+                "visible",
+                "plane",
+                "status",
+                "dof",
+                "fully_constrained",
+            )
+            if k in sketch
+        }
+        for k in (
+            "points",
+            "curves",
+            "constraints",
+            "profiles",
+            "links",
+            "profiles_3d",
+            "wires",
+            "wire_constraints",
+        ):
+            if isinstance(sketch.get(k), list):
+                summary[k] = len(sketch[k])
+        if "links" in summary:
+            summary["text_labels"] = sum(
+                isinstance(a, dict) and a.get("kind") == "text" for a in sketch["links"]
+            )
+        ids.append(sketch["id"])
+        data["sketches"][i] = summary
+    if not ids:
+        return reply
+    data["sketches_summarized"] = ids
+    data["sketch_details"] = (
+        "The full sketch list exceeded 32,000 bytes. Counts are shown. "
+        "Use execute sketch.inspect with params.sketch set to the name or ID. "
+        "Add curve_offset 0 for profiles and lines or label_offset 0 for text. "
+        "Use raw_sketch true for all geometry."
+    )
+    return message(data)
+
+
+def sketch_view(call, name, args):
+    """Accept a read filter in either common position. Strip it before forwarding."""
+    keys = ("label_offset", "curve_offset", "raw_sketch")
+    params = args.get("params")
+    is_inspection = name == "execute" and args.get("command") == "sketch.inspect"
+    where = [(args, k) for k in keys if k in args]
+    if is_inspection and isinstance(params, dict):
+        where.extend((params, k) for k in keys if k in params)
+    if not where and not is_inspection:
+        return None
+    if not is_inspection:
+        raise ValueError("Only execute sketch.inspect accepts a sketch view.")
+    if len(where) > 1:
+        raise ValueError("Specify label_offset, curve_offset or raw_sketch once.")
+    if where:
+        source, key = where[0]
+        value = source[key]
+        if source is args:
+            args.pop(key)
+        else:
+            args["params"] = {k: v for k, v in params.items() if k != key}
+        if key == "raw_sketch":
+            if type(value) is not bool:
+                raise ValueError("raw_sketch must be true or false.")
+            if value:
+                return call(name, **args)
+        else:
+            if type(value) is not int or value < 0:
+                raise ValueError(f"{key} must be a nonnegative integer.")
+            page = label_page if key == "label_offset" else curve_page
+            return page(call(name, **args), value)
+
+    # A single imported label can contain thousands of curves. Keep the
+    # editable links together when a model asks to inspect such a sketch.
+    reply = call(name, **args)
+    if (
+        auto_pages()
+        and not reply.get("isError")
+        and len(reply["content"][0]["text"].encode("utf-8")) > 32000
+    ):
+        return label_page(reply, 0, automatic=True)
+    return reply
+
+
+def auto_pages():
+    return os.getenv("SOLIDCRAFT_MCP_COMPACT", "1").strip().lower() not in (
+        "",
+        "0",
+        "off",
+        "false",
+        "no",
+    )
+
+
 def dispatch(call, name, arguments=None, **metadata):
     if arguments is not None and not isinstance(arguments, dict):
         raise ValueError("Provide an object with tool arguments.")
     args = dict(arguments or {})
+    reply = sketch_view(call, name, args)
+    if reply is not None:
+        return reply
+    if name == "import_dxf":
+        return import_dxf(call, **args)
     if name == "create_part":
         return create(call, **args)
     if name not in TOOLS:
         raise ValueError("Unavailable in compact mode. Restart with --full-tools.")
     if name == "inspect_design":
+        # Some clients send an empty optional field for the current design.
+        # Never fall back to the active document for an edit or an unknown ID.
+        if args.get("document") == "":
+            del args["document"]
         # Some clients send a view name despite the boolean schema.
         for key in ("timeline", "bodies"):
             value = args.get(key)
@@ -261,6 +662,12 @@ def dispatch(call, name, arguments=None, **metadata):
             Path(sys.argv[sys.argv.index("--allow-path") + 1]) / args["path"]
         )
     reply = call(name, **args)
+    if (
+        name == "inspect_design"
+        and auto_pages()
+        and (args.get("sketches") is True or args.get("sketches") in ("all", "full"))
+    ):
+        return sketch_overview(reply)
     if name == "execute" and args.get("command") == "inspect.section.measure":
         from solid_sections import describe
 

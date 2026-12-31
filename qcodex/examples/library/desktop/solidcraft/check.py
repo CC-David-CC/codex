@@ -81,6 +81,7 @@ def server(cli, base, *flags):
             assert {
                 "new_design",
                 "create_part",
+                "import_dxf",
                 "execute",
                 "save",
                 "open",
@@ -130,6 +131,22 @@ def exercise(cli, base, *flags):
         digest = checksum(first)
         assert Path(call("save", document=b)["path"]) == second
         assert checksum(first) == digest and checksum(second) != digest
+        # Overwrite alone must never select a different open design as the source.
+        untouched = checksum(second)
+        params = {"path": first.name, "overwrite": True}
+        call("save", document=b, rejected=True, **params)
+        for cmd in ("file.save", "file.save_as", "file.copy"):
+            options = (
+                params
+                if cmd != "file.copy"
+                else {"path": second.name, "destination": first.name, "overwrite": True}
+            )
+            step = {"command": cmd, "params": options}
+            call("execute", document=b, rejected=True, **step)
+            call("batch", commands=[step], document=b, rejected=True)
+        assert checksum(first) == digest and checksum(second) == untouched
+        measure(call, 3600, document=a)
+        measure(call, 6000, document=b)
         execute("document.activate", document_id=a)
         copy = base / "Copy.sc"
         params = {"path": first.name, "destination": copy.name}

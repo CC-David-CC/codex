@@ -1,5 +1,7 @@
 # SolidCraft desktop examples
 
+[Turn a PDF into a drawing, then a SolidCraft sketch](from-pdf). Download the DXF, three editable designs and the offline checker.
+
 [Check a cross-section without editing the design](SECTIONS.md). Try two cuts through a finger joint and see when the measurement leaves out a wall.
 
 ## Two tiles, one title
@@ -48,6 +50,16 @@ args = ["-I", "/path/to/solidcraft/server.py", "/path/to/solidcraft-cli"]
 | `--no-examples` | Omit the worked example and recipe hints. Keep the draft behavior. |
 
 These options control the editor. The client's own tool approval settings still apply. The profile supplies the worked example during MCP initialization. A client that omits initialization instructions can use the [same text](worked-example.txt) explicitly.
+
+## Drawings and safe saves
+
+For a DXF, call `import_dxf` with `path` and an optional `title` or `sketch_name`. It creates a new unsaved design. Sketch file paths use the project directory even if the editor is already running elsewhere. To work in an existing SC design use `open` and edit that design.
+
+For `execute` with `command` set to `sketch.inspect`, start with `label_offset` 0 to inspect editable labels or `curve_offset` 0 for geometry and profile counts. Read the next page from `next_offset` until it is null. A line outside the largest outline may still be important. Check its purpose before changing it to construction geometry.
+
+Large all-sketch overviews return counts and identify which sketches were summarized. Large individual text sketches return a label page first and mark the geometry omitted. Set `raw_sketch` to true for the original single-sketch reply. Set `SOLIDCRAFT_MCP_COMPACT=off` to disable automatic summaries. Explicit page requests still work.
+
+The managed desktop profile checks save destinations against the open document IDs. Saving the wrong tab over another open design is refused even with overwrite enabled. Select the intended document ID or save to another path. You can still overwrite a closed file with the normal editor permissions.
 
 ## Verify
 

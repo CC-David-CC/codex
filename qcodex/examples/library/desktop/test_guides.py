@@ -57,6 +57,14 @@ class GuideTest(unittest.TestCase):
         self.save(self.profile)
         self.assertEqual(guides.launch_options("cadcraft", []), [])
 
+    def test_solid_drawing_guidance_stays_with_solidcraft(self):
+        solid = self.guide("solidcraft")
+        self.assertIn("import_dxf", solid)
+        self.assertIn("label_offset", solid)
+        self.assertIn("curve_offset", solid)
+        self.assertNotIn("import_dxf", self.guide("cadcraft"))
+        self.assertNotIn("label_offset", self.guide("wordcraft"))
+
     def test_selection(self):
         self.assertEqual(len(self.profile["selection"]), 18)
         for item in self.items.values():

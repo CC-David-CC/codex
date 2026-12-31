@@ -1,0 +1,23 @@
+From a PDF to an editable design
+
+Start in CADCraft. Save the drawing as a new DXF and keep the PDF. Use SolidCraft only if you want a sketch or a part. You can finish the 2D drawing in CADCraft.
+
+1   PDF to DXF in CADCraft
+
+Open a new drawing in the units you need. Choose File → Import PDF… and pick a page. Leave text, fills and line widths enabled to start. An ordinary printed sheet may show several details at different scales. If the scale is unknown, start at 1 and mark the result uncalibrated.
+
+Measure a known horizontal feature and a known vertical feature in the new drawing. For each, divide the real length by the imported length in the same units. If both factors agree, apply that uniform correction. Verify a third length and check a known circle if possible. Work on separate details independently. Keep the source and save the new file as a DXF.
+
+A page that contains just an image needs tracing. Use PDFCraft to export a clear image and recognize the text. Trace the edges with VectorCraft or redraw the important geometry. Check the dimensions and every label. Outlined text needs transcription too. A dimension label is just text until you rebuild its relationship to the geometry.
+
+2   DXF to sketch in SolidCraft
+
+Start with a new design. Import the DXF on the XY plane before entering sketch edit mode. Use a separate text sketch so letters do not become cuts. Inspect the warnings and check the scale before editing. The flat importer can skip hatches. Keep the DXF for the drawing and any fills.
+
+Ask QCodex in a SolidCraft desktop session to do the following, replacing My plan.dxf with the actual name.
+
+Import “My plan.dxf” into a new editable XY design with linework and text in separate sketches. Keep the source. Report the import warnings. Verify two known dimensions, count the labels and describe any uncertain features. Keep all geometry flat. Save to a new SC file and reopen it to confirm the result.
+
+3   Optional preparation
+
+Check every closed loop, gap and duplicate. Keep real cutouts. Set centerlines and dimensions to construction geometry only after identifying their role. The largest room on a floor plan, for instance, is not the whole building. Choose material regions explicitly. A 2D page alone does not establish thickness or hidden features.

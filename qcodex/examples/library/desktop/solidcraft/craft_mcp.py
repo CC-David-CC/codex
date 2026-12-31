@@ -153,6 +153,9 @@ if __name__ == "__main__":
     sys.path.insert(0, str(HERE))
     import solid_compact as adapter
 
+    # Keep the overview small when a drawing includes thousands of glyph outlines.
+    if "SOLIDCRAFT_MCP_COMPACT" not in os.environ and "--compact" not in command:
+        command = [*command, "--compact"]
     link_context = nullcontext()
     if (
         app == "solid"

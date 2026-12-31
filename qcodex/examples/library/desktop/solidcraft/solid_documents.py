@@ -71,7 +71,7 @@ def untitled(names):
     return label
 
 
-def default_path(base, title):
+def default_path(base, title, open_paths=()):
     # A title is never interpreted as a supplied file path.
     stem = "".join(
         " " if c in '<>:"/\\|?*' or unicodedata.category(c).startswith("C") else c
@@ -86,7 +86,9 @@ def default_path(base, title):
     index = 1
     while True:
         dest = base / (stem + ("" if index == 1 else " " + str(index)) + ".sc")
-        if not os.path.lexists(dest):
+        if not os.path.lexists(dest) and not any(
+            equivalent(str(dest), p) for p in open_paths
+        ):
             return str(dest)
         index += 1
 
@@ -246,7 +248,7 @@ class Designs:
             )
         return matches[0]
 
-    def initial_save(self, req, worker, args, cmd):
+    def save_state(self, worker, args):
         state = self.probe(worker)
         target = args.get("document", state.get("active_document_id"))
         matches = [d for d in state["documents"] if d["document_id"] == target]
@@ -259,18 +261,76 @@ class Designs:
         if len(matches) != 1:
             raise ValueError("Specify the exact document_id before saving.")
         design = matches[0]
-        if design.get("path"):
-            tool = "execute" if cmd else "save"
-            return self.send(
-                command(req, tool, dict(args, document=design["document_id"])), worker
+        rows = list(state["documents"])
+        if not self.linked:
+            rows.extend(
+                self.one(other) for other in self.workers if other is not worker
             )
-        path = default_path(self.base, design["name"])
-        if cmd:
-            opts = dict(args.get("params", {}), path=path, overwrite=False)
-            options = dict(args, params=opts, document=design["document_id"])
-            return self.send(command(req, "execute", options), worker)
-        options = dict(args, path=path, document=design["document_id"], overwrite=False)
-        return self.send(command(req, "save", options), worker)
+        return design, rows
+
+    @staticmethod
+    def check_destination(rows, path, owner):
+        # Overwrite permits replacing a file. It does not make another open
+        # document the source of this save. Resolve identities before writing.
+        for row in rows:
+            if row["document_id"] != owner and equivalent(row.get("path"), path):
+                raise ValueError(
+                    f"The destination is already open in document {row['document_id']}. "
+                    "No file was written. Run document.list and check the intended design. "
+                    "Save that document by ID or choose a different path."
+                )
+
+    def save(self, req, worker, args, cmd, params):
+        design, rows = self.save_state(worker, args)
+        options = dict(args, document=design["document_id"])
+        if "path" in params or design.get("path"):
+            path = params.get("path", design.get("path"))
+            self.check_destination(rows, path, design["document_id"])
+        else:
+            path = default_path(
+                self.base, design["name"], [r.get("path") for r in rows]
+            )
+            if cmd:
+                options["params"] = dict(params, path=path, overwrite=False)
+            else:
+                options.update(path=path, overwrite=False)
+        return self.send(command(req, "execute" if cmd else "save", options), worker)
+
+    def check_batch_destinations(self, worker, args):
+        steps = args.get("commands")
+        if not isinstance(steps, list):
+            return
+        owner = None
+        rows = None
+        changed = False
+        for step in steps:
+            if not isinstance(step, dict):
+                continue
+            name = step.get("command", step.get("id"))
+            fields = step.get("params", step.get("args", {}))
+            if name in (
+                "file.new",
+                "doc.open",
+                "doc.recover",
+                "document.activate",
+                "document.close",
+            ):
+                changed = True
+            if name not in ("file.save", "file.save_as", "file.copy") or not isinstance(
+                fields, dict
+            ):
+                continue
+            path = fields.get("destination" if name == "file.copy" else "path")
+            if not path:
+                continue
+            if rows is None:
+                design, rows = self.save_state(worker, args)
+                owner = design["document_id"]
+            # A different target earlier in a batch may change the active ID.
+            # A save to an open file after that change must be sent separately.
+            self.check_destination(
+                rows, path, None if changed or name == "file.copy" else owner
+            )
 
     def __call__(self, req, target=None):
         if target is not None:
@@ -324,8 +384,17 @@ class Designs:
             if "document" not in args
             else self.find(args["document"])
         )
-        if (tool == "save" or cmd == "file.save") and "path" not in par:
-            return self.initial_save(req, worker, args, cmd)
+        if (
+            tool == "save"
+            or cmd == "file.save"
+            or (cmd == "file.save_as" and "path" in par)
+        ):
+            return self.save(req, worker, args, cmd, par)
+        if cmd == "file.copy" and par.get("destination"):
+            _, rows = self.save_state(worker, args)
+            self.check_destination(rows, par["destination"], None)
+        if tool == "batch":
+            self.check_batch_destinations(worker, args)
         if self.linked:
             # Native tabs already preserve dirty work. Keep previously saved
             # designs open too, and pin subsequent commands to our own new tab.

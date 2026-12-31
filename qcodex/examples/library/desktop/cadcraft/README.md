@@ -4,6 +4,8 @@
 
 [Try your own file](More%20PDFs/Your%20own%20PDF.txt) · [Four more worked examples](More%20PDFs) · [Download all four](More-PDFs.zip?raw=true)
 
+[Continue in SolidCraft](../solidcraft/from-pdf) to put the linework and labels in separate sketches, edit the revision and prepare a profile with two openings.
+
 Unzip the whole folder and open `From PDF/index.html`. Compare the actual CAD files at the same magnification, zoom into the corners, and copy a prompt for QCodex. To try an existing vector PDF in the browser, use [standalone CADCraft](https://ksu.codes/cadcraft/index.html).
 
 ![Side by side comparison of the vector and raster routes](preview.png)

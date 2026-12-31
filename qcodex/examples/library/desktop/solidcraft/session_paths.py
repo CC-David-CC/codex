@@ -4,6 +4,15 @@ import os
 import re
 from pathlib import Path
 
+SKETCH_FILES = (
+    "sketch.drawing_bounds",
+    "sketch.insert_dxf",
+    "sketch.insert_svg",
+    "sketch.insert_airfoil",
+    "sketch.export_dxf",
+    "sketch.export_svg",
+)
+
 # Keep the original working directory through the CLI and the editor service.
 GUIDANCE = (
     "Use the QCodex project directory for relative filenames. The editor’s roots describe access. For a new file "
@@ -40,12 +49,16 @@ def arguments(base, app, tool, values):
         keys.add("destination")
     if tool in ("execute", "call_command") and isinstance(result.get("params"), dict):
         inner = result.get("command") or result.get("id") or result.get("name")
-        if isinstance(inner, str) and inner.split(".")[0] in (
-            "file",
-            "doc",
-            "document",
-            "import",
-            "export",
+        if isinstance(inner, str) and (
+            inner in SKETCH_FILES
+            or inner.split(".")[0]
+            in (
+                "file",
+                "doc",
+                "document",
+                "import",
+                "export",
+            )
         ):
             result["params"] = arguments(base, app, inner, result["params"])
     if tool == "batch" and isinstance(result.get("commands"), list):
