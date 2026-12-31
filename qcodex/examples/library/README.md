@@ -1,6 +1,6 @@
 # QCodex examples and public instructions
 
-**Choose Workshops** in the examples viewer to find 15 desktop exercises in five downloads. Search by app, filename or task. The checks for these exercises are separate from the original 22 project tests. To keep each workshop intact, extract its ZIP to a separate directory.
+**Choose Workshops** in the examples viewer to find 15 desktop exercises in five downloads. Search by app, filename or task. The checks for these exercises are separate from the original 22 project tests. Each download opens into its own folder. You can extract all 27 projects together in a fresh directory.
 
 | Workshop | What you can do |
 | --- | --- |
@@ -10,7 +10,7 @@
 | [Shuttle and Span](desktop/solidcraft/workshop) | Test a moving four-part assembly and review a saved drawing. |
 | [Two tiles](desktop/solidcraft) | Keep two designs with the same name separate. Check Save As and try a different pair. |
 
-For the two-editor example, copy only Shelf.pdf to a fresh directory. Start `qcodex --apps cad,solid` there with the updated desktop profile. Choose **From PDF to sketch → Both apps**. Paste the request and compare the two saved revisions. The [checked runs](desktop/cadcraft/checks.json) use the example PDF. Other PDFs may require tracing, text recognition and a known length on each axis.
+For the two-editor example, open **From PDF to sketch → Both apps**. Copy only Shelf.pdf to an empty working directory. With the compact Linux example profile, run `qcodex --apps cad,solid` there and paste the short request. A client with the native SolidCraft menu uses [the full request](desktop/solidcraft/from-pdf/Full%20menu.txt) instead. [Check which menu you have](desktop/solidcraft/from-pdf#choose-the-desktop-menu) before starting. The [checked runs](desktop/cadcraft/checks.json) use the example PDF. Other PDFs may require tracing, text recognition and a known length on each axis.
 
 [Download the complete offline library](QCodex-Examples.zip?raw=true) · [Read the 22 guides](assets/guides) · [Choose a desktop guide](desktop) · [See the four SolidCraft projects](assets/studio) · [Get the desktop apps](https://cli-dl.ksu.codes/#downloads)
 

@@ -1,11 +1,14 @@
 """Offline integrity checks for the dated, downloadable catalog."""
 
+import base64
 import io
 import json
+import re
 import unittest
+from urllib.parse import unquote
 from zipfile import ZipFile
 
-from build import ROOT, build, json_bytes, sha
+from build import ROOT, build, json_bytes, pack, project_bundle, sha
 
 
 def contents(blob):
@@ -90,6 +93,54 @@ class Catalog(unittest.TestCase):
                         json.loads(project[root + "/Build.json"])["commands"]
                     )
 
+    def test_solid_workshop_offline_downloads(self):
+        archive = contents(self.files["workshops/From-PDF.zip"])
+        files = {name.split("/", 1)[1]: data for name, data in archive.items()}
+        links = re.findall(
+            r'<a [^>]*href="([^"]+)" download', files["index.html"].decode()
+        )
+        payload = json.loads(files["files.js"].decode().split("const examples=", 1)[1])
+        self.assertIn("Full%20menu.txt", links)
+        self.assertEqual(set(links), set(payload))
+        for url in links:
+            with self.subTest(download=url):
+                self.assertEqual(
+                    base64.b64decode(payload[url], validate=True), files[unquote(url)]
+                )
+
+    def test_extract_all_projects(self):
+        projects = contents(self.files["All-projects.zip"])
+        self.assertEqual(len(projects), 27)
+        folders = set()
+        for name, archive in projects.items():
+            with self.subTest(project=name):
+                (folder,) = {p.split("/")[0] for p in contents(archive)}
+                self.assertNotIn(folder.casefold(), folders)
+                folders.add(folder.casefold())
+        for title in ("CADCraft - PDF to DXF", "SolidCraft - PDF to sketch"):
+            self.assertIn(title.casefold(), folders)
+
+    def test_reject_conflicting_projects(self):
+        for folder in ("From PDF", "from pdf", "FROM PDF"):
+            with (
+                self.subTest(folder=folder),
+                self.assertRaisesRegex(ValueError, "both extract into"),
+            ):
+                project_bundle(
+                    {
+                        "cad.zip": pack({"From PDF/index.html": b"cad"}),
+                        "solid.zip": pack({folder + "/verify.py": b"solid"}),
+                    }
+                )
+        for entries in (
+            {"Shelf/readme": b"", "Shelf/README": b""},
+            {"Shelf /file.txt": b""},
+            {"Shelf/../file.txt": b""},
+            {"Shelf/index.html": b"", "Other/verify.py": b""},
+        ):
+            with self.subTest(names=entries.keys()), self.assertRaises(ValueError):
+                project_bundle({"example.zip": pack(entries)})
+
     def test_workshops(self):
         from desktop import public_guides
 
@@ -117,6 +168,8 @@ class Catalog(unittest.TestCase):
                 }
                 for task in project["tasks"]:
                     self.assertIn(task["prompt"], instructions)
+                    if task["full"]:
+                        self.assertIn(task["full"], instructions)
                     if task["input"]:
                         self.assertIn(task["input"], names)
                     if task["example"]:
@@ -125,6 +178,27 @@ class Catalog(unittest.TestCase):
         pair = next(x for x in slides if x["id"] == "pdf-sketch")
         self.assertEqual(pair["tasks"][0]["command"], "qcodex --apps cad,solid")
         self.assertEqual(pair["tasks"][0]["input"], "Shelf.pdf")
+        (full,) = (
+            task["full"]
+            for project in slides
+            for task in project["tasks"]
+            if task["full"]
+        )
+        self.assertEqual(full, pair["tasks"][0]["full"])
+        self.assertIn("sketch.insert_dxf", full)
+        self.assertIn("run_script", full)
+        self.assertIn("already_open", full)
+        self.assertNotIn("import_dxf", full)
+        self.assertEqual(
+            full,
+            contents(self.files["Guides.zip"])[
+                "desktop/cadcraft-solidcraft-full-request.txt"
+            ].decode(),
+        )
+        self.assertEqual(
+            full,
+            (ROOT / "desktop/solidcraft/from-pdf/Full menu.txt").read_text().strip(),
+        )
 
     def test_manager_preparation_from_release(self):
         import shutil

@@ -46,7 +46,7 @@ WORKSHOPS = {
         "cadcraft/PDF-to-CAD.zip",
         (CAD,),
         "Check the scale, change a label and save a DXF. Compare a vector page with a scan.",
-        "Open From PDF/index.html after extracting this ZIP. A PDF plot can recover editable entities. Rebuild constraints and check critical dimensions yourself.",
+        "Open CADCraft - PDF to DXF/index.html after extracting this ZIP. A PDF plot can recover editable entities. Rebuild constraints and check critical dimensions yourself.",
         (
             Task(
                 "Vector page",
@@ -67,7 +67,7 @@ WORKSHOPS = {
         "solidcraft/from-pdf/From-PDF.zip",
         PAIR,
         "Use both editors to make a DXF and a flat sketch. Check both holes before an optional extrusion.",
-        "Open From PDF/index.html after extraction. Keep this workshop separate from the CADCraft one. The combined request needs the paired desktop profile. The later steps use SolidCraft alone.",
+        "Open SolidCraft - PDF to sketch/index.html after extraction. The combined request needs CADCraft and SolidCraft. The later steps use SolidCraft alone.",
         (
             Task(
                 "Both apps",
@@ -213,7 +213,7 @@ def _read(archive):
                 raise ValueError(f"Duplicate workshop file {name}")
             files[name] = z.read(entry)
     if len(roots) != 1:
-        raise ValueError("Extract each workshop in a separate directory")
+        raise ValueError("A workshop needs one top-level folder")
     return files
 
 
@@ -246,6 +246,9 @@ def collect(output):
                     "check": task.check,
                     "profile": "pair" if editor == PAIR else editor,
                     "example": files[task.extra].decode() if task.extra else "",
+                    "full": files["Full menu.txt"].decode().strip()
+                    if editor == PAIR
+                    else "",
                 }
             )
         sets.append(

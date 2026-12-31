@@ -85,6 +85,16 @@ function instructionPreview(task) {
    copyBlock('work-example',task.example,'Copy worked example')+'</details>':'');
 }
 
+function fullDesktopRequest(task) {
+ if (!task.full) return '';
+ return '<details class="extra" id="full-menu"><summary>Full desktop menu</summary>'+
+  '<p>Use this request when SolidCraft has <code>run_script</code> and <code>execute</code> but lacks <code>import_dxf</code>. Connect both native servers in your desktop client. When they start in another directory, supply absolute paths for all three files.</p>'+
+  '<p>To try this menu with the Linux example launcher, run this in the project folder.</p>'+
+  '<div class="run-line"><code id="full-command">qcodex --apps cad,solid --full-tools --headless</code>'+control('Copy full command','copy','copyPractice','full-command')+'</div>'+
+  '<p>The full request includes its own instructions. If the editor reuses a tab, verify the saved file in a new session.</p>'+
+  copyBlock('full-request',task.full,'Copy full request')+'</details>';
+}
+
 function revealWorkflowGuide() {
  const guide=$('detail').querySelector('details');
  if(!guide)return;
@@ -107,12 +117,14 @@ function openWorkshop(id,index=0,focusTask=false) {
   '<div class="wrap work-steps" role="group" aria-label="Choose a task">'+tabs+'</div></div>'+
   '<div class="pane"><div class="wrap">'+download('Download workshop',item.file,'dark')+
   '<span class="small">'+h(item.file.split('/').at(-1))+' · '+num(Math.ceil(item.size/1024))+' KiB</span></div>'+
-  '<p>'+h(item.notes)+'</p><h3>Start QCodex</h3><p>'+start+
-  'In a terminal in that folder, run the command below.</p>'+
+  '<p>'+h(item.notes)+'</p><h3>Start QCodex on Linux</h3><p>'+start+
+  (task.full ? 'Check SolidCraft in the MCP menu. If it includes <code>import_dxf</code>, use the compact steps below. Otherwise, choose Full desktop menu below.' :
+   'Run the command below in a terminal in that folder.')+'</p>'+
+  (task.full ? '<h3>Compact Linux profile</h3>' : '')+
   '<div class="run-line"><code id="work-command">'+h(task.command)+'</code>'+control('Copy command','copy','copyPractice','work-command')+'</div>'+
   '<h3>Ask for this change</h3><pre id="work-request">'+h(task.prompt)+'</pre>'+
   btn('Copy request','copy','copyPractice','dark','work-request')+
-  '<h3>What to check</h3><p>'+h(task.check)+'</p>'+instructionPreview(task)+
+  '<h3>What to check</h3><p>'+h(task.check)+'</p>'+instructionPreview(task)+fullDesktopRequest(task)+
   (item.preview?'<details class="extra"><summary>Preview the offline workshop</summary><img class="work-preview" loading="lazy" alt="'+h(item.title)+' workshop" src="'+h(item.preview)+'"></details>':'')+
   '<details class="extra"><summary>Download checksum</summary><p>SHA-256</p><pre>'+h(item.sha256)+'</pre></details></div>';
  openPanel(html,focusTask?'.work-steps [aria-pressed=true]':'[data-action=close]');

@@ -6,6 +6,7 @@ import hashlib
 import io
 import json
 import re
+import unicodedata
 import zipfile
 from pathlib import Path
 
@@ -84,6 +85,43 @@ def studio_files(examples):
     return files
 
 
+def project_bundle(projects):
+    """Every project must be safe to extract beside the others on a shared desktop."""
+    roots = {}
+    for name, data in projects.items():
+        folders = set()
+        paths = set()
+        with zipfile.ZipFile(io.BytesIO(data)) as project:
+            for item in project.infolist():
+                parts = item.filename.split("/")
+                if (
+                    len(parts) < 2
+                    or item.is_dir()
+                    or item.external_attr >> 28 not in (0, 8)
+                    or any(
+                        not p or p[-1] in " ." or "\\" in p or ":" in p for p in parts
+                    )
+                ):
+                    raise ValueError(
+                        f"Unexpected extraction path in {name} ({item.filename})"
+                    )
+                key = unicodedata.normalize("NFC", item.filename).casefold()
+                if key in paths:
+                    raise ValueError(
+                        f"Duplicate extraction path in {name} ({item.filename})"
+                    )
+                paths.add(key)
+                folders.add(parts[0])
+        if len(folders) != 1:
+            raise ValueError(f"{name} needs one top-level folder")
+        folder = folders.pop()
+        key = unicodedata.normalize("NFC", folder).casefold()
+        if key in roots:
+            raise ValueError(f"{name} and {roots[key]} both extract into {folder}")
+        roots[key] = name
+    return pack(projects)
+
+
 def build(manager=False):
     data = json.loads((ASSETS / "snapshot.json").read_bytes())
     data["admin"] = manager
@@ -156,7 +194,7 @@ def build(manager=False):
     practice = collect(output)
     output["workshops.json"] = json_bytes(practice)
     output["public.json"] = json_bytes(index)
-    output["All-projects.zip"] = pack(
+    output["All-projects.zip"] = project_bundle(
         {
             k.replace("examples/", "Projects/"): v
             for k, v in output.items()
@@ -180,6 +218,10 @@ def build(manager=False):
             ).encode()
     for workshop in practice["workshops"]:
         for task in workshop["tasks"]:
+            if task["full"]:
+                instructions["desktop/cadcraft-solidcraft-full-request.txt"] = task[
+                    "full"
+                ].encode()
             if task["example"]:
                 key = f"worked-examples/{workshop['id']}/{task['title']}.txt"
                 instructions[key] = task["example"].encode()

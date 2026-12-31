@@ -114,6 +114,15 @@ def check(browser, name, width, full):
                         + data["notes"][profile.lower()]
                     )
                 copy("work-guide", guide)
+                if task["full"]:
+                    panel = dlg.locator("#full-menu")
+                    panel.locator("summary").click()
+                    copy(
+                        "full-command",
+                        "qcodex --apps cad,solid --full-tools --headless",
+                    )
+                    copy("full-request", task["full"])
+                    fit()
                 if task["example"]:
                     dlg.locator("details").nth(1).locator("summary").click()
                     copy("work-example", task["example"])

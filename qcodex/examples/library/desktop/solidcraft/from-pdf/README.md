@@ -2,7 +2,7 @@
 
 [Download the offline workshop](From-PDF.zip?raw=true) · [Open the two-page PDF](Shelf.pdf) · [Use your own drawing](Your%20own%20PDF.txt)
 
-Extract the folder and open **From PDF/index.html**. Select a stage, zoom into the plate and open any of the editable files. The guide and reference files work offline. The assisted exercises require a working model connection.
+Extract the folder and open `SolidCraft - PDF to sketch/index.html`. Select a stage, zoom into the plate and open any of the editable files. The guide and reference files work offline. The assisted exercises require a working model connection.
 
 [![The interactive guide shows a dimensioned plate, a sheet of labels and four stages of the conversion](preview.png)](From-PDF.zip?raw=true)
 
@@ -19,9 +19,22 @@ The PDF specifies the plan. We chose 6 mm for the optional exercise.
 
 [See the desktop conversion checks](../../cadcraft/checks.json) for the two sample scales, both editor modes, the recovered text lookup and three cases where saving would give the wrong result.
 
+## Choose the desktop menu
+
+Look at the SolidCraft tools in your desktop client. In QCodex, use `/mcp`. Both menus use CADCraft for the PDF and SolidCraft for the resulting DXF. You need both apps connected. The standalone tools installer needs a separate MCP client.
+
+| Your SolidCraft tools | Request to copy | Linux example launcher |
+| --- | --- | --- |
+| Compact menu with `import_dxf` | [Both apps.txt](Both%20apps.txt) | `qcodex --apps cad,solid` |
+| Full menu with `execute` and `run_script`, without `import_dxf` | [Full menu.txt](Full%20menu.txt) | `qcodex --apps cad,solid --full-tools --headless` |
+
+These commands apply to the Linux example launcher. In another client, select the two native servers and use the full request. Supply absolute paths to the PDF and both outputs when the servers have different working folders. The full request creates an unsaved design, calls `sketch.insert_dxf` and reads just the curve count and label IDs. This keeps the font outlines out of the model response.
+
+Opening a saved file may switch to an existing tab. If the reply says `already_open` or `reloaded: false`, check the file in a fresh process. The independent verifier below works on a temporary copy of your saved file. Keep open documents and their unsaved edits intact.
+
 ## Start with just the PDF
 
-Put only a copy of [Shelf.pdf](Shelf.pdf?raw=true) in a new folder. In that folder run the following with the updated desktop QCodex profiles.
+Put only a copy of [Shelf.pdf](Shelf.pdf?raw=true) in a new folder. For the compact Linux profile, run this in that folder.
 
 ```sh
 qcodex --apps cad,solid
@@ -65,4 +78,4 @@ Developers can run [the complete MCP exercise](../check_drawing.py) from the pro
 python3 check_drawing.py /path/to/solidcraft-cli
 ```
 
-The ZIP has SHA-256 `591a2a140db1b0a8daa8e15738962b41d30a53753a14a46784bc1c2dad8a8ab0`. The included `SHA256SUMS` lists the individual files.
+The ZIP has SHA-256 `a05efc9e21ec10a8e886654e21d53fb5dddfb35eeb923b484e8598cfccccdf86`. The included `SHA256SUMS` lists the individual files.

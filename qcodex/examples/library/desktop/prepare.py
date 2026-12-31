@@ -9,7 +9,7 @@ from zipfile import ZipFile
 from guide_manager import MANIFEST
 
 ROOT = Path(__file__).resolve().parents[1]
-RELEASE = "c7a4057183e7d28f579a0e4320f53667e99e06ff05750ae78472ba9a35a03741"
+RELEASE = "14e6ba43f60bfaabe92e8fbaa104629c144c5ea66fe14c0629693c1f61d50664"
 
 
 def sha(data):
