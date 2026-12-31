@@ -1,0 +1,1 @@
+Convert page 1 of Shelf.pdf to an editable 2D CAD drawing. It's a metric sheet plotted at 1:2. Check that the plate outline is 120 by 60 mm in the drawing. Change only the revision label from REV A to REV B and save Shelf-plan.dxf. Reopen the DXF to check the text and linework are still editable. Report any import limitations. Keep the original PDF unchanged.

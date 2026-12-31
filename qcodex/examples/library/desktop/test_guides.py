@@ -42,6 +42,16 @@ class GuideTest(unittest.TestCase):
     def save(self, data):
         guides.save(json.dumps(data).encode(), self.items)
 
+    def test_pdf_import_guidance_is_scoped_to_the_cad_profile(self):
+        text = self.guide("cadcraft")
+        self.assertIn('new_drawing({"metric":true})', text)
+        self.assertIn('"command":"pdfimport"', text)
+        self.assertIn("INSUNITS", text)
+        self.assertNotIn("pdfimport", self.guide("pdfcraft"))
+        self.profile["selection"]["CADCraft"] = None
+        self.save(self.profile)
+        self.assertEqual(guides.launch_options("cadcraft", []), [])
+
     def test_selection(self):
         self.assertEqual(len(self.profile["selection"]), 18)
         for item in self.items.values():

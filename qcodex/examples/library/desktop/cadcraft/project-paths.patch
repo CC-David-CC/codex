@@ -1,0 +1,16 @@
+--- a/session_paths.py
++++ b/session_paths.py
+@@ -109,7 +109,12 @@
+             if key in result:
+                 result[key]=arguments(base,app,result.get('name',''),result[key])
+     command=result.get('command') or result.get('id')
+-    if isinstance(command,str) and command.split('.')[0] in ('file','document','project','library','media','export','render','import','image','asset','doc','session'):
++    # PDFIMPORT takes a filename inside params, even for a linked editor.
++    # Keep non-file paths such as ARRAYPATH handles relative to the drawing.
++    cad_file = (app == 'cad' and tool in ('execute', 'command')
++                and isinstance(command, str)
++                and command.strip().lower() in ('pdfimport', 'pdfi', 'import', 'imp', 'exportpdf', 'export', 'exp'))
++    if cad_file or (isinstance(command,str) and command.split('.')[0] in ('file','document','project','library','media','export','render','import','image','asset','doc','session')):
+         for key in ('params','args'):
+             if key in result:
+                 result[key]=arguments(base,app,command,result[key])

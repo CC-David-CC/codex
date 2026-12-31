@@ -1,5 +1,7 @@
 # Desktop guide preferences
 
+[Convert a PDF into an editable 2D drawing](cadcraft). Compare a vector page with a traced scan, check the actual size and edit a revision label in CADCraft.
+
 [Open the SolidCraft Workshop](solidcraft/workshop) for a moving four-part assembly and a dimensioned drawing. Both desktop exercises include editable designs, QCodex guides and a repeatable offline check.
 
 [Practice with two unsaved SolidCraft designs](solidcraft) using an optional Linux MCP profile. The exercise includes six reference designs and a local test.

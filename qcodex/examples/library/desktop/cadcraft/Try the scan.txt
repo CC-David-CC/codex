@@ -1,0 +1,1 @@
+Start a new metric drawing in CADCraft and confirm millimetres. Use CADCraft's execute tool for PDFIMPORT on page 2 only of Shelf.pdf, plotted at 1:2. If there are no editable vectors, finish with a short explanation of the result, what tracing recovers and what OCR recovers. Keep the original unchanged. Do not try other pages, redraw anything or save an empty drawing.

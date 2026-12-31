@@ -1,5 +1,7 @@
 # QCodex examples and public instructions
 
+[Convert a PDF into an editable 2D drawing](desktop/cadcraft). Compare a vector page with a traced scan, check the actual size and edit a revision label in CADCraft.
+
 [Open the SolidCraft Workshop](desktop/solidcraft/workshop) for a moving four-part assembly and a dimensioned drawing. Both desktop exercises include editable designs, QCodex guides and a repeatable offline check.
 
 For a separate desktop exercise, [try two unsaved SolidCraft designs with the same title](desktop/solidcraft). It includes a Linux MCP profile and six checked reference files. This exercise is separate from the 22-project catalog.

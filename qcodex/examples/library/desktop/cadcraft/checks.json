@@ -1,0 +1,264 @@
+{
+  "workshop": "PDF to CAD",
+  "desktop": "Ubuntu",
+  "versions": {
+    "CADCraft": "0.22.1",
+    "PDFCraft": "0.24.0",
+    "VectorCraft": "0.25.3"
+  },
+  "desktop_cases": [
+    {
+      "app": "CADCraft",
+      "version": "0.22.1",
+      "model": "qwen4-llm-49-gpu",
+      "mode": "on",
+      "context": "trial",
+      "calls": 14,
+      "steps": [
+        "inspect_drawing",
+        "new_drawing",
+        "getvar",
+        "pdfimport",
+        "query_entities",
+        "query_entities",
+        "find_text",
+        "textedit",
+        "list",
+        "save",
+        "open",
+        "query_entities",
+        "find_text",
+        "inspect_drawing"
+      ],
+      "preserved": true,
+      "seconds": 21.154,
+      "guide": "176ddd17f8f8fe30f0a59b61495a0cf4921d164684f8890e170cf6da9f82dac7",
+      "source_sha256": "b8f2525a48441b136bb8c1d5170ef603f4eaf6f6d5ad86bb76dea88ba458471b",
+      "pass_checks": true,
+      "output_sha256": "e297786ff257c5dd46713e3ae0b59ae77fe58aba3f4ffed046b3bab29eb92294",
+      "source_scale": "1:2",
+      "drawing_scale": "1:1",
+      "plate_mm": [
+        120,
+        60
+      ],
+      "revision": "REV B",
+      "only_changes": [
+        "revision text",
+        "its DXF width factor"
+      ],
+      "counts": {
+        "Line": 14,
+        "Polyline": 3,
+        "Text": 8,
+        "Hatch": 1
+      }
+    },
+    {
+      "app": "CADCraft",
+      "version": "0.22.1",
+      "model": "qwen4-llm-49-gpu",
+      "mode": "off",
+      "context": "trial",
+      "calls": 13,
+      "steps": [
+        "inspect_drawing",
+        "new_drawing",
+        "getvar",
+        "pdfimport",
+        "query_entities",
+        "query_entities",
+        "find_text",
+        "textedit",
+        "save",
+        "open",
+        "find_text",
+        "query_entities",
+        "inspect_drawing"
+      ],
+      "preserved": true,
+      "seconds": 27.347,
+      "guide": "176ddd17f8f8fe30f0a59b61495a0cf4921d164684f8890e170cf6da9f82dac7",
+      "source_sha256": "b8f2525a48441b136bb8c1d5170ef603f4eaf6f6d5ad86bb76dea88ba458471b",
+      "pass_checks": true,
+      "output_sha256": "e297786ff257c5dd46713e3ae0b59ae77fe58aba3f4ffed046b3bab29eb92294",
+      "source_scale": "1:2",
+      "drawing_scale": "1:1",
+      "plate_mm": [
+        120,
+        60
+      ],
+      "revision": "REV B",
+      "only_changes": [
+        "revision text",
+        "its DXF width factor"
+      ],
+      "counts": {
+        "Line": 14,
+        "Polyline": 3,
+        "Text": 8,
+        "Hatch": 1
+      }
+    },
+    {
+      "app": "CADCraft",
+      "version": "0.22.1",
+      "model": "qwen4-llm-49-gpu",
+      "mode": "on",
+      "context": "installed",
+      "calls": 13,
+      "steps": [
+        "inspect_drawing",
+        "new_drawing",
+        "getvar",
+        "pdfimport",
+        "query_entities",
+        "find_text",
+        "textedit",
+        "find_text",
+        "save",
+        "open",
+        "inspect_drawing",
+        "query_entities",
+        "find_text"
+      ],
+      "preserved": true,
+      "seconds": 22.31,
+      "guide": "176ddd17f8f8fe30f0a59b61495a0cf4921d164684f8890e170cf6da9f82dac7",
+      "source_sha256": "b8f2525a48441b136bb8c1d5170ef603f4eaf6f6d5ad86bb76dea88ba458471b",
+      "pass_checks": true,
+      "output_sha256": "e297786ff257c5dd46713e3ae0b59ae77fe58aba3f4ffed046b3bab29eb92294",
+      "source_scale": "1:2",
+      "drawing_scale": "1:1",
+      "plate_mm": [
+        120,
+        60
+      ],
+      "revision": "REV B",
+      "only_changes": [
+        "revision text",
+        "its DXF width factor"
+      ],
+      "counts": {
+        "Line": 14,
+        "Polyline": 3,
+        "Text": 8,
+        "Hatch": 1
+      }
+    },
+    {
+      "app": "CADCraft",
+      "version": "0.22.1",
+      "model": "qwen4-llm-49-gpu",
+      "mode": "off",
+      "context": "installed",
+      "calls": 14,
+      "steps": [
+        "inspect_drawing",
+        "agent_folders",
+        "new_drawing",
+        "getvar",
+        "pdfimport",
+        "query_entities",
+        "query_entities",
+        "find_text",
+        "textedit",
+        "save",
+        "open",
+        "find_text",
+        "query_entities",
+        "query_entities"
+      ],
+      "preserved": true,
+      "seconds": 37.711,
+      "guide": "176ddd17f8f8fe30f0a59b61495a0cf4921d164684f8890e170cf6da9f82dac7",
+      "source_sha256": "b8f2525a48441b136bb8c1d5170ef603f4eaf6f6d5ad86bb76dea88ba458471b",
+      "pass_checks": true,
+      "output_sha256": "e297786ff257c5dd46713e3ae0b59ae77fe58aba3f4ffed046b3bab29eb92294",
+      "source_scale": "1:2",
+      "drawing_scale": "1:1",
+      "plate_mm": [
+        120,
+        60
+      ],
+      "revision": "REV B",
+      "only_changes": [
+        "revision text",
+        "its DXF width factor"
+      ],
+      "counts": {
+        "Line": 14,
+        "Polyline": 3,
+        "Text": 8,
+        "Hatch": 1
+      }
+    },
+    {
+      "app": "CADCraft",
+      "version": "0.22.1",
+      "model": "qwen4-llm-49-gpu",
+      "mode": "on",
+      "context": "scan",
+      "calls": 5,
+      "steps": [
+        "inspect_drawing",
+        "agent_folders",
+        "new_drawing",
+        "getvar",
+        "pdfimport"
+      ],
+      "preserved": true,
+      "seconds": 11.659,
+      "guide": "176ddd17f8f8fe30f0a59b61495a0cf4921d164684f8890e170cf6da9f82dac7",
+      "source_sha256": "b8f2525a48441b136bb8c1d5170ef603f4eaf6f6d5ad86bb76dea88ba458471b",
+      "pass_checks": true,
+      "scan": true,
+      "no_output": true,
+      "expected_refusals": 1
+    },
+    {
+      "app": "CADCraft",
+      "version": "0.22.1",
+      "model": "qwen4-llm-49-gpu",
+      "mode": "off",
+      "context": "scan",
+      "calls": 4,
+      "steps": [
+        "inspect_drawing",
+        "new_drawing",
+        "getvar",
+        "pdfimport"
+      ],
+      "preserved": true,
+      "seconds": 9.936,
+      "guide": "176ddd17f8f8fe30f0a59b61495a0cf4921d164684f8890e170cf6da9f82dac7",
+      "source_sha256": "b8f2525a48441b136bb8c1d5170ef603f4eaf6f6d5ad86bb76dea88ba458471b",
+      "pass_checks": true,
+      "scan": true,
+      "no_output": true,
+      "expected_refusals": 1
+    }
+  ],
+  "archive_sha256": "b0159bb0e775db4989d981997f886b060eb88e00b9258a67109c910d4a28261d",
+  "browser": {
+    "widths": [
+      1248,
+      1024,
+      891,
+      890,
+      720,
+      681,
+      680,
+      430,
+      389,
+      360,
+      320
+    ],
+    "prompts_per_width": 2,
+    "detail_views": 4,
+    "expandable_guides": 3,
+    "links": 11,
+    "offline": true,
+    "console_errors": []
+  }
+}

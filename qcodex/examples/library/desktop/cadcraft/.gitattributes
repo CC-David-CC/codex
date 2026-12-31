@@ -1,0 +1,3 @@
+# CADCraft's text output includes CRLF and significant spacing in fixed-width fields.
+*.dxf -text -diff
+*.dwg -text -diff

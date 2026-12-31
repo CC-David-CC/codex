@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self' 'unsafe-inline';img-src 'self' file:;object-src 'none';base-uri 'none'">
+<title>From PDF to editable CAD · QCodex workshop</title>
+<link rel="stylesheet" href="workshop.css">
+<header><div class="bar"><span class="brand"><svg width="26" height="22" viewBox="0 0 26 22" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="1" y="3" width="24" height="16" rx="3"/><circle cx="7" cy="11" r="2.6"/><circle cx="19" cy="11" r="2.6"/></svg>QCodex <span>Workshop</span></span><span>CADCraft · 0.22.1</span></div></header>
+<main>
+<section class="lead">
+<div><p class="kicker">Shelf plate &nbsp; / &nbsp; Drawing 01</p><h1>From PDF to editable CAD</h1>
+<p class="intro">One drawing, two pages. Page 1 contains vector lines and text. Page 2 is an image of the same sheet. Compare the results before choosing how to import your own drawing.</p></div>
+<a class="primary" href="Shelf.pdf" target="_blank" rel="noopener">Open both PDF pages <span aria-hidden="true">↗</span></a>
+</section>
+<section class="review" aria-label="Drawing comparison">
+<div class="tools"><h2>Inspect the drawings</h2>
+<div class="tabs" role="group" aria-label="Drawing detail">
+<button data-area="page" aria-pressed="true">Sheet</button>
+<button data-area="corner" aria-pressed="false">Corner</button>
+<button data-area="hole" aria-pressed="false">Hole</button>
+<button data-area="text" aria-pressed="false">Text</button>
+</div></div>
+<div class="grid">
+<article>
+<div class="label"><strong><i></i>Vector import</strong><span>Page 1</span></div>
+<div class="frame"><img src="Views/Shelf.svg" alt="Original vector import of the full plate, holes, centrelines, lettering and dimensions"></div>
+<div class="facts"><b>120 × 60 mm</b><span>26 objects</span></div>
+<p>14 lines, 3 polylines, 8 text objects and 1 hatch. One text run uses a substitute font.</p>
+<a href="Reference/Shelf.dxf" download>Download the vector DXF <span aria-hidden="true">↓</span></a></article>
+<article class="trace">
+<div class="label"><strong><i></i>Trace and OCR</strong><span>Page 2</span></div>
+<div class="frame"><img src="Views/Trace.svg" alt="Approximate traced lines and recognised text on the same plate. The corners are uneven."></div>
+<div class="facts"><b>≈ 119.995 × 59.992 mm</b><span>50 objects</span></div>
+<p>39 traced shapes and 11 editable text fragments after cleanup. Check the geometry and spelling.</p>
+<a href="Reference/Trace.dxf" download>Download the traced DXF <span aria-hidden="true">↓</span></a></article>
+</div>
+<p class="detail" role="status" id="detail">Both views come from saved DXFs. The overall size is close. Zoom in on a corner to see why the trace still needs review.</p>
+</section>
+<section class="learn">
+<div><p class="kicker">Try it in CADCraft</p><h2>Make a change you can verify</h2>
+<ol><li>Copy <a href="Shelf.pdf" download>Shelf.pdf</a> into a fresh working folder. Start the desktop CADCraft QCodex profile in that folder.</li>
+<li>Use the prompt beside these steps or choose <b>File → Import PDF…</b> in a new metric drawing. Set <b>Page number</b> to 1 and <b>Scale factor</b> to 2 for this 1:2 sheet. Keep text enabled.</li>
+<li>Change the revision to <b>REV B</b> and save a new DXF. Reopen it and check the outline, both holes and the text. Compare with <a href="Reference/Shelf-plan.dxf" download>the revised label</a>.</li></ol>
+<p>For a second edit, move the upper horizontal divider up by 2 mm. Compare the result in <a href="Reference/Revised.dxf" download>DXF</a> or <a href="Reference/Revised.dwg" download>DWG</a>.</p></div>
+<div class="card">
+<div class="tabs" role="group" aria-label="QCodex exercise">
+<button data-prompt="first" aria-pressed="true">Convert page 1</button><button data-prompt="scan" aria-pressed="false">Test page 2</button></div>
+<p id="prompt" tabindex="0">Convert page 1 of Shelf.pdf to an editable 2D CAD drawing. It&#x27;s a metric sheet plotted at 1:2. Check that the plate outline is 120 by 60 mm in the drawing. Change only the revision label from REV A to REV B and save Shelf-plan.dxf. Reopen the DXF to check the text and linework are still editable. Report any import limitations. Keep the original PDF unchanged.</p>
+<p id="second" hidden>Start a new metric drawing in CADCraft and confirm millimetres. Use CADCraft&#x27;s execute tool for PDFIMPORT on page 2 only of Shelf.pdf, plotted at 1:2. If there are no editable vectors, finish with a short explanation of the result, what tracing recovers and what OCR recovers. Keep the original unchanged. Do not try other pages, redraw anything or save an empty drawing.</p>
+<div class="actions"><button class="primary" id="copy">Copy prompt</button><a href="Try%20this.txt" id="plain">Plain text</a></div>
+<small id="feedback" role="status"></small></div>
+</section>
+<section class="notes">
+<details><summary>How do I use the browser editor?</summary>
+<p>In <a href="https://ksu.codes/cadcraft/index.html" target="_blank" rel="noopener">standalone CADCraft</a>, choose <b>File → Import PDF…</b> and select the PDF. The standalone picker opens the first page at paper size. Start with only that sheet in the drawing. For this 1:2 example, enter each line in the CAD command bar and press Enter after each one.</p>
+<pre>qselect {}
+scale {"base":[0,0],"factor":2}
+zoom e</pre>
+<p>Check the actual outline. Use <b>Save</b> to download the DXF. Never scale an existing drawing full of unrelated work. The embedded WebOS window and browser QCodex tools lack this PDF picker. Use desktop CADCraft to choose a different page or set the scale before importing.</p></details>
+<details><summary>What needs review after converting?</summary>
+<p>A plotted dimension can come back as lines and text. The holes here import as closed curves. Recreate exact circles, constraints and dimensions when needed. Measure a known length on the actual geometry. Resized prints and different view scales can make a title-block scale misleading.</p>
+<p>For page 2, PDFCraft recognised words, including an extra question mark where the filled square appears. VectorCraft traced the image. We removed that extra character and the duplicate letter strokes from this example, then put lines and text on separate CAD layers. A traced corner still has extra vertices. Verify against an authoritative dimension before relying on it.</p></details>
+<details><summary>How can I repeat the checks?</summary>
+<p>The <a href="README.md">guide</a> includes optional offline checks with the desktop command-line tools. The scan rebuild uses the label locations of this specific sheet. For another plan, review its lettering and choose its own regions.</p></details>
+</section>
+</main><footer>QCodex · CADCraft &nbsp; / &nbsp; PDFCraft &nbsp; / &nbsp; VectorCraft</footer>
+<script src="workshop.js"></script>
+</html>
