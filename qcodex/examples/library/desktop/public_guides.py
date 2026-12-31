@@ -25,7 +25,7 @@ NATIVE_HINTS = {
 4. Save to the requested new path. Reopen with open and repeat the geometry and text checks. State the measured size and any actual warnings, including font changes. Do not render or make extra files unless requested.""",
     "wordcraft": "For this compact menu, prefer create_document when creating a document. Use the available tools for folder and document checks.",
     "deckcraft": "This compact menu uses create_presentation for a new deck. Activate a slide with go_to_slide before editing its content.",
-    "solidcraft": "For a saved render, check render.settings.get with the requested name. Pass that exact setup to both render.preflight and render.start. Use render.status and render.export on the same job. A screenshot is a new image and can overwrite the actual render.",
+    "solidcraft": "When the request is only to measure, avoid edits and history changes. For a section use execute inspect.section.measure and check unmeasured. When bodies are omitted, name them and report area_mm2 as a subtotal. Report independent_check.estimated_sum_mm2 separately as an estimate only if provided. Otherwise state that the full total is unknown. For a saved render, check render.settings.get with the requested name. Pass that exact setup to both render.preflight and render.start. Use render.status and render.export on the same job. A screenshot is a new image and can overwrite the actual render.",
 }
 
 

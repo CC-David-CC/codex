@@ -1,4 +1,8 @@
-# Two tiles, one title
+# SolidCraft desktop examples
+
+[Check a cross-section without editing the design](SECTIONS.md). Try two cuts through a finger joint and see when the measurement leaves out a wall.
+
+## Two tiles, one title
 
 [Open the SolidCraft Workshop](workshop) for a moving four-part assembly and a dimensioned drawing. Both desktop exercises include editable designs, QCodex guides and a repeatable offline check.
 

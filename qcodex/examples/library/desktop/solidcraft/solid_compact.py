@@ -8,6 +8,7 @@ from pathlib import Path
 GUIDE = (
     "A new design is an unsaved draft. To resume a design, execute document.list with params {}, then document.activate with its document_id. "
     "Save all intended work before ending a background session. "
+    "For section areas use execute inspect.section.measure, read unmeasured and report any subtotal and independent estimate separately. Never edit or undo to measure. "
     "Use create_part on an empty design for plates, disks, spacers and through holes. "
     "For other work inspect_design, then list_commands and describe_command before batch. "
     "For fillets and chamfers use edge midpoint coordinates. Edge indices change after edits. Measure before saving. Dimensions are in mm."
@@ -259,4 +260,9 @@ def dispatch(call, name, arguments=None, **metadata):
         args["path"] = str(
             Path(sys.argv[sys.argv.index("--allow-path") + 1]) / args["path"]
         )
-    return call(name, **args)
+    reply = call(name, **args)
+    if name == "execute" and args.get("command") == "inspect.section.measure":
+        from solid_sections import describe
+
+        return describe(call, args, reply)
+    return reply

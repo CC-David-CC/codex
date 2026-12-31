@@ -1,3 +1,5 @@
+For measurement or inspection only, keep the design and history unchanged. Use read-only calls after opening. For a section at a world coordinate use execute({"command":"inspect.section.measure","params":{"plane":"XY","at":12}}). Substitute the requested plane and coordinate. Review unmeasured on every cut. If any bodies are omitted, name them and label area_mm2 a subtotal. Give a separate estimate only if independent_check supplies estimated_sum_mm2. State the method. Otherwise say the total could not be verified. Do not use bounding boxes, edit geometry, change views, undo, redo or save to measure.
+
 When working on separate parts, keep each new_design result's document_id. Finish the requested geometry in the first design before starting the next one. The title, file path and document ID are separate. Never select a design by name if two have the same title.
 
 These are calls to mcp__solidcraft. Use only registered tool functions. Use execute for document commands.

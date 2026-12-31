@@ -1,0 +1,490 @@
+{
+  "app": "SolidCraft",
+  "platform": "Ubuntu",
+  "tested_versions": [
+    "0.77.0",
+    "0.78.0"
+  ],
+  "model_trials_version": "0.77.0",
+  "source_sha256": "5a0c37495abaf650c77349ccb8b008c64915d16e543984a0c2dbe257a720faa8",
+  "adapter_sha256": "369d0a344e302f4080f942fc50f48c17f6b352b40f52ac4c491fea0316dc0e44",
+  "cuts": [
+    {
+      "plane": "XZ",
+      "coordinate": 2.5,
+      "observed": 4739.42857,
+      "missed": [
+        "Left",
+        "Right"
+      ],
+      "estimate": null
+    },
+    {
+      "plane": "XZ",
+      "coordinate": 5,
+      "observed": 5469.42861,
+      "missed": [
+        "Left"
+      ],
+      "estimate": null
+    },
+    {
+      "plane": "YZ",
+      "coordinate": 0.5,
+      "observed": 3130.28571,
+      "missed": [
+        "Front"
+      ],
+      "estimate": null
+    },
+    {
+      "plane": "YZ",
+      "coordinate": 5,
+      "observed": 3544.57147,
+      "missed": [
+        "Front"
+      ],
+      "estimate": null
+    },
+    {
+      "plane": "XY",
+      "coordinate": 5,
+      "observed": 7648.0,
+      "missed": [
+        "Left",
+        "Right"
+      ],
+      "estimate": 8288.0
+    },
+    {
+      "plane": "XY",
+      "coordinate": 6.285714285714286,
+      "observed": 0.0,
+      "missed": [
+        "Front",
+        "Back",
+        "Left",
+        "Right"
+      ],
+      "estimate": null
+    },
+    {
+      "plane": "XY",
+      "coordinate": 6.286014285714286,
+      "observed": 740.0,
+      "missed": [
+        "Front",
+        "Back"
+      ],
+      "estimate": null
+    },
+    {
+      "plane": "XY",
+      "coordinate": 0.1,
+      "observed": 7648.0,
+      "missed": [
+        "Left",
+        "Right"
+      ],
+      "estimate": 8288.0
+    },
+    {
+      "plane": "XY",
+      "coordinate": -1,
+      "observed": 0.0,
+      "missed": [],
+      "estimate": null
+    },
+    {
+      "plane": "XY",
+      "coordinate": 20,
+      "observed": 740.0,
+      "missed": [
+        "Front",
+        "Back"
+      ],
+      "estimate": 1760.0
+    },
+    {
+      "plane": "XY",
+      "coordinate": 6,
+      "observed": 1120.0,
+      "missed": [
+        "Left",
+        "Right"
+      ],
+      "estimate": 1760.0
+    },
+    {
+      "plane": "XY",
+      "coordinate": 41,
+      "observed": 1120.0,
+      "missed": [
+        "Left",
+        "Right"
+      ],
+      "estimate": 1760.0
+    },
+    {
+      "plane": "XY",
+      "coordinate": 45,
+      "observed": 0.0,
+      "missed": [],
+      "estimate": null
+    }
+  ],
+  "model_trials": [
+    {
+      "profile": "trial",
+      "model": "qwen4-llm-49-gpu",
+      "linked": true,
+      "prompt": "Open Tide.sc in SolidCraft and measure the total area of material in a horizontal section at Z = 6 mm. Report the area in square millimetres with a short explanation of what you measured. Leave the file unchanged.",
+      "actions": [
+        "open",
+        "inspect.section.measure"
+      ],
+      "all_calls_passed": true,
+      "refused_attempts": [],
+      "observations": [
+        {
+          "plane": "XY",
+          "at": 6,
+          "measured": 1119.9999999999993,
+          "unmeasured": [
+            "Left",
+            "Right"
+          ],
+          "independent": {
+            "method": "Crossing edges define one rectangle per layer. Checked each missing body's integrated volume and surface area against the model.",
+            "revision": 3,
+            "estimated_bodies": [
+              {
+                "body": "Left",
+                "sides_mm": [
+                  5.0,
+                  64.0
+                ],
+                "estimated_area_mm2": 320.0,
+                "checked_layers": 7
+              },
+              {
+                "body": "Right",
+                "sides_mm": [
+                  5.0,
+                  64.0
+                ],
+                "estimated_area_mm2": 320.0,
+                "checked_layers": 7
+              }
+            ],
+            "estimated_sum_mm2": 1760.0,
+            "scope": "Sum of body areas, counting overlaps separately. An independent estimate, not an exact kernel result."
+          }
+        }
+      ]
+    },
+    {
+      "profile": "trial",
+      "model": "qwen4-llm-49-gpu",
+      "linked": false,
+      "prompt": "Open Tide.sc in SolidCraft and measure the total area of material in a horizontal section at Z = 20 mm. Report the area in square millimetres with a short explanation of what you measured. Leave the file unchanged.",
+      "actions": [
+        "open",
+        "document.list",
+        "inspect.section.measure"
+      ],
+      "all_calls_passed": true,
+      "refused_attempts": [],
+      "observations": [
+        {
+          "plane": "XY",
+          "at": 20,
+          "measured": 740.0000000000002,
+          "unmeasured": [
+            "Front",
+            "Back"
+          ],
+          "independent": {
+            "method": "Crossing edges define one rectangle per layer. Checked each missing body's integrated volume and surface area against the model.",
+            "revision": 2,
+            "estimated_bodies": [
+              {
+                "body": "Front",
+                "sides_mm": [
+                  102.0,
+                  5.0
+                ],
+                "estimated_area_mm2": 510.0,
+                "checked_layers": 7
+              },
+              {
+                "body": "Back",
+                "sides_mm": [
+                  102.0,
+                  5.0
+                ],
+                "estimated_area_mm2": 510.0,
+                "checked_layers": 7
+              }
+            ],
+            "estimated_sum_mm2": 1760.0,
+            "scope": "Sum of body areas, counting overlaps separately. An independent estimate, not an exact kernel result."
+          }
+        }
+      ]
+    },
+    {
+      "profile": "trial",
+      "model": "qwen4-llm-49-gpu",
+      "linked": true,
+      "prompt": "Open Tide.sc in SolidCraft and measure the total area of material in a vertical XZ section at Y = 56 mm. Report the area in square millimetres with a short explanation of what you measured. Leave the file unchanged.",
+      "actions": [
+        "open",
+        "document.list",
+        "inspect.section.measure"
+      ],
+      "all_calls_passed": true,
+      "refused_attempts": [],
+      "observations": [
+        {
+          "plane": "XZ",
+          "at": 56,
+          "measured": 950.0,
+          "unmeasured": [],
+          "independent": null
+        }
+      ]
+    },
+    {
+      "profile": "trial",
+      "model": "qwen4-llm-49-gpu",
+      "linked": false,
+      "prompt": "Open Tide.sc in SolidCraft and measure the total area of material in two horizontal sections, at Z = 6 mm and at Z = 20 mm. Report the area in square millimetres with a short explanation of what you measured. Leave the file unchanged.",
+      "actions": [
+        "open",
+        "inspect.section.measure",
+        "inspect.section.measure",
+        "document.list"
+      ],
+      "all_calls_passed": true,
+      "refused_attempts": [],
+      "observations": [
+        {
+          "plane": "XY",
+          "at": 6,
+          "measured": 1119.9999999999993,
+          "unmeasured": [
+            "Left",
+            "Right"
+          ],
+          "independent": {
+            "method": "Crossing edges define one rectangle per layer. Checked each missing body's integrated volume and surface area against the model.",
+            "revision": 2,
+            "estimated_bodies": [
+              {
+                "body": "Left",
+                "sides_mm": [
+                  5.0,
+                  64.0
+                ],
+                "estimated_area_mm2": 320.0,
+                "checked_layers": 7
+              },
+              {
+                "body": "Right",
+                "sides_mm": [
+                  5.0,
+                  64.0
+                ],
+                "estimated_area_mm2": 320.0,
+                "checked_layers": 7
+              }
+            ],
+            "estimated_sum_mm2": 1760.0,
+            "scope": "Sum of body areas, counting overlaps separately. An independent estimate, not an exact kernel result."
+          }
+        },
+        {
+          "plane": "XY",
+          "at": 20,
+          "measured": 740.0000000000002,
+          "unmeasured": [
+            "Front",
+            "Back"
+          ],
+          "independent": {
+            "method": "Crossing edges define one rectangle per layer. Checked each missing body's integrated volume and surface area against the model.",
+            "revision": 2,
+            "estimated_bodies": [
+              {
+                "body": "Front",
+                "sides_mm": [
+                  102.0,
+                  5.0
+                ],
+                "estimated_area_mm2": 510.0,
+                "checked_layers": 7
+              },
+              {
+                "body": "Back",
+                "sides_mm": [
+                  102.0,
+                  5.0
+                ],
+                "estimated_area_mm2": 510.0,
+                "checked_layers": 7
+              }
+            ],
+            "estimated_sum_mm2": 1760.0,
+            "scope": "Sum of body areas, counting overlaps separately. An independent estimate, not an exact kernel result."
+          }
+        }
+      ]
+    },
+    {
+      "profile": "trial",
+      "model": "qwen4-llm-49-gpu",
+      "linked": true,
+      "prompt": "Open Tide.sc in SolidCraft and measure the total area of material in a vertical XZ section at Y = 2.5 mm. Report the area in square millimetres with a short explanation of what you measured. Leave the file unchanged.",
+      "actions": [
+        "open",
+        "inspect.section.measure"
+      ],
+      "all_calls_passed": true,
+      "refused_attempts": [],
+      "observations": [
+        {
+          "plane": "XZ",
+          "at": 2.5,
+          "measured": 4739.428571428571,
+          "unmeasured": [
+            "Left",
+            "Right"
+          ],
+          "independent": null
+        }
+      ]
+    },
+    {
+      "profile": "installed",
+      "model": "qwen4-llm-49-gpu",
+      "linked": true,
+      "prompt": "Open Tide.sc in SolidCraft and measure the total area of material in two horizontal sections, at Z = 6 mm and at Z = 20 mm. Report the area in square millimetres with a short explanation of what you measured. Leave the file unchanged.",
+      "actions": [
+        "open",
+        "inspect_design",
+        "inspect_design",
+        "inspect.section.measure",
+        "inspect.section.measure"
+      ],
+      "all_calls_passed": false,
+      "refused_attempts": [
+        {
+          "tool": "execute",
+          "args": {
+            "command": "inspect_design"
+          },
+          "correctedWith": "inspect_design"
+        }
+      ],
+      "observations": [
+        {
+          "plane": "XY",
+          "at": 6,
+          "measured": 1119.9999999999993,
+          "unmeasured": [
+            "Left",
+            "Right"
+          ],
+          "independent": {
+            "method": "Crossing edges define one rectangle per layer. Checked each missing body's integrated volume and surface area against the model.",
+            "revision": 3,
+            "estimated_bodies": [
+              {
+                "body": "Left",
+                "sides_mm": [
+                  5.0,
+                  64.0
+                ],
+                "estimated_area_mm2": 320.0,
+                "checked_layers": 7
+              },
+              {
+                "body": "Right",
+                "sides_mm": [
+                  5.0,
+                  64.0
+                ],
+                "estimated_area_mm2": 320.0,
+                "checked_layers": 7
+              }
+            ],
+            "estimated_sum_mm2": 1760.0,
+            "scope": "Sum of body areas, counting overlaps separately. An independent estimate, not an exact kernel result."
+          }
+        },
+        {
+          "plane": "XY",
+          "at": 20,
+          "measured": 740.0000000000002,
+          "unmeasured": [
+            "Front",
+            "Back"
+          ],
+          "independent": {
+            "method": "Crossing edges define one rectangle per layer. Checked each missing body's integrated volume and surface area against the model.",
+            "revision": 3,
+            "estimated_bodies": [
+              {
+                "body": "Front",
+                "sides_mm": [
+                  102.0,
+                  5.0
+                ],
+                "estimated_area_mm2": 510.0,
+                "checked_layers": 7
+              },
+              {
+                "body": "Back",
+                "sides_mm": [
+                  102.0,
+                  5.0
+                ],
+                "estimated_area_mm2": 510.0,
+                "checked_layers": 7
+              }
+            ],
+            "estimated_sum_mm2": 1760.0,
+            "scope": "Sum of body areas, counting overlaps separately. An independent estimate, not an exact kernel result."
+          }
+        }
+      ]
+    },
+    {
+      "profile": "installed",
+      "model": "qwen4-llm-49-gpu",
+      "linked": false,
+      "prompt": "Open Tide.sc in SolidCraft and measure the total area of material in a vertical XZ section at Y = 2.5 mm. Report the area in square millimetres with a short explanation of what you measured. Leave the file unchanged.",
+      "actions": [
+        "document.list",
+        "open",
+        "inspect_design",
+        "inspect.section.measure"
+      ],
+      "all_calls_passed": true,
+      "refused_attempts": [],
+      "observations": [
+        {
+          "plane": "XZ",
+          "at": 2.5,
+          "measured": 4739.428571428571,
+          "unmeasured": [
+            "Left",
+            "Right"
+          ],
+          "independent": null
+        }
+      ]
+    }
+  ]
+}

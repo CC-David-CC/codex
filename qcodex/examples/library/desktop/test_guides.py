@@ -70,6 +70,7 @@ class GuideTest(unittest.TestCase):
     def test_do_not_replace_existing_instructions(self):
         os.environ["QCODEX_GUIDE"] = "solidcraft.orbit"
         self.assertIn("Orbit.sc", self.guide("solidcraft"))
+        self.assertIn("unmeasured", self.guide("solidcraft"))
         for args in [
             ["mcp", "list"],
             ["--help"],
