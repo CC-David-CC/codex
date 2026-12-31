@@ -1,0 +1,339 @@
+{
+  "commands": [
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "rise",
+        "expression": "40 mm",
+        "favorite": true,
+        "comment": "Vertical travel of the climbing wire"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "radius": 26,
+        "height": 4,
+        "base": [
+          0,
+          0,
+          0
+        ],
+        "body_name": "Base",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "radius": 2,
+        "height": "rise / 2",
+        "base": [
+          0,
+          0,
+          4
+        ],
+        "body_name": "Post",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "solid.sphere",
+      "params": {
+        "body_name": "Sun",
+        "center": [
+          0,
+          0,
+          "rise / 2 + 13 mm"
+        ],
+        "radius": 9,
+        "operation": "new"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "radius": 1.6,
+        "height": 1.1,
+        "base": [
+          6,
+          0,
+          4
+        ],
+        "body_name": "Seat",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "XY",
+        "name": "Inlay outline",
+        "offset": 4
+      }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": {
+        "center": [
+          0,
+          0
+        ],
+        "radius": 23.5
+      }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": {
+        "center": [
+          0,
+          0
+        ],
+        "radius": 23
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "distance": 0.3,
+        "body_name": "Inlay",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "XY",
+        "name": "Spiral",
+        "offset": 6
+      }
+    },
+    {
+      "command": "sketch.equation_curve",
+      "params": {
+        "x": "18 - 12 * (t/360)^2",
+        "y": "t",
+        "start": "-360",
+        "end": "0",
+        "coordinates": "cylindrical",
+        "tolerance": 0.005
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.pipe",
+      "params": {
+        "path_sketch": "Spiral",
+        "path": [
+          "s1"
+        ],
+        "diameter": 1.8,
+        "operation": "new",
+        "body_name": "Lead"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "XY",
+        "name": "Coil",
+        "offset": 0
+      }
+    },
+    {
+      "command": "sketch.options",
+      "params": {
+        "sketch_3d": true
+      }
+    },
+    {
+      "command": "sketch.equation_curve",
+      "params": {
+        "x": "18",
+        "y": "t",
+        "start": "0",
+        "end": "720",
+        "coordinates": "cylindrical",
+        "tolerance": 0.005,
+        "z": "6 mm + rise/2 * (1 - cos(t/4))"
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.pipe",
+      "params": {
+        "path_sketch": "Coil",
+        "path": [
+          "w1"
+        ],
+        "diameter": 1.8,
+        "operation": "new",
+        "body_name": "Rise"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "XY",
+        "name": "Dome",
+        "offset": 0
+      }
+    },
+    {
+      "command": "sketch.options",
+      "params": {
+        "sketch_3d": true
+      }
+    },
+    {
+      "command": "sketch.equation_curve",
+      "params": {
+        "x": "18",
+        "y": "90 - t*t/90",
+        "start": "0",
+        "end": "90",
+        "coordinates": "spherical",
+        "tolerance": 0.005,
+        "z": "t"
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.pipe",
+      "params": {
+        "path_sketch": "Dome",
+        "path": [
+          "w1"
+        ],
+        "diameter": 1.8,
+        "operation": "new",
+        "body_name": "Crown"
+      }
+    },
+    {
+      "command": "solid.move",
+      "params": {
+        "bodies": [
+          "Crown"
+        ],
+        "translate": [
+          0,
+          0,
+          "rise + 6 mm"
+        ]
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Base"
+        ],
+        "color": "#18374b",
+        "pbr": {
+          "metallic": 0.27,
+          "roughness": 0.29,
+          "dielectric_ior": 1.5
+        }
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Post",
+          "Inlay",
+          "Seat"
+        ],
+        "color": "#f3b657",
+        "pbr": {
+          "metallic": 0.61,
+          "roughness": 0.24,
+          "dielectric_ior": 1.5
+        }
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Sun"
+        ],
+        "color": "#fc583a",
+        "pbr": {
+          "metallic": 0.14,
+          "roughness": 0.24,
+          "dielectric_ior": 1.5
+        },
+        "emissive": {
+          "color": "#fc583a",
+          "strength": 0.12
+        }
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Crown",
+          "Lead",
+          "Rise"
+        ],
+        "color": "#e5b471",
+        "pbr": {
+          "metallic": 0.47,
+          "roughness": 0.24,
+          "dielectric_ior": 1.5
+        }
+      }
+    },
+    {
+      "command": "measurement.add",
+      "params": {
+        "name": "Post volume",
+        "value": "volume",
+        "items": [
+          {
+            "type": "body",
+            "body": "Post"
+          }
+        ]
+      }
+    },
+    {
+      "command": "measurement.add",
+      "params": {
+        "name": "Base diameter",
+        "value": "diameter",
+        "items": [
+          {
+            "type": "face",
+            "body": "Base",
+            "at": [
+              26,
+              0,
+              2
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "command": "view.isometric",
+      "params": {}
+    }
+  ]
+}

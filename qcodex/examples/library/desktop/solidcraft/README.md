@@ -1,5 +1,7 @@
 # SolidCraft desktop examples
 
+[Model Meridian with SolidCraft 0.78](meridian). Stretch a coil, check two saved measurements and compare the result from three angles. Use 0.78 for this project so the measurements survive a save.
+
 [Turn a PDF into a drawing, then a SolidCraft sketch](from-pdf). Download the DXF, three editable designs and the offline checker.
 
 [Check a cross-section without editing the design](SECTIONS.md). Try two cuts through a finger joint and see when the measurement leaves out a wall.

@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Meridian · SolidCraft 0.78 workshop</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f8f7f2;--ink:#102e40;--muted:#465e69;--orange:#b63a20;--line:#c9d3d4;--accent:#ef603f;--blue:#164873}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.52 system-ui,sans-serif}
+main,header,footer{width:min(1200px,92vw);margin:auto}
+button,a{touch-action:manipulation}
+a{color:var(--blue);text-underline-offset:4px}
+button{font:inherit;color:inherit;background:transparent;border:0;cursor:pointer;font-weight:620}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #0378d8;outline-offset:4px}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+header{padding:1.3rem 0;border-bottom:1px solid var(--line)}
+.brand,nav{display:flex;align-items:center;gap:1.3rem;flex-wrap:wrap;font-size:.94rem}
+.brand{gap:.7rem;font-weight:710}
+.brand svg{width:2.2rem;height:2.2rem}
+nav a{font-weight:600}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{font:normal clamp(3.8rem,6.3vw,6rem)/1 Georgia,serif;letter-spacing:-.05em}
+h2{font-size:clamp(2rem,3.3vw,3.2rem);letter-spacing:-.036em}
+p{max-width:68ch;color:var(--muted)}
+.tag{display:block;text-transform:uppercase;letter-spacing:.16em;font-size:.74rem;font-weight:760;color:var(--orange)}
+.head{display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:clamp(1.3rem,4vw,4.8rem);padding:2.5rem 0 3.5rem}
+.scene{background:#eef2f5;border:1px solid #c8d3db;position:relative;border-radius:1.1rem;overflow:hidden}
+.scene img{display:block;width:100%;height:auto;aspect-ratio:1/1}
+.scene figcaption{background:#fff;border-top:1px solid var(--line);padding:.88rem 1.1rem;display:flex;align-items:center;justify-content:space-between;gap:.7rem;flex-wrap:wrap}
+.angle{display:inline-flex;gap:.2rem}
+.angle button{padding:.54rem .72rem;font-size:.91rem;border-radius:.48rem}
+.angle button[aria-pressed=true]{background:#e7eef3;color:#153f56}
+.file{font:600 .85rem/1.4 ui-monospace,monospace}
+.intro{display:grid;gap:1.15rem;align-content:center}
+.intro h1{margin:.27rem 0 .75rem}
+.lead{font-size:1.13rem}
+.picker{display:flex;gap:.58rem}
+.picker button{border:1px solid #acbcc0;border-radius:.8rem;text-align:left;padding:.9rem 1rem;flex:1;background:white;line-height:1.35}
+.picker span{display:block;font-weight:440;margin-top:.2rem;font-size:.91rem}
+.picker button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}
+.stats{display:grid;grid-template-columns:1fr 1fr;column-gap:1rem;margin:0}
+.stats div{padding:.65rem 0;border-top:1px solid var(--line)}
+dt{font-size:.93rem;color:var(--muted)}
+dd{font-size:clamp(1.25rem,2.2vw,1.72rem);font-weight:660;font-variant-numeric:tabular-nums;letter-spacing:-.03em;margin:.13rem 0 0}
+dd small{font-size:.63em;font-weight:550}
+.note{font-size:.99rem}
+.cta{font-size:.96rem;background:var(--ink);color:white;text-decoration:none;padding:.85rem 1.2rem;display:inline-block;border-radius:.6rem;font-weight:640}
+.intro .cta{justify-self:start}
+.cta:hover{background:var(--blue)}
+#experiment,.under{border-top:1px solid var(--line);padding:2.4rem 0 3rem}
+#experiment h2,.under h2{margin:.45rem 0 1.4rem}
+.half{display:grid;grid-template-columns:1fr 1fr;gap:2.6rem}
+ol{margin:0;padding-inline-start:1.6rem;display:grid;gap:.75rem}
+li{padding-inline-start:.35rem}
+li::marker{font-weight:bold;color:var(--orange)}
+.ask{background:#fff;border:1px solid var(--line);border-radius:1rem;padding:1.3rem}
+.ask .row{margin-top:1.2rem}
+.ask p{color:var(--ink)}
+pre,code{font-family:ui-monospace,monospace;overflow-wrap:anywhere}
+pre{background:#eef1f2;font-size:.94rem;white-space:pre-wrap;padding:1rem;border-radius:.6rem}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem}
+.card{border-top:3px solid var(--ink);padding:1rem .1rem}
+.card h3{margin:.15rem 0 .55rem}
+.card code{display:block;color:var(--blue);margin-top:.85rem;font-size:.94rem}
+details{border-block-start:1px solid var(--line);padding:1.2rem 0}
+details p{margin-top:.75rem}
+summary{font-weight:680;cursor:pointer}
+footer{border-top:1px solid var(--line);padding:1.3rem 0 3rem;font-size:.93rem}
+@media(max-width:830px){.head,.half,.cards{grid-template-columns:1fr}.head{padding-top:1.4rem}.intro{display:contents}.title{grid-row:1}.scene{max-width:580px;width:100%;justify-self:center}.half{gap:1.35rem}.cards{gap:.5rem}nav{gap:.85rem}.tag{font-size:.71rem}}
+@media(max-width:480px){header{gap:.6rem}.scene figcaption{padding:.65rem}.angle{width:100%}.angle button{flex:1}.head{gap:1rem;padding-bottom:2rem}.stats{column-gap:.6rem}.picker button{padding:.8rem}.lead{font-size:1rem}.ask{padding:1rem}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg aria-hidden="true" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="#123449"/><circle cx="22" cy="22" r="8" fill="#f45a3a"/><ellipse cx="22" cy="22" rx="22" ry="6.5" transform="rotate(-28 22 22)" stroke="#dfa451" stroke-width="2.6" fill="none"/></svg>SolidCraft workshop</div>
+<nav aria-label="Workshop files"><a href="Meridian.sc" download>Starter file</a><a href="Guide.txt">QCodex guide</a><a href="Build.json">Build steps</a></nav>
+</header>
+<main>
+<section class="head" aria-labelledby="main-title">
+<figure class="scene">
+<img id="model" width="1440" height="1440" src="Views/Original-iso.png" alt="Meridian at a 40 mm rise, viewed at an angle. A gold wire curls up from a navy base around an orange sphere.">
+<figcaption><span class="file" id="filename">Meridian.sc</span>
+<div class="angle" role="group" aria-label="View">
+<button type="button" data-view="iso" aria-pressed="true">Isometric</button>
+<button type="button" data-view="front" aria-pressed="false">Front</button>
+<button type="button" data-view="top" aria-pressed="false">Top</button></div>
+</figcaption>
+</figure>
+<div class="intro">
+<div class="title"><span class="tag">Desktop · SolidCraft 0.78</span><h1 id="main-title">Meridian</h1>
+<p class="lead">Change one number to lift the sun and stretch the coil. Compare the two saved designs, then make your own with QCodex.</p></div>
+<div role="group" aria-label="Choose a saved design" class="picker">
+<button type="button" data-size="40" aria-pressed="true">Original<span>40 mm rise</span></button>
+<button type="button" data-size="52" aria-pressed="false">Tall<span>52 mm rise</span></button></div>
+<div aria-live="polite" aria-atomic="true">
+<dl class="stats">
+<div><dt>Overall height</dt><dd><span id="height">64.90</span> <small>mm</small></dd></div>
+<div><dt>Base diameter</dt><dd>52 <small>mm</small></dd></div>
+<div><dt>Post volume</dt><dd><span id="volume">251.33</span> <small>mm³</small></dd></div>
+<div><dt>Closed bodies</dt><dd>8 <small>of 8</small></dd></div></dl>
+<p class="note" id="explain">The coil rises 40 mm over two turns. The post grows by half the rise. The round base has its own fixed radius.</p>
+</div>
+<a class="cta" href="#experiment">Try the edit with QCodex ↓</a>
+</div>
+</section>
+<section id="experiment">
+<span class="tag">Make a copy</span>
+<h2>Can you lift the sun by 6 mm?</h2>
+<div class="half">
+<ol>
+<li>Check that you have SolidCraft 0.78. An older version can lose the two saved measurements. Put a copy of <a href="Meridian.sc" download>Meridian.sc</a> in an empty working folder.</li>
+<li>Start QCodex in that folder with the SolidCraft desktop profile for version 0.78. Use the <a href="Guide.txt">short guide</a> as instructions, then give it the request shown here.</li>
+<li>Open <code>Afternoon.sc</code> and compare it with <a href="Tall.sc" download>Tall.sc</a>. Check that the post is 6 mm taller, both saved measurements still work and the original file is unchanged.</li>
+</ol>
+<div class="ask">
+<p id="prompt">Open Meridian.sc in SolidCraft. Make a taller version by changing the rise parameter from 40 to 52 mm. Leave the original alone. Save the taller design as Afternoon.sc, reopen it and check that all eight bodies are closed and the two saved measurements still work. Tell me the new overall height, the post volume and the base diameter. Explain why the height changes but the base stays the same.</p>
+<div class="row"><button type="button" class="cta" id="copy">Copy request</button><a href="Try-it.txt">Open request</a></div>
+<span id="message" role="status"></span>
+</div>
+</div>
+</section>
+<section class="under">
+<span class="tag">Inside the design</span>
+<h2>Three ways to draw a curve</h2>
+<div class="cards">
+<article class="card"><h3>01 · Polar</h3><p>Switch to the top view. Follow the gold wire from the little seat. Its radius grows from 6 to 18 mm over one turn. It stays at the same height.</p><code>r = 18 − 12(t / 360)²</code></article>
+<article class="card"><h3>02 · Cylindrical</h3><p>Use the front view. The wire climbs as it circles the sun twice. The radius stays at 18 mm. Changing the rise stretches the climb.</p><code>z = 6 + rise / 2 × (1 − cos(t / 4))</code></article>
+<article class="card"><h3>03 · Spherical</h3><p>Look at the open end above the sun. The last curve follows a sphere from its equator to its pole. A move lifts the pipe into place.</p><code>θ = 90 − t² / 90 &nbsp; φ = t</code></article>
+</div>
+<p>Angles are in degrees. The wire is 1.8 mm across. The three ranges for <i>t</i> are −360 to 0, 0 to 720 and 0 to 90. See the <a href="Build.json">32 build steps</a> for the complete sketch definitions.</p>
+</section>
+<details><summary>Check a saved model from the command line</summary>
+<p>Run the following commands from this extracted folder with Python 3 and the path to a trusted SolidCraft 0.78 CLI. Use <code>python</code> or <code>py</code> if that is your Python command. The first check rebuilds the model in a temporary folder. The second checks your own result.</p>
+<pre>python3 verify.py /path/to/solidcraft-cli
+python3 verify.py /path/to/solidcraft-cli --design /path/to/Afternoon.sc --rise 52</pre>
+<p>The <a href="verify.py">checker</a> reopens the saved projects, tests the sketch ends and body bounds, and independently estimates each pipe volume from its path length. It also checks the two named measurements, the parameter and all eight bodies. Try 46 mm next. The overall height should be about 70.90 mm.</p></details>
+<details><summary>What can I do in the browser?</summary>
+<p>You can compare both saved models here without signing in. Each view is a SolidCraft GPU rendering of the corresponding file, framed independently. Use the numbers to compare sizes. Editing this example requires the SolidCraft 0.78 desktop tools. Both small .sc files rebuild their geometry on opening. Allow time for the first load.</p></details>
+</main>
+<footer><span>Meridian · SolidCraft 0.78</span><a href="#main-title">Return to the model ↑</a></footer>
+<script>
+const select = q => document.querySelector(q);
+const sizeButtons = [...document.querySelectorAll('[data-size]')];
+const viewButtons = [...document.querySelectorAll('[data-view]')];
+function display() {
+  const size = select('[data-size][aria-pressed="true"]').dataset.size;
+  const view = select('[data-view][aria-pressed="true"]').dataset.view;
+  const tall = size === '52';
+  const angle = {front:'from the front',iso:'at an angle',top:'from above'}[view];
+  const model = select('#model');
+  model.alt = 'Meridian at a ' + size + ' mm rise, seen ' + angle + '. A gold wire curls up from a navy base around an orange sphere.';
+  model.src = 'Views/' + (tall ? 'Tall' : 'Original') + '-' + view + '.png';
+  select('#filename').textContent = tall ? 'Tall.sc' : 'Meridian.sc';
+  select('#height').textContent = tall ? '76.90' : '64.90';
+  select('#volume').textContent = tall ? '326.73' : '251.33';
+  select('#explain').textContent = tall ? 'The coil climbs 12 mm farther and the sun sits 6 mm higher. The base keeps its 26 mm radius.' : 'The coil rises 40 mm over two turns. The post grows by half the rise. The round base has its own fixed radius.';
+}
+for (const group of [sizeButtons, viewButtons]) {
+  for (const button of group) button.addEventListener('click', () => {
+    group.forEach(x => x.setAttribute('aria-pressed',String(x === button)));
+    display();
+  });
+}
+select('#copy').addEventListener('click', async () => {
+  const target = select('#prompt');
+  try {
+    await navigator.clipboard.writeText(target.textContent);
+    select('#message').textContent = 'Request copied.';
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(target);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    select('#message').textContent = 'Request selected. Choose Copy or press Ctrl+C or ⌘C.';
+  }
+});
+</script>
+</body>
+</html>
