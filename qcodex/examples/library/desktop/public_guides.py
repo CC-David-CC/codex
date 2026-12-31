@@ -16,7 +16,7 @@ SITE = (
 # ID but cannot introduce text or supply a path to an instruction file.
 RECORDS_SHA256 = "04f13ba37e5df907b0cb31e3af8709dd1dd07b556bc64c88758449ddb931c6d1"
 CHECKED_PDF_WORKSHOPS = (
-    "5ad6028e53639a0664027e1eb0a1c4ec05f3258d082ee7cb4958e496420dcd85"
+    "332f761906bec50db61aed4d6c747ecf86be362d5ab81498a2debe2f9ecb41a7"
 )
 MAX_PROFILE_BYTES = 32768
 MAX_GUIDE_BYTES = 16384
