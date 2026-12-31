@@ -8,7 +8,7 @@
 
 [Practice with two unsaved SolidCraft designs](solidcraft) using an optional Linux MCP profile. The exercise includes six reference designs and a local test.
 
-Open **QCodex Examples** and choose **Manage**. Pick a public guide for an app or select **No guide**. Choose **Apply to QCodex**. The next session started for that single app uses the choice. Existing chats, multi-app sessions and account settings stay as they were. The offline ZIP can also export a profile.
+Open **QCodex Examples** and choose **Manage**. Pick a public guide for an app or select **No guide**. Choose **Apply to QCodex**. The next session for that app uses your choice. You can also select CADCraft and SolidCraft together for the PDF workflow below. Existing chats and account settings stay as they were. The offline ZIP can also export a profile.
 
 Installed Ubuntu shortcuts include these commands.
 
@@ -22,6 +22,12 @@ QCODEX_GUIDE=off qcodex-word
 ```
 
 A starter guide is the default for a single Craft app. An explicit choice in the environment takes precedence over the saved selection. The launcher skips these optional guides for `--no-examples`, `--full-tools`, and existing custom developer instructions. The compact menu can add a short tool hint after the chosen guide. A guide cannot install an app. DiaCraft appears in the library even when a launcher has only the 17 primary Craft shortcuts.
+
+## Use CADCraft and SolidCraft together
+
+The compact desktop launcher also recognizes one two-app workflow. Start `qcodex --apps cad,solid` in the folder with your PDF. The same guide applies with the app names reversed, or with `--headless` after the names. It walks QCodex through scaling a PDF, keeping text editable, saving a DXF and checking a separate SolidCraft drawing when requested. [Try the combined exercise](solidcraft/from-pdf/Both%20apps.txt).
+
+The pair uses a shared guide in place of the two individual examples. Choosing **No guide** for either app, setting `QCODEX_GUIDE`, using `--no-examples` or `--full-tools`, or supplying your own instructions skips it. Other combinations keep their existing behavior.
 
 ## Local scope
 

@@ -772,7 +772,14 @@ class Designs:
                     # explicit read options and batch operations.
                     if (
                         tool != "batch"
-                        and set(fields) == {"path"}
+                        and (
+                            set(fields) == {"path"}
+                            or (
+                                tool == "open"
+                                and set(fields) == {"path", "screenshot"}
+                                and fields["screenshot"] is False
+                            )
+                        )
                         and fields["path"].lower().endswith((".sc", ".solidcraft"))
                         and doc["path"] == fields["path"]
                     ):

@@ -24,13 +24,25 @@ def digest(file):
 
 
 def drawing_key(curve):
+    require(
+        curve.get("type") in {"line", "arc"},
+        "This exercise keeps the imported lines and arcs. "
+        f"Found {curve.get('type', 'an unknown curve')} instead. Check the DXF import.",
+    )
+
     def xy(field):
-        return tuple(round(n, 5) for n in curve[field])
+        pair = curve.get(field)
+        require(
+            isinstance(pair, list)
+            and len(pair) == 2
+            and all(type(n) in (float, int) and math.isfinite(n) for n in pair),
+            f"Check the imported curve's {field} coordinates",
+        )
+        return tuple(round(n, 5) for n in pair)
 
     key = (curve["type"], xy("start_at"), xy("end_at"))
     if curve["type"] == "arc":
         return key + (xy("center_at"), round(curve["radius"], 5))
-    require(curve["type"] == "line", "Unexpected type of curve")
     return key
 
 
@@ -137,6 +149,11 @@ def check(cli, folder, inputs):
 
     def inspect(name, path):
         geometry, text = commands(INSPECT, "--in", path)
+        require(
+            len(geometry["curves"]) == len(original),
+            f"{name} has {len(geometry['curves'])} curves. The sample has {len(original)}. "
+            "Import the DXF directly and keep the original linework.",
+        )
         require(geometry["plane"] == sketch["plane"], "Expected the original XY plane")
         require(
             sorted(map(drawing_key, geometry["curves"])) == original, "Linework changed"
@@ -238,15 +255,21 @@ if __name__ == "__main__":
         ).resolve()
         for name in names
     }
-    originals = {
-        p: digest(p) for p in [HERE / "Shelf.pdf", HERE / "Plan.dxf", *inputs.values()]
-    }
-    with tempfile.TemporaryDirectory() as temp:
-        check(
-            shutil.which(args.cli) or str(Path(args.cli).resolve()), Path(temp), inputs
+    try:
+        originals = {
+            p: digest(p)
+            for p in [HERE / "Shelf.pdf", HERE / "Plan.dxf", *inputs.values()]
+        }
+        with tempfile.TemporaryDirectory() as temp:
+            check(
+                shutil.which(args.cli) or str(Path(args.cli).resolve()),
+                Path(temp),
+                inputs,
+            )
+        require(
+            all(digest(file) == sha for file, sha in originals.items()),
+            "An input file changed",
         )
-    require(
-        all(digest(file) == sha for file, sha in originals.items()),
-        "An input file changed",
-    )
-    print("All originals unchanged.")
+        print("All originals unchanged.")
+    except (ValueError, OSError, subprocess.TimeoutExpired) as exc:
+        parser.exit(1, f"Check failed. {exc}\n")

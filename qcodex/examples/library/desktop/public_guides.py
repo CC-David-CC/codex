@@ -23,7 +23,7 @@ NATIVE_HINTS = {
 Apply these instructions only when importing a PDF. The worked example above is unrelated. Use the user's file name directly. No file search, command_line or placeholder geometry.
 1. For a new metric drawing, call inspect_drawing({}) then new_drawing({"metric":true}) even if the app looks blank. Check execute({"command":"getvar","params":{"name":"INSUNITS"}}) returns 4 for millimetres. For an inch drawing use metric false and units 1. If adding to an existing drawing, preserve its units and contents.
 2. Import once via execute({"command":"pdfimport","params":{"path":"Plan.pdf","page":1,"scale":1,"text":true,"fills":true,"lineweights":true}}). Use the requested path and 1-based page. Paper size or no user-supplied scale means scale 1, uncalibrated. Never reimport or resize to match printed labels. For a user-specified plot ratio 1:N, restore actual size with scale N unless the user wants paper size. A 1:2 plot needs "scale":2 (double paper size). A 1:5 plot needs "scale":5. Keep a 1:1 sheet at scale 1. Check the scale value before saving. Report warnings and substituted fonts. For an image-only scan, stop without saving. Explain tracing and text recognition.
-3. Use query_entities({"type":"Polyline","brief":true}) to inspect vertices. For a rectangular outline use execute({"command":"dist","params":{"p1":[x1,y1],"p2":[x2,y2]}}) with two actual opposite corners. The measured width and height are absolute dx and dy. Never report the diagonal as a side. Report printed dimensions separately. Do not calculate diameters from text, area or perimeter. When requested, change a label with find_text({"contains":"old label"}) then execute({"command":"textedit","params":{"handle":"ID","text":"new label"}}).
+3. Use query_entities({"type":"Polyline","brief":true}) to inspect vertices. For a rectangular outline use execute({"command":"dist","params":{"p1":[x1,y1],"p2":[x2,y2]}}) with two actual opposite corners. The measured width and height are absolute dx and dy. Never report the diagonal as a side. Report printed dimensions separately. Before reporting a diameter, execute({"command":"measuregeom","params":{"mode":"radius","handle":"actual handle","point":[x,y]}}) on the circle or polyline arc. Use a vertex of the arc. Report diameter directly from the tool. Printed labels are separate. Do not double the measured value. When requested, change a label with find_text({"contains":"old label"}) then execute({"command":"textedit","params":{"handle":"ID","text":"new label"}}).
 4. Save the new drawing once. Reopen it with open, check counts, geometry and editable text. Preserve the PDF. Unless the user gave a scale, finish by reporting measured paper dimensions as uncalibrated, even if a printed label differs. No rescaling, extra files or renders.""",
     "wordcraft": "For this compact menu, prefer create_document when creating a document. Use the available tools for folder and document checks.",
     "deckcraft": "This compact menu uses create_presentation for a new deck. Activate a slide with go_to_slide before editing its content.",
@@ -163,6 +163,42 @@ def custom_instructions(argv):
             ):
                 return True
     return False
+
+
+DRAWING_GUIDE = """Use the CADCraft and SolidCraft tools for the requested steps only. Always preserve input files. Create only the requested outputs. Do not render previews or export extra files unless requested. If converting a PDF into an editable drawing, follow the workflow below. If the user only needs a DXF or DWG, finish in CADCraft.
+
+Start in CADCraft. Import the PDF directly into a new drawing at the right scale. Never redraw its contents, type labels from memory or use open on a PDF in this workflow. Use the actual document, page, units and requested names. CADCraft handles the PDF. SolidCraft reads the resulting DXF. Test availability by calling pdfimport itself, even if asked to check that the file exists. No folder search is needed. Never use command_line to check files. It accepts CAD commands and cannot list files or run shell commands.
+
+1. In mcp__cadcraft call inspect_drawing({}), then new_drawing({"metric":true}) for millimetres. Use execute({"command":"getvar","params":{"name":"INSUNITS"}}) to check for 4. For inches use metric false and check for 1. Preserve units if the user specifically asks to insert into an existing drawing.
+2. Call mcp__cadcraft.execute with command "pdfimport". Include these fields in params.
+- path must be the user's exact PDF filename, copied from the request with every space and letter unchanged.
+- page is the requested 1-based page. Default to 1.
+- scale is the number N for a 1:N plot. For example, 1:2 requires scale 2 and 1:5 requires scale 5. When the request omits scale or specifies paper size, use 1 and report uncalibrated paper dimensions. Do not infer scale from labels.
+- Set text, fills and lineweights to true.
+Check path and scale against the request before sending. On a file error, compare the attempted path with the user's request. Retry pdfimport only if you mistyped the path. If the exact path fails, stop without saving. Quote the error and do not substitute another file. Never fall back to opening the PDF or redrawing it. Record every item in the pdfimport warnings for the final answer, including approximate text and substituted fonts. If there is no editable vector content, stop without saving and explain tracing and OCR.
+3. Call query_entities({"type":"Polyline","brief":true}). On a rectangle use execute({"command":"dist","params":{"p1":[x1,y1],"p2":[x2,y2]}}) with actual opposite corners. Width and height are absolute dx and dy. Check these against the requested model dimensions before saving. If either is wrong, stop and report the discrepancy without saving. Avoid the diagonal and page size. Before reporting a diameter, execute({"command":"measuregeom","params":{"mode":"radius","handle":"actual handle","point":[x,y]}}) on the circle or polyline arc. Use a vertex of the arc. Report diameter directly from the tool. Printed labels are separate. Do not double the measured value. For a label change use find_text({"contains":"old words"}) and execute({"command":"textedit","params":{"handle":"actual handle","text":"new words"}}). Preserve all other labels, linework, layers and fills.
+4. Save the new DXF once with mcp__cadcraft.save. Use mcp__cadcraft.open on that DXF and inspect it. Verify the actual geometry, entity counts, units and text. If scale or content is wrong, stop and explain the problem. Leave the DXF unchanged after this point.
+5. If a SolidCraft drawing is requested, call mcp__solidcraft.import_dxf with path set to the exact DXF just saved. Do not call open on the DXF in SolidCraft. It makes a new design with separate geometry and text sketches. Inspect the returned curve and text counts. Record the import_dxf warnings separately, including omitted hatches. Use the SolidCraft tools from now on. For an existing .sc file, begin with mcp__solidcraft.open.
+6. Use mcp__solidcraft.execute({"command":"sketch.inspect","params":{"sketch":"Drawing"},"curve_offset":0}) for geometry and execute({"command":"sketch.inspect","params":{"sketch":"Text"},"label_offset":0}) for labels. Use one offset at a time. Read more pages when next_offset is numeric. If asked to change wording, use sketch.edit on the Text sketch, sketch.edit_text with {"link":"actual link ID","text":"new words"}, then sketch.finish. A DXF handle cannot identify a sketch label. Keep existing leader lines and centerlines. Before guide cleanup, profile counts can include subdivisions where these lines cross circles.
+7. Keep the design flat unless asked to extrude. Use mcp__solidcraft.save once to a new SC file. Reopen that exact path once. A disk_check with status opened is a separate read-only reopen. Keep the tab open and do not call document.close. Check the disk_check result and inspect BOTH the Drawing curve page and the Text label page again. Do not claim the drawing is verified if geometry or text disagrees. Report file names, verified dimensions in model units, revisions and label counts. End with a separate line for each import. Give the original PDF import warnings, including any font substitutions or approximations. Then give the DXF import warnings, including any omitted hatch fill. A successful reopen cannot clear an earlier warning."""
+
+
+def workflow_options(servers, argv):
+    """Choose a single guide for the explicitly selected desktop tools."""
+    if len(servers) == 1:
+        return launch_options(servers[0], argv)
+    if len(servers) != 2 or set(servers) != {"cadcraft", "solidcraft"}:
+        return []
+    if os.environ.get("QCODEX_GUIDE"):
+        return []
+    # Reuse the single-app checks for command-line and account overrides.
+    # Disabling either guide disables the shared workflow as well.
+    if not all(launch_options(server, argv) for server in servers):
+        return []
+    return [
+        "-c",
+        "developer_instructions=" + json.dumps(DRAWING_GUIDE, ensure_ascii=False),
+    ]
 
 
 def launch_options(server, argv):

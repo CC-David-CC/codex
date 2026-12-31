@@ -175,12 +175,18 @@ def exercise(cli, base, *flags):
         assert replay["document_id"] == a and replay["already_open"]
         assert replay["disk_check"]["status"] == "opened"
         assert replay["disk_check"]["read_only"] and not replay["reloaded"]
+        quiet = call("open", path=other.name, new_tab=True, screenshot=False)
+        assert quiet["document_id"] == a and not quiet["reloaded"]
+        assert quiet["disk_check"]["status"] == "opened"
         final = checksum(other)
         assert execute("edit.undo")["undone"]
         before = execute("document.list")
         dirty = execute("doc.open", path=other.name)
         assert dirty["document_id"] == a and dirty["dirty"]
         assert dirty["disk_check"]["status"] == "unsaved"
+        quiet = call("open", path=other.name, new_tab=True, screenshot=False)
+        assert quiet["document_id"] == a and quiet["dirty"]
+        assert quiet["disk_check"]["status"] == "unsaved"
         assert execute("document.list") == before and checksum(other) == final
         assert call("measure")["body_count"] == 0
         execute("edit.redo")

@@ -17,6 +17,20 @@ Extract the folder and open **From PDF/index.html**. Select a stage, zoom into t
 
 The PDF specifies the plan. We chose 6 mm for the optional exercise.
 
+[See the desktop conversion checks](../../cadcraft/checks.json) for the two sample scales, both editor modes, the recovered text lookup and three cases where saving would give the wrong result.
+
+## Start with just the PDF
+
+Put only a copy of [Shelf.pdf](Shelf.pdf?raw=true) in a new folder. In that folder run the following with the updated desktop QCodex profiles.
+
+```sh
+qcodex --apps cad,solid
+```
+
+Paste the [two-app request](Both%20apps.txt). To run without the editor windows, use `qcodex --apps cad,solid --headless`. For a drawing you can keep editing in CADCraft, stop at Plan.dxf. The combined exercise also produces Review.sc with the next revision.
+
+Check both files independently. The plot ratio is 1:2, so 60 × 30 mm on paper must become 120 × 60 mm in model space. Check the DXF uses millimetres and has 26 objects. CADCraft approximates one text run using its Standard font. In Review.sc, confirm 26 curves in Drawing and eight editable labels in Text. SolidCraft skips the hatch. The camera framing can change without affecting the dimensions.
+
 ## Start with the paper drawing
 
 Use **File → Import PDF…** in a new metric CADCraft drawing. Choose page 1 and scale 2 for this particular 1:2 sheet. Check a known length on each axis. Change REV A to REV B and save a new DXF. [The CADCraft guide](../../cadcraft) includes the first conversion and a trace of the scan on page 2.
@@ -51,4 +65,4 @@ Developers can run [the complete MCP exercise](../check_drawing.py) from the pro
 python3 check_drawing.py /path/to/solidcraft-cli
 ```
 
-The ZIP has SHA-256 `309bdfa544db4b01aa2808749220cb9c1766d356d588bbfbf1a94bbae0083eef`. The included `SHA256SUMS` lists the individual files.
+The ZIP has SHA-256 `591a2a140db1b0a8daa8e15738962b41d30a53753a14a46784bc1c2dad8a8ab0`. The included `SHA256SUMS` lists the individual files.

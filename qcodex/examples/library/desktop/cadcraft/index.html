@@ -58,10 +58,10 @@ scale {"base":[0,0],"factor":2}
 zoom e</pre>
 <p>Check the actual outline. Use <b>Save</b> to download the DXF. Never scale an existing drawing full of unrelated work. The embedded WebOS window and browser QCodex tools lack this PDF picker. Use desktop CADCraft to choose a different page or set the scale before importing.</p></details>
 <details><summary>What needs review after converting?</summary>
-<p>A plotted dimension can come back as lines and text. The holes here import as closed curves. Recreate exact circles, constraints and dimensions when needed. Measure a known length on the actual geometry. Resized prints and different view scales can make a title-block scale misleading.</p>
+<p>A plotted dimension can come back as lines and text. The holes here import as closed curves. Select <b>Hole</b> above for a close-up and a check on the scale. Recreate exact circles, constraints and dimensions when needed. Measure a known length on the actual geometry. Resized prints and different view scales can make a title-block scale misleading.</p>
 <p>For page 2, PDFCraft recognised words, including an extra question mark where the filled square appears. VectorCraft traced the image. We removed that extra character and the duplicate letter strokes from this example, then put lines and text on separate CAD layers. A traced corner still has extra vertices. Verify against an authoritative dimension before relying on it.</p></details>
 <details><summary>How can I repeat the checks?</summary>
-<p>The <a href="README.md">guide</a> includes optional offline checks with the desktop command-line tools. The scan rebuild uses the label locations of this specific sheet. For another plan, review its lettering and choose its own regions.</p></details>
+<p>The <a href="README.md">guide</a> includes offline checks for both hole positions and diameters, all eight labels and the saved outline. The scan rebuild uses the label locations of this specific sheet. For another plan, review its lettering and choose its own regions.</p></details>
 </section>
 </main><footer>QCodex · CADCraft &nbsp; / &nbsp; PDFCraft &nbsp; / &nbsp; VectorCraft</footer>
 <script src="workshop.js"></script>

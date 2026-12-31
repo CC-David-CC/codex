@@ -51,6 +51,9 @@ class GuideTest(unittest.TestCase):
         self.assertIn("scale 1, uncalibrated", text)
         self.assertIn('"command":"dist"', text)
         self.assertIn("absolute dx and dy", text)
+        self.assertIn('"command":"measuregeom"', text)
+        self.assertIn('"mode":"radius"', text)
+        self.assertIn("Report diameter directly", text)
         self.assertIn("image-only scan", text)
         self.assertNotIn("pdfimport", self.guide("pdfcraft"))
         self.profile["selection"]["CADCraft"] = None
@@ -64,6 +67,57 @@ class GuideTest(unittest.TestCase):
         self.assertIn("curve_offset", solid)
         self.assertNotIn("import_dxf", self.guide("cadcraft"))
         self.assertNotIn("label_offset", self.guide("wordcraft"))
+
+    def test_drawing_workflow_is_opt_in_by_tool_selection(self):
+        def joint(*servers):
+            return guides.workflow_options(servers, ["exec"])
+
+        args = joint("solidcraft", "cadcraft")
+        self.assertEqual(args, joint("cadcraft", "solidcraft"))
+        self.assertEqual(args[0], "-c")
+        text = tomllib.loads(args[1])["developer_instructions"]
+        self.assertEqual(text, guides.DRAWING_GUIDE)
+        for word in (
+            "pdfimport",
+            "INSUNITS",
+            "measuregeom",
+            "Report diameter directly",
+            "Test availability by calling pdfimport",
+            "import_dxf",
+            "label_offset",
+            "curve_offset",
+            "scale",
+            "hatch",
+        ):
+            self.assertIn(word, text)
+        # Avoid example filenames that could replace the user's source path.
+        for suffix in (".pdf", ".dxf", ".sc"):
+            self.assertNotIn(suffix + '"', text.lower())
+        for apps in (
+            (),
+            ("wordcraft", "cadcraft"),
+            ("cadcraft", "cadcraft"),
+            ("cadcraft", "solidcraft", "wordcraft"),
+        ):
+            self.assertFalse(joint(*apps))
+        self.assertEqual(joint("cadcraft"), guides.launch_options("cadcraft", ["exec"]))
+
+    def test_joint_workflow_respects_opt_out_and_existing_instructions(self):
+        apps = ["cadcraft", "solidcraft"]
+        for cmd in ("login", "doctor", "mcp", "resume", "fork", "--help"):
+            self.assertFalse(guides.workflow_options(apps, [cmd]))
+        for item in ("off", "solidcraft.orbit"):
+            with patch.dict(os.environ, {"QCODEX_GUIDE": item}):
+                self.assertFalse(guides.workflow_options(apps, ["exec"]))
+        for arg in ("developer_instructions", "model_instructions_file"):
+            self.assertFalse(
+                guides.workflow_options(apps, ["exec", "-c", arg + '="mine"'])
+            )
+        for app in ("CADCraft", "SolidCraft"):
+            profile = copy.deepcopy(self.profile)
+            profile["selection"][app] = None
+            self.save(profile)
+            self.assertFalse(guides.workflow_options(apps, ["exec"]))
 
     def test_selection(self):
         self.assertEqual(len(self.profile["selection"]), 18)

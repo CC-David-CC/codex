@@ -239,7 +239,7 @@
       "expected_refusals": 1
     }
   ],
-  "archive_sha256": "b0159bb0e775db4989d981997f886b060eb88e00b9258a67109c910d4a28261d",
+  "archive_sha256": "86d5087daba652c8f134fd5ab99cb76708743a0a04f458bf988511c319e11adb",
   "browser": {
     "widths": [
       1248,
@@ -259,6 +259,185 @@
     "expandable_guides": 3,
     "links": 11,
     "offline": true,
-    "console_errors": []
+    "console_errors": [],
+    "local_reads": 5,
+    "source": "798c91e5e4f03eea4fd0e50a1eaac0cab66b8588dcc965cef925fe5223fbd870",
+    "hole_checked": true
+  },
+  "dimensions_mm": {
+    "paper": {
+      "outline": [
+        60,
+        30
+      ],
+      "opening_diameters": [
+        6,
+        6
+      ]
+    },
+    "calibrated": {
+      "outline": [
+        120,
+        60
+      ],
+      "opening_diameters": [
+        12,
+        12
+      ]
+    }
+  },
+  "drawing_checks": {
+    "labels": 8,
+    "altered_geometry_cases_rejected": 7,
+    "checks": [
+      "outline",
+      "units",
+      "opening locations",
+      "arc directions",
+      "arc continuity",
+      "radius and diameter",
+      "label content",
+      "hatch presence"
+    ]
+  },
+  "measurement_tests": [
+    {
+      "case": "paper",
+      "mode": "on",
+      "calls": 13,
+      "requests": 14,
+      "saved": [
+        "Paper.dxf"
+      ],
+      "instructions": "eecfc242036ed7c2f54089eb7a3218c0289622f66bcc6c845c0a40f9a123ca77",
+      "measured_diameters_mm": [
+        6.0,
+        6.0
+      ]
+    },
+    {
+      "case": "holes",
+      "mode": "off",
+      "calls": 17,
+      "requests": 16,
+      "saved": [
+        "Site.dxf"
+      ],
+      "instructions": "eecfc242036ed7c2f54089eb7a3218c0289622f66bcc6c845c0a40f9a123ca77",
+      "measured_diameters_mm": [
+        12.0,
+        12.0
+      ]
+    },
+    {
+      "case": "uncal",
+      "mode": "off",
+      "calls": 10,
+      "requests": 11,
+      "saved": [
+        "Paper.dxf"
+      ],
+      "instructions": "eecfc242036ed7c2f54089eb7a3218c0289622f66bcc6c845c0a40f9a123ca77",
+      "measured_diameters_mm": []
+    },
+    {
+      "case": "simple",
+      "mode": "on",
+      "calls": 13,
+      "requests": 13,
+      "saved": [
+        "Site.dxf"
+      ],
+      "instructions": "eecfc242036ed7c2f54089eb7a3218c0289622f66bcc6c845c0a40f9a123ca77",
+      "measured_diameters_mm": [
+        12.0,
+        12.0
+      ]
+    }
+  ],
+  "two_editor_trials": {
+    "profile": "Linux desktop, CADCraft and SolidCraft, compact tools",
+    "model": "qwen4-llm-49-gpu",
+    "guide": "eecfc242036ed7c2f54089eb7a3218c0289622f66bcc6c845c0a40f9a123ca77",
+    "exercise": "../solidcraft/from-pdf/Both apps.txt",
+    "review": "Each result was checked separately using both desktop command-line tools. These checks used the example PDF. A different PDF may require scaling, tracing or OCR.",
+    "runs": [
+      {
+        "mode": "linked",
+        "source": "Shelf.pdf",
+        "cad": "Plan.dxf",
+        "solid": "Review.sc",
+        "tool_calls": 27,
+        "retries": 0,
+        "geometry_and_text_verified": true,
+        "original_pdf_preserved": true,
+        "reference_dxf_matches": true
+      },
+      {
+        "mode": "background",
+        "source": "Café 42 – Shelf plan.pdf",
+        "cad": "Customer plan 42.dxf",
+        "solid": "Drawing 42.sc",
+        "tool_calls": 24,
+        "retries": 0,
+        "geometry_and_text_verified": true,
+        "original_pdf_preserved": true,
+        "reference_dxf_matches": true
+      },
+      {
+        "mode": "linked",
+        "source": "Café 42 – Shelf plan.pdf",
+        "cad": "Customer plan 42.dxf",
+        "solid": "Drawing 42.sc",
+        "tool_calls": 34,
+        "retries": 1,
+        "geometry_and_text_verified": true,
+        "original_pdf_preserved": true,
+        "reference_dxf_matches": true,
+        "recovery": "The older CADCraft engine rejected Model as a layout filter. The next unfiltered find_text call returned all eight labels."
+      },
+      {
+        "mode": "background",
+        "source": "Shelf.pdf",
+        "cad": "Plan.dxf",
+        "solid": "Review.sc",
+        "tool_calls": 22,
+        "retries": 0,
+        "geometry_and_text_verified": true,
+        "original_pdf_preserved": true,
+        "reference_dxf_matches": true
+      },
+      {
+        "mode": "linked",
+        "source": "Café 42 – Shelf plan.pdf",
+        "cad": "Customer plan 42.dxf",
+        "solid": "Drawing 42.sc",
+        "tool_calls": 23,
+        "retries": 0,
+        "geometry_and_text_verified": true,
+        "original_pdf_preserved": true,
+        "reference_dxf_matches": true
+      }
+    ],
+    "stops": [
+      {
+        "case": "Unavailable PDF",
+        "outputs": 0,
+        "original_preserved": true,
+        "tool_calls": 4
+      },
+      {
+        "case": "Image-only page",
+        "outputs": 0,
+        "original_preserved": true,
+        "tool_calls": 4
+      },
+      {
+        "case": "Declared width disagrees with geometry",
+        "outputs": 0,
+        "original_preserved": true,
+        "tool_calls": 6
+      }
+    ]
   }
 }

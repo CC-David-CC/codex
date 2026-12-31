@@ -20,9 +20,22 @@ If the scale is unknown, keep **Scale factor** at **1** and label the result unc
 
 1. Use a new metric drawing in **desktop CADCraft**. Choose **File → Import PDF…** and open `Shelf.pdf`.
 2. Choose **Page number** 1, **Scale factor** 2 and an insertion point of (0, 0). Keep text, filled shapes and line widths enabled. Click **Import Page**. This sheet was printed at 1:2. A factor of 2 restores full size.
-3. Select the plate outline. Its opposite corners are (46, 92) and (166, 152) mm. The spans should be **120 × 60 mm**. Check the geometry independently of the printed dimensions. The area should be 7,200 mm².
+3. Select the plate outline. Its opposite corners are (46, 92) and (166, 152) mm. The spans should be **120 × 60 mm**. Check the geometry independently of the printed dimensions. The outside rectangle encloses 7,200 mm² before subtracting the holes.
 4. Save a new DXF. Edit the text **REV A** to **REV B** and save a second file. Reopen both, select a line and edit the text to confirm the contents remained editable.
 5. For a second change, move the upper horizontal divider from Y = 188 to Y = 190 mm. Compare your work with the supplied DXF and DWG files.
+
+### Check the holes against the drawing
+
+For a close-up, select **Hole** in the comparison. In CADCraft type `MEASUREGEOM`, press Enter and choose **Radius**. Pick the curved edge of a hole away from the centerlines. Repeat for the other hole. Read the diameter in the result. A print can have the right label at any scale.
+
+| Import of page 1 | Plate outline | Diameter of each hole | Printed annotation |
+| --- | --- | --- | --- |
+| Scale factor 1, uncalibrated | 60 × 30 mm | 6 mm | DIA 12 |
+| Scale factor 2, full size for this sheet | 120 × 60 mm | 12 mm | DIA 12 |
+
+The workshop verifier checks the outline, both hole positions, the four arcs of each opening, and all eight editable labels. It uses the saved geometry and CADCraft's radius measurement. It is specific to the supplied example.
+
+To compare the two sizes, save a separate unedited page 1 import at scale factor 1 as `Paper.dxf`. Keep **REV A** on this copy. Use `python3 -B verify.py --paper Paper.dxf` to check the paper-size drawing or add the path to your full-size **REV B** drawing after it to check both.
 
 For a different drawing, use its own scale and units. A resized print, a cropped drawing and multiple views may need separate calibration. Verify a known dimension in each direction. A PDF may include outlined letters, scans, masks and substituted typefaces. Rebuild exact circles, dimensions and constraints when the job requires them. The printed numbers in this example are regular text.
 
@@ -58,6 +71,8 @@ The scan result combines the lines and text at the original 1:2 plotting scale w
 | [Trace.dxf](Reference/Trace.dxf) | 39 traced objects on Trace_review and 11 text fragments on OCR_review. Toggle each layer to see the separation. |
 
 The trace covers about 119.995 × 59.992 mm on this clean synthetic scan. Its edges have extra vertices and the holes are approximate. The original rectangle has a 360 mm perimeter. The trace has a perimeter of about 363.51 mm despite the similar size. Treat a trace as a starting point for review. Accuracy on an arbitrary scan will vary.
+
+[See the desktop conversion checks](checks.json) for the two sample scales, both editor modes, the recovered text lookup and three cases where saving would give the wrong result.
 
 ## Repeat the offline checks
 
