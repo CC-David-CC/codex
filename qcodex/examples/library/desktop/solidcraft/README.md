@@ -59,6 +59,25 @@ For `execute` with `command` set to `sketch.inspect`, start with `label_offset` 
 
 Large all-sketch overviews return counts and identify which sketches were summarized. Large individual text sketches return a label page first and mark the geometry omitted. Set `raw_sketch` to true for the original single-sketch reply. Set `SOLIDCRAFT_MCP_COMPACT=off` to disable automatic summaries. Explicit page requests still work.
 
+Use one page type per call. To turn selected guides into construction lines, start with `sketch.edit` on the drawing, run `sketch.construction` with the verified curve IDs and `value` set to true, then finish with `sketch.finish`. Check the resulting outline, holes and net area before extruding.
+
+After `open`, `new_design` or `document.activate`, you can keep working on that design even if someone brings another tab to the front. Omit `document` for normal edits. For a single call on a different design, pass its exact `document_id` from `document.list`. To switch for subsequent calls, use `document.activate`. Run tab changes separately from batches of edits in the linked editor.
+
+Opening the same SC file again normally returns to its existing tab. This preserves the document ID, pending changes and undo history. For a clean tab the profile also tries to open the saved file in a separate read-only process. Look for `disk_check.status` in the reply.
+
+| Status | What it means |
+|---|---|
+| `opened` | The reader opened the file without rebuild errors. File size and modification time match the tab's saved copy. Verify the geometry separately. |
+| `errors` | The saved design reported rebuild errors. Inspect them before using it. |
+| `unsaved` | Your open edits are intact. Save a new copy before checking the latest changes on disk. |
+| `unconfirmed` | The file or tab changed, or the reader could not confirm the saved copy. Inspect both versions before saving. |
+
+A file opened after closing its tab can have a new ID. If a tab was closed or an older editor cannot identify a new import, list the tabs again and activate the intended ID. A successful open may carry a `link_warning` in this case. Do not repeat the import. The managed profile checks the import history when an older editor opens a STEP file as an unsaved design.
+
+For one rectangular plate drawn on XY, leave `profiles` out of `solid.extrude` to keep nested circular holes open. Selecting `"all"` fills them. Measure the body before saving and again after reopening. Compact `measure` can attach a read-only `plate_check` to the native dimensions and volume. It compares the volume with net sketch area times measured thickness, checks both end faces and matches the cylindrical walls to the sketch circles. Compare the measured thickness with the requested thickness separately.
+
+The check applies to one simple extrusion from an axis-aligned rectangular sketch in millimetres. A `mismatch` flags a difference from the perforated profile. An `unverified` or absent check leaves the holes unconfirmed. Use the full tools to inspect assemblies, non-circular cutouts, sloped faces and later features. The [workshop verifier](from-pdf/verify.py) independently checks the example saved files.
+
 The managed desktop profile checks save destinations against the open document IDs. Saving the wrong tab over another open design is refused even with overwrite enabled. Select the intended document ID or save to another path. You can still overwrite a closed file with the normal editor permissions.
 
 ## Verify

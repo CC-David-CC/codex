@@ -9,7 +9,8 @@ from pathlib import Path
 GUIDE = (
     "A new design is an unsaved draft. To resume a design, execute document.list with params {}, then document.activate with its document_id. "
     "Save requested edits. A blank tab can stay unsaved. Reopen the output for read-only verification. "
-    "For section areas use execute inspect.section.measure, read unmeasured and report any subtotal and independent estimate separately. Never edit or undo to measure. "
+    "For flat profiles use sketch.inspect with curve_offset 0 and read the net area from largest_profile. "
+    "Only for cuts through solid bodies use inspect.section.measure. Read unmeasured and report any subtotal and independent estimate separately. Never edit or undo to measure. "
     "Use create_part on an empty design for plates, disks, spacers and through holes. "
     "For a flat .dxf use import_dxf directly. Save separately. "
     "For other work inspect_design, then list_commands and describe_command before batch. "
@@ -17,7 +18,7 @@ GUIDE = (
 )
 TOOLS = {
     "inspect_design": "Use {} for a design overview. For sketch details use execute sketch.inspect with label_offset or curve_offset set to 0.",
-    "measure": "Check dimensions, volume and closure. Defaults to summary.",
+    "measure": "Use {} for body dimensions, volume and closure. Read bbox and plate_check when present. A mismatch means the solid differs from the perforated sketch.",
     "body_topology": "Inspect body faces and edges for precise editing.",
     "open": "Open an existing design or STEP file. Edit it and save to a new path for Save As. Use document.activate to switch tabs.",
     "save": "Save in place. First save without a path uses an available title.sc in the project directory. A new path is Save As and becomes current. Pass overwrite for a requested replacement.",
@@ -25,8 +26,8 @@ TOOLS = {
     "screenshot": "Render a view to check the design.",
     "list_commands": "Search for command ids by filter. Shows up to 12 by default.",
     "describe_command": "Get exact parameters for a command id before use.",
-    "execute": "Execute one documented command. For sketch.inspect, use label_offset 0 for text IDs or curve_offset 0 for profiles and curve IDs.",
-    "batch": "Run documented commands in sequence with rollback on error by default.",
+    "execute": "Use command (singular) and params for one operation. For sketch.inspect use exactly one page type per call. Set curve_offset to 0 for linework or label_offset to 0 for text. To edit, run sketch.edit first.",
+    "batch": "Use commands (plural) for edits to one design. Run tab changes separately. Rollback on error is on by default.",
     "set_parameter": "Set a named design parameter by value or expression.",
     "undo": "Undo the last design edit.",
     "redo": "Redo an undone design edit.",
@@ -189,11 +190,11 @@ def compact(tools):
         schema = t["inputSchema"]
         shorten(schema)
         props = schema["properties"]
-        if "document" in props and "--headless" in sys.argv:
+        if "document" in props:
             props["document"] = {
                 "type": "string",
                 "minLength": 1,
-                "description": "Omit for the active design. For a specific design use the document_id from document.list.",
+                "description": "Omit for the linked design. To target another, copy its exact document_id from document.list. Never guess a tab number.",
             }
         if name in ("new_design", "open") and "new_tab" in props:
             props["new_tab"]["description"] = (
@@ -229,12 +230,12 @@ def compact(tools):
             props["curve_offset"] = {
                 "type": "integer",
                 "minimum": 0,
-                "description": "Only for sketch.inspect. Start at 0 for the profile summary, actual curve IDs and construction states. Use next_offset for more.",
+                "description": "Only for sketch.inspect on linework. Start at 0 for profiles and curve IDs. Omit label_offset.",
             }
             props["label_offset"] = {
                 "type": "integer",
                 "minimum": 0,
-                "description": "Only for sketch.inspect. Start at 0 to return just text labels, then use next_offset.",
+                "description": "Only for sketch.inspect on text. Start at 0 for label IDs, then use next_offset. Omit curve_offset.",
             }
         if name in ("execute", "batch"):
             for key in (
@@ -493,10 +494,30 @@ def curve_page(reply, offset):
         "curves": rows,
         "next_offset": end if end < len(curves) else None,
     }
+    if largest and largest.get("opening_count"):
+        result["extrusion_hint"] = (
+            "For one plate with these holes open, extrude only the material. Omit profiles for a single nested outline. "
+            'Setting profiles to "all" fills the holes. Check net area times thickness against measure({}) and read plate_check.'
+        )
     if outer is not None:
         result["page_lines_off_outline"] = [
             r["id"] for r in rows if r["type"] == "line" and not r["on_largest_outline"]
         ]
+        if result["page_lines_off_outline"]:
+            result["guide_hint"] = (
+                "Check each candidate against the drawing. A line outside this profile may be real geometry. "
+                "To convert only the requested guides, run sketch.edit on this sketch first, "
+                "then sketch.construction with their curve IDs and value true, then sketch.finish."
+            )
+    links = sketch.get("links")
+    if isinstance(links, list):
+        count = sum(isinstance(x, dict) and x.get("kind") == "text" for x in links)
+        if count:
+            result["text_labels"] = count
+            result["label_hint"] = (
+                "These curves include letter outlines. To check or edit text, stop paging curves "
+                "and call sketch.inspect with label_offset 0 instead of curve_offset."
+            )
     return message(result)
 
 
@@ -668,6 +689,10 @@ def dispatch(call, name, arguments=None, **metadata):
         and (args.get("sketches") is True or args.get("sketches") in ("all", "full"))
     ):
         return sketch_overview(reply)
+    if name == "measure" and auto_pages():
+        from solid_plates import describe
+
+        return describe(call, args, reply)
     if name == "execute" and args.get("command") == "inspect.section.measure":
         from solid_sections import describe
 

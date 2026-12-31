@@ -33,6 +33,16 @@ def verify(cli):
             def command(cmd, **params):
                 return call("execute", command=cmd, params=params)
 
+            def reopen(file):
+                before = command("document.list")
+                result = call("open", path=file.name)
+                assert result["already_open"] and not result["reloaded"]
+                assert result["document_id"] == before["active_document_id"]
+                assert command("document.list") == before
+                disk = result["disk_check"]
+                assert disk["status"] == "opened" and disk["read_only"]
+                assert disk["features"] == result["features"] and not disk["errors"]
+
             def draw():
                 return call(
                     "execute",
@@ -81,7 +91,7 @@ def verify(cli):
             command("sketch.finish")
             call("save", path=review.name)
             first = checksum(review)
-            call("open", path=review.name)
+            reopen(review)
             assert labels("REV C")
             drawing = draw()
             assert drawing["total_curves"] == 26 and drawing["next_offset"] is None
@@ -93,7 +103,7 @@ def verify(cli):
             command("sketch.finish")
             call("save", path=prepared.name)
             middle = checksum(prepared)
-            call("open", path=prepared.name)
+            reopen(prepared)
             drawing = draw()
             assert drawing["construction_count"] == 14 and drawing["profile_count"] == 3
             assert drawing["largest_profile"]["opening_count"] == 2
@@ -106,11 +116,40 @@ def verify(cli):
                 body_name="Plate",
             )
             call("save", path=plate.name)
-            call("open", path=plate.name)
-            assert labels("REV C") and call("measure")["body_count"] == 1
+            reopen(plate)
+            result = call("measure")
+            assert labels("REV C") and result["body_count"] == 1
+            check = result["plate_check"]
+            assert check["status"] == "verified"
+            assert check["sketch_openings"] == check["matching_through_walls"] == 2
+            assert abs(check["measured_volume_mm3"] - 41842.8319736) < 0.0001
             command("sketch.export_dxf", sketch="Drawing", path="Geometry.dxf")
             assert (root / "Geometry.dxf").stat().st_size > 100
             assert not (parent / "Geometry.dxf").exists()
+            # The same dimensions with every region filled must never pass.
+            unchanged = checksum(plate)
+            call("open", path=prepared.name)
+            command(
+                "solid.extrude",
+                sketch="Drawing",
+                profiles="all",
+                distance=6,
+                operation="new",
+                body_name="Filled",
+            )
+            call("save", path="Filled.sc")
+            reopen(root / "Filled.sc")
+            prior = command("document.inspect")
+            for summary in (True, False):
+                check = call("measure", summary=summary)["plate_check"]
+                assert check["status"] == "mismatch"
+                assert (
+                    check["sketch_openings"] == 2
+                    and check["matching_through_walls"] == 0
+                )
+                assert abs(check["measured_volume_mm3"] - 43200) < 0.0001
+                assert abs(check["expected_volume_mm3"] - 41842.8319736) < 0.0001
+            assert command("document.inspect") == prior and checksum(plate) == unchanged
             assert checksum(review) == first and checksum(prepared) == middle
             assert checksum(plan) == checksum(other) == original
         subprocess.run(

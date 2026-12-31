@@ -131,6 +131,16 @@ class CurvePages(unittest.TestCase):
             self.assertIn(key, params)
             self.assertNotIn(key, self.calls[-2][1]["params"])
 
+    def test_hints_require_verification_and_separate_label_reads(self):
+        self.sketch["links"] = [{"kind": "text", "id": "j5", "source": {"text": "One"}}]
+        page = self.page()
+        self.assertTrue(page["page_lines_off_outline"])
+        self.assertIn("sketch.edit", page["guide_hint"])
+        self.assertIn("sketch.finish", page["guide_hint"])
+        self.assertEqual(page["text_labels"], 1)
+        self.assertIn("label_offset", page["label_hint"])
+        self.assertNotIn("One", page["label_hint"])
+
     def test_geometry_metadata_must_be_explicit(self):
         del self.sketch["curves"][0]["construction"]
         with self.assertRaises(ValueError):

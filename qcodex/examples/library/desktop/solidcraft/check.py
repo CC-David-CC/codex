@@ -32,6 +32,7 @@ def server(cli, base, *flags):
         env=dict(os.environ, SOLIDCRAFT_UPDATE_CHECK="0"),
     ) as proc:
         seq = 0
+        pending = bytearray()
 
         def rpc(method, params, notify=False):
             nonlocal seq
@@ -44,12 +45,18 @@ def server(cli, base, *flags):
             if notify:
                 return
             while True:
-                if not select.select([proc.stdout], [], [], 100)[0]:
-                    raise TimeoutError(method)
-                line = proc.stdout.readline()
-                if not line:
-                    raise EOFError(method)
-                reply = json.loads(line)
+                # The server may send a notification and a reply in the same
+                # write. Drain complete lines before waiting on the descriptor.
+                while b"\n" not in pending:
+                    if not select.select([proc.stdout], [], [], 100)[0]:
+                        raise TimeoutError(method)
+                    part = os.read(proc.stdout.fileno(), 65536)
+                    if not part:
+                        raise EOFError(method)
+                    pending.extend(part)
+                end = pending.index(b"\n") + 1
+                reply = json.loads(pending[:end])
+                del pending[:end]
                 if reply.get("id") == seq:
                     assert "error" not in reply, reply
                     return reply["result"]
@@ -162,6 +169,23 @@ def exercise(cli, base, *flags):
         assert Path(call("save", document=a)["path"]) == other
         assert checksum(first) == saved and checksum(copy) == copied
         assert marker.read_bytes() == b"existing project"
+        # Reopening the same design must preserve its ID and undo stack.
+        # A separate reader checks the native file without changing the tab.
+        replay = call("open", path=other.name)
+        assert replay["document_id"] == a and replay["already_open"]
+        assert replay["disk_check"]["status"] == "opened"
+        assert replay["disk_check"]["read_only"] and not replay["reloaded"]
+        final = checksum(other)
+        assert execute("edit.undo")["undone"]
+        before = execute("document.list")
+        dirty = execute("doc.open", path=other.name)
+        assert dirty["document_id"] == a and dirty["dirty"]
+        assert dirty["disk_check"]["status"] == "unsaved"
+        assert execute("document.list") == before and checksum(other) == final
+        assert call("measure")["body_count"] == 0
+        execute("edit.redo")
+        measure(call, 3600)
+        assert checksum(other) == final
     with server(cli, base, "--project-only", "--no-examples") as check:
         for path, expected in [
             (first, 3600),

@@ -139,6 +139,9 @@ class Designs:
         self.started = set()
         self.send, self.argv, self.base, self.linked = send, argv, base, linked
         self.init = None
+        # None follows the editor until the client chooses a design. An
+        # unresolved choice must never fall back to someone else's tab.
+        self.linked_id = None
 
     def __enter__(self):
         return self
@@ -202,11 +205,14 @@ class Designs:
             not isinstance(rows, list)
             or not rows
             or not all(
-                isinstance(d.get("document_id"), str)
+                isinstance(d, dict)
+                and isinstance(d.get("document_id"), str)
+                and bool(d["document_id"].strip())
                 and isinstance(d.get("name"), str)
                 and type(d.get("dirty")) is bool
                 for d in rows
             )
+            or len({d["document_id"] for d in rows}) != len(rows)
         ):
             raise ValueError("SolidCraft did not identify its active document.")
         return data
@@ -252,6 +258,10 @@ class Designs:
         state = self.probe(worker)
         target = args.get("document", state.get("active_document_id"))
         matches = [d for d in state["documents"] if d["document_id"] == target]
+        if not matches and self.linked and target == self.linked_id:
+            raise ValueError(
+                "The linked design is closed. Use document.list and document.activate to select a design."
+            )
         if not matches:
             matches = [
                 d
@@ -358,6 +368,192 @@ class Designs:
                 True,
             )
 
+    def inspect_tab(self, key, cmd, *, worker=None, **params):
+        args = {"command": cmd, "params": params}
+        if key is not None:
+            args["document"] = key
+        req = {
+            "jsonrpc": "2.0",
+            "id": "read-" + uuid4().hex,
+            "method": "tools/call",
+            "params": {
+                "name": "execute",
+                "arguments": args,
+            },
+        }
+        return payload(self.send(req, worker))
+
+    def disk_check(self, path, key, worker):
+        """Open a saved SC file read-only with the same CLI and path policy.
+
+        The second process is temporary and never joins the tab directory.
+        Keep edits, undo history, display selection and the original ID intact.
+        """
+        here = self.inspect_tab(key, "doc.info", worker=worker)
+        if here["document_id"] != key or not equivalent(here.get("path"), path):
+            raise ValueError("The open design changed.")
+        if here["unsaved"]:
+            return {
+                "status": "unsaved",
+                "note": "Kept the open edits. The saved file cannot confirm those changes.",
+            }
+        probe = self.start()
+        try:
+            loaded = self.inspect_tab(
+                None, "doc.open", worker=probe, path=path, read_only=True
+            )
+            disk = self.inspect_tab(None, "doc.info", worker=probe)
+            if not disk["read_only"] or not equivalent(disk.get("path"), path):
+                raise ValueError("The read-only reopen could not be verified.")
+            if self.inspect_tab(key, "doc.info", worker=worker) != here:
+                raise ValueError("The design changed during verification.")
+            stamp = disk.get("disk")
+            if not stamp or not stamp.get("modified_ns") or stamp != here.get("disk"):
+                return {
+                    "status": "unconfirmed",
+                    "note": "The disk file and the tab have different or unavailable file stamps. The open tab was preserved.",
+                }
+            errors = loaded["errors"]
+            return {
+                "status": "opened" if not errors else "errors",
+                "read_only": True,
+                "features": loaded["features"],
+                "errors": errors,
+                "note": "A separate process opened the saved file. Calls still use the original tab.",
+            }
+        finally:
+            self.retire(probe)
+
+    def verify_reuse(self, reply, worker, path):
+        if (
+            failed(reply)
+            or "--headless" not in self.argv
+            or not isinstance(path, str)
+            or not path.lower().endswith((".sc", ".solidcraft"))
+        ):
+            return reply
+        try:
+            info = payload(reply)
+            if info.get("already_open") is not True or not info.get("document_id"):
+                return reply
+            extra = self.disk_check(path, info["document_id"], worker)
+        except (
+            ValueError,
+            TypeError,
+            KeyError,
+            AttributeError,
+            StopIteration,
+            EOFError,
+            OSError,
+            subprocess.SubprocessError,
+        ):
+            extra = {
+                "status": "unconfirmed",
+                "note": "The tab is open. A separate read-only check of the disk file was unavailable.",
+            }
+        return update_receipt(reply, disk_check=extra)
+
+    def resume(self, req, worker, doc):
+        key = doc["document_id"]
+        design = self.inspect_tab(key, "document.inspect", worker=worker)
+        info = self.inspect_tab(key, "doc.info", worker=worker)
+        if info["document_id"] != key or not equivalent(info["path"], doc["path"]):
+            raise ValueError("The open design changed. Run document.list.")
+        reply = response(
+            req,
+            {
+                "document_id": key,
+                "path": doc["path"],
+                "name": doc["name"],
+                "features": len(design["timeline"]),
+                "errors": sum(bool(t.get("error")) for t in design["timeline"]),
+                "already_open": True,
+                "reloaded": False,
+                "dirty": info["unsaved"],
+                "read_only": info["read_only"],
+            },
+        )
+        self.activate(worker)
+        return self.verify_reuse(reply, worker, doc["path"])
+
+    def previous_open(self, result, path, before):
+        """Resolve a pre-ID desktop receipt without sampling the shown tab."""
+        if not equivalent(result.get("path"), path):
+            raise ValueError("Unexpected open receipt.")
+        rows = self.probe(None)["documents"]
+        ids = {row["document_id"] for row in before}
+        matches = [row for row in rows if equivalent(row.get("path"), path)]
+        if matches:
+            (only,) = matches
+            if result.get("already_open") and not any(
+                row["document_id"] == only["document_id"]
+                and equivalent(row.get("path"), path)
+                for row in before
+            ):
+                raise ValueError("The original tab changed while reopening.")
+            return only["document_id"]
+        # STEP files become unsaved designs with no backing path. Accept a
+        # single new tab only after checking the imported feature itself.
+        if not path.lower().endswith((".step", ".stp")) or not result.get(
+            "content_sha256"
+        ):
+            raise ValueError("No matching document.")
+        (row,) = [row for row in rows if row["document_id"] not in ids]
+        key = row["document_id"]
+        if row.get("path") or not row["dirty"]:
+            raise ValueError("The imported design could not be identified.")
+        design = self.inspect_tab(key, "document.inspect")
+        features = design["timeline"]
+        if (
+            design.get("path")
+            or design.get("name") != row["name"]
+            or not features
+            or len(features) != result.get("features")
+        ):
+            raise ValueError("The imported design changed.")
+        data = self.inspect_tab(key, "timeline.inspect", feature=features[0]["id"])
+        source = data["definition"]["file"]
+        if data.get("type") != "import" or not (
+            equivalent(source, path)
+            if os.path.isabs(source)
+            else source == os.path.basename(path)
+        ):
+            raise ValueError("Unexpected import source.")
+        return key
+
+    def remember(self, reply, worker, path=None, before=None):
+        """Use the reply's document, never a later sample of the front tab."""
+        if failed(reply):
+            return reply
+        try:
+            result = payload(reply)
+            key = result.get("document_id")
+            if not key and not self.linked:
+                key = self.one(worker)["document_id"]
+            if not key and path and self.linked and before is not None:
+                key = self.previous_open(result, path, before)
+            if not isinstance(key, str) or not key.strip():
+                raise ValueError("Unknown design.")
+        except (
+            ValueError,
+            TypeError,
+            KeyError,
+            IndexError,
+            OSError,
+            EOFError,
+            StopIteration,
+            AttributeError,
+        ):
+            if self.linked:
+                self.linked_id = ""
+            return update_receipt(
+                reply,
+                link_warning="The command completed. Use document.list and document.activate to select its exact document_id before editing.",
+            )
+        if self.linked:
+            self.linked_id = key
+        return update_receipt(reply, document_id=key)
+
     def route(self, req):
         packet = req["params"]
         tool = packet["name"]
@@ -369,6 +565,15 @@ class Designs:
         if cmd and not isinstance(par, dict):
             raise ValueError("Provide an object with command parameters.")
         creating = tool == "new_design" or cmd == "file.new"
+        opening = tool == "open" or cmd == "doc.open"
+        if "document" in args and (
+            not isinstance(args["document"], str)
+            or not args["document"].strip()
+            or args["document"].strip().isdecimal()
+        ):
+            raise ValueError(
+                "Use the exact document_id from document.list. A tab number can change."
+            )
         if creating and "name" in par:
             check_title(par["name"])
         if (
@@ -377,6 +582,39 @@ class Designs:
             and type(par["new_tab"]) is not bool
         ):
             raise ValueError("new_tab must be true or false.")
+        if self.linked and tool == "batch" and args.get("dry_run") is not True:
+            for step in args.get("commands") or []:
+                if isinstance(step, dict) and step.get("command", step.get("id")) in (
+                    "file.new",
+                    "doc.open",
+                    "doc.recover",
+                    "file.import",
+                    "document.close",
+                    "document.activate",
+                    "view.next_tab",
+                    "view.previous_tab",
+                    "component.edit_in_place",
+                    "component.finish_edit",
+                ):
+                    raise ValueError(
+                        "Run the tab change separately, then batch edits on that design."
+                    )
+        if self.linked and self.linked_id is not None and "document" not in args:
+            # A session may share this editor with a person and other clients.
+            # These commands explicitly choose a design or query the window.
+            global_call = (
+                opening
+                or (creating and par.get("new_tab", True))
+                or cmd in ("document.list", "document.activate")
+                or tool in ("list_commands", "describe_command", "skill_reference")
+            )
+            if not global_call:
+                if not self.linked_id:
+                    raise ValueError(
+                        "Choose the design with document.list and document.activate before continuing."
+                    )
+                args = dict(args, document=self.linked_id)
+                req = command(req, tool, args)
         worker = (
             None
             if self.linked
@@ -406,7 +644,34 @@ class Designs:
                     rows = self.probe(None)["documents"]
                     opts["name"] = untitled({d["name"] for d in rows})
                 req = command(req, tool, dict(args, params=opts) if cmd else opts)
-            return self.send(req)
+            before = self.probe(None)["documents"] if opening else None
+            reply = self.send(req)
+            if (
+                opening
+                or creating
+                or cmd
+                in (
+                    "document.activate",
+                    "file.import",
+                    "view.next_tab",
+                    "view.previous_tab",
+                    "component.edit_in_place",
+                    "component.finish_edit",
+                )
+            ):
+                reply = self.remember(
+                    reply, None, par.get("path") if opening else None, before
+                )
+                if opening:
+                    return self.verify_reuse(reply, None, par.get("path"))
+                return reply
+            if cmd == "document.close" and par.get("then_activate"):
+                return self.remember(reply, None)
+            if cmd in ("file.revert_saved", "doc.recover") and (
+                "document" not in args or args["document"] == self.linked_id
+            ):
+                return self.remember(reply, None)
+            return reply
         if cmd == "document.list" and not par:
             return response(req, self.listing())
         if cmd == "document.activate":
@@ -502,6 +767,16 @@ class Designs:
         if opening and isinstance(fields.get("path"), str):
             for other, doc in rows:
                 if equivalent(doc.get("path"), fields["path"]):
+                    # A normal reopen shows the design already here, just as a
+                    # linked editor does. Let the native reader validate aliases,
+                    # explicit read options and batch operations.
+                    if (
+                        tool != "batch"
+                        and set(fields) == {"path"}
+                        and fields["path"].lower().endswith((".sc", ".solidcraft"))
+                        and doc["path"] == fields["path"]
+                    ):
+                        return self.resume(req, other, doc)
                     if doc["dirty"]:
                         raise ValueError(
                             "This file has open edits. Use document.activate with its document_id, then inspect the design."
@@ -547,6 +822,8 @@ class Designs:
         finally:
             if keep and next_worker not in self.workers:
                 self.retire(next_worker)
+        if opening and tool != "batch":
+            reply = self.remember(reply, next_worker)
         if keep and not failed(reply):
             return update_receipt(
                 reply,
