@@ -237,6 +237,11 @@ actual paths and the returned numeric document ID.
   automation roots from the launch profile.
 - GridCraft and DeckCraft use the visible editor’s agent folders. Passing
   automation roots to these CLI builds would start a headless session.
+  In GridCraft, keep the returned `doc` across edits, reads and saves. If
+  the app returns only a list position, match that index and the title
+  when given in `list_windows`. Use the matching row’s integer `doc` for
+  `$doc`. The index can refer to another workbook when used as an ID.
+  Stop if the target is unclear.
 - SolidCraft receives a required folder grant. Give it the full path to the
   file in `~/Documents/ArtCraft/Agents/SolidCraft` if needed.
 

@@ -38,15 +38,20 @@ Use the body ID returned for the second slide. The saved file has two slides. Ga
 
 Revise only the rate. Verify recalculated cost 30, total 45 and balance 5. Keep the formulas.
 
+Match the returned workbook ID in `list_windows`. If the open result has
+only an index, match that position and the title when given. Replace
+`$doc` with the row's integer `doc`. Stop if the target is unclear.
+
 ```text
 agent_folders {}
 open_workbook {"path": "$read_folder/estimate.xlsx"}
-read_range {"range": "A2:D4"}
-set_cell {"cell": "C3", "input": "15"}
-get_cell {"cell": "D3"}
-get_cell {"cell": "D5"}
-get_cell {"cell": "D7"}
-save_workbook {"path": "$write_folder/repriced.xlsx"}
+list_windows {}
+read_range {"doc": "$doc", "range": "A2:D4"}
+set_cell {"doc": "$doc", "cell": "C3", "input": "15"}
+get_cell {"doc": "$doc", "cell": "D3"}
+get_cell {"doc": "$doc", "cell": "D5"}
+get_cell {"doc": "$doc", "cell": "D7"}
+save_workbook {"doc": "$doc", "path": "$write_folder/repriced.xlsx"}
 ```
 
 D3, D5 and D7 still contain formulas. Their saved values are 30, 45 and 5.

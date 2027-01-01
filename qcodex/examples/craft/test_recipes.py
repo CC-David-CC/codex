@@ -71,6 +71,7 @@ def run(app, cli, folder, mode, steps, expected):
             (a["path"].split("/")[-1] for n, a in steps if n in ("save", "doc_save")),
             None,
         )
+        workbook = None
         for name, args in steps:
             raw = json.dumps(args)
             for k, v in values.items():
@@ -81,6 +82,23 @@ def run(app, cli, folder, mode, steps, expected):
             result = rpc("tools/call", name=name, arguments=json.loads(raw))
             assert not result.get("isError"), (app, name, result)
             first = result["content"][0]
+            if app == "grid":
+                if name in ("open_workbook", "new_workbook"):
+                    workbook = json.loads(first["text"])
+                elif name == "list_windows":
+                    windows = json.loads(first["text"])
+                    if "doc" in workbook:
+                        docs = {w["doc"] for w in windows if w["doc"] == workbook["doc"]}
+                    else:
+                        docs = {
+                            w["doc"]
+                            for w in windows
+                            if w["index"] == workbook["index"]
+                            and w["title"] == workbook.get("title", w["title"])
+                        }
+                    assert len(docs) == 1, (workbook, windows)
+                    values["doc"] = docs.pop()
+                    assert type(values["doc"]) is int
             if name.startswith("render_"):
                 assert first["type"] == "image" and first["data"]
             if name in (
@@ -323,6 +341,7 @@ def check_grid_examples(folder):
                 assert cell.find("{*}f").text == formula
                 assert float(cell.find("{*}v").text) == expected
     for file, sheet, cell, expected in [
+        ("budget", 1, "B4", 60),
         ("tabs", 2, "B2", 13),
         ("rates", 1, "E1", 6),
         ("added", 1, "B5", 65),

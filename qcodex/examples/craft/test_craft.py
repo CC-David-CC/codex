@@ -14,6 +14,20 @@ HERE = Path(__file__).resolve().parent
 APPS = ("word", "pdf", "solid", "grid", "deck")
 
 
+class GridRecipes(unittest.TestCase):
+    def test_keep_the_workbook_through_the_save(self):
+        recipes = json.loads((HERE / "recipes.json").read_bytes())["grid"]
+        self.assertTrue(recipes)
+        for recipe in recipes:
+            with self.subTest(example=recipe["note"]):
+                steps = recipe["steps"]
+                self.assertIn(steps[1][0], ("new_workbook", "open_workbook"))
+                self.assertEqual(steps[2], ["list_windows", {}])
+                self.assertEqual(steps[-1][0], "save_workbook")
+                for name, args in steps[3:]:
+                    self.assertEqual(args.get("doc"), "$doc", name)
+
+
 class Shortcuts(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()

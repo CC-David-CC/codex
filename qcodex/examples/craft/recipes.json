@@ -202,87 +202,94 @@
   "grid": [
     {
       "tool": "write_range",
-      "note": "Use returned write_folder. Check B4 equals 60.",
+      "note": "Use returned write_folder. Check B4 equals 60. Use the returned doc for $doc. If missing, match index and title in list_windows. Never use index as the ID.",
       "steps": [
         ["agent_folders",{}],
         ["new_workbook",{}],
-        ["write_range",{"range":"A1:B4","values":[["Item","Cost"],["Food",40],["Travel",20],["Total","=SUM(B2:B3)"]]}],
-        ["get_cell",{"cell":"B4"}],
-        ["save_workbook",{"path":"$write_folder/budget.xlsx"}]
+        ["list_windows",{}],
+        ["write_range",{"doc":"$doc","range":"A1:B4","values":[["Item","Cost"],["Food",40],["Travel",20],["Total","=SUM(B2:B3)"]]}],
+        ["get_cell",{"doc":"$doc","cell":"B4"}],
+        ["save_workbook",{"doc":"$doc","path":"$write_folder/budget.xlsx"}]
       ]
     },
     {
       "tool": "new_workbook",
-      "note": "Qualify references after renaming sheets. Check 13.",
+      "note": "Qualify references after renaming sheets. Check 13. Use the returned doc for $doc. If missing, match index and title in list_windows. Never use index as the ID.",
       "steps": [
         ["agent_folders",{}],
         ["new_workbook",{}],
-        ["execute_command",{"command":"sheet.rename","params":{"name":"Costs"}}],
-        ["execute_command",{"command":"home.insertSheet","params":{"name":"Totals"}}],
-        ["write_range",{"range":"Costs!B2:B3","values":[[8],[5]]}],
-        ["set_cell",{"cell":"Totals!B2","input":"=SUM(Costs!B2:B3)"}],
-        ["get_cell",{"cell":"Totals!B2"}],
-        ["save_workbook",{"path":"$write_folder/tabs.xlsx"}]
+        ["list_windows",{}],
+        ["execute_command",{"doc":"$doc","command":"sheet.rename","params":{"name":"Costs"}}],
+        ["execute_command",{"doc":"$doc","command":"home.insertSheet","params":{"name":"Totals"}}],
+        ["write_range",{"doc":"$doc","range":"Costs!B2:B3","values":[[8],[5]]}],
+        ["set_cell",{"doc":"$doc","cell":"Totals!B2","input":"=SUM(Costs!B2:B3)"}],
+        ["get_cell",{"doc":"$doc","cell":"Totals!B2"}],
+        ["save_workbook",{"doc":"$doc","path":"$write_folder/tabs.xlsx"}]
       ]
     },
     {
       "tool": "set_cell",
-      "note": "Write the lookup table first. FALSE means exact match. Check 6.",
+      "note": "Write the lookup table first. FALSE means exact match. Check 6. Use the returned doc for $doc. If missing, match index and title in list_windows. Never use index as the ID.",
       "steps": [
         ["agent_folders",{}],
         ["new_workbook",{}],
-        ["write_range",{"range":"A1:B3","values":[["Zone","Rate"],["N",3],["S",6]]}],
-        ["write_range",{"range":"D1:E1","values":[["S","=VLOOKUP(D1,A2:B3,2,FALSE)"]]}],
-        ["get_cell",{"cell":"E1"}],
-        ["save_workbook",{"path":"$write_folder/rates.xlsx"}]
+        ["list_windows",{}],
+        ["write_range",{"doc":"$doc","range":"A1:B3","values":[["Zone","Rate"],["N",3],["S",6]]}],
+        ["write_range",{"doc":"$doc","range":"D1:E1","values":[["S","=VLOOKUP(D1,A2:B3,2,FALSE)"]]}],
+        ["get_cell",{"doc":"$doc","cell":"E1"}],
+        ["save_workbook",{"doc":"$doc","path":"$write_folder/rates.xlsx"}]
       ]
     },
     {
       "tool": "execute_command",
-      "note": "Use a dynamic rule for conditional fills.",
+      "note": "Use a dynamic rule for conditional fills. Use the returned doc for $doc. If missing, match index and title in list_windows. Never use index as the ID.",
       "steps": [
         ["agent_folders",{}],
         ["new_workbook",{}],
-        ["write_range",{"range":"B1:B3","values":[[1],[4],[7]]}],
-        ["execute_command",{"command":"home.conditionalFormat","params":{"range":"B1:B3","rule":{"type":"cellIs","operator":"greaterThan","value":5,"style":{"fill":"#00FF00"}}}}],
-        ["save_workbook",{"path":"$write_folder/rules.xlsx"}]
+        ["list_windows",{}],
+        ["write_range",{"doc":"$doc","range":"B1:B3","values":[[1],[4],[7]]}],
+        ["execute_command",{"doc":"$doc","command":"home.conditionalFormat","params":{"range":"B1:B3","rule":{"type":"cellIs","operator":"greaterThan","value":5,"style":{"fill":"#00FF00"}}}}],
+        ["save_workbook",{"doc":"$doc","path":"$write_folder/rules.xlsx"}]
       ]
     },
     {
       "tool": "open_workbook",
-      "note": "Insert before writing. Check the shifted SUM still includes the new row (65).",
+      "note": "Insert before writing. Check the shifted SUM still includes the new row (65). Use the returned doc for $doc. If missing, match index and title in list_windows. Never use index as the ID.",
       "steps": [
         ["agent_folders",{}],
         ["open_workbook",{"path":"$read_folder/budget.xlsx"}],
-        ["execute_command",{"command":"home.insertRows","params":{"rows":"3:3"}}],
-        ["write_range",{"range":"A3:B3","values":[["Pets",5]]}],
-        ["get_cell",{"cell":"B5"}],
-        ["save_workbook",{"path":"$write_folder/added.xlsx"}]
+        ["list_windows",{}],
+        ["execute_command",{"doc":"$doc","command":"home.insertRows","params":{"rows":"3:3"}}],
+        ["write_range",{"doc":"$doc","range":"A3:B3","values":[["Pets",5]]}],
+        ["get_cell",{"doc":"$doc","cell":"B5"}],
+        ["save_workbook",{"doc":"$doc","path":"$write_folder/added.xlsx"}]
       ]
     },
     {
       "tool": "write_range",
-      "note": "Estimate from a quote. Row 1 title, row 2 headers, costs on rows 3 and 4. Each formula uses inputs on its OWN row. Check both lines (24, 15), total 39 and remaining 11.",
+      "note": "Estimate from a quote. Row 1 title, row 2 headers, costs on rows 3 and 4. Each formula uses inputs on its OWN row. Check both lines (24, 15), total 39 and remaining 11. Use the returned doc for $doc. If missing, match index and title in list_windows. Never use index as the ID.",
       "steps": [
         ["agent_folders",{}],
         ["new_workbook",{}],
-        ["write_range",{"range":"A1:D7","values":[["Supply estimate",null,null,null],["Item","Qty","Rate","Cost"],["Paper",2,12,"=B3*C3"],["Pens",5,3,"=B4*C4"],["Total",null,null,"=SUM(D3:D4)"],["Budget",null,null,50],["Remaining",null,null,"=D6-D5"]]}],
-        ["read_range",{"range":"A2:D7"}],
-        ["save_workbook",{"path":"$write_folder/estimate.xlsx"}]
+        ["list_windows",{}],
+        ["write_range",{"doc":"$doc","range":"A1:D7","values":[["Supply estimate",null,null,null],["Item","Qty","Rate","Cost"],["Paper",2,12,"=B3*C3"],["Pens",5,3,"=B4*C4"],["Total",null,null,"=SUM(D3:D4)"],["Budget",null,null,50],["Remaining",null,null,"=D6-D5"]]}],
+        ["read_range",{"doc":"$doc","range":"A2:D7"}],
+        ["save_workbook",{"doc":"$doc","path":"$write_folder/estimate.xlsx"}]
       ]
     },
     {
       "tool": "get_cell",
-      "note": "Revise only the rate. Verify recalculated cost 30, total 45 and balance 5. Keep the formulas.",
+      "note": "Revise only the rate. Verify recalculated cost 30, total 45 and balance 5. Keep the formulas. Use the returned doc for $doc. If missing, match index and title in list_windows. Never use index as the ID.",
       "steps": [
         ["agent_folders",{}],
         ["open_workbook",{"path":"$read_folder/estimate.xlsx"}],
-        ["read_range",{"range":"A2:D4"}],
-        ["set_cell",{"cell":"C3","input":"15"}],
-        ["get_cell",{"cell":"D3"}],
-        ["get_cell",{"cell":"D5"}],
-        ["get_cell",{"cell":"D7"}],
-        ["save_workbook",{"path":"$write_folder/repriced.xlsx"}]
+        ["list_windows",{}],
+        ["read_range",{"doc":"$doc","range":"A2:D4"}],
+        ["set_cell",{"doc":"$doc","cell":"C3","input":"15"}],
+        ["get_cell",{"doc":"$doc","cell":"D3"}],
+        ["get_cell",{"doc":"$doc","cell":"D5"}],
+        ["get_cell",{"doc":"$doc","cell":"D7"}],
+        ["save_workbook",{"doc":"$doc","path":"$write_folder/repriced.xlsx"}]
       ]
     }
   ],
