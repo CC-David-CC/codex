@@ -1,0 +1,56 @@
+diff --git a/craft_mcp.py b/craft_mcp.py
+--- a/craft_mcp.py
++++ b/craft_mcp.py
+@@ -36,7 +36,7 @@
+     return list(by_name.values())
+
+
+-def serve(child, app, adapter, examples, link=None):
++def serve(child, app, adapter, examples, link=None, *, comparison=None):
+     if adapter:
+         dispatch = adapter.session_dispatch() if app == "deck" else adapter.dispatch
+
+@@ -53,6 +53,9 @@
+
+     from session_paths import directory, arguments, GUIDANCE, returned_path
+     base = directory()
++    if base is None:
++        comparison = None
++    offered = False
+     session = nullcontext(send)
+     if app == "solid" and adapter and base is not None:
+         from solid_documents import Designs
+@@ -72,7 +75,11 @@
+                 params = req["params"]
+                 if "arguments" in params:
+                     params["arguments"] = arguments(base,app,params["name"],params["arguments"])
+-            if method == "tools/call" and adapter:
++            if (method == "tools/call" and comparison and offered
++                    and req["params"]["name"] == comparison.NAME):
++                result = comparison.compare(forward, req, base, "--headless" in child.args)
++                reply = {"jsonrpc": "2.0", "id": req["id"], "result": result}
++            elif method == "tools/call" and adapter:
+
+                 def call(name, req=req, /, **args):
+                     params = dict(req["params"], name=name, arguments=args)
+@@ -97,6 +104,11 @@
+                         reply["result"]["tools"] = menu(
+                             reply["result"]["tools"], app, adapter, examples
+                         )
++                        if comparison:
++                            current = reply["result"]["tools"]
++                            updated = comparison.menu(current, examples, "--headless" in child.args)
++                            offered = len(updated) > len(current)
++                            reply["result"]["tools"] = updated
+             if base and method=="tools/call":
+                 returned_path(app,req["params"]["name"],reply)
+             if base and method=="initialize" and "result" in reply:
+@@ -151,4 +163,7 @@
+         text=True,
+         encoding="utf-8",
+     ) as child:
+-        serve(child, app, adapter, mode == "examples", link)
++        comparison = None
++        if app == "texture" and mode != "full" and os.environ.get("MATERIALCRAFT_CLI"):
++            import material_compare as comparison
++        serve(child, app, adapter, mode == "examples", link, comparison=comparison)

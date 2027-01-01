@@ -1,0 +1,604 @@
+{
+  "platform": "Ubuntu, optional Python launcher",
+  "apps": {
+    "texturecraft": {
+      "commit": "97f7837e997f6feba60ece0ba46768cf3c2c26ce",
+      "version": "0.7.4",
+      "sha256": {
+        "texturecraft": "47d482e4faac6afb4dd95804b47e4ebb5706f17742c3afef121440e0250c2953",
+        "texturecraft-cli": "84373dcbe6ccc5708d321172f69bffee68186554f711877376869c031e028e29"
+      }
+    },
+    "materialcraft": {
+      "commit": "bcf8182fae5a559988a0200266587e8c8e69207c",
+      "version": "0.5.1",
+      "sha256": {
+        "materialcraft-cli": "351bbe2c0d2f2f97fbfb32a8d4b1fdf227ab839b8a6038ce04ddbebdd9794c91",
+        "materialcraft": "88db1ab030bd9cc60d1bbb369e1e10912c7bf8d794cc2259b1c12d393b56266e"
+      }
+    }
+  },
+  "workshopSha256": "045ab52d94afd98cb1feec7431d44019496e61dde70770fae88e61507e062fc6",
+  "materialCompareSha256": "1b9927aac5a140150471c50d87e21343beb3024e72f2971d3e1c5fccc330222d",
+  "requests": {
+    "original": "Make a 256-pixel sphere using SeaGlass.mcraft. Save the polished version as Polished.tcraft. Set Surface wear to 0.80 on the linked fill, leaving the original material alone. Save as Frosted.tcraft, reopen it and show me how the reflection changed. Keep both files next to SeaGlass.mcraft.",
+    "workshop": "Call material_compare once with SeaGlass.mcraft. On a 256-pixel sphere save Polished.tcraft with the original wear and Frosted.tcraft with wear 0.80. Compare the two verified finishes. Higher wear here means a softer reflection."
+  },
+  "native": {
+    "binaries": {
+      "texturecraft-cli": "84373dcbe6ccc5708d321172f69bffee68186554f711877376869c031e028e29",
+      "materialcraft-cli": "351bbe2c0d2f2f97fbfb32a8d4b1fdf227ab839b8a6038ce04ddbebdd9794c91"
+    },
+    "files": {
+      "Teal.tcmat": "f2dbe50dcac2b2feb3b13f8939605c67abe8b1464cfdcde56f5e514fada4ea20",
+      "Amber.mcmat": "a12788fad5f8975cadea6322745a92d9db407f3c0af8f1b6f924c5734d3f824d",
+      "Amber.tcraft": "87b50713ea2233e3f8117a50d66553c132c4facaf6f50fad6ca3732dc17b4f16",
+      "Frosted.tcraft": "bc8cb1fc7376a1a3a4bb7269d77b7ab9130b0efc12413445c4e001bd2bd36fe8",
+      "Polished.tcraft": "fcee0a63a5bf662351bba372b3cff8bf4b198c18761b35971c6033fcf3e1d999",
+      "SeaGlass.mcraft": "a5d61a56bd8d12b726b6c0a513625f1863e2c585c1ebe100d897d51b0234f485"
+    },
+    "calls": [
+      {
+        "app": "texturecraft-cli",
+        "method": "project.open",
+        "path": "Frosted.tcraft",
+        "accepted": true
+      },
+      {
+        "app": "texturecraft-cli",
+        "method": "material.save",
+        "path": "Teal.tcmat",
+        "accepted": true
+      },
+      {
+        "app": "materialcraft-cli",
+        "method": "package.open",
+        "path": "Amber.mcmat",
+        "accepted": true
+      },
+      {
+        "app": "texturecraft-cli",
+        "method": "project.open",
+        "path": "Amber.mcmat",
+        "accepted": false
+      },
+      {
+        "app": "texturecraft-cli",
+        "method": "command.run",
+        "path": null,
+        "accepted": true
+      },
+      {
+        "app": "texturecraft-cli",
+        "method": "material.load",
+        "path": "Amber.mcmat",
+        "accepted": true
+      },
+      {
+        "app": "texturecraft-cli",
+        "method": "session.inspect",
+        "path": null,
+        "accepted": true
+      },
+      {
+        "app": "texturecraft-cli",
+        "method": "project.save",
+        "path": "Import-0.tcraft",
+        "accepted": true
+      },
+      {
+        "app": "texturecraft-cli",
+        "method": "project.open",
+        "path": "Import-0.tcraft",
+        "accepted": true
+      },
+      {
+        "app": "materialcraft-cli",
+        "method": "package.open",
+        "path": "Amber.tcraft",
+        "accepted": false
+      },
+      {
+        "app": "texturecraft-cli",
+        "method": "project.open",
+        "path": "Amber.tcraft",
+        "accepted": true
+      },
+      {
+        "app": "materialcraft-cli",
+        "method": "package.open",
+        "path": "Frosted.tcraft",
+        "accepted": false
+      },
+      {
+        "app": "texturecraft-cli",
+        "method": "project.open",
+        "path": "Frosted.tcraft",
+        "accepted": true
+      },
+      {
+        "app": "materialcraft-cli",
+        "method": "package.open",
+        "path": "Polished.tcraft",
+        "accepted": false
+      },
+      {
+        "app": "texturecraft-cli",
+        "method": "project.open",
+        "path": "Polished.tcraft",
+        "accepted": true
+      },
+      {
+        "app": "materialcraft-cli",
+        "method": "package.open",
+        "path": "SeaGlass.mcraft",
+        "accepted": true
+      },
+      {
+        "app": "texturecraft-cli",
+        "method": "project.open",
+        "path": "SeaGlass.mcraft",
+        "accepted": false
+      },
+      {
+        "app": "texturecraft-cli",
+        "method": "command.run",
+        "path": null,
+        "accepted": true
+      },
+      {
+        "app": "texturecraft-cli",
+        "method": "material.load",
+        "path": "SeaGlass.mcraft",
+        "accepted": true
+      },
+      {
+        "app": "texturecraft-cli",
+        "method": "session.inspect",
+        "path": null,
+        "accepted": true
+      },
+      {
+        "app": "texturecraft-cli",
+        "method": "project.save",
+        "path": "Import-4.tcraft",
+        "accepted": true
+      },
+      {
+        "app": "texturecraft-cli",
+        "method": "project.open",
+        "path": "Import-4.tcraft",
+        "accepted": true
+      },
+      {
+        "app": "materialcraft-cli",
+        "method": "package.open",
+        "path": "Teal.tcmat",
+        "accepted": false
+      },
+      {
+        "app": "texturecraft-cli",
+        "method": "project.open",
+        "path": "Teal.tcmat",
+        "accepted": false
+      },
+      {
+        "app": "texturecraft-cli",
+        "method": "command.run",
+        "path": null,
+        "accepted": true
+      },
+      {
+        "app": "texturecraft-cli",
+        "method": "material.load",
+        "path": "Teal.tcmat",
+        "accepted": true
+      },
+      {
+        "app": "texturecraft-cli",
+        "method": "session.inspect",
+        "path": null,
+        "accepted": true
+      },
+      {
+        "app": "texturecraft-cli",
+        "method": "project.save",
+        "path": "Import-5.tcraft",
+        "accepted": true
+      },
+      {
+        "app": "texturecraft-cli",
+        "method": "project.open",
+        "path": "Import-5.tcraft",
+        "accepted": true
+      }
+    ],
+    "accepted": 22,
+    "expectedRejections": 7
+  },
+  "mcp": {
+    "stepwise": [
+      {
+        "mode": "headless",
+        "tools": {
+          "texture": 24,
+          "material": 21
+        },
+        "calls": 20
+      },
+      {
+        "mode": "linked",
+        "tools": {
+          "texture": 24,
+          "material": 21
+        },
+        "calls": 20
+      },
+      {
+        "mode": "scoped",
+        "tools": {
+          "texture": 24,
+          "material": 21
+        },
+        "calls": 20
+      },
+      {
+        "mode": "full",
+        "tools": {
+          "texture": 23,
+          "material": 21
+        },
+        "calls": 20
+      }
+    ],
+    "comparison": [
+      {
+        "mode": "headless",
+        "expectedRejections": 5
+      },
+      {
+        "mode": "scoped",
+        "expectedRejections": 5
+      },
+      {
+        "mode": "linked",
+        "expectedRejections": 5
+      },
+      {
+        "mode": "plain",
+        "expectedRejections": 5
+      }
+    ]
+  },
+  "qcodex": [
+    {
+      "version": "0.179.0",
+      "model": "qwen4-llm-49-gpu",
+      "prompt": "Call material_compare once with SeaGlass.mcraft. On a 256-pixel sphere save Polished.tcraft with the original wear and Frosted.tcraft with wear 0.80. Compare the two verified finishes. Higher wear here means a softer reflection.",
+      "editor": false,
+      "seconds": 28.877,
+      "requests": 2,
+      "toolCount": 24,
+      "calls": [
+        {
+          "name": "material_compare",
+          "success": true,
+          "images": 2
+        }
+      ],
+      "errors": 0,
+      "guide": "43919be702d0e852d0f02a60213d394e6d49c321412f77e6a0820e672dc3ab54",
+      "previewReceived": true,
+      "outputs": {
+        "Polished": {
+          "wear": 0.2199999988079071,
+          "roughness16": 14418,
+          "pixels": 65536,
+          "base16": [
+            5116,
+            32511,
+            33803
+          ],
+          "source": "a5d61a56bd8d12b726b6c0a513625f1863e2c585c1ebe100d897d51b0234f485",
+          "project": "1f66f91bcf3942c4a82c7d34f4acb1643c205a8eb29a44a487a3f6cdf6108f18"
+        },
+        "Frosted": {
+          "wear": 0.800000011920929,
+          "roughness16": 52428,
+          "pixels": 65536,
+          "base16": [
+            5116,
+            32511,
+            33803
+          ],
+          "source": "a5d61a56bd8d12b726b6c0a513625f1863e2c585c1ebe100d897d51b0234f485",
+          "project": "f7b4bec56fcc615412bbb34adac1ab48aeedca7a0fb324ce120ae96d4e08d43b"
+        }
+      },
+      "checker": {
+        "Polished": "Teal · Wear 0.22 · Original graph and both 256 × 256 maps checked.",
+        "Frosted": "Teal · Wear 0.80 · Original graph and both 256 × 256 maps checked."
+      },
+      "resourceLists": 0
+    },
+    {
+      "version": "0.179.0",
+      "model": "qwen4-llm-49-gpu",
+      "prompt": "Make a 256-pixel sphere using SeaGlass.mcraft. Save the polished version as Polished.tcraft. Set Surface wear to 0.80 on the linked fill, leaving the original material alone. Save as Frosted.tcraft, reopen it and show me how the reflection changed. Keep both files next to SeaGlass.mcraft.",
+      "editor": true,
+      "seconds": 39.871,
+      "requests": 12,
+      "toolCount": 24,
+      "calls": [
+        {
+          "name": "agent_folders",
+          "success": true,
+          "images": 0
+        },
+        {
+          "name": "session_inspect",
+          "success": true,
+          "images": 0
+        },
+        {
+          "name": "project_new",
+          "success": true,
+          "images": 0
+        },
+        {
+          "name": "material_load",
+          "success": true,
+          "images": 0
+        },
+        {
+          "name": "session_inspect",
+          "success": true,
+          "images": 0
+        },
+        {
+          "name": "project_save",
+          "success": true,
+          "images": 0
+        },
+        {
+          "name": "project_open",
+          "success": true,
+          "images": 0
+        },
+        {
+          "name": "command_run",
+          "success": true,
+          "images": 0
+        },
+        {
+          "name": "project_save",
+          "success": true,
+          "images": 0
+        },
+        {
+          "name": "project_open",
+          "success": true,
+          "images": 0
+        },
+        {
+          "name": "viewport_screenshot",
+          "success": true,
+          "images": 1
+        }
+      ],
+      "resourceLists": 1,
+      "errors": 0,
+      "guide": "43919be702d0e852d0f02a60213d394e6d49c321412f77e6a0820e672dc3ab54",
+      "previewReceived": true,
+      "outputs": {
+        "Polished": {
+          "wear": 0.2199999988079071,
+          "roughness16": 14418,
+          "pixels": 65536,
+          "base16": [
+            5116,
+            32511,
+            33803
+          ],
+          "source": "a5d61a56bd8d12b726b6c0a513625f1863e2c585c1ebe100d897d51b0234f485",
+          "project": "70064c2c1d1e7f4b880146659324382cfd795959c0ed2ef5c97af2e02901d772"
+        },
+        "Frosted": {
+          "wear": 0.800000011920929,
+          "roughness16": 52428,
+          "pixels": 65536,
+          "base16": [
+            5116,
+            32511,
+            33803
+          ],
+          "source": "a5d61a56bd8d12b726b6c0a513625f1863e2c585c1ebe100d897d51b0234f485",
+          "project": "076ce8d69305d8fd183795ff31c8d4e3803ea7d59d7f6afbb1abe57705fffee8"
+        }
+      },
+      "checker": {
+        "Polished": "Teal · Wear 0.22 · Original graph and both 256 × 256 maps checked.",
+        "Frosted": "Teal · Wear 0.80 · Original graph and both 256 × 256 maps checked."
+      }
+    }
+  ],
+  "limitedTrial": {
+    "partial": true,
+    "reason": "QA request limit",
+    "requests": 10,
+    "outputs": {
+      "Polished": {
+        "wear": 0.2199999988079071,
+        "roughness16": 14418,
+        "pixels": 65536,
+        "base16": [
+          5116,
+          32511,
+          33803
+        ],
+        "source": "a5d61a56bd8d12b726b6c0a513625f1863e2c585c1ebe100d897d51b0234f485",
+        "project": "8f4a1bb6d92a8f97d0beecea1ef855ff1d7cead6faa1e9481c44929423f616d7"
+      },
+      "Frosted": {
+        "wear": 0.800000011920929,
+        "roughness16": 52428,
+        "pixels": 65536,
+        "base16": [
+          5116,
+          32511,
+          33803
+        ],
+        "source": "a5d61a56bd8d12b726b6c0a513625f1863e2c585c1ebe100d897d51b0234f485",
+        "project": "51a5c1b8f52b366a1937dfcc0b15b72ef7f6bad46b749dd3dd8215c26f89ee92"
+      }
+    },
+    "checker": {
+      "Polished": "Teal · Wear 0.22 · Original graph and both 256 × 256 maps checked.",
+      "Frosted": "Teal · Wear 0.80 · Original graph and both 256 × 256 maps checked."
+    },
+    "calls": [
+      {
+        "name": "agent_folders",
+        "success": true,
+        "images": 0
+      },
+      {
+        "name": "session_inspect",
+        "success": true,
+        "images": 0
+      },
+      {
+        "name": "project_new",
+        "success": true,
+        "images": 0
+      },
+      {
+        "name": "material_load",
+        "success": true,
+        "images": 0
+      },
+      {
+        "name": "session_inspect",
+        "success": true,
+        "images": 0
+      },
+      {
+        "name": "project_save",
+        "success": true,
+        "images": 0
+      },
+      {
+        "name": "command_list",
+        "success": true,
+        "images": 0
+      },
+      {
+        "name": "command_run",
+        "success": true,
+        "images": 0
+      },
+      {
+        "name": "project_save",
+        "success": true,
+        "images": 0
+      },
+      {
+        "name": "project_open",
+        "success": true,
+        "images": 0
+      },
+      {
+        "name": "session_inspect",
+        "success": true,
+        "images": 0
+      },
+      {
+        "name": "viewport_screenshot",
+        "success": true,
+        "images": 1
+      }
+    ]
+  },
+  "localModel": [
+    {
+      "mode": "starter",
+      "model": "MiniCPM5-2B-Q4_K_M",
+      "prompt": "Call material_compare once with SeaGlass.mcraft. On a 256-pixel sphere save Polished.tcraft with the original wear and Frosted.tcraft with wear 0.80. Compare the two verified finishes. Higher wear here means a softer reflection.",
+      "calls": 1,
+      "previews": 2,
+      "seconds": 14.7,
+      "projects": [
+        {
+          "file": "Polished.tcraft",
+          "sha256": "1f66f91bcf3942c4a82c7d34f4acb1643c205a8eb29a44a487a3f6cdf6108f18"
+        },
+        {
+          "file": "Frosted.tcraft",
+          "sha256": "f7b4bec56fcc615412bbb34adac1ab48aeedca7a0fb324ce120ae96d4e08d43b"
+        }
+      ]
+    },
+    {
+      "mode": "alternate",
+      "model": "MiniCPM5-2B-Q4_K_M",
+      "prompt": "Call material_compare once with SeaGlass.mcraft. On a 256-pixel sphere save Original.tcraft with the original wear and Matte.tcraft with wear 0.65. Compare the two verified finishes. Higher wear here means a softer reflection.",
+      "calls": 1,
+      "previews": 2,
+      "seconds": 12.8,
+      "projects": [
+        {
+          "file": "Matte.tcraft",
+          "wear": 0.6499999761581421,
+          "expected": 0.65,
+          "verifiedSamples": 65536,
+          "sourceRetained": true,
+          "sha256": "6f2860bd074f5901b97933eb3cd3e21013bb41224333fc0f0231d20644665f66"
+        },
+        {
+          "file": "Original.tcraft",
+          "wear": 0.2199999988079071,
+          "expected": 0.22,
+          "verifiedSamples": 65536,
+          "sourceRetained": true,
+          "sha256": "1f66f91bcf3942c4a82c7d34f4acb1643c205a8eb29a44a487a3f6cdf6108f18"
+        }
+      ]
+    },
+    {
+      "mode": "plain",
+      "model": "MiniCPM5-2B-Q4_K_M",
+      "prompt": "Call material_compare once with SeaGlass.mcraft. On a 256-pixel sphere save Polished.tcraft with the original wear and Frosted.tcraft with wear 0.80. Compare the two verified finishes. Higher wear here means a softer reflection.",
+      "calls": 1,
+      "previews": 2,
+      "seconds": 12.7,
+      "projects": [
+        {
+          "file": "Polished.tcraft",
+          "sha256": "1f66f91bcf3942c4a82c7d34f4acb1643c205a8eb29a44a487a3f6cdf6108f18"
+        },
+        {
+          "file": "Frosted.tcraft",
+          "sha256": "f7b4bec56fcc615412bbb34adac1ab48aeedca7a0fb324ce120ae96d4e08d43b"
+        }
+      ]
+    },
+    {
+      "mode": "clean",
+      "model": "MiniCPM5-2B-Q4_K_M",
+      "prompt": "Call material_compare once with SeaGlass.mcraft. On a 256-pixel sphere save Polished.tcraft with the original wear and Frosted.tcraft with wear 0.80. Compare the two verified finishes. Higher wear here means a softer reflection.",
+      "calls": 1,
+      "previews": 2,
+      "seconds": 16.3,
+      "projects": [
+        {
+          "file": "Polished.tcraft",
+          "sha256": "1f66f91bcf3942c4a82c7d34f4acb1643c205a8eb29a44a487a3f6cdf6108f18"
+        },
+        {
+          "file": "Frosted.tcraft",
+          "sha256": "f7b4bec56fcc615412bbb34adac1ab48aeedca7a0fb324ce120ae96d4e08d43b"
+        }
+      ]
+    }
+  ]
+}

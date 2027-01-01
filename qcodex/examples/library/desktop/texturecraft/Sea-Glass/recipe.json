@@ -1,0 +1,153 @@
+{
+  "tool": "material_load",
+  "description": "Add a smart material (.tcmat), linked MaterialCraft graph (.mcraft) or published material (.mcmat) above the current selection. Linked files require MaterialCraft. Returns the new layer ID. Use a project-relative filename.",
+  "note": "Sea Glass requires the supplied SeaGlass.mcraft file and an empty session. For an existing project, inspect it first and import on the intended layer. Read the actual link and inputs. Set wear only on this example. Stop on any error. Verify each save before reporting success.",
+  "steps": [
+    [
+      "agent_folders",
+      {}
+    ],
+    [
+      "project_new",
+      {
+        "mesh": "sphere",
+        "resolution": 256,
+        "name": "Sea Glass"
+      }
+    ],
+    [
+      "material_load",
+      {
+        "path": "SeaGlass.mcraft"
+      }
+    ],
+    [
+      "session_inspect",
+      {}
+    ],
+    [
+      "project_save",
+      {
+        "path": "Polished.tcraft"
+      }
+    ],
+    [
+      "viewport_render",
+      {
+        "width": 480,
+        "height": 360
+      }
+    ],
+    [
+      "command_run",
+      {
+        "id": "material.link.set",
+        "params": {
+          "id": "wear",
+          "value": [
+            0.8,
+            0.8,
+            0.8,
+            1.0
+          ]
+        }
+      }
+    ],
+    [
+      "project_save",
+      {
+        "path": "Frosted.tcraft"
+      }
+    ],
+    [
+      "project_open",
+      {
+        "path": "Frosted.tcraft"
+      }
+    ],
+    [
+      "session_inspect",
+      {}
+    ],
+    [
+      "viewport_render",
+      {
+        "width": 480,
+        "height": 360
+      }
+    ]
+  ],
+  "window_steps": [
+    [
+      "agent_folders",
+      {}
+    ],
+    [
+      "project_new",
+      {
+        "mesh": "sphere",
+        "resolution": 256,
+        "name": "Sea Glass"
+      }
+    ],
+    [
+      "material_load",
+      {
+        "path": "SeaGlass.mcraft"
+      }
+    ],
+    [
+      "session_inspect",
+      {}
+    ],
+    [
+      "project_save",
+      {
+        "path": "Polished.tcraft"
+      }
+    ],
+    [
+      "viewport_screenshot",
+      {
+        "view": "3d"
+      }
+    ],
+    [
+      "command_run",
+      {
+        "id": "material.link.set",
+        "params": {
+          "id": "wear",
+          "value": [
+            0.8,
+            0.8,
+            0.8,
+            1.0
+          ]
+        }
+      }
+    ],
+    [
+      "project_save",
+      {
+        "path": "Frosted.tcraft"
+      }
+    ],
+    [
+      "project_open",
+      {
+        "path": "Frosted.tcraft"
+      }
+    ],
+    [
+      "session_inspect",
+      {}
+    ],
+    [
+      "viewport_screenshot",
+      {
+        "view": "3d"
+      }
+    ]
+  ]
+}

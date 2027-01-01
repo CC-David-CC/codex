@@ -1,0 +1,67 @@
+diff --git a/launch.py b/launch.py
+--- a/launch.py
++++ b/launch.py
+@@ -180,6 +180,54 @@
+     return dict(server, args=args)
+
+
++def materialcraft_tools(definition, profiles):
++    """Locate optional MaterialCraft tools for TextureCraft's linked fill layers."""
++    env = dict(definition.get("env", {}))
++    paths = {}
++    companion = profiles.get("materialcraft", {})
++    command = companion.get("command")
++    if "craft_session" in companion and isinstance(command, str):
++        cli = Path(command)
++        if cli.is_absolute() and cli.name == "materialcraft-cli":
++            paths = {
++                "MATERIALCRAFT_CLI": cli,
++                "MATERIALCRAFT": cli.with_name("materialcraft"),
++            }
++    profile_editor = False
++    for key in ("MATERIALCRAFT_CLI", "MATERIALCRAFT"):
++        if env.get(key):
++            continue
++        if os.environ.get(key):
++            env[key] = os.environ[key]
++        elif key in paths and paths[key].is_file() and os.access(paths[key], os.X_OK):
++            env[key] = str(paths[key])
++            if key == "MATERIALCRAFT":
++                profile_editor = True
++    # The editor launched by the fill panel inherits TextureCraft's config home.
++    # Reuse the matching MaterialCraft profile so its MCP client sees that window.
++    settings = companion.get("env", {})
++    data_key = "MATERIALCRAFT_DATA_DIR"
++    if not env.get(data_key):
++        if os.environ.get(data_key):
++            env[data_key] = os.environ[data_key]
++        elif profile_editor:
++            data = settings.get(data_key)
++            if isinstance(data, str) and Path(data).is_absolute() and Path(data).is_dir():
++                env[data_key] = data
++    # The editor must consult its own existing app list, even when it is empty.
++    registry = settings.get("CRAFT_MCP_DIR")
++    helper = Path(__file__).resolve().with_name("material_window.py")
++    if (profile_editor and "--headless" not in definition["args"]
++            and isinstance(registry, str) and Path(registry).is_absolute()
++            and helper.is_file() and os.access(helper, os.X_OK)):
++        config = settings.get("XDG_CONFIG_HOME")
++        env["QCODEX_MATERIALCRAFT_CONFIG"] = config if isinstance(config, str) else ""
++        env["QCODEX_MATERIALCRAFT_REGISTRY"] = registry
++        env["QCODEX_MATERIALCRAFT_EDITOR"] = env["MATERIALCRAFT"]
++        env["MATERIALCRAFT"] = str(helper)
++    return dict(definition, env=env)
++
++
+ def arguments(name, argv, servers):
+     apps = {app_name(s): s for s in servers}
+     key = name.removeprefix("qcodex-")
+@@ -302,6 +350,8 @@
+             sys.path.insert(0, str(Path(__file__).resolve().parent))
+             from session_paths import configure
+             definition = configure(short, definition, options)
++            if server == "texturecraft":
++                definition = materialcraft_tools(definition, servers)
+             # Wait for selected Craft tools before sending the first request.
+             # A startup timeout alone lets a slow editor disappear from the menu.
+             definition.setdefault("required", True)

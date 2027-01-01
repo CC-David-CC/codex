@@ -1,0 +1,52 @@
+diff --git a/session_paths.py b/session_paths.py
+--- a/session_paths.py
++++ b/session_paths.py
+@@ -133,16 +133,46 @@
+                 result[key]=[arguments(base,app,'command',row) for row in result[key]]
+     return result
+
++def headless_folders():
++    """MaterialCraft 0.5.1 accepts explicit roots but omits them from agent_folders."""
++    if "--headless" not in sys.argv:
++        return None
++    paths = []
++    for flag in ROOT_OPTIONS:
++        if sys.argv.count(flag) != 1:
++            return None
++        index = sys.argv.index(flag) + 1
++        if index == len(sys.argv) or not Path(sys.argv[index]).is_absolute():
++            return None
++        paths.append(sys.argv[index])
++    return dict(
++        read_folder=paths[0],
++        write_folder=paths[1],
++        confined=True,
++        paths="Use project-relative filenames. The folders shown are the explicit editor access roots.",
++    )
++
++
+ def returned_path(app, tool, reply):
+     """Return an editor's wire-relative saved filename in the user's coordinates."""
+-    if app not in ('texture','material') or tool not in ('project_save','package_save','material_save','mesh_export','material_export') or ROOT_OPTIONS[1] not in sys.argv:
++    folders = headless_folders() if app == "material" and tool == "agent_folders" else None
++    saves = ("project_save", "package_save", "material_save", "mesh_export", "material_export")
++    if not folders and (app not in ("texture", "material") or tool not in saves or ROOT_OPTIONS[1] not in sys.argv):
+         return
+     import json
+     result=reply.get('result',{})
+-    if result.get('isError'):
++    if result.get('isError') or 'error' in reply:
+         return
+     root=Path(sys.argv[sys.argv.index(ROOT_OPTIONS[1])+1])
+     def restore(value):
++        if folders:
++            if (isinstance(value, dict) and value.get("read_folder", "") is None
++                    and value.get("write_folder", "") is None
++                    and str(value.get("note", "")).startswith("This session has no agent folders:")):
++                value.pop("note")
++                value.update(folders)
++                return True
++            return False
+         if isinstance(value,dict) and isinstance(value.get('path'),str) and value['path'] and not Path(value['path']).is_absolute():
+             value['path']=str(root/value['path'])
+             return True

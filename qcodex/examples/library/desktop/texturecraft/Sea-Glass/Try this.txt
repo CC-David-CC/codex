@@ -1,0 +1,19 @@
+Sea Glass
+TextureCraft + MaterialCraft on desktop
+
+Open index.html to compare the finishes or check a saved project.
+
+Start a fresh session in this folder with qcodex-texture.
+For both editors use qcodex-all --apps material,texture.
+
+If your Linux menu includes material_compare, ask QCodex
+
+Call material_compare once with SeaGlass.mcraft. On a 256-pixel sphere save Polished.tcraft with the original wear and Frosted.tcraft with wear 0.80. Compare the two verified finishes. Higher wear here means a softer reflection.
+
+If your menu offers material_load and command_run without material_compare, ask QCodex
+
+Make a 256-pixel sphere using SeaGlass.mcraft. Save the polished version as Polished.tcraft. Set Surface wear to 0.80 on the linked fill, leaving the original material alone. Save as Frosted.tcraft, reopen it and show me how the reflection changed. Keep both files next to SeaGlass.mcraft.
+
+Look for a softer highlight on the frosted sphere. The original graph keeps its polished finish. The Reference folder has both saved versions and their pictures.
+
+This example uses MaterialCraft for the linked fill. If you only have TextureCraft, use the Swatch exercise in the parent folder. For another run use new filenames if you want to keep earlier work.

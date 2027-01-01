@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Sea Glass · QCodex desktop workshop</title>
+<link rel="stylesheet" href="workshop.css">
+<script defer src="verify.js"></script>
+<script defer src="workshop.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap top"><div><b>QCodex</b> <span>Linux desktop workshops</span></div>
+    <a href="#check">Check my files <span aria-hidden="true">↓</span></a>
+  </div>
+</header>
+<main class="wrap">
+  <section class="intro">
+    <div class="eyebrow">TextureCraft <span aria-hidden="true">+</span> MaterialCraft</div>
+    <h1>Sea Glass</h1>
+    <p>Make a glossy sphere, then soften its reflection without changing the teal underneath.</p>
+  </section>
+  <div class="grid">
+    <figure>
+      <div id="preview" style="--position:50%">
+        <img class="base" src="Reference/Frosted.png" width="1440" height="1080" alt="A teal sphere with a soft matte finish">
+        <div class="cover"><img src="Reference/Polished.png" width="1440" height="1080" alt="Same teal sphere with a sharp reflection"></div>
+        <span class="left tag">Polished</span><span class="right tag">Frosted</span>
+        <input type="range" aria-label="Show more of the polished sphere" min="0" max="100" value="50" id="slider">
+        <div class="handle" aria-hidden="true"><span>‹ ›</span></div>
+        <span class="left number">0.22</span><span class="right number">0.80</span>
+      </div>
+      <figcaption>Drag the divider to compare surface wear. The arrow keys work too.</figcaption>
+    </figure>
+    <section class="make" aria-labelledby="make">
+      <p class="eyebrow">01 · Make the pair</p>
+      <h2 id="make">One graph, two finishes</h2>
+      <p>Install both desktop editors and their tools. Start a fresh QCodex session in the folder containing <a href="SeaGlass.mcraft" download>SeaGlass.mcraft</a>.</p>
+      <div class="line"><code id="cmd">qcodex-texture</code><button type="button" class="muted" data-copy="cmd" aria-label="Copy desktop command">Copy</button></div>
+      <p>For the optional Linux profile with <code>material_compare</code>, use this request to see both previews.</p>
+      <blockquote id="prompt">Call material_compare once with SeaGlass.mcraft. On a 256-pixel sphere save Polished.tcraft with the original wear and Frosted.tcraft with wear 0.80. Compare the two verified finishes. Higher wear here means a softer reflection.</blockquote>
+      <button type="button" data-copy="prompt">Copy request</button>
+      <p class="note">A repeat run can replace files. Pick new names to keep earlier work.</p>
+      <details class="help">
+        <summary>Use the individual tools instead</summary>
+        <p>If your menu includes <code>material_load</code> and <code>command_run</code>, try this request. It may return only the final preview. You can also follow the <a href="README.md">manual steps</a>.</p>
+        <blockquote id="original">Make a 256-pixel sphere using SeaGlass.mcraft. Save the polished version as Polished.tcraft. Set Surface wear to 0.80 on the linked fill, leaving the original material alone. Save as Frosted.tcraft, reopen it and show me how the reflection changed. Keep both files next to SeaGlass.mcraft.</blockquote>
+        <button type="button" data-copy="original">Copy step-by-step request</button>
+      </details>
+    </section>
+  </div>
+  <section id="check" aria-labelledby="check-title">
+    <div>
+      <p class="eyebrow">02 · Verify the project</p>
+      <h2 id="check-title">Did the finish change?</h2>
+      <p>Choose either or both saved <code>.tcraft</code> projects. This page reads the sphere, linked source, layer settings and all 65,536 pixels of each color and roughness map on this device.</p>
+      <p class="note">You can also check the included reference projects. Each file stays local. The check covers this exercise only.</p>
+    </div>
+    <div>
+      <div id="drop">
+        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true" width="32" height="32">
+          <path d="M3 26V6h10l3 4h13v16H3Z"/><path d="M16 13v10m-4-4 4 4 4-4"/>
+        </svg>
+        <div><b>Drop projects here</b><span>Up to three .tcraft files</span></div>
+        <button type="button" id="browse">Choose files</button>
+        <input hidden type="file" id="files" accept=".tcraft" multiple>
+      </div>
+      <div id="report" role="status" aria-live="polite" aria-atomic="true"></div>
+    </div>
+  </section>
+  <details class="next">
+    <summary>03 · Try a second color <span>Amber</span></summary>
+    <div>
+      <figure class="amber-preview">
+        <img src="Reference/Amber.png" width="1440" height="1080" alt="Polished amber sphere rendered from the second layer">
+        <figcaption>Amber · Wear 0.22</figcaption>
+      </figure>
+      <p>Open a copy of Frosted.tcraft. Select the teal fill layer. Under <strong>Properties – Fill → Material</strong>, choose <strong>Open in MaterialCraft</strong>. The graph still has its original polished finish. The 0.80 setting belongs to the teal layer in TextureCraft.</p>
+      <p>Start a fresh session in this folder after the new window opens. Check that the SeaGlass graph is active.</p>
+      <div class="line"><code id="both">qcodex-all --apps material,texture</code><button type="button" class="muted" data-copy="both" aria-label="Copy command for both editors">Copy</button></div>
+      <blockquote id="amber">In the SeaGlass source graph, change only the uniform node feeding base color to #dd7a39. Keep the original source file unchanged. Export this graph as Amber.mcmat. In TextureCraft add Amber.mcmat above the teal fill, save as Amber.tcraft and reopen it. Verify the amber layer and the original teal layer are both present.</blockquote>
+      <button type="button" data-copy="amber">Copy amber request</button>
+      <p>Hide the amber layer to reveal the teal. You can check Amber.tcraft above too.</p>
+    </div>
+  </details>
+  <footer>
+    <b>Reference files</b>
+    <a href="Reference/Polished.tcraft" download>Polished</a>
+    <a href="Reference/Frosted.tcraft" download>Frosted</a>
+    <a href="Reference/Amber.tcraft" download>Amber</a>
+    <a href="Reference/Amber.mcmat" download>Published material</a>
+    <a href="recipe.json" download>Tool calls</a>
+  </footer>
+</main>
+<div id="notice" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

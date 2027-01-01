@@ -1,5 +1,7 @@
 # Desktop guide preferences
 
+[Try Sea Glass](texturecraft/Sea-Glass) in TextureCraft 0.7.4 and MaterialCraft 0.5.1. Start with the teal material, soften the reflection and keep both finishes editable. A third project adds an amber layer. [Download the workshop](texturecraft/Sea-Glass.zip), extract it to a new folder and open `index.html`. You can compare the renders and check your own projects offline. See [tested requests and file types](texturecraft) for the native checks, QCodex runs and local model results.
+
 [Convert a PDF into an editable 2D drawing](cadcraft). Compare a vector page with a traced scan, check the actual size and edit a revision label in CADCraft.
 
 [Continue from a PDF to an editable SolidCraft sketch](solidcraft/from-pdf). Separate drawing geometry from labels, preserve holes and optionally extrude a part.
@@ -78,6 +80,26 @@ For an image-only page, the guide stops before saving. A scan needs tracing for 
 Use Python 3.11 or later. From the parent library directory run `python3 desktop/prepare.py`. This verifies the shipped ZIP and assembles `build/desktop/` with the manager, launcher helper and public guides. Run `build/desktop/guide_manager.py --manage` to preview it locally.
 
 For a matching Linux Craft launcher build, stage the contents of that directory beside `launch.py`. In that staging folder, apply [the optional launcher hook](launch.patch) and install a command named `qcodex-examples` pointing at `guide_manager.py`. Keep the pinned app versions in sync with the guide versions. The helper expects the Craft launcher's `-c` configuration interface and the registered server names for the local menu. The signed desktop installer has a separate release process.
+
+### Connect the desktop material editors
+
+The optional Linux Python launcher can locate MaterialCraft beside its registered tools when TextureCraft imports a linked material. Stage the guide and readiness changes first. Apply [the companion patch](materialcraft.patch) to `launch.py` and [the folder patch](material-folders.patch) to `session_paths.py`. Install [material_window.py](material_window.py) beside the launcher with execute permission. The child window uses its own MaterialCraft app list and respects disabled automation. Explicit editor and CLI paths still take precedence over discovery.
+
+To add the comparison tool, apply [the optional menu patch](texturecraft/material-compare.patch) to the staged `craft_mcp.py` and install [material_compare.py](texturecraft/material_compare.py) beside that file. The launcher offers `material_compare` when the registered TextureCraft profile has a MaterialCraft tool and the necessary editor commands. `--no-examples` hides the worked call. `--full-tools` keeps the editor’s native menu.
+
+From this source directory, point `stage` at the trusted staging directory. The merge keeps the existing Swatch exercise and refuses to replace a different material example.
+
+```sh
+python3 texturecraft/add_seaglass.py "$stage/recipes.json" "$stage/with-glass.json"
+mv "$stage/with-glass.json" "$stage/recipes.json"
+python3 check_material.py "$stage"
+python3 texturecraft/test_material_compare.py
+python3 texturecraft/check_formats.py "$(command -v texturecraft-cli)" "$(command -v materialcraft-cli)"
+python3 texturecraft/package_seaglass.py
+python3 texturecraft/check_seaglass.py
+```
+
+The last test uses Playwright and Chromium. It checks three original projects, altered copies, keyboard controls and the drop area. It runs offline. For a live editor check, follow the [Sea Glass walkthrough](texturecraft/Sea-Glass). In a fresh desktop session use `qcodex-texture`, or `qcodex-all --apps material,texture` for both editors. The browser page reads files you choose locally. The project edits in this exercise run on desktop.
 
 ### Wait for the selected tools
 
