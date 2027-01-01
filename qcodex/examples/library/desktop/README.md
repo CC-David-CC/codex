@@ -1,5 +1,7 @@
 # Desktop guide preferences
 
+[Download Craft Practice](Craft-Practice.zip) for 17 desktop editors. Extract it and open `Craft Practice/index.html`. Try a request, change one part and check your saved work offline. [Browse the 34 requests](practice) or [compare the direct tests and local model runs](practice/validation.md). To verify a checkout and the archive together, run `python3 -B check_practice.py` from this folder.
+
 [Try Sea Glass](texturecraft/Sea-Glass) in TextureCraft 0.7.4 and MaterialCraft 0.5.1. Start with the teal material, soften the reflection and keep both finishes editable. A third project adds an amber layer. [Download the workshop](texturecraft/Sea-Glass.zip), extract it to a new folder and open `index.html`. You can compare the renders and check your own projects offline. See [tested requests and file types](texturecraft) for the native checks, QCodex runs and local model results.
 
 [Convert a PDF into an editable 2D drawing](cadcraft). Compare a vector page with a traced scan, check the actual size and edit a revision label in CADCraft.

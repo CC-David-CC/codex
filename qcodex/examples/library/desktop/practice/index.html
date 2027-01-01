@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+  <title>Craft practice · QCodex desktop</title>
+  <link rel="stylesheet" href="practice.css">
+  <script src="catalog.js" defer></script>
+  <script src="downloads.js" defer></script>
+  <script src="verify.js" defer></script>
+  <script src="practice.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#exercise">Skip to exercise</a>
+  <header>
+    <div class="wordmark"><span class="mark" aria-hidden="true">C</span>Craft practice</div>
+    <span class="eyebrow">QCodex desktop</span>
+    <span id="count">17 apps · 34 exercises</span>
+  </header>
+  <noscript>Enable JavaScript to use the offline checker, or open the included README.md for the file list and exercises.</noscript>
+  <div class="layout">
+    <aside aria-label="Desktop apps">
+      <label for="find">Find an exercise</label>
+      <input type="search" id="find" autocomplete="off" placeholder="App, task or file">
+      <nav id="apps" aria-label="Exercises"></nav>
+      <p id="empty" hidden>Try an app or a filename.</p>
+    </aside>
+    <div class="mobile">
+      <label for="picker">Choose a desktop app</label>
+      <select id="picker"></select>
+    </div>
+    <main id="exercise" tabindex="-1">
+      <div class="overline">
+        <span id="app"></span>
+        <span class="version" id="version"></span>
+      </div>
+      <h1 id="title">Open a desktop exercise</h1>
+      <div id="switch" role="group" aria-label="Request">
+        <button id="first" type="button" aria-pressed="true">1 &nbsp;First try</button>
+        <button id="change" type="button" aria-pressed="false">2 &nbsp;Change it</button>
+      </div>
+      <p id="difference"></p>
+      <div class="setup">
+        <span id="setup"></span> <span id="inputs"></span>
+      </div>
+      <section class="prompt">
+        <div class="row">
+          <h2>Try this request</h2>
+          <button id="copy" type="button" class="primary">Copy request</button>
+        </div>
+        <p id="request"></p>
+        <span id="copied" role="status"></span>
+      </section>
+      <p class="note">Work in the editor or paste the request into QCodex. Use a new folder for each try. Both requests save to the same filenames.</p>
+      <details id="launch">
+        <summary>Start QCodex on desktop</summary>
+        <p>With the editor and its desktop tools installed, open a terminal in your new folder. Run <code id="command"></code> and paste the request. Check that the editor is working in this folder before saving.</p>
+        <p>The offline checker only reads the files you choose. Your editor can overwrite files. Keep the reference copies separate.</p>
+      </details>
+      <details id="help">
+        <summary>Show a hint</summary>
+        <p id="tip"></p>
+      </details>
+      <section class="result">
+        <h2>Check your work</h2>
+        <p id="checked"></p>
+        <p id="inspect"></p>
+        <div class="check">
+          <div id="select-area">
+            <button type="button" id="choose">Choose saved files</button>
+            <input type="file" id="files" multiple hidden aria-label="Choose saved files">
+            <div>
+              <span id="needed"></span>
+              <small>Checked here on your device. Nothing is uploaded.</small>
+            </div>
+          </div>
+          <div id="feedback" role="status"></div>
+        </div>
+        <div class="reference">
+          <h3>Reference files</h3>
+          <p id="downloads"></p>
+          <small>Each file was saved through the desktop tools and checked in a fresh editor process. Open a copy to compare or edit it.</small>
+        </div>
+      </section>
+      <details id="limits">
+        <summary>What the checks cover</summary>
+        <p>The local checker compares selected properties of this exercise, such as text, dimensions or saved geometry. Other valid designs may differ. It cannot observe your editing steps, run the editor or judge every visual detail.</p>
+        <p id="scope"></p>
+        <p id="tested"></p>
+        <p>These examples use desktop file formats. Browser tool support varies by app. The reference runs used scripted tool calls. A model can still miss a step.</p>
+        <p>See <a href="README.md">the guide</a> for all requests and <a href="validation.md">the test record</a> for separate model results.</p>
+      </details>
+      <footer>
+        <a id="previous" href="#wordcraft/first"></a>
+        <a id="next" href="#wordcraft/change"></a>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>
