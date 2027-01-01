@@ -637,6 +637,44 @@ def auto_pages():
     )
 
 
+def motor_summary(reply, args):
+    """Identify the trial and count its warnings without re-encoding engine values."""
+    params = args.get("params")
+    supply = params.get("supply") if isinstance(params, dict) else None
+    accepts = supply.get("accepts_regeneration") if isinstance(supply, dict) else None
+    if type(accepts) is not bool or not isinstance(reply, dict) or reply.get("isError"):
+        return reply
+    content = reply.get("content")
+    if not isinstance(content, list) or len(content) != 1:
+        return reply
+    part = content[0]
+    if not isinstance(part, dict) or part.get("type") != "text":
+        return reply
+    text = part.get("text")
+    if not isinstance(text, str):
+        return reply
+    try:
+        result = json.loads(text)
+    except (ValueError, RecursionError):
+        return reply
+    if (
+        not isinstance(result, dict)
+        or not isinstance(result.get("axes"), list)
+        or not isinstance(result.get("supply"), dict)
+        or type(result.get("feasible")) is not bool
+        or not isinstance(result.get("warnings", []), list)
+        or "warning_count" in result
+        or "supply_accepts_regeneration" in result
+    ):
+        return reply
+    fields = {
+        "supply_accepts_regeneration": accepts,
+        "warning_count": len(result.get("warnings", [])),
+    }
+    header = json.dumps(fields, separators=(",", ":"))[:-1] + ","
+    return {**reply, "content": [{**part, "text": text.replace("{", header, 1)}]}
+
+
 def dispatch(call, name, arguments=None, **metadata):
     if arguments is not None and not isinstance(arguments, dict):
         raise ValueError("Provide an object with tool arguments.")
@@ -693,6 +731,8 @@ def dispatch(call, name, arguments=None, **metadata):
         from solid_plates import describe
 
         return describe(call, args, reply)
+    if name == "execute" and args.get("command") == "motion.motor_check":
+        return motor_summary(reply, args)
     if name == "execute" and args.get("command") == "inspect.section.measure":
         from solid_sections import describe
 

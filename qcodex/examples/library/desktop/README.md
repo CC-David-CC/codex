@@ -31,6 +31,8 @@ A starter guide is the default for a single Craft app. An explicit choice in the
 QCODEX_GUIDE=solidcraft.prism qcodex --app solid
 ```
 
+The compact SolidCraft adapter labels successful `motion.motor_check` replies with `supply_accepts_regeneration` and `warning_count` when the request specifies a supply. It preserves the engine's values and warnings. With the unmodified starter, expect zero warnings for a supply that accepts energy and one for a supply that rejects it. To check the extra starting-angle warning, copy `Reference/Apricot.sc` into a separate empty folder as `Prism.sc` and repeat the power exercise. The drive starts at zero even though the file is at 45°. Expect one warning in the first run and two in the second. Passing motor limits does not resolve either warning.
+
 ### SolidCraft 0.78 workshops
 
 [Meridian](solidcraft/meridian), [Cove](solidcraft/cove) and [Atlas](solidcraft/atlas) each include a complete guide. Start in a new folder containing just the starter design. Use one of these commands with the matching 0.78 Linux profile.

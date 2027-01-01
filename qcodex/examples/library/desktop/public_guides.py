@@ -16,7 +16,7 @@ SITE = (
 # ID but cannot introduce text or supply a path to an instruction file.
 RECORDS_SHA256 = "04f13ba37e5df907b0cb31e3af8709dd1dd07b556bc64c88758449ddb931c6d1"
 CHECKED_PDF_WORKSHOPS = (
-    "7c6aad49e474a717518724f88de8f99b4d94d5414b54ffe173ab17335b08848a"
+    "7de6e74f54597821b0ec5cb280a61d54b00e8112bef717d18b8ca5dac756cbe6"
 )
 MAX_PROFILE_BYTES = 32768
 MAX_GUIDE_BYTES = 16384
@@ -27,7 +27,7 @@ WORKSHOP_GUIDES = {
     "solidcraft.prism": (
         "Prism · Motor and fit",
         "0.79.0",
-        "573e73ed78a5595e2062773ba836cd9f0b50e84844976f2e0230aa2329d2cf8a",
+        "d2f008ef316cceab8f0af73c7aa54428159a7fba715957c27e43193d764c62c0",
     ),
     "solidcraft.meridian": (
         "Meridian · Polar coordinates",
