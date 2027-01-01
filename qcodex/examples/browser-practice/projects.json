@@ -1,0 +1,396 @@
+{
+  "title": "WebOS Craft Examples",
+  "tested": "2026-12-31",
+  "cards": [
+    {
+      "app": "wordcraft",
+      "name": "WordCraft",
+      "mode": "QCodex",
+      "title": "A three-day travel report",
+      "description": "Write the same facts as a paragraph and a small table.",
+      "steps": [
+        "Choose WordCraft in Apps. Use a fresh terminal for each exercise.",
+        "Send the request below in QCodex. Choose unused output names so you can keep your earlier work."
+      ],
+      "prompt": "Write a short school travel report. Put “Three school days, 32 trips. Wednesday had the most trips.” first. Follow it with a Day and Trips table for Mon 8, Tue 11 and Wed 13. Check the text and save a new /workspace/Trips.docx.",
+      "result": "Open the DOCX and check the sentence and the three rows in the table.",
+      "note": "If the editor loses the link after Save As, have QCodex open the exact saved path before continuing.",
+      "start": [],
+      "files": [
+        "Projects/WordCraft/Compare/Trips.docx"
+      ],
+      "pictures": [],
+      "tools": 20
+    },
+    {
+      "app": "gridcraft",
+      "name": "GridCraft",
+      "mode": "QCodex",
+      "title": "Count school trips",
+      "description": "Check a live formula against the three values in your report.",
+      "steps": [
+        "Choose GridCraft in Apps. Use a fresh terminal for each exercise.",
+        "Send the request below in QCodex. Choose unused output names so you can keep your earlier work."
+      ],
+      "prompt": "Make a workbook of school trips. In A1:B4 put headers Day and Trips followed by Mon 8, Tue 11 and Wed 13. Put =SUM(B2:B4) in B5, verify the result and save a new /workspace/Trips.xlsx.",
+      "result": "Open the spreadsheet and select B5. Its value is 32 and its formula still sums B2 through B4.",
+      "note": "After you check the result, try changing Monday to 10. The total should become 34.",
+      "start": [],
+      "files": [
+        "Projects/GridCraft/Compare/Trips.xlsx"
+      ],
+      "pictures": [],
+      "tools": 23
+    },
+    {
+      "app": "deckcraft",
+      "name": "DeckCraft",
+      "mode": "QCodex",
+      "title": "Two slides and a chart",
+      "description": "Turn the trip counts into a title slide and an editable chart.",
+      "steps": [
+        "Choose DeckCraft in Apps. Use a fresh terminal for each exercise.",
+        "Send the request below in QCodex. Choose unused output names so you can keep your earlier work."
+      ],
+      "prompt": "Make a two-slide presentation titled School trips. On a blank second slide put “32 trips in three days” above a column chart with Mon 8, Tue 11 and Wed 13. Read the slide back, then save a new /workspace/Trips.pptx.",
+      "result": "The title is on slide one. Slide two has a chart with three rising bars and an editable heading.",
+      "note": "Compare the figures with the GridCraft exercise. The chart should rise from left to right.",
+      "start": [],
+      "files": [
+        "Projects/DeckCraft/Compare/Trips.pptx"
+      ],
+      "pictures": [],
+      "tools": 27
+    },
+    {
+      "app": "photocraft",
+      "name": "PhotoCraft",
+      "mode": "QCodex",
+      "title": "Place and flip a sample",
+      "description": "Build a small canvas and check the scale and placement.",
+      "steps": [
+        "Upload Sample.png to My Files at the top level. Choose PhotoCraft in Apps. Use a fresh terminal for each exercise.",
+        "Send the request below in QCodex. Choose unused output names so you can keep your earlier work."
+      ],
+      "prompt": "Create a white 320 by 240 canvas. Place /workspace/Sample.png at 50% scale, centered at (160, 120). Confirm the added layer, flip the canvas horizontally and export a new /workspace/Canvas.png.",
+      "result": "The PNG is 320 by 240, with the mirrored sample on a white background. The source stays separate.",
+      "note": "The original sample stays in My Files. The result is a separate PNG.",
+      "start": [
+        "Projects/PhotoCraft/Start/Sample.png"
+      ],
+      "files": [
+        "Projects/PhotoCraft/Compare/Canvas.png"
+      ],
+      "pictures": [],
+      "tools": 27
+    },
+    {
+      "app": "vectorcraft",
+      "name": "VectorCraft",
+      "mode": "QCodex",
+      "title": "Mirror an editable shape",
+      "description": "Flip one rectangular shape across a 240 × 160 artboard.",
+      "steps": [
+        "Upload Shape.svg to My Files at the top level. Choose VectorCraft in Apps. This is a file operation and does not need a linked editor.",
+        "Send the request below in QCodex. Choose unused output names so you can keep your earlier work."
+      ],
+      "prompt": "Flip /workspace/Shape.svg horizontally and save as Mirror.svg",
+      "result": "The editable copy contains one rectangle at x = 166 instead of 24 on the same 240 by 160 artboard. Use simple solid rectangles only.",
+      "note": "The browser offers one SVG flip command. It requires an explicit horizontal flip and a different output name.",
+      "start": [
+        "Projects/VectorCraft/Start/Shape.svg"
+      ],
+      "files": [
+        "Projects/VectorCraft/Compare/Mirror.svg"
+      ],
+      "pictures": [],
+      "tools": 1
+    },
+    {
+      "app": "pdfcraft",
+      "name": "PDFCraft",
+      "mode": "QCodex",
+      "title": "Turn the first page",
+      "description": "Rotate one PDF page and keep the original orientation in the source.",
+      "steps": [
+        "Upload Sales.pdf to My Files at the top level. Choose PDFCraft in Apps. Use a fresh terminal for each exercise.",
+        "Send the request below in QCodex. Choose unused output names so you can keep your earlier work."
+      ],
+      "prompt": "Open /workspace/Sales.pdf. Rotate page 1 clockwise 90 degrees. Save a new copy at /workspace/Rotated.pdf. Reopen the copy and leave the original alone.",
+      "result": "Page one has a 90-degree rotation and the original is unchanged. The copy opens as a separate document.",
+      "note": "Compare the first page in each file. This exercise changes the page orientation.",
+      "start": [
+        "Projects/PDFCraft/Start/Sales.pdf"
+      ],
+      "files": [
+        "Projects/PDFCraft/Compare/Rotated.pdf"
+      ],
+      "pictures": [],
+      "tools": 150
+    },
+    {
+      "app": "cadcraft",
+      "name": "CADCraft",
+      "mode": "QCodex",
+      "title": "A rectangle and a hole",
+      "description": "Draw a closed outline and use undo and redo to check an edit.",
+      "steps": [
+        "Choose CADCraft in Apps. Use a fresh terminal for each exercise.",
+        "Send the request below in QCodex. Choose unused output names so you can keep your earlier work."
+      ],
+      "prompt": "Start a new metric drawing. Draw an 80 by 50 rectangle from the origin, then a circle of radius 6 centered at (20, 25). Undo the circle, redo it, check both objects and save Plan.dxf.",
+      "result": "The drawing has a closed rectangle and one circle. Undo removes just the circle and redo restores it.",
+      "note": "The circle has a 6 mm radius. Its center is 20 mm from the left and 25 mm from the bottom.",
+      "start": [],
+      "files": [
+        "Projects/CADCraft/Compare/Plan.dxf"
+      ],
+      "pictures": [],
+      "tools": 5
+    },
+    {
+      "app": "solidcraft",
+      "name": "SolidCraft",
+      "mode": "QCodex",
+      "title": "Two thicknesses, two files",
+      "description": "Build a plate, save the 8 mm version, then make a separate 10 mm version.",
+      "steps": [
+        "Choose SolidCraft in Apps. Use a fresh terminal for each exercise.",
+        "Send the request below in QCodex. Choose unused output names so you can keep your earlier work."
+      ],
+      "prompt": "In a new SolidCraft design, sketch an 80 × 50 mm rectangle on XY. Extrude it by 8 mm and verify its volume. Save Plate.sc. Reopen it, change the extrusion to 10 mm, check undo and redo, then save a separate Plate10.sc. Reopen the copy and verify both files.",
+      "result": "One closed solid. The thin plate is 32,000 mm³ and the thick one is 40,000 mm³. The first file is unchanged.",
+      "note": "These files use SolidCraft 0.77. Keep designs with 0.78 measurements in 0.78. Saving them in 0.77 can remove those measurements.",
+      "start": [],
+      "files": [
+        "Projects/SolidCraft/Compare/Plate.sc",
+        "Projects/SolidCraft/Compare/Plate10.sc"
+      ],
+      "pictures": [],
+      "tools": 8
+    },
+    {
+      "app": "filmcraft",
+      "name": "FilmCraft",
+      "mode": "Hands-on",
+      "title": "A second cut",
+      "description": "Give a title sequence its own alternate edit.",
+      "steps": [
+        "Open Opening.fcproj. Look for the Opening sequence in the Project panel.",
+        "Add a sequence named Second cut. Leave it empty so you can compare it with the original.",
+        "Save with Ctrl+S and reopen the project. Select the Opening tab to see the original edit."
+      ],
+      "result": "Opening kept its original sequence and gained Second cut.",
+      "note": "The Second cut preview starts black because its timeline has no clips. Check both sequence tabs.",
+      "start": [
+        "Projects/FilmCraft/Start/Opening.fcproj"
+      ],
+      "files": [
+        "Projects/FilmCraft/Compare/Opening.fcproj"
+      ],
+      "pictures": [
+        "Views/FilmCraft/starting.png",
+        "Views/FilmCraft/finished.png"
+      ],
+      "tools": 0
+    },
+    {
+      "app": "lightcraft",
+      "name": "LightCraft",
+      "mode": "Hands-on",
+      "title": "Rate a photo",
+      "description": "Keep a photo and its catalog rating together.",
+      "steps": [
+        "Open LightCraft and choose Import Photos. Choose Sample.png from your device.",
+        "Select the photo and click the fourth star under the image.",
+        "Choose Save and name the catalog Summer. Reopen Summer.lightcraft from My Files."
+      ],
+      "result": "The catalog retained the same original photo and its four-star rating.",
+      "note": "The picture is the input. LightCraft keeps the original in your account. The reference screenshot shows the saved rating.",
+      "start": [
+        "Projects/LightCraft/Start/Sample.png"
+      ],
+      "files": [],
+      "pictures": [
+        "Views/LightCraft/starting.png",
+        "Views/LightCraft/finished.png"
+      ],
+      "tools": 0
+    },
+    {
+      "app": "effectcraft",
+      "name": "EffectCraft",
+      "mode": "Hands-on",
+      "title": "A new title composition",
+      "description": "Set the frame dimensions for a second composition.",
+      "steps": [
+        "Open Hello.ecproj and look for Greeting in the Project panel.",
+        "Create a composition named Title card. Set the width to 640 pixels and the height to 360 pixels.",
+        "Keep the new composition active, press Ctrl+S, close it and reopen the project."
+      ],
+      "result": "Hello reopened with the new 640 × 360 Title card composition active.",
+      "note": "The new composition has a blank preview. Select Greeting to return to the original.",
+      "start": [
+        "Projects/EffectCraft/Start/Hello.ecproj"
+      ],
+      "files": [
+        "Projects/EffectCraft/Compare/Hello.ecproj"
+      ],
+      "pictures": [
+        "Views/EffectCraft/starting.png",
+        "Views/EffectCraft/finished.png"
+      ],
+      "tools": 0
+    },
+    {
+      "app": "anicraft",
+      "name": "AniCraft",
+      "mode": "Hands-on",
+      "title": "Name the lantern layer",
+      "description": "Rename a timeline layer while keeping all four seconds of animation.",
+      "steps": [
+        "Open Lantern.anicraft and locate Layer 1 in the timeline.",
+        "Rename the layer Paper lantern. Leave the artwork and frame count alone.",
+        "Press Ctrl+S. Reopen the project and check the timeline at 24 frames per second."
+      ],
+      "result": "The layer now reads Paper lantern. The timeline still has 96 frames.",
+      "note": "Scroll through the timeline to compare the position of the lantern at different frames.",
+      "start": [
+        "Projects/AniCraft/Start/Lantern.anicraft"
+      ],
+      "files": [
+        "Projects/AniCraft/Compare/Lantern.anicraft"
+      ],
+      "pictures": [
+        "Views/AniCraft/starting.png",
+        "Views/AniCraft/finished.png"
+      ],
+      "tools": 0
+    },
+    {
+      "app": "designcraft",
+      "name": "DesignCraft",
+      "mode": "Hands-on",
+      "title": "A publisher credit",
+      "description": "Add a footer without disturbing the event title.",
+      "steps": [
+        "Open Fair.designcraft. Keep the Spring Fair heading and subtitle as they are.",
+        "Use the text tool to draw a wide, short box near the bottom center. Type Sunrise Press.",
+        "Press Ctrl+S and reopen the poster. Check that the credit is visible below the title."
+      ],
+      "result": "The Spring Fair heading stayed in place. The footer reads Sunrise Press.",
+      "note": "In the reference file, the box starts 259 points from the left and 739 points from the top. It is 216 points wide and 44 points tall.",
+      "start": [
+        "Projects/DesignCraft/Start/Fair.designcraft"
+      ],
+      "files": [
+        "Projects/DesignCraft/Compare/Fair.designcraft"
+      ],
+      "pictures": [
+        "Views/DesignCraft/starting.png",
+        "Views/DesignCraft/finished.png"
+      ],
+      "tools": 0
+    },
+    {
+      "app": "figcraft",
+      "name": "FigCraft",
+      "mode": "Hands-on",
+      "title": "Name the card frame",
+      "description": "Give the card a useful layer name while keeping the greeting.",
+      "steps": [
+        "Open Card.figcraft. In Layers, locate the outer frame named Welcome card.",
+        "Rename the outer frame Spring card. Leave the nested Greeting text layer alone.",
+        "Press Ctrl+S and reopen the file. Check the name above the card and the words on the card."
+      ],
+      "result": "Only the card name changed to Spring card. The 84 × 14 label still reads Welcome home.",
+      "note": "In this build, renaming the nested text layer recalculated its size. Renaming the outer frame kept the original text dimensions.",
+      "start": [
+        "Projects/FigCraft/Start/Card.figcraft"
+      ],
+      "files": [
+        "Projects/FigCraft/Compare/Card.figcraft"
+      ],
+      "pictures": [
+        "Views/FigCraft/starting.png",
+        "Views/FigCraft/finished.png"
+      ],
+      "tools": 0
+    },
+    {
+      "app": "texturecraft",
+      "name": "TextureCraft",
+      "mode": "Hands-on",
+      "title": "Make room for glaze",
+      "description": "Add a separate paint layer above the existing teal stroke.",
+      "steps": [
+        "Open Swatch.tcraft. Look for Layer 1 in Layers and the teal stroke on the sphere.",
+        "Add a paint layer above it and name the new layer Glaze. Keep Layer 1 visible.",
+        "Press Ctrl+S, close the project and reopen it. Look for both layers."
+      ],
+      "result": "Swatch has a new Glaze paint layer above Layer 1.",
+      "note": "Use a build with a working File menu. If the menu is blank or letters are missing, keep the starter and use the desktop app.",
+      "start": [
+        "Projects/TextureCraft/Start/Swatch.tcraft"
+      ],
+      "files": [
+        "Projects/TextureCraft/Compare/Swatch.tcraft"
+      ],
+      "pictures": [
+        "Views/TextureCraft/starting.png",
+        "Views/TextureCraft/finished.png"
+      ],
+      "tools": 0
+    },
+    {
+      "app": "materialcraft",
+      "name": "MaterialCraft",
+      "mode": "Hands-on",
+      "title": "Extend the material graph",
+      "description": "Add one color source and keep the rest of the graph connected.",
+      "steps": [
+        "Open Tide.mcraft and find the Tide graph.",
+        "Add a Uniform node. Leave the new node disconnected so the existing outputs stay the same.",
+        "Press Ctrl+S, close the project and reopen it. Check the extra node in the graph."
+      ],
+      "result": "Tide gained one Uniform node and reopened with 15 nodes.",
+      "note": "The preview can look identical because the new node has no connections. Count the nodes in the graph.",
+      "start": [
+        "Projects/MaterialCraft/Start/Tide.mcraft"
+      ],
+      "files": [
+        "Projects/MaterialCraft/Compare/Tide.mcraft"
+      ],
+      "pictures": [
+        "Views/MaterialCraft/starting.png",
+        "Views/MaterialCraft/finished.png"
+      ],
+      "tools": 0
+    },
+    {
+      "app": "soundcraft",
+      "name": "SoundCraft",
+      "mode": "Hands-on",
+      "title": "Set up an interview",
+      "description": "Prepare a session for two voices and a room recording.",
+      "steps": [
+        "Open Voices.scraftz. The session already has Host and Guest tracks.",
+        "Create a third audio track and name it Room tone. Leave the tracks empty.",
+        "Press Ctrl+S, close the session and reopen it. Confirm the track order and sample rate."
+      ],
+      "result": "Voices reopened at 48 kHz with Host, Guest and Room tone in order.",
+      "note": "Keep the .scraftz extension. It is the complete browser project. The exercise contains no recordings.",
+      "start": [
+        "Projects/SoundCraft/Start/Voices.scraftz"
+      ],
+      "files": [
+        "Projects/SoundCraft/Compare/Voices.scraftz"
+      ],
+      "pictures": [
+        "Views/SoundCraft/starting.png",
+        "Views/SoundCraft/finished.png"
+      ],
+      "tools": 0
+    }
+  ]
+}

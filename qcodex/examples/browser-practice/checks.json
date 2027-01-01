@@ -1,0 +1,327 @@
+{
+  "checked": "2026-12-31",
+  "browserScope": "Separate exercises for browser QCodex and hands-on work. Local editor tests use isolated storage. The separate WebOS delegated command feature is disabled on the public site.",
+  "checks": {
+    "wordcraft": {
+      "method": "Browser QCodex tools with scripted replies and isolated storage",
+      "tools": 20,
+      "calls": 7,
+      "operations": [
+        "new_document",
+        "inspect_document",
+        "type_text",
+        "get_text",
+        "execute",
+        "insert_table",
+        "save_document"
+      ]
+    },
+    "gridcraft": {
+      "method": "Browser QCodex tools with scripted replies and isolated storage",
+      "tools": 23,
+      "calls": 5,
+      "operations": [
+        "new_workbook",
+        "write_range",
+        "set_cell",
+        "get_cell",
+        "save_workbook"
+      ]
+    },
+    "deckcraft": {
+      "method": "Browser QCodex tools with scripted replies and isolated storage",
+      "tools": 27,
+      "calls": 10,
+      "operations": [
+        "new_presentation",
+        "inspect_document",
+        "inspect_slide",
+        "set_text",
+        "add_slide",
+        "go_to_slide",
+        "add_text_box",
+        "insert_chart",
+        "inspect_slide",
+        "save_presentation"
+      ]
+    },
+    "photocraft": {
+      "method": "Browser QCodex tools with scripted replies and isolated storage",
+      "tools": 27,
+      "calls": 6,
+      "operations": [
+        "doc_new",
+        "doc_inspect",
+        "doc_place",
+        "doc_inspect",
+        "command_run",
+        "doc_export"
+      ]
+    },
+    "vectorcraft": {
+      "method": "Browser QCodex tools with scripted replies and isolated storage",
+      "tools": 1,
+      "calls": 1,
+      "operations": [
+        "flip_copy"
+      ]
+    },
+    "pdfcraft": {
+      "method": "Browser QCodex tools with scripted replies and isolated storage",
+      "tools": 150,
+      "calls": 6,
+      "operations": [
+        "doc_open",
+        "doc_inspect",
+        "doc_list",
+        "page_rotate",
+        "doc_save_copy",
+        "doc_open"
+      ]
+    },
+    "cadcraft": {
+      "method": "Browser QCodex tools with scripted replies and isolated storage",
+      "tools": 5,
+      "calls": 7,
+      "operations": [
+        "new_drawing",
+        "inspect_drawing",
+        "execute",
+        "execute",
+        "execute",
+        "execute",
+        "save"
+      ]
+    },
+    "solidcraft": {
+      "method": "Browser QCodex tools with scripted replies and isolated storage",
+      "tools": 8,
+      "calls": 25,
+      "operations": [
+        "new_design",
+        "inspect_design",
+        "execute",
+        "execute",
+        "execute",
+        "execute",
+        "execute",
+        "execute",
+        "measure",
+        "save",
+        "open",
+        "measure",
+        "inspect_design",
+        "execute",
+        "measure",
+        "inspect_design",
+        "undo",
+        "measure",
+        "inspect_design",
+        "redo",
+        "measure",
+        "save",
+        "open",
+        "measure",
+        "inspect_design"
+      ]
+    },
+    "filmcraft": {
+      "method": "WebOS document commands with a local test authority followed by browser save and reopen",
+      "editorSource": "540a6a9f4126be6fd06a194342e3452a61b2ab4a",
+      "browserQCodexEditing": false,
+      "starter": "Opening.fcproj",
+      "starterSha256": "66e5a4e02a2505bf42a6bc826b0c9a4bd12561bf8e8a2cc46c557633ccd1a272",
+      "output": "Opening.fcproj",
+      "outputSha256": "72b64540084da291ffad3ce0fa37403f97e7ac7ed042deaadb0b3418b14b4c4e",
+      "bytes": 8113,
+      "operation": "file.newSequence",
+      "editorCalls": 4,
+      "reopened": true,
+      "rejectedWrongTargetFields": [
+        "documentId",
+        "instanceId",
+        "resourceId",
+        "sessionId"
+      ],
+      "rejectedInvalidArguments": true,
+      "rejectedRetiredWindow": true,
+      "verified": "Opening kept its original sequence and gained Second cut."
+    },
+    "lightcraft": {
+      "method": "WebOS document commands with a local test authority followed by browser save and reopen",
+      "editorSource": "0c514d28e5102d7504ea1cf3a42ea37af59faa40",
+      "browserQCodexEditing": false,
+      "starter": "Sample.png",
+      "starterSha256": "b399ee64b6c6fff789010397b614e0eeed0ab7d46d99ad0850361432ced6a306",
+      "output": "Summer.lightcraft",
+      "outputSha256": "8a9fe95a12065ac14279383de0218649960034a9f091fe6d59a04570e4916c1d",
+      "bytes": 14805,
+      "operation": "photo.rate",
+      "editorCalls": 4,
+      "reopened": true,
+      "rejectedWrongTargetFields": [
+        "documentId",
+        "instanceId",
+        "resourceId",
+        "sessionId"
+      ],
+      "rejectedInvalidArguments": true,
+      "rejectedRetiredWindow": true,
+      "verified": "The catalog retained the same original photo and its four-star rating."
+    },
+    "effectcraft": {
+      "method": "WebOS document commands with a local test authority followed by browser save and reopen",
+      "editorSource": "e7ad30349b80cf34fbd1dd32245d45169884797f",
+      "browserQCodexEditing": false,
+      "starter": "Hello.ecproj",
+      "starterSha256": "eb8380c3a39de656abce31debf69ddbd3ea473a1488c3b72199817d2a3d2ef38",
+      "output": "Hello.ecproj",
+      "outputSha256": "618c63f5493615a5968df63bc6e0f62c62d1cc593fce957cb45aa3029e6fb9ad",
+      "bytes": 38815,
+      "operation": "comp.new",
+      "editorCalls": 4,
+      "reopened": true,
+      "rejectedWrongTargetFields": [
+        "documentId",
+        "instanceId",
+        "resourceId",
+        "sessionId"
+      ],
+      "rejectedInvalidArguments": true,
+      "rejectedRetiredWindow": true,
+      "verified": "Hello reopened with the new 640 × 360 Title card composition active."
+    },
+    "anicraft": {
+      "method": "WebOS document commands with a local test authority followed by browser save and reopen",
+      "editorSource": "48e80262c6641916b8dbff2eed15af87e44d56a3",
+      "browserQCodexEditing": false,
+      "starter": "Lantern.anicraft",
+      "starterSha256": "618b7fbc882dfe5f0d9be622eb43d10bbd538730c84c12426144c82ff3a95998",
+      "output": "Lantern.anicraft",
+      "outputSha256": "97d319eeef83f9dd0d24612dab20b0724662efd1fc54b8c00ae6f96fd837087e",
+      "bytes": 3750,
+      "operation": "layer.rename",
+      "editorCalls": 4,
+      "reopened": true,
+      "rejectedWrongTargetFields": [
+        "documentId",
+        "instanceId",
+        "resourceId",
+        "sessionId"
+      ],
+      "rejectedInvalidArguments": true,
+      "rejectedRetiredWindow": true,
+      "verified": "The layer now reads Paper lantern. The timeline still has 96 frames."
+    },
+    "designcraft": {
+      "method": "WebOS document commands with a local test authority followed by browser save and reopen",
+      "editorSource": "48f3a52d5836e091d78f9c21758abf1ce80869eb",
+      "browserQCodexEditing": false,
+      "starter": "Fair.designcraft",
+      "starterSha256": "b2775b17b04c436143e795a6876d432c0506b7c6a7dd5d58947014b59ac13c24",
+      "output": "Fair.designcraft",
+      "outputSha256": "bd506e57ba72d3414650c65dfa30619268dca82534bd20120cff5563cba5edea",
+      "bytes": 9390,
+      "operation": "frame.create",
+      "editorCalls": 4,
+      "reopened": true,
+      "rejectedWrongTargetFields": [
+        "documentId",
+        "instanceId",
+        "resourceId",
+        "sessionId"
+      ],
+      "rejectedInvalidArguments": true,
+      "rejectedRetiredWindow": true,
+      "verified": "The Spring Fair heading stayed in place. The footer reads Sunrise Press."
+    },
+    "figcraft": {
+      "method": "WebOS document commands with a local test authority followed by browser save and reopen",
+      "editorSource": "22fff2e46e6324b75f96dcf1af9b31cf6f2bb84d",
+      "browserQCodexEditing": false,
+      "starter": "Card.figcraft",
+      "starterSha256": "6306519db7adf3207a7f470de3a317d6417704f0b13831b6fa6b8f24e76c730a",
+      "output": "Card.figcraft",
+      "outputSha256": "d3935f152728dc0529ab2bd0013bb82d1a586ad896a7d57ed52a0ae3093314d8",
+      "bytes": 3202,
+      "operation": "layer.rename",
+      "editorCalls": 4,
+      "reopened": true,
+      "rejectedWrongTargetFields": [
+        "documentId",
+        "instanceId",
+        "resourceId",
+        "sessionId"
+      ],
+      "rejectedInvalidArguments": true,
+      "rejectedRetiredWindow": true,
+      "verified": "Only the card name changed to Spring card. The 84 × 14 label still reads Welcome home."
+    },
+    "texturecraft": {
+      "method": "WebOS document commands with a local test authority followed by browser save and reopen",
+      "editorSource": "d6b57eb00a00013cf72ed6a19fc8ca8f9504415b",
+      "browserQCodexEditing": false,
+      "starter": "Swatch.tcraft",
+      "starterSha256": "01729699f601c035b36aa26246c0b756b52eac12227b25da8a4d4ca1eb2f5b78",
+      "output": "Swatch.tcraft",
+      "outputSha256": "c4bff8c4457f9ed94bac339f113bb7585a88d92d3f37c96566bab4c1900e70ea",
+      "bytes": 19111,
+      "operation": "layer.add.paint",
+      "editorCalls": 4,
+      "reopened": true,
+      "rejectedWrongTargetFields": [
+        "documentId",
+        "instanceId",
+        "resourceId",
+        "sessionId"
+      ],
+      "rejectedInvalidArguments": true,
+      "rejectedRetiredWindow": true,
+      "verified": "Swatch has a new Glaze paint layer above Layer 1."
+    },
+    "materialcraft": {
+      "method": "WebOS document commands with a local test authority followed by browser save and reopen",
+      "editorSource": "bcf8182fae5a559988a0200266587e8c8e69207c",
+      "browserQCodexEditing": false,
+      "starter": "Tide.mcraft",
+      "starterSha256": "b8e4b69c51d2ed989a2402d6dec270636bf369a7db547d016db35811e623c389",
+      "output": "Tide.mcraft",
+      "outputSha256": "25e3faa7b4ca8c35094d27265cedb7223e2c0c6847197d3291851be8d7ec1110",
+      "bytes": 1539,
+      "operation": "graph.node.add",
+      "editorCalls": 4,
+      "reopened": true,
+      "rejectedWrongTargetFields": [
+        "documentId",
+        "instanceId",
+        "resourceId",
+        "sessionId"
+      ],
+      "rejectedInvalidArguments": true,
+      "rejectedRetiredWindow": true,
+      "verified": "Tide gained one Uniform node and reopened with 15 nodes."
+    },
+    "soundcraft": {
+      "method": "WebOS document commands with a local test authority followed by browser save and reopen",
+      "editorSource": "429490ceb3cc8ba02abdbe331b0b5f0d057c043d",
+      "browserQCodexEditing": false,
+      "starter": "Voices.scraftz",
+      "starterSha256": "59a2a3c6a621578c8cecc194551b1fc1b4c72659be692b4a7be038e411378382",
+      "output": "Voices.scraftz",
+      "outputSha256": "d486a2bf1a5e5cb949e01341226b72b3acfd5d14ea7ec821fd3ce77efc3fc85b",
+      "bytes": 6882,
+      "operation": "track.new",
+      "editorCalls": 4,
+      "reopened": true,
+      "rejectedWrongTargetFields": [
+        "documentId",
+        "instanceId",
+        "resourceId",
+        "sessionId"
+      ],
+      "rejectedInvalidArguments": true,
+      "rejectedRetiredWindow": true,
+      "verified": "Voices reopened at 48 kHz with Host, Guest and Room tone in order."
+    }
+  }
+}

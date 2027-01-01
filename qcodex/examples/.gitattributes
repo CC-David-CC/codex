@@ -1,0 +1,6 @@
+# Keep workshop downloads identical to the files in SHA256SUMS on all platforms.
+browser-practice/** text=auto eol=lf
+browser-practice/Projects/*/Start/** binary
+browser-practice/Projects/*/Compare/** binary
+browser-practice/**/*.png binary
+browser-practice/*.zip binary
