@@ -3,17 +3,24 @@
 Open [index.html](index.html) from the extracted folder. The page works offline and keeps the files you select on your device. Each of the 17 editors has a first request and a variation. The second tests whether the editor or model follows a new instruction even when the example suggests something else.
 
 1. Choose an app and make a new project folder outside this pack. Copy the input file there if one is listed.
-2. Open the editor, or start QCodex in that folder with the app command below. Give it the request and check the result in the editor.
+2. Work in the editor or paste the request into QCodex. Check which folder the editor is using before saving.
 3. In the practice page, choose your saved file or files. The checker reads selected properties and offers a useful comparison with the example. Open the reference in the editor for a visual check.
 4. Try the second request in another folder. Both exercises use the same output names and your editor may overwrite existing files.
 
-You can use the requests below without JavaScript. The commands assume the QCodex desktop launcher and the corresponding editor and tools are installed. The practice pack contains examples and a checker. It installs no software. Using a hosted model through QCodex can use your account. The offline page makes no model calls.
+### Start QCodex
+
+Install the editor and its desktop tools. To work in a particular window, open that editor first. Start a terminal in the new project folder.
+
+- **Signed KSU desktop on Windows or Ubuntu** · Run `qcodex` for any of the apps below.
+- **Compact Linux launcher only** · Use the app command listed in the exercise.
+
+You can use the requests below without JavaScript. The practice pack contains examples and a checker. It installs no software. Using a hosted model through QCodex can use your account. The offline page makes no model calls.
 
 [See test conditions and local model results](validation.md) · [File checksums](SHA256SUMS)
 
 ## WordCraft · A two-paragraph journal
 
-Run `qcodex --app word` in your project folder. Start with a blank session.
+**Compact Linux launcher only** · `qcodex --app word`. Start with a blank session.
 
 ### First try
 
@@ -31,7 +38,7 @@ Start with an empty page. Give the first paragraph the Title style. Press Enter,
 
 ## GridCraft · A budget you can change
 
-Run `qcodex --app grid` in your project folder. Start with a blank session.
+**Compact Linux launcher only** · `qcodex --app grid`. Start with a blank session.
 
 ### First try
 
@@ -49,7 +56,7 @@ Fill the labels first. Enter costs as numbers. In B4 type =SUM(B2:B3) and press 
 
 ## DeckCraft · A two-slide plan
 
-Run `qcodex --app deck` in your project folder. Start with a blank session.
+**Compact Linux launcher only** · `qcodex --app deck`. Start with a blank session.
 
 ### First try
 
@@ -67,7 +74,7 @@ Use the two slides you already have. Inspect the second slide even when its layo
 
 ## PDFCraft · Extract one page
 
-Run `qcodex --app pdf` in your project folder. Start with [input.pdf](files/pdfcraft/input/input.pdf).
+**Compact Linux launcher only** · `qcodex --app pdf`. Start with [input.pdf](files/pdfcraft/input/input.pdf).
 
 ### First try
 
@@ -85,7 +92,7 @@ Copy input.pdf into your project. Look at both page headings before extracting o
 
 ## PhotoCraft · A reversible image edit
 
-Run `qcodex --app photo` in your project folder. Start with [Sample.png](files/photocraft/input/Sample.png).
+**Compact Linux launcher only** · `qcodex --app photo`. Start with [Sample.png](files/photocraft/input/Sample.png).
 
 ### First try
 
@@ -103,7 +110,7 @@ Duplicate the layer before flipping the whole canvas. Save the native project an
 
 ## VectorCraft · A two-shape badge
 
-Run `qcodex --app vector` in your project folder. Start with [Shape.svg](files/vectorcraft/input/Shape.svg).
+**Compact Linux launcher only** · `qcodex --app vector`. Start with [Shape.svg](files/vectorcraft/input/Shape.svg).
 
 ### First try
 
@@ -121,7 +128,7 @@ Use the supplied SVG. The two numbers in the request mark the top left of the el
 
 ## DesignCraft · A one-page invitation
 
-Run `qcodex --app design` in your project folder. Start with a blank session.
+**Compact Linux launcher only** · `qcodex --app design`. Start with a blank session.
 
 ### First try
 
@@ -139,7 +146,7 @@ Choose a portrait A4 page. Use one text frame, two paragraphs and centered align
 
 ## FigCraft · A reusable welcome card
 
-Run `qcodex --app fig` in your project folder. Start with a blank session.
+**Compact Linux launcher only** · `qcodex --app fig`. Start with a blank session.
 
 ### First try
 
@@ -157,7 +164,7 @@ Make the frame first. Select it as the parent before adding text. Keep the greet
 
 ## CADCraft · A mounting plate
 
-Run `qcodex --app cad` in your project folder. Start with a blank session.
+**Compact Linux launcher only** · `qcodex --app cad`. Start with a blank session.
 
 ### First try
 
@@ -175,7 +182,7 @@ Set drawing units to millimeters. Make a closed rectangle from (0, 0) to (80, 50
 
 ## AniCraft · A moving light
 
-Run `qcodex --app ani` in your project folder. Start with a blank session.
+**Compact Linux launcher only** · `qcodex --app ani`. Start with a blank session.
 
 ### First try
 
@@ -193,7 +200,7 @@ A new timeline already has one frame. Add 95 more. Move the circle horizontally 
 
 ## FilmCraft · An opening title
 
-Run `qcodex --app film` in your project folder. Start with a blank session.
+**Compact Linux launcher only** · `qcodex --app film`. Start with a blank session.
 
 ### First try
 
@@ -211,7 +218,7 @@ Use a single sequence named Opening. Place the editable title by its first basel
 
 ## SoundCraft · An interview session
 
-Run `qcodex --app sound` in your project folder. Start with a blank session.
+**Compact Linux launcher only** · `qcodex --app sound`. Start with a blank session.
 
 ### First try
 
@@ -229,7 +236,7 @@ Start a blank session and add two audio tracks in the requested order. Leave bot
 
 ## LightCraft · A small proof
 
-Run `qcodex --app light` in your project folder. Start with [Sample.png](files/lightcraft/input/Sample.png).
+**Compact Linux launcher only** · `qcodex --app light`. Start with [Sample.png](files/lightcraft/input/Sample.png).
 
 ### First try
 
@@ -247,7 +254,7 @@ Import a copy of Sample.png and keep the source in place. Set exposure to +0.5 E
 
 ## EffectCraft · A moving title
 
-Run `qcodex --app effect` in your project folder. Start with a blank session.
+**Compact Linux launcher only** · `qcodex --app effect`. Start with a blank session.
 
 ### First try
 
@@ -265,7 +272,7 @@ Use one text layer. Set its position keys on that same layer. Preview the start 
 
 ## TextureCraft · A painted sphere
 
-Run `qcodex --app texture` in your project folder. Start with a blank session.
+**Compact Linux launcher only** · `qcodex --app texture`. Start with a blank session.
 
 ### First try
 
@@ -283,7 +290,7 @@ Choose the built-in sphere. Paint one short teal stroke across the middle of the
 
 ## MaterialCraft · A teal material graph
 
-Run `qcodex --app material` in your project folder. Start with a blank session.
+**Compact Linux launcher only** · `qcodex --app material`. Start with a blank session.
 
 ### First try
 
@@ -301,7 +308,7 @@ Create Tide in a new package. Set both width and height. Connect one teal unifor
 
 ## SolidCraft · Two thicknesses of a plate
 
-Run `qcodex --app solid` in your project folder. Start with a blank session.
+**Compact Linux launcher only** · `qcodex --app solid`. Start with a blank session.
 
 ### First try
 
