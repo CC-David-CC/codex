@@ -1,0 +1,38 @@
+diff --git a/craft_mcp.py b/craft_mcp.py
+--- a/craft_mcp.py
++++ b/craft_mcp.py
+@@ -11,2 +11,27 @@
+ HERE = Path(__file__).resolve().parent
++
++
++def client_input_schema(schema, *, nested=False):
++    """Keep open argument objects usable after conversion to a client tool schema."""
++    if not isinstance(schema, dict):
++        return schema
++    # Some clients insert properties={} and some tool grammars then allow only
++    # {}. State the JSON Schema default for bare nested object parameters.
++    # Respect explicit properties, constraints, top-level tools and annotations.
++    if nested and schema.get("type") == "object" and schema.keys() <= {"type", "description"}:
++        return {**schema, "additionalProperties": True}
++
++    result = schema.copy()
++    properties = schema.get("properties")
++    if isinstance(properties, dict):
++        result["properties"] = {
++            key: client_input_schema(value, nested=True) for key, value in properties.items()
++        }
++    if "items" in schema:
++        result["items"] = client_input_schema(schema["items"], nested=True)
++    for key in ("anyOf", "oneOf", "allOf"):
++        if isinstance(schema.get(key), list):
++            result[key] = [client_input_schema(value, nested=nested) for value in schema[key]]
++    return result
++
+
+@@ -115,2 +140,6 @@
+                             reply["result"]["tools"] = updated
++            if method == "tools/list" and "result" in reply:
++                for tool in reply["result"]["tools"]:
++                    if "inputSchema" in tool:
++                        tool["inputSchema"] = client_input_schema(tool["inputSchema"])
+             if base and method=="tools/call":

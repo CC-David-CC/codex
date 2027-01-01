@@ -12,12 +12,12 @@ const PracticeCheck = (() => {
     designcraft: "Checks page size, editable story, alignment and the requested type styles. Review the rendered layout for fit.",
     figcraft: "Checks the frame, greeting and parent relationship.",
     cadcraft: "Checks the metric units, closed polyline and circle in a CADCraft DXF.",
-    anicraft: "Checks the stage, timing, amber curved path and horizontal motion keys. View the last frame to check the shape.",
+    anicraft: "Checks stage timing, an amber curved shape or graphic symbol, and horizontal motion keys. View the last frame to check the shape.",
     filmcraft: "Checks the sequence, frame rate, text, size and baseline. Inspect the preview in FilmCraft.",
     soundcraft: "Checks session and track names, order, track type and absence of recorded clips.",
     lightcraft: "Checks the export dimensions and decoded pixels against the reference for this build.",
     effectcraft: "Checks composition settings, a single white text layer and both position keys.",
-    texturecraft: "Checks the sphere, resolution and recorded teal paint. Render to verify where the stroke lands.",
+    texturecraft: "Checks the sphere, texture size and recorded teal stroke across the center in the default view. Render to confirm the paint is visible.",
     materialcraft: "Checks the Tide graph size, teal node, port and wire in the saved package.",
     solidcraft: "Checks the four sketch edges and extrusion settings in both files. The editor must measure the solid and confirm undo and redo."
   };
@@ -370,14 +370,29 @@ const PracticeCheck = (() => {
     const key = one(layer.keyframes, "This example uses one motion span.");
     check(key.start === 0 && key.duration === 96, "Use 96 frames in total, including the first frame.");
     const item = one(key.elements);
-    const shape = item.kind.Shape;
-    const color = shape.fill.Solid;
-    check(color.r > color.g && color.g > color.b && color.g > 0.55 && color.a === 1 &&
-      (data.paths[shape.path].match(/C/g) || []).length >= 4, "Check the amber fill and curved outline.");
+    const hint = "Check the visible amber shape and curved outline.";
+    check(layer.visible && item.color?.alpha > 0, hint);
+    let shape = item.kind.Shape;
+    if (item.kind.Symbol) {
+      // Auto-tweening can place the fill and its outline inside one graphic.
+      // The outer instance still owns the motion keys.
+      const ref = item.kind.Symbol;
+      const symbol = one(doc.library.filter(s => s.id === ref.symbol), hint);
+      check(symbol.kind === "Graphic" && ref.first_frame === 0, hint);
+      const inner = one(symbol.timeline.layers, hint);
+      const frame = one(inner.keyframes, hint);
+      check(inner.visible && frame.start === 0 && frame.duration > 0 && !frame.motion, hint);
+      const parts = frame.elements;
+      check(parts.length <= 2 && parts.every(e => e.kind.Shape && e.color?.alpha > 0), hint);
+      shape = one(parts.filter(e => e.kind.Shape.fill), hint).kind.Shape;
+    }
+    const color = shape?.fill?.Solid;
+    check(color && color.r > color.g && color.g > color.b && color.g > 0.55 && color.a === 1 &&
+      Number.isSafeInteger(shape.path) && (data.paths[shape.path]?.match(/C/g) || []).length >= 4, hint);
     const track = one(key.motion.tracks);
     const first = track.keys[0], last = track.keys.at(-1);
     check(key.motion.target === item.id && track.property === "x" && first.frame === 0 &&
-      last.frame === 95 && first.value !== last.value, "Set different horizontal positions at frame indices 0 and 95.");
+      last.frame === 95 && Number.isFinite(first.value) && Number.isFinite(last.value) && first.value !== last.value, "Set different horizontal positions at frame indices 0 and 95.");
   }
 
   async function filmcraft([bytes], changed) {
@@ -422,6 +437,39 @@ const PracticeCheck = (() => {
       "Use two position keys, from the left at time zero to the center at 1.5 seconds.");
   }
 
+  // TextureCraft 0.7.4 saves world-space stamps in the version 3 replay.
+  // In the default view, project each center onto the unit sphere's image.
+  // Screen distances below are fractions of the sphere's apparent radius.
+  function acrossSphere(blob, span) {
+    if (!span) return false;
+    const {at, count} = span;
+    // Four little-endian floats (x, y, z, radius) and three orientation words.
+    const stride = 22;
+    check(Number.isSafeInteger(at) && at >= 0 && Number.isSafeInteger(count) &&
+      count > 0 && count <= (blob.byteLength - at) / stride);
+    const yaw = 0.6, pitch = 0.25, distance = 5.5705957;
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const extent = Math.sqrt(distance * distance - 1);
+    let left = false, right = false, center = false;
+    for (let i = 0; i < count; i++) {
+      const offset = at + i * stride;
+      const x = blob.getFloat32(offset, true), y = blob.getFloat32(offset + 4, true);
+      const z = blob.getFloat32(offset + 8, true), radius = blob.getFloat32(offset + 12, true);
+      check(Math.abs(Math.hypot(x, y, z) - 1) < 0.01 && radius > 0 && Number.isFinite(radius));
+      const depth = x * sy + z * cy;
+      const facing = depth * cp + y * sp;
+      if (facing <= 1 / distance) continue;
+      const scale = extent / (distance - facing);
+      const u = (x * cy - z * sy) * scale;
+      const v = (y * cp - depth * sp) * scale;
+      // Use the inner half of the brush footprint. Soft outer edges can be faint.
+      if (Math.hypot(u, v) <= 0.15 + radius * scale / 2) center = true;
+      if (u < -0.1) left = true;
+      if (u > 0.1) right = true;
+    }
+    return left && center && right;
+  }
+
   async function texturecraft([bytes], changed) {
     const read = archive(bytes);
     const project = json(await read("project.json"));
@@ -432,9 +480,19 @@ const PracticeCheck = (() => {
     const end = 12 + view(strokes).getUint32(4, true);
     check(end <= strokes.length);
     const history = json(strokes.subarray(12, end));
+    check(history.version === 3);
     const operations = history.targets.flatMap(t => t.operations);
-    check(operations.length && operations.every(a => !a.erase && teal(a.values.BaseColor)) &&
-      operations.some(a => a.placement.World?.dabs?.count > 1), "Check the recorded paint stroke and teal base color.");
+    check(operations.length && operations.every(a => !a.erase && teal(a.values.BaseColor)),
+      "Check the recorded paint stroke and teal base color.");
+    const blob = view(strokes.subarray(end));
+    let next = 0, across = false;
+    for (const operation of operations) {
+      const span = operation.placement.World?.dabs;
+      check(span && span.at >= next, "Paint in the 3D view of the sphere.");
+      if (acrossSphere(blob, span)) across = true;
+      next = span.at + span.count * 22;
+    }
+    check(across, "Paint a single teal stroke through the middle, reaching both sides of the center in the default view.");
     const raster = one(read.names.filter(n => /^pixels\/layer_\d+_baseColor\.bin$/.test(n)));
     check((await read(raster)).length > 16, "Save the painted texture before checking it.");
   }

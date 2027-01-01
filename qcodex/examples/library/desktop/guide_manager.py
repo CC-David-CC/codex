@@ -39,13 +39,13 @@ def files():
 
 
 PRACTICE_ARCHIVE = Path(__file__).resolve().with_name("Craft-Practice.zip")
-PRACTICE_SHA256 = "5f4044d3b272bd70879558375ddbabf528b472057aa98a0b1d94ed146f8adf05"
+PRACTICE_SHA256 = "9d47d3e1f4922dd9f43e0993826051456df43bd11ec8fb09f13dbbc380c37cb5"
 
 
 def practice_files(path=PRACTICE_ARCHIVE):
     """Serve only the bundled examples. Never serve a writable project folder."""
     try:
-        if not path.is_file() or path.stat().st_size != 459678:
+        if not path.is_file() or path.stat().st_size != 460379:
             return {}
         data = path.read_bytes()
     except OSError:
@@ -59,6 +59,38 @@ def practice_files(path=PRACTICE_ARCHIVE):
         }
     files["Craft-Practice.zip"] = data
     return files
+
+
+LINKED_STEPS = Path(__file__).resolve().with_name("linked_steps.js")
+LINKED_SHA256 = "338ef45ecb63e6326fd557a2a3d7261eeba2ce2e2ee9a3004e47c99179bec06e"
+
+
+def linked_practice(archive):
+    """Add a separate Linux exercise page. Keep all original ZIP paths byte-identical."""
+    if not archive:
+        return archive
+    try:
+        # Older packages without the optional supplement still have the short requests.
+        if not LINKED_STEPS.is_file() or LINKED_STEPS.stat().st_size > 64 * 1024:
+            return archive
+        script = LINKED_STEPS.read_bytes()
+    except OSError:
+        return archive
+    if hashlib.sha256(script).hexdigest() != LINKED_SHA256:
+        return archive
+    page = archive["practice/index.html"]
+    tag = b'<script src="practice.js" defer></script>'
+    if page.count(tag) != 1:
+        raise ValueError("Unexpected practice page")
+    return {
+        **archive,
+        "practice/linked.html": page.replace(tag, tag + b'\n  <script src="steps.js" defer></script>'),
+        "practice/steps.js": script,
+    }
+
+
+def practice_page(files):
+    return "practice/linked.html" if "practice/linked.html" in files else "practice/index.html"
 
 
 def workshop_script(original, items):
@@ -129,6 +161,7 @@ def app_script(original, profile, *, practice=()):
             ("return sample(x)+", "return sample(x)+practiceLink(x)+"),
             ("+nativeExtra(x,p)+", "+nativeExtra(x,p)+practiceLink(x)+"),
         ])
+        changes.append(('href="practice/index.html#', 'href="' + practice_page(practice) + '#'))
         text += "\nfunction practiceLink(x) {\n const practiceApps = " + json.dumps(apps) + ";\n" + """
  const app=x.name.toLowerCase();
  if(x.profile!==app+'.starter' || !practiceApps.includes(app)) return '';
@@ -269,7 +302,7 @@ class LocalView(ThreadingHTTPServer):
     def __init__(self):
         self.items = guides.catalog()
         self.allowed = files()
-        self.practice = practice_files()
+        self.practice = linked_practice(practice_files())
         app_script(
             (guides.SITE / "app.js").read_bytes(),
             guides.load(self.items),
@@ -321,7 +354,7 @@ def main():
             if args.practice:
                 if not view.practice:
                     raise ValueError("The matching Craft Practice pack is unavailable")
-                target = view.url + "practice/index.html"
+                target = view.url + practice_page(view.practice)
             if not webbrowser.open(target):
                 print("Open this temporary address on this machine", target, flush=True)
             view.serve_locally()

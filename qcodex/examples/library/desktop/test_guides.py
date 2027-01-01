@@ -252,9 +252,9 @@ class GuideTest(unittest.TestCase):
             "gridcraft": ("list_windows", "never use index", "alreadyOpen", "save_workbook"),
             "photocraft": ("flipCanvasVertical", "flipCanvasHorizontal"),
             "anicraft": ("frame count", "last frame", "motion", "95", "96"),
-            "designcraft": ("$0.story", "UTF-8", "completed", "get_story"),
+            "designcraft": ("$0.story", "UTF-8", "completed", "get_story", "SUBTITLE size", '"size":26'),
             "materialcraft": ('"connectFrom":{"node":', "session_inspect", "both dimensions"),
-            "texturecraft": ("viewport", "stamps"),
+            "texturecraft": ('"viewport":[480,360]', "[240,180]", "stamps", "viewport_screenshot"),
             "deckcraft": ("slide count", "cover", "set_text", "inspect_slide", "Blank"),
             "wordcraft": ("create_document", "paragraphs", "selected"),
             "soundcraft": ("track.new", "track names"),
@@ -329,6 +329,122 @@ class GuideTest(unittest.TestCase):
             script = manager.app_script(template, self.profile)
             self.assertEqual(script.count(guarded), 1)
             self.assertNotIn(handler + b"current=null;", script)
+
+    def test_linked_view_adds_steps_without_changing_any_portable_file(self):
+        original = manager.practice_files()
+        self.assertEqual(manager.linked_practice({}), {})
+        extra = manager.linked_practice(original)
+        self.assertEqual(len(original), 54)
+        self.assertEqual(set(extra) - set(original), {"practice/linked.html", "practice/steps.js"})
+        for path, blob in original.items():
+            self.assertEqual(extra[path], blob)
+        self.assertEqual(manager.practice_page(extra), "practice/linked.html")
+        self.assertEqual(extra["practice/steps.js"], manager.LINKED_STEPS.read_bytes())
+        self.assertEqual(
+            extra["practice/linked.html"].replace(b'\n  <script src="steps.js" defer></script>', b""),
+            original["practice/index.html"],
+        )
+        source = (guides.SITE / "app.js").read_bytes()
+        script = manager.app_script(source, self.profile, practice=extra)
+        self.assertIn(b'href="practice/linked.html#', script)
+        self.assertNotIn(b'href="practice/index.html#', script)
+
+    def test_steps_are_optional_and_hash_checked(self):
+        pack = manager.practice_files()
+        asset = self.temp / "linked_steps.js"
+        with patch.object(manager, "LINKED_STEPS", asset):
+            self.assertEqual(manager.linked_practice(pack), pack)
+            asset.write_bytes(b"unexpected")
+            self.assertEqual(manager.linked_practice(pack), pack)
+            self.assertEqual(manager.practice_page(pack), "practice/index.html")
+            with patch.object(prepare, "LINKED_STEPS", asset):
+                with self.assertRaisesRegex(ValueError, "tool steps"):
+                    prepare.prepare()
+            asset.write_bytes(b"x" * 65537)
+            self.assertEqual(manager.linked_practice(pack), pack)
+
+    def test_linked_steps_cover_both_requests_in_every_editor(self):
+        text = manager.LINKED_STEPS.read_text(encoding="utf-8")
+        data, _ = json.JSONDecoder().raw_decode(text.split("const guides = ", 1)[1])
+        files = manager.practice_files()
+        apps = {p.split("/")[2] for p in files if p.startswith("practice/files/")}
+        self.assertEqual(data.keys(), apps)
+        self.assertEqual(len(apps), 17)
+        total = 0
+        for app, variants in data.items():
+            self.assertEqual(variants.keys(), {"first", "change"})
+            self.assertNotEqual(variants["first"], variants["change"])
+            for lines in variants.values():
+                intro, body, finish = "\n".join(lines).split("\n\n")
+                calls = body.splitlines()
+                self.assertIn(f" {len(calls)} tool calls", intro)
+                parsed = []
+                for index, line in enumerate(calls, 1):
+                    position, name, params = line.split(" ", 2)
+                    self.assertEqual(position, f"{index}.")
+                    self.assertRegex(name, r"^[a-z][a-z_0-9]*$")
+                    arguments = json.loads(params)
+                    self.assertIsInstance(arguments, dict)
+                    parsed.append((name, arguments))
+                if app == "materialcraft":
+                    self.assertEqual([name for name, _ in parsed[1:4]], ["node_add", "node_add", "node_connect"])
+                    self.assertTrue(all("connectFrom" not in args for _, args in parsed[1:3]))
+                    self.assertEqual(parsed[3][1], {"from": "$id", "to": "$levels"})
+                    self.assertEqual(parsed[-2:], [
+                        ("package_open", {"path": "Tide.mcraft"}), ("session_inspect", {})
+                    ])
+                    self.assertIn("Compare those two results", intro)
+                elif app == "lightcraft":
+                    self.assertEqual(parsed[5], ("import", {"paths": ["Proof.png"]}))
+                    self.assertEqual(parsed[6], ("query_photos", {}))
+                    self.assertEqual(parsed[7], ("render_preview", {
+                        "id": 26, "max_side": parsed[4][1]["longEdge"]
+                    }))
+                    self.assertIn("imported[0]", intro)
+                    self.assertIn("where", finish)
+                elif app == "photocraft":
+                    self.assertEqual(parsed[0], ("agent_folders", {}))
+                    self.assertEqual(parsed[2], ("render_preview", {}))
+                    self.assertEqual(parsed[7:], [
+                        ("doc_open", {"path": "Canvas.png"}), ("render_preview", {}),
+                        ("doc_open", {"path": "Canvas.pcraft"}), ("doc_inspect", {})
+                    ])
+                    self.assertEqual(sum(args.get("id", "").startswith("image.imageRotation.flip")
+                                         for _, args in parsed), 1)
+                elif app == "figcraft":
+                    self.assertEqual(parsed[0], ("inspect_document", {}))
+                    self.assertEqual(parsed[1][1]["command"], "file.new")
+                    self.assertEqual(parsed[3][1]["parent"], "$id")
+                    self.assertIn("zero documents", intro)
+                elif app == "pdfcraft":
+                    self.assertEqual([tool for tool, _ in parsed], [
+                        "doc_open", "tool_call", "doc_open", "doc_inspect", "text_extract"
+                    ])
+                    source = parsed[1][1]["arguments"]["doc"]
+                    copy_ids = [args["doc"] for _, args in parsed[3:]]
+                    self.assertTrue(all(type(i) is int for i in [source, *copy_ids]))
+                    self.assertEqual((source, copy_ids), (1, [2, 2]))
+                    self.assertIn("Substitute the actual numbers if they differ", intro)
+                elif app == "texturecraft":
+                    tool, brush = parsed[1]
+                    self.assertEqual(tool, "paint_stroke")
+                    self.assertEqual(brush["hardness"], 50)
+                    self.assertEqual(brush["roughness"], 0.4)
+                elif app == "soundcraft":
+                    self.assertEqual(parsed[0], ("new_session", {"name": "Voices"}))
+                    self.assertEqual([args["command"] for _, args in parsed[1:3]], ["track.new"] * 2)
+                    self.assertNotEqual(parsed[1], parsed[2])
+                elif app == "solidcraft":
+                    for offset, path in ((6, "Plate.sc"), (15, "Plate10.sc")):
+                        self.assertEqual(parsed[offset:offset + 2], [
+                            ("execute", {"command": command, "params": {"path": path}})
+                            for command in ("file.save", "doc.open")
+                        ])
+                self.assertTrue(finish.startswith(
+                    f"{len(calls) + 1}. After step {len(calls)} succeeds, reply in plain text."
+                ))
+                total += len(calls)
+        self.assertEqual(total, 276)
 
     def test_practice_comes_only_from_the_bundled_archive(self):
         files = manager.practice_files()
@@ -461,6 +577,8 @@ class GuideTest(unittest.TestCase):
                     "app.js",
                     "workshops.js",
                     "practice/index.html",
+                    "practice/linked.html",
+                    "practice/steps.js",
                     "practice/verify.js",
                     "practice/files/wordcraft/change/notes.docx",
                     "Craft-Practice.zip",
@@ -474,6 +592,7 @@ class GuideTest(unittest.TestCase):
                     server.prefix + "%2fetc%2fhosts",
                     server.prefix + "preferences",
                     server.prefix + "practice/files/missing",
+                    server.prefix + "linked_steps.js",
                     server.prefix + "practice/../app.js",
                 ]:
                     self.assertEqual(request(name), 404)

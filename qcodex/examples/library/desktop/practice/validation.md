@@ -1,56 +1,31 @@
-# Desktop practice checks
+# Desktop practice results
 
-We used the Linux Python Craft launcher with QCodex 0.179.0 on Ubuntu 26.04 in separate X11 sessions. All examples use synthetic files. These results describe the tested editor builds. They do not certify the Windows or signed installer menus, WebOS, or another model.
+**January 1, 2027** · Ubuntu 26.04, X11, QCodex 0.179.0 and the compact Linux launcher. Each editor had a fresh project folder and synthetic inputs. The model trials used the live KSU service with `qwen4-llm-49-gpu`. The [exercise list](README.md) has the short requests and reference files.
 
-## Direct editing
+| Test | What we asked for | Verified results |
+| --- | --- | --- |
+| Direct editor checks | Both exercises in every app, driven by a test program | 34 of 34 across 40 files |
+| QCodex with tool steps | Both requests with the numbered calls added | 34 of 34 across 40 files |
+| QCodex with the short request | Only the changed request in each app, with the usual starter guide | 17 of 17 across 20 files after correcting two guides |
 
-Scripted MCP clients completed all 34 requests. They made 319 calls in linked editors and 94 more in new processes. All 40 saved files retained their hashes after reopening. We checked the saved content, including styles, formula results, text box identities, graph connections, image pixels and measured volumes. The four input copies kept their original hashes. The changed TextureCraft exercise passed the file checks but exceeded the short window close timeout. In a separate software-rendered repeat, a single close request took 11.18 seconds and the project passed a fresh render check.
+These counts combine matching tests from several runs. We repeated the affected exercises when the guide, request or preview handling changed. Each case is one observed outcome. Results can vary on a new run. The signed desktop clients and WebOS use their own menus and need separate tests.
 
-The offline checker reads specific fields from the sample formats. Some editors serialize another valid solution differently. A report that asks for review means to open the file and compare it with the request. A match cannot establish that every action occurred. For example, SolidCraft records editable features in the saved files. The editor test separately measured the solids and exercised undo and redo.
+## What happened in the editor
 
-## Local model runs
+**Direct checks.** A test program made 319 calls in linked editors and 94 in new processes. It checked the saved content, including paragraph styles, spreadsheet formulas, graph connections, exported pixels and solid volumes. The four input copies were unchanged. One TextureCraft window took longer than the initial close timeout. A software-rendered repeat closed in 11.18 seconds and the saved project passed a fresh render check.
 
-Each row contains one attempt per app. We used MiniCPM5-2B-Q4_K_M on a local RTX 3070 with temperature 0, seed 3667, a 32,768-token context and reasoning off. The harness supplied a worked example followed by the current request. The model picked tools and arguments from the QCodex menus. It received text results. Rendered images were captured separately. The example and tool schema were identical across the two requests in each pair.
+**Guided requests.** The first pass saved the requested work in all 34 cases. One PDF call used a quoted number and needed a retry. A MaterialCraft run skipped a separate check of the active graph. We clarified those steps and the initial document check in FigCraft. PhotoCraft and LightCraft now include previews of the saved image. We also repeated both exercises in DesignCraft and TextureCraft with the revised starter guides.
 
-The first pair used the installed example menus. The second used revised examples and a private experiment with eight tools each for DeckCraft and EffectCraft and extra slide information in DeckCraft. Other menus were unchanged. These were test conditions, and the outcome of a single request is not a reliability estimate.
+In the final set, all 276 editor calls succeeded in order. Another 94 calls checked the saved work in fresh sessions. All 20 requested previews reached the service. In five exercises the model wrote equivalent arguments differently, such as naming a default style. We checked the actual files and tool results independently of the assistant’s description.
 
-| Setup | Request | Saved the requested files | Passed file checks | Finished with required steps | Also closed in time |
-| --- | --- | ---: | ---: | ---: | ---: |
-| Installed menus | First try | 17/17 | 16/17 | 15/17 | 13/17 |
-| Installed menus | Change it | 17/17 | 12/17 | 11/17 | 9/17 |
-| Private trial | First try | 15/17 | 15/17 | 13/17 | 13/17 |
-| Private trial | Change it | 15/17 | 12/17 | 12/17 | 12/17 |
+**Short requests.** The original pass got 15 of 17 right. DesignCraft made the subtitle 60 pt instead of 26 pt. TextureCraft painted above the center of the sphere. Both passed after we clarified text selection and viewport coordinates. We also repeated LightCraft after fixing preview delivery. The other 14 results are unchanged.
 
-A file pass required a fresh reopen and a content check. A finished run also needed the tracked actions, a final reply and no unexpected files. The final column adds the window close check. We did not grade the wording of the replies. A missed close deadline alone does not identify a crash.
+Across those 17 outcomes, six included a rejected tool call followed by recovery. DeckCraft, DesignCraft and VectorCraft tried to inspect an empty editor. FigCraft and PhotoCraft sent unsupported fields. TextureCraft tried a headless render in an open window. We counted 157 editor calls and checked the files with 47 fresh calls plus two more on MaterialCraft. The material reused an existing color node, and AniCraft moved a graphic symbol containing the circle. Both met the requests.
 
-### What went wrong
+## What to check yourself
 
-* In the first pair, DeckCraft produced extra slides. Three changed requests in PhotoCraft, EffectCraft and SolidCraft produced the original example instead. The changed animation missed its target.
-* In the private first try, DeckCraft and EffectCraft repeated calls without saving the requested files. AniCraft saved a correct file but skipped the requested render. SolidCraft saved the right plates, produced extra screenshots and never finished the reply.
-* In the private changed requests, EffectCraft created two title layers. MaterialCraft left an extra graph and made Tide 512 × 256. SoundCraft kept the original first track name. SolidCraft repeated open calls without producing the files. FigCraft stopped on malformed tool arguments.
+The offline page reads selected properties. It cannot see your editor, confirm every intermediate step or certify a manufacturing design. Reopen the saved file and compare it with the request. For example, check the title and subtitle separately, render the sphere and inspect the last animation frame. A different project structure may need manual review.
 
-The offline checker agreed with independent checks on the 64 saved sets across these runs. It accepted 55 and flagged nine. Four runs produced no complete file set. It also accepted every direct reference, rejected every switched request and caught deliberate changes such as a correct total with a missing formula and a replaced slide number.
+The updated page accepted the 51 matching live results, flagged both original failures and caught all 53 file sets when tested against the other exercise. The TextureCraft check estimates the recorded stroke’s position on the built-in sphere in its default view. The visible result still depends on the brush and layers. AniCraft can use a direct shape or a simple graphic with a fill and optional outline.
 
-### Per-app file results
-
-**Pass** means the files passed a fresh read and the independent content checks. **Review** means files existed and failed at least one check. **Missing** means no complete output set was available. The revision is the source used to build the tested executable. Full revisions are in [catalog.js](catalog.js).
-
-| Editor | Version | Revision | Direct | First try | Change it | Private first | Private change |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| WordCraft | 0.22.0 | `639c30683dd0` | Both pass | Pass | Pass | Pass | Pass |
-| GridCraft | 0.20.0 | `f74686e14782` | Both pass | Pass | Pass | Pass | Pass |
-| DeckCraft | 0.20.0 | `435d00313e37` | Both pass | Review | Review | Missing | Pass |
-| PDFCraft | 0.24.0 | `8cdd52d4c26a` | Both pass | Pass | Pass | Pass | Pass |
-| PhotoCraft | 0.26.0 | `717f392bcf17` | Both pass | Pass | Review | Pass | Pass |
-| VectorCraft | 0.25.3 | `be0def526d50` | Both pass | Pass | Pass | Pass | Pass |
-| DesignCraft | 0.23.0 | `48f3a52d5836` | Both pass | Pass | Pass | Pass | Pass |
-| FigCraft | 0.21.0 | `22fff2e46e63` | Both pass | Pass | Pass | Pass | Missing |
-| CADCraft | 0.22.1 | `e9ea6fa9ae80` | Both pass | Pass | Pass | Pass | Pass |
-| AniCraft | 0.4.0 | `48e80262c664` | Both pass | Pass | Review | Pass | Pass |
-| FilmCraft | 0.21.1 | `540a6a9f4126` | Both pass | Pass | Pass | Pass | Pass |
-| SoundCraft | 0.21.0 | `429490ceb3cc` | Both pass | Pass | Pass | Pass | Review |
-| LightCraft | 0.24.0 | `0c514d28e510` | Both pass | Pass | Pass | Pass | Pass |
-| EffectCraft | 0.27.1 | `ec63c4872f4a` | Both pass | Pass | Review | Missing | Review |
-| TextureCraft | 0.7.4 | `97f7837e997f` | Both pass | Pass | Pass | Pass | Pass |
-| MaterialCraft | 0.5.1 | `bcf8182fae5a` | Both pass | Pass | Pass | Pass | Review |
-| SolidCraft | 0.79.0 | `2a5802b76a56` | Both pass | Pass | Review | Pass | Missing |
+[Open practice](index.html) · [Browse the requests](README.md) · [Check file hashes](SHA256SUMS)

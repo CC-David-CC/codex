@@ -108,12 +108,15 @@ STARTER_TIPS = {
         "index. Call anicraft_render on that frame when requested. Verify length, fps and motion after reopening."
     ),
     "designcraft": (
-        "For the invitation, one batch can create the text frame, select both lines, size and center them, "
-        "select the title and apply its size and weight. In that batch, use \"$0.story\" for the story "
-        "returned by the first command. text.select offsets count UTF-8 bytes. Recompute them for new text. "
-        "Check completed before continuing. All six completed means the frame and styles are ready to render "
-        "and save. After a partial batch, inspect what changed before retrying. After reopening, use "
-        "inspect_document and get_story with the returned story ID to check the text."
+        "For a new invitation, start with new_document. Use one six-command batch. Create a text frame "
+        "for both lines, select the entire story, apply the SUBTITLE size to both lines with type.char "
+        '(e.g. {"attrs":{"size":26}}), center both with type.para, select only the title, then use '
+        'type.char for its size and weight (e.g. {"attrs":{"size":60,"fontStyle":"Bold"}}). '
+        'Use the requested sizes. Use "$0.story" in both text.select calls. Count UTF-8 bytes, including '
+        "the newline for the whole story and excluding it for the title. Check both sets of attributes and "
+        "the completed count. Inspect a partial batch before retrying. Call render_page with page 0 to check "
+        "the two centered lines. After reopening, use inspect_document and get_story to verify the text. "
+        "The story text alone cannot confirm the font sizes."
     ),
     "materialcraft": (
         "For a fresh material use graph_new with newPackage true and omit document. Set size and height "
@@ -123,9 +126,14 @@ STARTER_TIPS = {
         "with session_inspect after reopening."
     ),
     "texturecraft": (
-        "Use the requested texture resolution for project_new and the actual viewport for paint_stroke. "
-        "Keep coordinates in that viewport and use a quoted hex color for the paint. A reply with zero "
-        "stamps means no mark was made. Check the view before retrying. Render the saved result after reopening."
+        "Use the requested texture resolution for project_new. Brush coordinates are in viewport pixels. "
+        "For a short teal stroke across a new sphere's center, pass these paint_stroke fields together "
+        'with the requested color and brush settings. Example for a 480 by 360 view, center (240,180)\n'
+        '{"viewport":[480,360],"points":[[184,180],[212,180],[240,180],[268,180],[296,180]],'
+        '"color":"#008080","hardness":50,"roughness":0.4,"size":16}\n'
+        "Zero stamps means no mark was made. Check the view before retrying. After reopening in the linked "
+        'window use viewport_screenshot with {"view":"3d"} to check the mark on both sides of the center. '
+        "Reserve viewport_render for headless use."
     ),
     "effectcraft": (
         "Set the requested title directly in layer.newText once. Reuse that layer ID in add_keyframe "

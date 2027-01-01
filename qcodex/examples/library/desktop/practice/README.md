@@ -12,11 +12,11 @@ Open [index.html](index.html) from the extracted folder. The page works offline 
 Install the editor and its desktop tools. To work in a particular window, open that editor first. Start a terminal in the new project folder.
 
 - **Signed KSU desktop on Windows or Ubuntu** · Run `qcodex` for any of the apps below.
-- **Compact Linux launcher only** · Use the app command listed in the exercise.
+- **Compact Linux launcher only** · Use the app command listed in the exercise. If you have the linked guide, open `qcodex-examples --practice`, expand **Tool steps** and choose **Copy request with steps** for more guidance.
 
 You can use the requests below without JavaScript. The practice pack contains examples and a checker. It installs no software. Using a hosted model through QCodex can use your account. The offline page makes no model calls.
 
-[See test conditions and local model results](validation.md) · [File checksums](SHA256SUMS)
+[Compare live KSU requests with direct checks](validation.md) · [File checksums](SHA256SUMS)
 
 ## WordCraft · A two-paragraph journal
 

@@ -1,0 +1,52 @@
+diff --git a/craft_mcp.py b/craft_mcp.py
+--- a/craft_mcp.py
++++ b/craft_mcp.py
+@@ -9,6 +9,36 @@
+ from pathlib import Path
+
+ HERE = Path(__file__).resolve().parent
++
++
++# QCodex 0.179 chooses structuredContent over content. LightCraft supplies
++# image blocks and a JSON summary together. Emit one content list so the model
++# sees both. A result with an image no longer promises structuredContent.
++_LIGHT_PREVIEWS = frozenset(("render_photo", "render_preview", "screenshot", "ui_screenshot"))
++
++
++def light_preview_result(result):
++    if (not isinstance(result, dict) or result.get("isError")
++            or not isinstance(result.get("structuredContent"), dict)):
++        return
++    blocks = result.get("content")
++    if not isinstance(blocks, list) or not any(
++        isinstance(b, dict) and b.get("type") == "image" and b.get("data") for b in blocks
++    ):
++        return
++    summary = result["structuredContent"]
++    for block in blocks:
++        if not isinstance(block, dict) or block.get("type") != "text":
++            continue
++        try:
++            text = json.loads(block["text"])
++        except (KeyError, TypeError, ValueError):
++            continue
++        if json.dumps(text, sort_keys=True) == json.dumps(summary, sort_keys=True):
++            break
++    else:
++        blocks.append({"type": "text", "text": json.dumps(summary, ensure_ascii=False)})
++    del result["structuredContent"]
+
+
+ def client_input_schema(schema, *, nested=False):
+@@ -142,6 +172,11 @@
+                 for tool in reply["result"]["tools"]:
+                     if "inputSchema" in tool:
+                         tool["inputSchema"] = client_input_schema(tool["inputSchema"])
++                    if app == "light" and tool.get("name") in _LIGHT_PREVIEWS:
++                        tool.pop("outputSchema", None)
++            if (app == "light" and method == "tools/call"
++                    and req["params"]["name"] in _LIGHT_PREVIEWS):
++                light_preview_result(reply.get("result"))
+             if base and method=="tools/call":
+                 returned_path(app,req["params"]["name"],reply)
+             if base and method=="initialize" and "result" in reply:

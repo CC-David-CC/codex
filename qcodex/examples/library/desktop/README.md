@@ -1,8 +1,20 @@
 # Desktop guide preferences
 
-[Download Craft Practice](Craft-Practice.zip) for 17 desktop editors. Extract it and open `Craft Practice/index.html`. Try a request, change one part and check your saved work offline. [Browse the 34 requests](practice) or [compare the direct tests and local model runs](practice/validation.md). To verify a checkout and the archive together, run `python3 -B check_practice.py` from this folder.
+[Download Craft Practice](Craft-Practice.zip) for 17 desktop editors. Extract it and open `Craft Practice/index.html`. Try a request, change one part and check your saved work offline. [Browse the 34 requests](practice) or [check the live KSU results for the linked exercises](linked-testing.md). To verify a checkout and the archive together, run `python3 -B check_practice.py` from this folder.
 
 In the Linux example profile, run `qcodex-examples --practice` to open the exercises. You can also choose **Try both requests** in a starter example. The local viewer serves a verified copy of the pack. It has no access to your project folder. Only the files you select go into the checker, which runs in your browser.
+
+## Follow the steps in a linked Linux editor
+
+In the compact Linux viewer, expand **Tool steps** under a request. Review the numbered calls and choose **Copy request with steps** for the longer version. You can still choose **Copy request** for the short version. The extra text goes only into the message you paste. Your saved guide and other sessions stay the same.
+
+Start in a fresh folder for each attempt. Put any starter file there and check which window is linked before pasting. Both attempts use the same output names. Check the saved result for extra objects or missing edits. A successful save alone cannot tell you whether the content matches the request.
+
+If the editor reports that a request was withdrawn before it ran and is safe to resend, bring the window to the front, wait for it to draw and repeat only that call. For any other timeout, inspect the document and saved files before repeating an edit. Starting the exercise over in the same folder can overwrite a good result.
+
+The portable pack and signed desktop release use the short requests. The optional [tool steps](linked_steps.js) describe the compact Linux menus. The local viewer loads the supplement only when its checksum matches the release. See [how to check the menu and try a request](linked-testing.md#check-a-linux-build).
+
+## View the instructions
 
 Under **Prefills**, open a guide and expand **Full desktop instructions with this guide** to see the text for that selection whenever it differs from the public guide. This includes the compact tool names and the notes used by the Linux launcher. The public guide download, version and recorded reuse measurements stay tied to the original text. A full tool menu, a private instruction override or another launcher can change what the model receives.
 

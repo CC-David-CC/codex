@@ -8,7 +8,14 @@ import shutil
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo
 
-from guide_manager import CHECKED_PDF_MANIFEST, MANIFEST, PRACTICE_ARCHIVE, PRACTICE_SHA256
+from guide_manager import (
+    CHECKED_PDF_MANIFEST,
+    LINKED_SHA256,
+    LINKED_STEPS,
+    MANIFEST,
+    PRACTICE_ARCHIVE,
+    PRACTICE_SHA256,
+)
 from public_guides import CHECKED_PDF_WORKSHOPS
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -113,6 +120,9 @@ def prepare(*, checked_pdf=False):
     pack = PRACTICE_ARCHIVE.read_bytes() if PRACTICE_ARCHIVE.is_file() else None
     if pack is not None and sha(pack) != PRACTICE_SHA256:
         raise ValueError("The practice pack does not match the desktop release")
+    steps = LINKED_STEPS.read_bytes() if pack is not None and LINKED_STEPS.is_file() else None
+    if steps is not None and sha(steps) != LINKED_SHA256:
+        raise ValueError("The tool steps do not match this desktop release")
     stage = ROOT / "build/desktop"
     if stage.exists() or stage.is_symlink():
         raise FileExistsError(f"Use a fresh build directory for {stage}")
@@ -123,6 +133,8 @@ def prepare(*, checked_pdf=False):
         p.write_bytes(blob)
     if pack is not None:
         (stage / PRACTICE_ARCHIVE.name).write_bytes(pack)
+    if steps is not None:
+        (stage / LINKED_STEPS.name).write_bytes(steps)
     for name in ("guide_manager.py", "public_guides.py"):
         shutil.copy2(ROOT / "desktop" / name, stage / name)
     print(f"Prepared {len(assets)} local UI files and the Python launchers at {stage}")

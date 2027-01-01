@@ -31,7 +31,8 @@ def check_guide_change(page, server):
     page.evaluate("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
     page.locator('dialog [data-action="tab"][data-id="task"]').click()
     expect(page.locator("dialog #request")).to_be_visible()
-    link = page.locator('dialog a[href="practice/index.html#wordcraft/first"]')
+    path = manager.practice_page(server.practice)
+    link = page.locator(f'dialog a[href="{path}#wordcraft/first"]')
     if server.practice:
         expect(link).to_be_visible()
         with page.context.expect_page() as opened:
@@ -42,12 +43,39 @@ def check_guide_change(page, server):
             exercise.locator("#change").click()
             expect(exercise.locator("#change")).to_have_attribute("aria-pressed", "true")
             assert exercise.evaluate("window.opener === null")
+            if path == "practice/linked.html":
+                check_request_copy(exercise)
+            else:
+                expect(exercise.locator("#steps")).to_have_count(0)
         finally:
             exercise.close()
     else:
         expect(link).to_have_count(0)
     page.keyboard.press("Escape")
     expect(page.locator("#detail")).not_to_be_visible()
+
+
+def check_request_copy(page):
+    """Exercise both buttons without touching the desktop clipboard."""
+    page.evaluate(
+        """() => Object.defineProperty(navigator, 'clipboard', {
+          value: {writeText: async text => { window.lastCopy = text; }}
+        })"""
+    )
+    page.locator("#copy").click()
+    short = page.locator("#request").text_content()
+    assert page.evaluate("lastCopy") == short
+    page.locator("#steps summary").click()
+    page.locator("#copy-steps").click()
+    long = page.evaluate("lastCopy")
+    assert long.startswith(short + "\n\n")
+    assert "1. create_document " in long and "Trail journal" in long
+    assert "Field notes" not in long
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.locator("#first").click()
+    expect(page.locator("#first")).to_have_attribute("aria-pressed", "true")
+    expect(page.locator("#steps")).not_to_have_attribute("open", "")
+    expect(page.locator("#steps-status")).to_be_empty()
 
 
 def verify(browser, width):
