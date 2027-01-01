@@ -75,6 +75,50 @@ class Catalog(unittest.TestCase):
         cls.records = json.loads(cls.files["records.json"])
         cls.index = json.loads(cls.files["public.json"])
 
+    def test_prism_download_matches_inputs_and_offline_copies(self):
+        folder = ROOT / "desktop/solidcraft/prism"
+        files = contents(self.files["workshops/Prism-0.79.zip"])
+        expected = {
+            "Prism/" + file.relative_to(folder).as_posix(): file.read_bytes()
+            for file in folder.rglob("*")
+            if file.is_file() and "__pycache__" not in file.parts
+        }
+        self.assertEqual(set(files), set(expected))
+        for name, data in files.items():
+            self.assertEqual(sha(data), sha(expected[name]), name)
+
+        def script(name, prefix):
+            data = files["Prism/" + name].decode().strip()
+            self.assertTrue(data.startswith(prefix) and data.endswith(";"))
+            return json.loads(data[len(prefix) : -1])
+
+        designs = script("designs.js", "const originalFiles=")
+        self.assertEqual(
+            set(designs), {"Prism.sc", "Reference/Ready.sc", "Reference/Apricot.sc"}
+        )
+        for name, blob in designs.items():
+            self.assertEqual(
+                base64.b64decode(blob, validate=True), files["Prism/" + name]
+            )
+        texts = {
+            "guide": "Guide",
+            "turn": "Turn",
+            "fit": "Try-it",
+            "inspect": "Inspect",
+            "power": "Power",
+        }
+        self.assertEqual(
+            script("requests.js", "const workshop="),
+            {
+                key: files[f"Prism/{name}.txt"].decode().strip()
+                for key, name in texts.items()
+            },
+        )
+        for state in ("Start", "Forward", "Apricot"):
+            for angle in ("top", "iso"):
+                image = files[f"Prism/Views/{state}-{angle}.png"]
+                self.assertEqual(image[:8], b"\x89PNG\r\n\x1a\n")
+
     def test_solidcraft_workshop_guides(self):
         practice = json.loads(self.files["workshops.json"])
         guides = contents(self.files["Guides.zip"])
@@ -82,14 +126,21 @@ class Catalog(unittest.TestCase):
         profiles = {item["id"]: item for item in practice["profiles"]}
         self.assertEqual(
             set(profiles),
-            {"solidcraft.atlas", "solidcraft.cove", "solidcraft.meridian"},
+            {
+                "solidcraft.atlas",
+                "solidcraft.cove",
+                "solidcraft.meridian",
+                "solidcraft.prism",
+            },
         )
         self.assertFalse(profiles.keys() & self.index.keys())
         for key, item in profiles.items():
             with self.subTest(key=key):
                 project = by_id[item["workshop"]]
                 self.assertEqual(project["apps"], [item["app"]])
-                self.assertEqual(item["release"], "0.78.0")
+                self.assertEqual(
+                    item["release"], "0.79.0" if key == "solidcraft.prism" else "0.78.0"
+                )
                 files = contents(self.files[project["file"]])
                 (original,) = (v for k, v in files.items() if k.endswith("/Guide.txt"))
                 blob = original.decode().strip().encode()
@@ -189,7 +240,7 @@ class Catalog(unittest.TestCase):
 
     def test_extract_all_projects(self):
         projects = contents(self.files["All-projects.zip"])
-        self.assertEqual(len(projects), 30)
+        self.assertEqual(len(projects), 31)
         folders = set()
         for name, archive in projects.items():
             with self.subTest(project=name):
@@ -227,8 +278,8 @@ class Catalog(unittest.TestCase):
         self.assertEqual(info["paired"], public_guides.DRAWING_GUIDE)
         self.assertEqual(info["notes"], public_guides.NATIVE_HINTS)
         slides = info["workshops"]
-        self.assertEqual(len({x["id"] for x in slides}), 8)
-        self.assertEqual(sum(len(x["tasks"]) for x in slides), 19)
+        self.assertEqual(len({x["id"] for x in slides}), 9)
+        self.assertEqual(sum(len(x["tasks"]) for x in slides), 23)
         extracted = contents(self.files["All-projects.zip"])
         for project in slides:
             with self.subTest(project=project["id"]):

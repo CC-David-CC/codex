@@ -1,0 +1,227 @@
+{
+  "commands": [
+    {
+      "command": "parameters.list",
+      "params": {}
+    },
+    {
+      "command": "measurement.list",
+      "params": {}
+    },
+    {
+      "command": "joint.list",
+      "params": {
+        "summary": true
+      }
+    },
+    {
+      "command": "occurrence.properties",
+      "params": {
+        "occurrence": "Wheel:1"
+      }
+    },
+    {
+      "command": "inspect.measure",
+      "params": {}
+    },
+    {
+      "command": "doc.info",
+      "params": {}
+    },
+    {
+      "command": "annotation.datum_system.list",
+      "params": {}
+    },
+    {
+      "command": "tolerance.study.evaluate",
+      "params": {
+        "definition": {
+          "name": "Free rotation",
+          "variables": [
+            {
+              "id": "well",
+              "nominal": {
+                "expression": "well"
+              },
+              "limits": {
+                "deviations": {
+                  "lower": "-0.08 mm",
+                  "upper": "0.08 mm"
+                }
+              }
+            },
+            {
+              "id": "dial",
+              "nominal": {
+                "expression": "dial"
+              },
+              "limits": {
+                "deviations": {
+                  "lower": "-0.12 mm",
+                  "upper": "0.12 mm"
+                }
+              }
+            }
+          ],
+          "measures": [
+            {
+              "id": "clearance",
+              "equation": {
+                "linear": [
+                  {
+                    "variable": "well",
+                    "factor": 1
+                  },
+                  {
+                    "variable": "dial",
+                    "factor": -1
+                  }
+                ]
+              },
+              "requirement": {
+                "lower": "0.25 mm",
+                "upper": "0.75 mm",
+                "target": "0.5 mm"
+              },
+              "reading": "diametral"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "command": "inspect.section.curves",
+      "params": {
+        "bodies": [
+          "Case",
+          "Dial"
+        ],
+        "planes": [
+          {
+            "plane": "XY",
+            "at": 10
+          }
+        ]
+      }
+    },
+    {
+      "command": "inspect.value_at",
+      "params": {
+        "body": "Case",
+        "at": [
+          0,
+          50,
+          7
+        ],
+        "values": [
+          "thickness",
+          "curvature",
+          "draft"
+        ],
+        "method": "ray"
+      }
+    },
+    {
+      "command": "motion.motor_check",
+      "params": {
+        "simulation": {
+          "duration": 0.5,
+          "step": 0.01,
+          "output_interval": 0.05,
+          "gravity": [
+            0,
+            0,
+            0
+          ],
+          "drives": [
+            {
+              "joint": "Select",
+              "profile": {
+                "type": "ramp",
+                "duration": 0.5,
+                "from": 0,
+                "to": 45
+              }
+            }
+          ]
+        },
+        "axes": [
+          {
+            "joint": "Select",
+            "source": "drive",
+            "load_includes_rotor_inertia": false,
+            "motor": {
+              "name": "Colour dial",
+              "torque_constant": 0.03,
+              "back_emf_constant": 0.03,
+              "resistance": 3,
+              "continuous_current": 0.2,
+              "peak_current": 0.5,
+              "rotor_inertia": 2e-06
+            }
+          }
+        ],
+        "supply": {
+          "accepts_regeneration": false,
+          "voltage": 5,
+          "continuous_current": 0.3,
+          "peak_current": 0.6
+        }
+      }
+    },
+    {
+      "command": "inspect.interference",
+      "params": {
+        "budget_s": 45
+      }
+    },
+    {
+      "command": "motion.motor_check",
+      "params": {
+        "simulation": {
+          "duration": 0.5,
+          "step": 0.01,
+          "output_interval": 0.05,
+          "gravity": [
+            0,
+            0,
+            0
+          ],
+          "drives": [
+            {
+              "joint": "Select",
+              "profile": {
+                "type": "ramp",
+                "duration": 0.5,
+                "from": 0,
+                "to": 45
+              }
+            }
+          ]
+        },
+        "axes": [
+          {
+            "joint": "Select",
+            "source": "drive",
+            "load_includes_rotor_inertia": false,
+            "motor": {
+              "name": "Colour dial",
+              "torque_constant": 0.03,
+              "back_emf_constant": 0.03,
+              "resistance": 3,
+              "continuous_current": 0.2,
+              "peak_current": 0.5,
+              "rotor_inertia": 2e-06
+            }
+          }
+        ],
+        "supply": {
+          "accepts_regeneration": true,
+          "voltage": 5,
+          "continuous_current": 0.3,
+          "peak_current": 0.6
+        }
+      }
+    }
+  ]
+}

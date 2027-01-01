@@ -1,0 +1,994 @@
+{
+  "commands": [
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "well",
+        "expression": "94 mm",
+        "comment": "Inside diameter of the case",
+        "favorite": true
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "wall",
+        "expression": "3 mm",
+        "comment": "Case side and bottom thickness",
+        "favorite": true
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "dial",
+        "expression": "93.7 mm",
+        "comment": "Diameter of the rotating plate",
+        "favorite": true
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "XY",
+        "name": "Case rim",
+        "offset": 0
+      }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": {
+        "center": [
+          0,
+          0
+        ],
+        "radius": "well / 2 + wall"
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "distance": 14,
+        "thin": true,
+        "thickness": "wall",
+        "side": "inside",
+        "close_ends": "start",
+        "body_name": "Case",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Case"
+        ],
+        "color": "#0c3036",
+        "pbr": {
+          "metallic": 0.35,
+          "roughness": 0.32,
+          "dielectric_ior": 1.5
+        }
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "radius": 4,
+        "height": 7,
+        "base": [
+          0,
+          0,
+          8
+        ],
+        "body_name": "Hub",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "radius": 8,
+        "height": 5,
+        "base": [
+          0,
+          0,
+          3
+        ],
+        "body_name": "Shoulder",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Hub",
+          "Shoulder"
+        ],
+        "color": "#a68752",
+        "pbr": {
+          "metallic": 0.55,
+          "roughness": 0.32,
+          "dielectric_ior": 1.5
+        }
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "XY",
+        "name": "Bezel profile",
+        "offset": 14
+      }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": {
+        "center": [
+          0,
+          0
+        ],
+        "radius": 49.5
+      }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": {
+        "center": [
+          0,
+          0
+        ],
+        "radius": 47.45
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "distance": 0.6,
+        "body_name": "Bezel",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Bezel"
+        ],
+        "color": "#d8b976",
+        "pbr": {
+          "metallic": 0.57,
+          "roughness": 0.32,
+          "dielectric_ior": 1.5
+        }
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "XY",
+        "name": "Index outline",
+        "offset": 14.6
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            42,
+            0
+          ],
+          [
+            48.6,
+            4.1
+          ],
+          [
+            48.6,
+            -4.1
+          ],
+          [
+            42,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "distance": 0.95,
+        "body_name": "Index",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Index"
+        ],
+        "color": "#b74528",
+        "pbr": {
+          "metallic": 0.3,
+          "roughness": 0.32,
+          "dielectric_ior": 1.5
+        }
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "radius": 1,
+        "height": 0.55,
+        "base": [
+          47.3,
+          0,
+          15.55
+        ],
+        "body_name": "Pivot",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Pivot"
+        ],
+        "color": "#eed395",
+        "pbr": {
+          "metallic": 0.58,
+          "roughness": 0.32,
+          "dielectric_ior": 1.5
+        }
+      }
+    },
+    {
+      "command": "component.create",
+      "params": {
+        "name": "Stand",
+        "parent": "root",
+        "activate": false
+      }
+    },
+    {
+      "command": "component.move_bodies",
+      "params": {
+        "bodies": [
+          "Case",
+          "Hub",
+          "Shoulder",
+          "Bezel",
+          "Index",
+          "Pivot"
+        ],
+        "component": "Stand"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "XY",
+        "name": "Dial profile",
+        "offset": 8
+      }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": {
+        "center": [
+          0,
+          0
+        ],
+        "radius": "dial / 2"
+      }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": {
+        "center": [
+          0,
+          0
+        ],
+        "radius": 4.25
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "distance": 4.5,
+        "body_name": "Dial",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Dial"
+        ],
+        "color": "#ede8d8",
+        "pbr": {
+          "metallic": 0.13,
+          "roughness": 0.36,
+          "dielectric_ior": 1.5
+        }
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "radius": 9,
+        "height": 1.8,
+        "base": [
+          32.0,
+          0.0,
+          12.5
+        ],
+        "body_name": "Vermilion",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "solid.fillet",
+      "params": {
+        "edges": [
+          [
+            41.0,
+            0.0,
+            14.3
+          ]
+        ],
+        "radius": 0.65
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Vermilion"
+        ],
+        "color": "#f24832",
+        "pbr": {
+          "metallic": 0.12,
+          "roughness": 0.27,
+          "dielectric_ior": 1.5
+        }
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "radius": 9,
+        "height": 1.8,
+        "base": [
+          22.627416998,
+          22.627416998,
+          12.5
+        ],
+        "body_name": "Apricot",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "solid.fillet",
+      "params": {
+        "edges": [
+          [
+            31.627416998,
+            22.627416998,
+            14.3
+          ]
+        ],
+        "radius": 0.65
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Apricot"
+        ],
+        "color": "#f39935",
+        "pbr": {
+          "metallic": 0.12,
+          "roughness": 0.27,
+          "dielectric_ior": 1.5
+        }
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "radius": 9,
+        "height": 1.8,
+        "base": [
+          0.0,
+          32.0,
+          12.5
+        ],
+        "body_name": "Citron",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "solid.fillet",
+      "params": {
+        "edges": [
+          [
+            9.0,
+            32.0,
+            14.3
+          ]
+        ],
+        "radius": 0.65
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Citron"
+        ],
+        "color": "#f4d343",
+        "pbr": {
+          "metallic": 0.12,
+          "roughness": 0.27,
+          "dielectric_ior": 1.5
+        }
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "radius": 9,
+        "height": 1.8,
+        "base": [
+          -22.627416998,
+          22.627416998,
+          12.5
+        ],
+        "body_name": "Fern",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "solid.fillet",
+      "params": {
+        "edges": [
+          [
+            -13.627416998000001,
+            22.627416998,
+            14.3
+          ]
+        ],
+        "radius": 0.65
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Fern"
+        ],
+        "color": "#5fb37f",
+        "pbr": {
+          "metallic": 0.12,
+          "roughness": 0.27,
+          "dielectric_ior": 1.5
+        }
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "radius": 9,
+        "height": 1.8,
+        "base": [
+          -32.0,
+          0.0,
+          12.5
+        ],
+        "body_name": "Lagoon",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "solid.fillet",
+      "params": {
+        "edges": [
+          [
+            -23.0,
+            0.0,
+            14.3
+          ]
+        ],
+        "radius": 0.65
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Lagoon"
+        ],
+        "color": "#078a90",
+        "pbr": {
+          "metallic": 0.12,
+          "roughness": 0.27,
+          "dielectric_ior": 1.5
+        }
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "radius": 9,
+        "height": 1.8,
+        "base": [
+          -22.627416998,
+          -22.627416998,
+          12.5
+        ],
+        "body_name": "Marine",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "solid.fillet",
+      "params": {
+        "edges": [
+          [
+            -13.627416998000001,
+            -22.627416998,
+            14.3
+          ]
+        ],
+        "radius": 0.65
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Marine"
+        ],
+        "color": "#1070ae",
+        "pbr": {
+          "metallic": 0.12,
+          "roughness": 0.27,
+          "dielectric_ior": 1.5
+        }
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "radius": 9,
+        "height": 1.8,
+        "base": [
+          -0.0,
+          -32.0,
+          12.5
+        ],
+        "body_name": "Iris",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "solid.fillet",
+      "params": {
+        "edges": [
+          [
+            9.0,
+            -32.0,
+            14.3
+          ]
+        ],
+        "radius": 0.65
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Iris"
+        ],
+        "color": "#5540a2",
+        "pbr": {
+          "metallic": 0.12,
+          "roughness": 0.27,
+          "dielectric_ior": 1.5
+        }
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "radius": 9,
+        "height": 1.8,
+        "base": [
+          22.627416998,
+          -22.627416998,
+          12.5
+        ],
+        "body_name": "Orchid",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "solid.fillet",
+      "params": {
+        "edges": [
+          [
+            31.627416998,
+            -22.627416998,
+            14.3
+          ]
+        ],
+        "radius": 0.65
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Orchid"
+        ],
+        "color": "#b659a6",
+        "pbr": {
+          "metallic": 0.12,
+          "roughness": 0.27,
+          "dielectric_ior": 1.5
+        }
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "XY",
+        "name": "Track profile",
+        "offset": 12.5
+      }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": {
+        "center": [
+          0,
+          0
+        ],
+        "radius": 20.3
+      }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": {
+        "center": [
+          0,
+          0
+        ],
+        "radius": 19.4
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "distance": 0.35,
+        "body_name": "Track",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Track"
+        ],
+        "color": "#20746d",
+        "pbr": {
+          "metallic": 0.43,
+          "roughness": 0.32,
+          "dielectric_ior": 1.5
+        }
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "radius": 9,
+        "height": 2.75,
+        "base": [
+          0,
+          0,
+          15.35
+        ],
+        "body_name": "Button",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "solid.fillet",
+      "params": {
+        "edges": [
+          [
+            9,
+            0,
+            18.1
+          ]
+        ],
+        "radius": 1.5
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Button"
+        ],
+        "color": "#e7b55f",
+        "pbr": {
+          "metallic": 0.68,
+          "roughness": 0.21,
+          "dielectric_ior": 1.5
+        }
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "XY",
+        "name": "Grip profile",
+        "offset": 12.5
+      }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": {
+        "center": [
+          0,
+          0
+        ],
+        "radius": 9
+      }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": {
+        "center": [
+          0,
+          0
+        ],
+        "radius": 4.25
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "distance": 2.85,
+        "body_name": "Grip",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Grip"
+        ],
+        "color": "#cd923f",
+        "pbr": {
+          "metallic": 0.58,
+          "roughness": 0.32,
+          "dielectric_ior": 1.5
+        }
+      }
+    },
+    {
+      "command": "component.create",
+      "params": {
+        "name": "Wheel",
+        "parent": "root",
+        "activate": false
+      }
+    },
+    {
+      "command": "component.move_bodies",
+      "params": {
+        "bodies": [
+          "Dial",
+          "Grip",
+          "Button",
+          "Track",
+          "Vermilion",
+          "Apricot",
+          "Citron",
+          "Fern",
+          "Lagoon",
+          "Marine",
+          "Iris",
+          "Orchid"
+        ],
+        "component": "Wheel"
+      }
+    },
+    {
+      "command": "occurrence.ground",
+      "params": {
+        "occurrence": "Stand:1",
+        "grounded": true
+      }
+    },
+    {
+      "command": "joint.create",
+      "params": {
+        "type": "revolute",
+        "name": "Select",
+        "flip": true,
+        "a": {
+          "occurrence": "Stand",
+          "point": [
+            0,
+            0,
+            8
+          ],
+          "z": [
+            0,
+            0,
+            1
+          ]
+        },
+        "b": {
+          "occurrence": "Wheel",
+          "point": [
+            0,
+            0,
+            8
+          ],
+          "z": [
+            0,
+            0,
+            1
+          ]
+        },
+        "quiet": true
+      }
+    },
+    {
+      "command": "measurement.add",
+      "params": {
+        "name": "Dial volume",
+        "value": "volume",
+        "items": [
+          {
+            "type": "body",
+            "body": "Dial"
+          }
+        ]
+      }
+    },
+    {
+      "command": "measurement.add",
+      "params": {
+        "name": "Case volume",
+        "value": "volume",
+        "items": [
+          {
+            "type": "body",
+            "body": "Case"
+          }
+        ]
+      }
+    },
+    {
+      "command": "annotation.plane.add",
+      "params": {
+        "on": {
+          "view": "front"
+        },
+        "name": "Case inspection"
+      }
+    },
+    {
+      "command": "annotation.datum.add",
+      "params": {
+        "plane": 59,
+        "controls": {
+          "face": [
+            23,
+            3,
+            0
+          ]
+        },
+        "letters": "A",
+        "at": [
+          -58,
+          -16
+        ]
+      }
+    },
+    {
+      "command": "annotation.frame.add",
+      "params": {
+        "plane": 59,
+        "controls": {
+          "face": [
+            25,
+            3,
+            3
+          ]
+        },
+        "at": [
+          62,
+          6
+        ],
+        "characteristic": "parallelism",
+        "tolerance_mm": 0.08,
+        "datums": [
+          {
+            "letters": "A"
+          }
+        ]
+      }
+    },
+    {
+      "command": "annotation.frame.add",
+      "params": {
+        "plane": 59,
+        "controls": {
+          "face": [
+            49.84,
+            0,
+            14
+          ]
+        },
+        "at": [
+          62,
+          20
+        ],
+        "characteristic": "parallelism",
+        "tolerance_mm": 0.08,
+        "datums": [
+          {
+            "letters": "A"
+          }
+        ]
+      }
+    },
+    {
+      "command": "annotation.plane.edit",
+      "params": {
+        "plane": 59,
+        "set": {
+          "hidden": true
+        }
+      }
+    }
+  ]
+}

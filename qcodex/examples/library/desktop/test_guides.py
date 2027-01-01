@@ -175,7 +175,7 @@ class GuideTest(unittest.TestCase):
             self.assertNotIn("printedScale", self.guide("cadcraft"))
 
     def test_workshop_selection_keeps_exact_instructions_and_user_choice(self):
-        self.assertEqual(len(self.items), 25)
+        self.assertEqual(len(self.items), 26)
         original = self.profile["selection"]["SolidCraft"]
         self.assertEqual(original["id"], "solidcraft.starter")
         for key in guides.WORKSHOP_GUIDES:

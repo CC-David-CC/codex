@@ -1,0 +1,1 @@
+In Prism.sc, reverse the Select joint so a positive 45° turn puts Apricot under the pointer. Before moving, test the half-second turn with a supply that accepts returned energy. Keep all dimensions unchanged. Save Apricot.sc, leave my original alone, then reopen the new file. Which colour is under the pointer? Did the motor pass? Include any warnings.

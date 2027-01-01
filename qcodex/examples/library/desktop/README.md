@@ -23,7 +23,15 @@ QCODEX_GUIDE=off qcodex-word
 
 A starter guide is the default for a single Craft app. An explicit choice in the environment takes precedence over the saved selection. The launcher skips these optional guides for `--no-examples`, `--full-tools`, and existing custom developer instructions. The compact menu can add a short tool hint after the chosen guide. A guide cannot install an app. DiaCraft appears in the library even when a launcher has only the 17 primary Craft shortcuts.
 
-## Use a SolidCraft 0.78 workshop
+## Try a SolidCraft workshop
+
+[Prism](solidcraft/prism) uses SolidCraft 0.79. Start with a fresh copy of Prism.sc. Open the workshop page to try the dial, change its diameter, inspect the section and see how the power supply affects the motor warnings.
+
+```sh
+QCODEX_GUIDE=solidcraft.prism qcodex --app solid
+```
+
+### SolidCraft 0.78 workshops
 
 [Meridian](solidcraft/meridian), [Cove](solidcraft/cove) and [Atlas](solidcraft/atlas) each include a complete guide. Start in a new folder containing just the starter design. Use one of these commands with the matching 0.78 Linux profile.
 

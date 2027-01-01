@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Prism · SolidCraft workshop</title>
+<link rel="stylesheet" href="studio.css">
+<body>
+<header>
+  <a class="brand" href="Prism.sc" aria-label="Download a fresh copy of Prism.sc" download><span class="mark" aria-hidden="true"></span> Prism<span class="overline">.sc</span></a>
+  <span class="overline">SolidCraft 0.79 · Desktop workshop</span>
+</header>
+<main>
+  <h1>One dial, four design checks.</h1>
+  <p class="intro">Explore an 18-body assembly. Compare the results here, then give QCodex a turn in SolidCraft.</p>
+  <div class="tasks" role="group" aria-label="Choose a design check">
+    <button data-task="turn" aria-pressed="true"><small>01</small> Turn the dial</button>
+    <button data-task="fit" aria-pressed="false"><small>02</small> Check the fit</button>
+    <button data-task="inspect" aria-pressed="false"><small>03</small> Inspect a slice</button>
+    <button data-task="power" aria-pressed="false"><small>04</small> Follow the energy</button>
+  </div>
+  <div class="studio">
+    <figure>
+      <div class="frame">
+        <img id="model" width="1520" height="1520" src="Views/Start-top.png" alt="A red pointer on the right points at the Vermilion pad.">
+        <svg id="section" hidden viewBox="-63 -63 126 126" role="img" aria-label="Horizontal cut through the case and dial at 10 millimetres. The outline is 100 millimetres in diameter.">
+          <defs><pattern id="hatch" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(34)"><path d="M0 0 V3" stroke="#649287" stroke-width=".4"/></pattern></defs>
+          <circle r="48.5" fill="none" stroke="#124c47" stroke-width="3"/>
+          <path fill="url(#hatch)" fill-rule="evenodd" stroke="#103c39" stroke-width=".2" d="M-46.85 0a46.85 46.85 0 1 0 93.7 0a46.85 46.85 0 1 0 -93.7 0 M-4.25 0a4.25 4.25 0 1 0 8.5 0a4.25 4.25 0 1 0 -8.5 0"/>
+          <g fill="none" stroke="#132e31" stroke-width=".3">
+            <path stroke-dasharray="4 1 1 1" d="M-55 0H55M0 -51V51"/>
+            <path d="M-50 -2V-58 M50 -2V-58 M-50 -55H50 M1 4L17 24H31"/>
+          </g>
+          <path fill="#132e31" d="M-50 -55l3 1v-2z M50 -55l-3 1v-2z"/>
+          <g fill="#132e31" text-anchor="middle" font-size="4.2" font-weight="700">
+            <rect x="-13" y="-58" width="26" height="6" rx="1.5" fill="#e1eaec"/><text y="-53.6">Ø 100</text>
+            <rect x="16" y="18" width="16" height="5" rx="1.5" fill="#e1eaec"/><text x="24" y="22">Ø 8.5</text>
+          </g>
+        </svg>
+      </div>
+      <div class="views" role="group" aria-label="View">
+        <button id="top" aria-pressed="true">Top</button>
+        <button id="iso" aria-pressed="false">Angle</button>
+      </div>
+      <figcaption><span id="view-name">SolidCraft render</span><span id="readout" aria-live="polite">Vermilion · 0°</span></figcaption>
+    </figure>
+    <div class="details">
+      <section id="turn">
+        <p class="label">Revolute joint · Select</p>
+        <h2>Can you land on Apricot?</h2>
+        <p>Keep the case still and the turn positive. The joint direction decides which colour reaches the red pointer.</p>
+        <div class="options" role="group" aria-label="Position of the dial">
+          <button data-pose="Start" aria-pressed="true">Start at 0°</button>
+          <button data-pose="Forward" aria-pressed="false">+45°</button>
+          <button data-pose="Apricot" aria-pressed="false">Reverse, +45°</button>
+        </div>
+        <div class="result" aria-live="polite">
+          <span class="colour"></span><div><strong id="swatch">Vermilion</strong><p id="direction">This is the saved starting position.</p></div>
+        </div>
+        <p>Run the motor check at 0° before moving. A profile that starts at 0° will still start there if you test again from 45°. Watch for that warning.</p>
+      </section>
+      <section id="fit" hidden>
+        <p class="label">Worst-case clearance · Across the diameter</p>
+        <h2>Will every dial fit?</h2>
+        <p>The well measures 94.00 ± 0.08 mm. The dial varies by ± 0.12 mm. Try a new diameter and check both ends of the range.</p>
+        <label for="diameter">Dial diameter <output id="size" for="diameter"></output></label>
+        <input id="diameter" type="range" min="9330" max="9370" step="1" value="9370">
+        <div class="options"><button id="original">Original 93.70</button><button id="solution">Try 93.50</button></div>
+        <div class="scale" aria-hidden="true"><div id="range"></div></div>
+        <div class="ends"><span>0.00</span><span>Allowed 0.25 – 0.75 mm</span><span>1.00</span></div>
+        <div class="result" aria-live="polite"><div><strong id="fit-status"></strong><p id="limits"></p></div></div>
+        <p>The slider calculates the limits. The picture stays at the original size. In Ready.sc both saved volume measurements must still resolve.</p>
+      </section>
+      <section id="inspect" hidden>
+        <p class="label">Section · 10 mm above the base</p>
+        <h2>What does the slice reveal?</h2>
+        <p>Two semicircles form each boundary. Check the inside and outside diameters separately.</p>
+        <table><caption>Diameters in millimetres</caption>
+          <thead><tr><th scope="col">Part</th><th scope="col">Inside</th><th scope="col">Outside</th></tr></thead>
+          <tbody><tr><th scope="row">Case</th><td>94.00</td><td>100.00</td></tr><tr><th scope="row">Dial</th><td>8.50</td><td>93.70</td></tr></tbody>
+        </table>
+        <div class="result"><div><strong>3.00 mm case wall</strong><p>The direct wall check agrees with (100 − 94) ÷ 2.</p></div></div>
+        <p>Two tolerance frames reference datum A. Both references resolve. The section diagram shows only the case and dial.</p>
+      </section>
+      <section id="power" hidden>
+        <p class="label">Motor model · 0° to +45° in 0.50 s</p>
+        <h2>Where does the energy go?</h2>
+        <p>Both simulations pass the motor limits. Change the supply to see which warning changes.</p>
+        <div class="options" role="group" aria-label="Power supply">
+          <button id="reject" aria-pressed="true">Cannot absorb</button>
+          <button id="accept" aria-pressed="false">Can absorb</button>
+        </div>
+        <dl><div><dt>Drawn from supply</dt><dd>797.719 µJ</dd></div><div><dt>Winding heat</dt><dd>779.326 µJ</dd></div><div><dt id="route">Rejected by supply</dt><dd>18.393 µJ</dd></div></dl>
+        <div class="result" aria-live="polite"><div><strong id="power-status"></strong><p id="power-note"></p></div></div>
+        <p>This is one simulated move from the original design. The energy that comes back is separate from the measured winding heat. The simulation does not predict a temperature rise.</p>
+      </section>
+    </div>
+  </div>
+  <section class="try">
+    <div class="instructions">
+      <p class="label">Try it in QCodex</p><h2 id="task-name">Turn the dial</h2>
+      <p>Extract the whole workshop. Start in the folder containing <a href="Prism.sc" download>Prism.sc</a>. Leave the original in place for each task.</p>
+      <code>qcodex --app solid</code>
+      <p>Use the <a href="Guide.txt">Prism guide</a> with this request. If Prism is already selected in Examples and Prefills, the request alone is enough.</p>
+    </div>
+    <div class="request">
+      <p id="prompt" tabindex="0"></p>
+      <div class="actions"><button id="copy">Copy request</button><button id="guided">Copy with guide</button></div>
+      <div class="sr" id="copy-status" role="status"></div>
+      <textarea id="fallback" aria-label="Text to copy" rows="5" readonly hidden></textarea>
+    </div>
+  </section>
+  <details>
+    <summary>Check a saved file or rebuild the example</summary>
+    <p>Compare your work with <a href="Reference/Ready.sc" download>Ready.sc</a> or <a href="Reference/Apricot.sc" download>Apricot.sc</a>. For a separate check, run Python 3.10 or later from the extracted Prism folder. Replace the sample CLI path with your installation path.</p>
+    <code>python3 verify.py /path/to/solidcraft-cli --design Apricot.sc --case turn</code>
+    <p>For Ready.sc, choose <code>--case fit</code>. To check all eight cases, including a fresh rebuild, omit both <code>--design</code> and <code>--case</code>. On Windows use <code>py</code> and the path to <code>solidcraft-cli.exe</code>.</p>
+    <p>The checker uses a temporary folder. Inspect the <a href="Build.json">build steps</a> and <a href="Checks.json">measurement commands</a> to see how it works.</p>
+  </details>
+</main>
+<footer>Prism · SolidCraft 0.79<span>Local preview · No design files change here</span></footer>
+<script src="requests.js"></script>
+<script src="designs.js"></script>
+<script src="studio.js"></script>
+</body></html>

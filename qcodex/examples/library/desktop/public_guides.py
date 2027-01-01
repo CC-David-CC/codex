@@ -16,7 +16,7 @@ SITE = (
 # ID but cannot introduce text or supply a path to an instruction file.
 RECORDS_SHA256 = "04f13ba37e5df907b0cb31e3af8709dd1dd07b556bc64c88758449ddb931c6d1"
 CHECKED_PDF_WORKSHOPS = (
-    "af009c97a58de8ff63b2936a5650afb9eb5f019b7d8a08780a033c50859be464"
+    "7c6aad49e474a717518724f88de8f99b4d94d5414b54ffe173ab17335b08848a"
 )
 MAX_PROFILE_BYTES = 32768
 MAX_GUIDE_BYTES = 16384
@@ -24,23 +24,31 @@ MAX_GUIDE_BYTES = 16384
 # Workshop guides are complete model instructions. Keep their release and
 # fingerprints independent of the historical starter and cache measurements.
 WORKSHOP_GUIDES = {
+    "solidcraft.prism": (
+        "Prism · Motor and fit",
+        "0.79.0",
+        "573e73ed78a5595e2062773ba836cd9f0b50e84844976f2e0230aa2329d2cf8a",
+    ),
     "solidcraft.meridian": (
         "Meridian · Polar coordinates",
+        "0.78.0",
         "aba50241cddecacb2565623f715b9b651e172a423587a4bf354eb5ca205243db",
     ),
     "solidcraft.cove": (
         "Cove · Sheet metal",
+        "0.78.0",
         "a70f7a7b81c239b680358229bf63fc9d8978c7ceff30fdafef7437e642aed513",
     ),
     "solidcraft.atlas": (
         "Atlas · Drawer assembly",
+        "0.78.0",
         "ca20c40999a4b0cc1f3ac9d6ebd6d8e63bddab89a878b99fdd6b19c072f04ada",
     ),
 }
 
 
 def workshop_profile(name, text):
-    title, digest = WORKSHOP_GUIDES[name]
+    title, release, digest = WORKSHOP_GUIDES[name]
     if len(text) > MAX_GUIDE_BYTES or hashlib.sha256(text).hexdigest() != digest:
         raise ValueError(f"The {name} guide does not match this release")
     return {
@@ -48,7 +56,7 @@ def workshop_profile(name, text):
         "title": title,
         "app": "SolidCraft",
         "platform": "Ubuntu",
-        "release": "0.78.0",
+        "release": release,
         "guide": text.decode("utf-8"),
         "sha256": digest,
         "bytes": len(text),

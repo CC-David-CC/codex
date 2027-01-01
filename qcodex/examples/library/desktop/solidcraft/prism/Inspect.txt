@@ -1,0 +1,1 @@
+Please inspect Prism.sc without changing it. At 10 mm above the base, what are the inside and outside diameters of the case and the dial? Check the case wall directly near its middle. How many tolerance frames share datum A? Are any datum references unresolved? Give me a short inspection note.

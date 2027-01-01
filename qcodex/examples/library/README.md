@@ -1,6 +1,6 @@
 # QCodex examples and public instructions
 
-**Choose Workshops** in the examples viewer to find 19 desktop exercises in eight downloads. Search by app, filename or task. The checks for these exercises are separate from the original 22 project tests. Each download opens into its own folder. You can extract all 30 projects together in a fresh directory.
+**Choose Workshops** in the examples viewer to find 23 desktop exercises in nine downloads. Search by app, filename or task. The checks for these exercises are separate from the original 22 project tests. Each download opens into its own folder. You can extract all 30 projects together in a fresh directory.
 
 | Workshop | What you can do |
 | --- | --- |
@@ -12,8 +12,9 @@
 | [Meridian](desktop/solidcraft/meridian) | Raise a wire sculpture. Check the saved post volume and base diameter. |
 | [Cove](desktop/solidcraft/cove) | Fold a tray and match its flat DXF and bend table to the saved model. |
 | [Atlas](desktop/solidcraft/atlas) | Move either of two sliders in a 100-drawer cabinet and check a 25-pose motion study. |
+| [Prism](desktop/solidcraft/prism) | Turn a colour dial, measure clearance and inspect a section. Compare two power supplies and check the motor warnings. |
 
-**The last three workshops require SolidCraft 0.78 on desktop.** Check the version in the editor first. Saving Meridian with 0.77 can drop its named measurements. The comparison pages work offline in your browser. Editing uses the desktop app.
+**Prism requires SolidCraft 0.79 on desktop.** Meridian, Cove and Atlas were checked with 0.78. Check the version in the editor first. Saving Meridian with 0.77 can drop its named measurements. The comparison pages work offline in your browser. Editing uses the desktop app.
 
 In each of those workshops you can copy the command for a single session, then send the request. You can also copy the guide and request together. To remember a guide for later, choose it under **Manage → SolidCraft** in the matching desktop profile. The original starter stays selected until you change it.
 
@@ -27,7 +28,7 @@ For an example, choose **SolidCraft → Bearing wheel**. Open a copy of Orbit.sc
 
 ## What was tested
 
-The December 31 workshop update includes a separate index in `workshops.json`. It preserves the original records and profile IDs. The public and local viewers were exercised at widths from 320 to 1,440 CSS pixels. Four complete runs checked every request, command and workshop guide, both download controls, the contents of each ZIP and the paired opt-out. The opt-out and preference checks use the local manager. These checks cover the viewer. The app-specific pages above describe the actual editor and model runs.
+The workshop update includes a separate index in `workshops.json`. It preserves the original records and profile IDs. The public and local viewers were exercised at widths from 320 to 1,440 CSS pixels. Four complete runs checked every request, command and workshop guide, both download controls, the contents of each ZIP and the paired opt-out. The opt-out and preference checks use the local manager. These checks cover the viewer. The app-specific pages above describe the actual editor and model runs.
 
 The December 30, 2026 project snapshot covers 17 Craft apps plus DiaCraft. Each has a desktop starter. Four additional SolidCraft projects have editable files, repeatable build commands, comparison models and their own instructions. Most starters create a file from a request. Projects that need an input include it.
 
@@ -50,8 +51,8 @@ python3 build.py --manager
 python3 -m unittest -v test_library
 ```
 
-Publish the contents of `build/public/` together, preserving relative paths. The all-project download includes the 22 original projects and the eight desktop ZIPs. The guide download contains the 22 original guides, three SolidCraft 0.78 guides, desktop additions, shared PDF guide and optional worked examples. Keep `build/manager/` local. Each output contains a manifest and has an adjacent ZIP. The distributed archive has SHA-256 `3fca70696f7be97201fa1057e088af86dfe4628626cb34be79802c010e1671ca`. A different zlib release can produce different compressed bytes.
+Publish the contents of `build/public/` together, preserving relative paths. The all-project download includes the 22 original projects and the nine desktop ZIPs. The guide download contains the 22 original guides, three SolidCraft 0.78 guides, the SolidCraft 0.79 Prism guide, desktop additions, shared PDF guide and optional worked examples. Keep `build/manager/` local. Each output contains a manifest and has an adjacent ZIP. The distributed archive has SHA-256 `afcf1ab86ecb0986c220e0ce3748e111d2efbb394130aaa3fb5ff3d9dedb5307`. A different zlib release can produce different compressed bytes.
 
-To exercise the interface, run `python3 check_browser.py` and `python3 check_workshops.py` in a Python environment with Playwright and Chromium. Set `CHROMIUM` to an alternate browser executable if needed. The test uses isolated contexts for six viewport sizes and checks navigation, filters, exported choices and download hashes. Use `--quick` to skip the full download checks.
+To exercise the interface, run `python3 check_browser.py` and `python3 check_workshops.py` in a Python environment with Playwright and Chromium. Set `CHROMIUM` to an alternate browser executable if needed. The test uses isolated contexts for six viewport sizes and checks navigation, filters, exported choices and download hashes. Use `--quick` to skip the full download checks. Run `python3 check_prism.py` to extract the standalone workshop, try all four prompts, compare the six views and verify the design downloads in an offline browser at seven viewport sizes. This browser check exercises the example viewer. Use the [Prism verifier](desktop/solidcraft/prism/README.md) to check the designs with the SolidCraft CLI.
 
 The source snapshot pairs each example with an app version, guide hash and dated results. Guide files are UTF-8 with LF line endings. Refresh the checks when changing a guide. Keep personal data, account identifiers, API keys, logs and private model state out of these public assets.

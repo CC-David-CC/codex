@@ -17,7 +17,7 @@ def check(browser, name, width, full):
     catalog = json.loads((site / "records.json").read_text(encoding="utf-8"))
     examples = {row["id"]: row["guide"] for row in catalog["profiles"]}
     fixed = {row["id"]: row for row in data["profiles"]}
-    assert len(fixed) == 3
+    assert len(fixed) == 4
     url = (site / "index.html").as_uri()
     ctx = browser.new_context(
         viewport={"width": width, "height": 900},
@@ -80,7 +80,7 @@ def check(browser, name, width, full):
     dlg = page.locator("dialog")
     page.goto(url + "#examples/workshops")
     work = page.locator(".work")
-    expect(work).to_have_count(8)
+    expect(work).to_have_count(9)
     expect(page.locator(".card")).to_have_count(0)
     fit()
     shot("list")
@@ -151,16 +151,18 @@ def check(browser, name, width, full):
                 fit()
                 audit["tasks"] += 1
             close()
-        assert audit["tasks"] == 19
+        assert audit["tasks"] == 23
     query = page.locator("#query")
     query.fill("pdf 12 mm")
     expect(work).to_have_count(3)
     query.fill("")
+    query.fill("prism energy")
+    expect(work).to_have_count(1)
     query.fill("atlas 505")
     expect(work).to_have_count(1)
     query.fill("")
     page.locator("#app").select_option("SolidCraft")
-    expect(work).to_have_count(6)
+    expect(work).to_have_count(7)
     page.locator('[data-action="list"]').click()
     fit()
     page.locator('[data-action="mark"][data-id="pdf-sketch"]').click()
@@ -168,7 +170,7 @@ def check(browser, name, width, full):
     expect(work).to_have_count(1)
     page.locator("nav a[href='#prefills']").click()
     page.locator('.chip[data-id="Workshops"]').click()
-    expect(work).to_have_count(8)
+    expect(work).to_have_count(9)
     fit()
     page.locator(".work-name").first.click()
     fit()

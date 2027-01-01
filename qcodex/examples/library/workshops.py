@@ -250,6 +250,41 @@ WORKSHOPS = {
         preview="Maps-72-Drawers.png",
         guide="solidcraft.atlas",
     ),
+    "solidcraft-prism": Workshop(
+        "Prism · A colour dial",
+        "solidcraft/Prism-0.79.zip",
+        (SOLID,),
+        "Turn a dial, check its fit and inspect a section. Compare two motor simulations to find out where braking energy goes.",
+        "Use SolidCraft 0.79 on desktop. Extract the whole ZIP and open Prism/index.html to compare results. Use a fresh copy of Prism.sc for each request.",
+        (
+            Task(
+                "Turn the dial",
+                "Turn.txt",
+                "Prism.sc",
+                "The test starts at 0° before the move. With the accepting supply the motor passes without warnings. Reopen Apricot.sc and check that +45° puts Apricot at (32, 0) mm under the pointer.",
+            ),
+            Task(
+                "Check the fit",
+                "Try-it.txt",
+                "Prism.sc",
+                "In Ready.sc the diameter is 93.50 mm and the worst-case range improves from 0.10–0.50 to 0.30–0.70 mm. Both saved volume measurements still work.",
+            ),
+            Task(
+                "Inspect a slice",
+                "Inspect.txt",
+                "Prism.sc",
+                "The case diameters are 94 and 100 mm. The dial diameters are 8.50 and 93.70 mm. The case wall is 3 mm thick. Two frames share datum A and both references resolve.",
+            ),
+            Task(
+                "Follow the energy",
+                "Power.txt",
+                "Prism.sc",
+                "Both simulations pass with 779.326 µJ of winding heat. Only one supply accepts the 18.393 µJ returned. The other triggers a warning. Check that the original stays unchanged.",
+            ),
+        ),
+        preview="Views/Apricot-top.png",
+        guide="solidcraft.prism",
+    ),
 }
 
 

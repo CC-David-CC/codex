@@ -129,9 +129,9 @@ function openWorkshop(id,index=0,focusTask=false) {
   (task.full ? 'Check SolidCraft in the MCP menu. If it includes <code>import_dxf</code>, use the compact steps below. Otherwise, choose Full desktop menu below.' :
    'Run the command below in a terminal in that folder.')+'</p>'+
   (task.full ? '<h3>Compact Linux profile</h3>' : '')+
-  (task.guide?'<p>Use the 0.78 example profile for this one session. If your launcher has no guide selector, copy the guide and request together into a new SolidCraft chat.</p>':'')+
+  (task.guide?'<p>Use the SolidCraft '+h(P.get(task.guide).release)+' example profile for this one session. If your launcher has no guide selector, copy the guide and request together into a new SolidCraft chat.</p>':'')+
   '<div class="run-line"><code id="work-command">'+h(task.command)+'</code>'+control('Copy command','copy','copyPractice','work-command')+'</div>'+
-  '<h3>Ask for this change</h3><pre id="work-request">'+h(task.prompt)+'</pre>'+
+  '<h3>Ask QCodex</h3><pre id="work-request">'+h(task.prompt)+'</pre>'+
   '<div class="wrap">'+btn('Copy request','copy','copyPractice','dark','work-request')+
   (task.guide?btn('Copy guide and request','copy','copyWorkshop','',index):'')+'</div>'+
   '<h3>What to check</h3><p>'+h(task.check)+'</p>'+instructionPreview(task)+fullDesktopRequest(task)+

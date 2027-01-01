@@ -304,6 +304,9 @@ class Reopen(unittest.TestCase):
     def test_clean_reopen_uses_separate_reader(self):
         result = self.check_reuse("opened")
         self.assertTrue(result["read_only"])
+        self.assertTrue(result["temporary"])
+        self.assertEqual(result["purpose"], "verify_saved_copy")
+        self.assertIn("closed it", result["note"])
         self.assertEqual(result["features"], 3)
         self.assertEqual(self.sends, ["doc.info", "doc.open", "doc.info", "doc.info"])
 

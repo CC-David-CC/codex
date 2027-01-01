@@ -1,0 +1,1 @@
+When this dial slows down, does the energy it returns become heat? Try the same half-second move in Prism.sc with a power supply that can take energy back and one that can’t. Tell me plainly if the simulated motor passes, where the energy goes, and which warning changes. Keep my drawing untouched.

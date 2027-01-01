@@ -419,7 +419,9 @@ class Designs:
                 "read_only": True,
                 "features": loaded["features"],
                 "errors": errors,
-                "note": "A separate process opened the saved file. Calls still use the original tab.",
+                "purpose": "verify_saved_copy",
+                "temporary": True,
+                "note": "QCodex checked the saved copy with a temporary read-only reader and closed it. Further calls use the original tab with its existing permissions.",
             }
         finally:
             self.retire(probe)
