@@ -19,7 +19,7 @@ from guide_manager import (
 from public_guides import CHECKED_PDF_WORKSHOPS
 
 ROOT = Path(__file__).resolve().parents[1]
-RELEASE = "18831eae89498c485fa838e2cdec4cb5b44c9930ec616bb4a61333c41da38072"
+RELEASE = "d73e5a12677458ad8d6586cdc07f2f9dbefd2c75d10a51e3c2eb73536806f8d2"
 
 
 def sha(data):

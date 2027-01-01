@@ -47,7 +47,7 @@ The original SolidCraft exercises show the version they were prepared for. You c
 
 ## Try a SolidCraft workshop
 
-[Prism](solidcraft/prism) uses SolidCraft 0.79. Start with a fresh copy of Prism.sc. Open the workshop page to try the dial, change its diameter, inspect the section and see how the power supply affects the motor warnings.
+[Prism](solidcraft/prism) uses SolidCraft 0.79. Start with a fresh copy of Prism.sc. Open the workshop page to try the dial, change its diameter, inspect the section and see how the power supply affects the motor warnings. [Try three variations](solidcraft/prism-checks.md) to check the timing, supply and output name.
 
 ```sh
 QCODEX_GUIDE=solidcraft.prism qcodex --app solid

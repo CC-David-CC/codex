@@ -19,9 +19,9 @@ from zipfile import ZipFile
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import public_guides as guides
 
-MANIFEST = "f9bf4d429558ec82384dcd866ecb55688aadde2dbcd9ddaacdb2210711ab4bf7"
+MANIFEST = "932d3450da35529d109897c40019f5e1fc71d0f6256406046d576f55ee6b31cd"
 CHECKED_PDF_MANIFEST = (
-    "e7cd8a63a7887b838188e90004458708a2c06e4bde078198728d1338c87dcafe"
+    "b10048159e52d8e047c607ff61f3fe483b606361e86ebc205dc4655a8749d30b"
 )
 DEFAULT_IDLE = 30 * 60
 

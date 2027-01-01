@@ -220,7 +220,7 @@ $('magnify').innerHTML=icon('search',17);
 $('date').textContent='Project tests · '+DATA.time.slice(0,10)+' · Ubuntu & WebOS';
 $('app').innerHTML='<option value="">All apps</option>'+apps.map(x=>'<option>'+h(x)+'</option>').join('');
 $('app').onchange=draw;$('query').oninput=draw;
-$('detail').addEventListener('close',()=>{current=null;if(!document.body.contains($('notice'))||$('detail').contains($('notice')))document.body.append($('notice'));if(lastFocus?.isConnected)lastFocus.focus({preventScroll:true})});
+$('detail').addEventListener('close',()=>{if($('detail').open)return;current=null;if(!document.body.contains($('notice'))||$('detail').contains($('notice')))document.body.append($('notice'));if(lastFocus?.isConnected)lastFocus.focus({preventScroll:true})});
 $('detail').addEventListener('click',e=>{if(e.target===$('detail')&&e.clientX<$('detail').getBoundingClientRect().left)$('detail').close()});
 document.addEventListener('keydown',e=>{
  if(e.key==='/'&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!$('detail').open&&!$('filters').hidden&&e.target!==$('query')){e.preventDefault();$('query').focus()}
