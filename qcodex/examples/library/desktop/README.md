@@ -81,6 +81,10 @@ Use Python 3.11 or later. From the parent library directory run `python3 desktop
 
 For a matching Linux Craft launcher build, stage the contents of that directory beside `launch.py`. In that staging folder, apply [the optional launcher hook](launch.patch) and install a command named `qcodex-examples` pointing at `guide_manager.py`. Keep the pinned app versions in sync with the guide versions. The helper expects the Craft launcher's `-c` configuration interface and the registered server names for the local menu. The signed desktop installer has a separate release process.
 
+### Check the visible result
+
+[Seven linked editor examples](linked/README.md) add optional checks for the active file and visible result. The Welcome title in EffectCraft, for instance, starts outside the frame. The linked example shows how to bring it into view after reopening the composition.
+
 ### Connect the desktop material editors
 
 The optional Linux Python launcher can locate MaterialCraft beside its registered tools when TextureCraft imports a linked material. Stage the guide and readiness changes first. Apply [the companion patch](materialcraft.patch) to `launch.py` and [the folder patch](material-folders.patch) to `session_paths.py`. Install [material_window.py](material_window.py) beside the launcher with execute permission. The child window uses its own MaterialCraft app list and respects disabled automation. Explicit editor and CLI paths still take precedence over discovery.

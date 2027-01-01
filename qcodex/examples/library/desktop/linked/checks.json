@@ -1,0 +1,141 @@
+{
+  "dateUtc": "2027-01-01",
+  "platform": "Ubuntu 26.04 x86-64, private X11, Python Craft launcher and QCodex 0.179.0",
+  "method": "Isolated scripted MCP clients, synthetic first answers and fresh editor processes. No external model or speed assessment.",
+  "sha256": {
+    "priorAdapter": "93216dac975949d5d75dcc2b2114794fcd3a7abd81a9ccf5c70a9f4c3148f748",
+    "adapter": "f7de42c3e6840ce11ce2dec3d215b89cdb8a954643dee7a5a13eec034ae19b6e",
+    "helper": "24ec1d373adbcabc97a0b8ae1a665499b39db9911d8cd330612f6827f0e180ae",
+    "patch": "142a86d01fda10052e94f4cadf78357fe165d188f236df735505e529d1e85f9e",
+    "recipes": "711e2f59a033bea6ef9fa3e1a4bb401c59375bd4b12a9890d16d8a9e332d5492"
+  },
+  "editorVersions": {
+    "anicraft": "0.4.0",
+    "cadcraft": "0.22.1",
+    "deckcraft": "0.20.0",
+    "designcraft": "0.23.0",
+    "effectcraft": "0.27.1",
+    "figcraft": "0.21.0",
+    "filmcraft": "0.21.1",
+    "gridcraft": "0.20.0",
+    "lightcraft": "0.24.0",
+    "materialcraft": "0.5.1",
+    "pdfcraft": "0.24.0",
+    "photocraft": "0.26.0",
+    "solidcraft": "0.79.0",
+    "soundcraft": "0.21.0",
+    "texturecraft": "0.7.4",
+    "vectorcraft": "0.25.3",
+    "wordcraft": "0.22.0"
+  },
+  "discoveryComparisons": [
+    {
+      "mode": "linked",
+      "flags": [],
+      "apps": 17,
+      "tools": 367,
+      "changedDescriptions": 7
+    },
+    {
+      "mode": "linked",
+      "flags": [
+        "--no-examples"
+      ],
+      "apps": 17,
+      "tools": 367,
+      "changedDescriptions": 0
+    },
+    {
+      "mode": "linked",
+      "flags": [
+        "--full-tools"
+      ],
+      "apps": 17,
+      "tools": 636,
+      "changedDescriptions": 0
+    },
+    {
+      "mode": "background",
+      "flags": [
+        "--headless"
+      ],
+      "apps": 17,
+      "tools": 335,
+      "changedDescriptions": 0
+    },
+    {
+      "mode": "background",
+      "flags": [
+        "--headless",
+        "--no-examples"
+      ],
+      "apps": 17,
+      "tools": 335,
+      "changedDescriptions": 0
+    },
+    {
+      "mode": "background",
+      "flags": [
+        "--project-only"
+      ],
+      "apps": 15,
+      "tools": 301,
+      "changedDescriptions": 0
+    }
+  ],
+  "missingToolChecks": {
+    "cad": {
+      "missingToolTrials": 7,
+      "tool": "new_drawing"
+    },
+    "deck": {
+      "missingToolTrials": 7,
+      "tool": "create_presentation"
+    },
+    "effect": {
+      "missingToolTrials": 10,
+      "tool": "open_project"
+    },
+    "fig": {
+      "missingToolTrials": 7,
+      "tool": "run_command"
+    },
+    "light": {
+      "missingToolTrials": 8,
+      "tool": "import"
+    },
+    "material": {
+      "missingToolTrials": 8,
+      "tool": "graph_new"
+    },
+    "pdf": {
+      "missingToolTrials": 6,
+      "tool": "doc_open"
+    }
+  },
+  "firstRequests": {
+    "observed": 39,
+    "individualAndGroupNotes": {
+      "cad": "new_drawing",
+      "deck": "create_presentation",
+      "effect": "open_project",
+      "fig": "run_command",
+      "light": "import",
+      "material": "graph_new",
+      "pdf": "doc_open"
+    },
+    "unexpectedNotes": 0,
+    "requiredServerFailedBeforeRequest": true,
+    "delayedStartupSeconds": 35
+  },
+  "linkedExercises": {
+    "launches": 17,
+    "tools": 367,
+    "calls": 172,
+    "images": 10,
+    "outputs": 20,
+    "readCalls": 47
+  },
+  "freshFiles": 20,
+  "allClosed": true
+}

@@ -1,0 +1,10 @@
+diff --git a/craft_mcp.py b/craft_mcp.py
+--- a/craft_mcp.py
++++ b/craft_mcp.py
+@@ -35,2 +35,6 @@
+         )
++        if "--headless" not in sys.argv:
++            from linked_examples import linked_note
++
++            target["description"] += linked_note(app, recipe, by_name)
+     return list(by_name.values())
