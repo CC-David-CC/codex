@@ -105,6 +105,24 @@ For a matching Linux Craft launcher build, stage the contents of that directory 
 
 [Seven linked editor examples](linked/README.md) add optional checks for the active file and visible result. The Welcome title in EffectCraft, for instance, starts outside the frame. The linked example shows how to bring it into view after reopening the composition.
 
+### Keep a budget in one GridCraft workbook
+
+The linked budget checks B4 before saving and again after opening the file.
+It follows the same workbook even if another window takes focus. On earlier
+editors, match the index and title from `new_workbook` in `list_windows`
+and use the row’s integer `doc` for `$doc`. An `alreadyOpen` result checks
+the open workbook. A separate reader can verify the bytes saved on disk.
+
+For a launcher with the original single GridCraft budget menu, prepare a
+matching menu and practice recipe together. From this directory, use a new
+output folder and include both files at the same relative paths in the
+staged package. The script refuses changed or mismatched examples.
+
+```sh
+python3 gridcraft/update_budget.py "$stage" "$stage-budget"
+python3 -m unittest discover -s gridcraft
+```
+
 ### Connect the desktop material editors
 
 The optional Linux Python launcher can locate MaterialCraft beside its registered tools when TextureCraft imports a linked material. Stage the guide and readiness changes first. Apply [the companion patch](materialcraft.patch) to `launch.py` and [the folder patch](material-folders.patch) to `session_paths.py`. Install [material_window.py](material_window.py) beside the launcher with execute permission. The child window uses its own MaterialCraft app list and respects disabled automation. Explicit editor and CLI paths still take precedence over discovery.

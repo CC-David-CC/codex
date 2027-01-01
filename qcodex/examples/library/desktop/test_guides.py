@@ -291,6 +291,10 @@ class GuideTest(unittest.TestCase):
                 "create_presentation", "inspect_document", "save_presentation",
                 "render_slide", "open_presentation", "go_to_slide", "inspect_slide",
             ],
+            "gridcraft": [
+                "agent_folders", "new_workbook", "list_windows", "write_range",
+                "get_cell", "save_workbook", "open_workbook", "inspect_workbook",
+            ],
             "pdfcraft": ["doc_open", "tool_call", "doc_inspect", "text_extract"],
             "photocraft": [
                 "agent_folders", "doc_open", "command_run", "doc_export",
@@ -498,7 +502,7 @@ class GuideTest(unittest.TestCase):
                 "You are working in SolidCraft on the desktop through QCodex. This example was prepared for SolidCraft 0.77.0.",
                 1,
             )
-            if item["id"] in {"wordcraft.starter", "deckcraft.starter", "pdfcraft.starter", "photocraft.starter"}:
+            if item["id"] in {"wordcraft.starter", "deckcraft.starter", "gridcraft.starter", "pdfcraft.starter", "photocraft.starter"}:
                 before, tools = expected.split("Tools used in the linked example\n")
                 rest = tools.split("\n", 1)[1]
                 prompt = self.guide(app.lower())

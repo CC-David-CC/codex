@@ -65,13 +65,17 @@ def workshop_profile(name, text):
 
 # The public manager exports NATIVE_HINTS with its release checksums. Keep
 # launcher-specific advice separate from those records and full workshops.
-# The portable examples list the full editor tools. These four starters need
-# different names in the compact menu, or a subset shared by both modes.
+# List the tools used by each desktop exercise in both editor modes.
+# GridCraft also checks the workbook identity before and after saving.
 STARTER_TOOLS = {
     "wordcraft": "create_document, inspect_document, save_document, render_page, open_document",
     "deckcraft": (
         "create_presentation, inspect_document, save_presentation, render_slide, "
         "open_presentation, go_to_slide, inspect_slide"
+    ),
+    "gridcraft": (
+        "agent_folders, new_workbook, list_windows, write_range, get_cell, "
+        "save_workbook, open_workbook, inspect_workbook"
     ),
     "pdfcraft": "doc_open, tool_call, doc_inspect, text_extract",
     "photocraft": "agent_folders, doc_open, command_run, doc_export, doc_save, doc_inspect",
