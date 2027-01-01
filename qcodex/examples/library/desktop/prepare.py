@@ -8,7 +8,7 @@ import shutil
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo
 
-from guide_manager import CHECKED_PDF_MANIFEST, MANIFEST
+from guide_manager import CHECKED_PDF_MANIFEST, MANIFEST, PRACTICE_ARCHIVE, PRACTICE_SHA256
 from public_guides import CHECKED_PDF_WORKSHOPS
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -109,6 +109,10 @@ def prepare(*, checked_pdf=False):
     expected = CHECKED_PDF_MANIFEST if checked_pdf else MANIFEST
     if sha(assets["SHA256SUMS"]) != expected:
         raise ValueError("The prepared UI does not match the desktop release")
+    # A standalone guide manager can still be prepared from the public release alone.
+    pack = PRACTICE_ARCHIVE.read_bytes() if PRACTICE_ARCHIVE.is_file() else None
+    if pack is not None and sha(pack) != PRACTICE_SHA256:
+        raise ValueError("The practice pack does not match the desktop release")
     stage = ROOT / "build/desktop"
     if stage.exists() or stage.is_symlink():
         raise FileExistsError(f"Use a fresh build directory for {stage}")
@@ -117,6 +121,8 @@ def prepare(*, checked_pdf=False):
         p = stage / "manager" / name
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_bytes(blob)
+    if pack is not None:
+        (stage / PRACTICE_ARCHIVE.name).write_bytes(pack)
     for name in ("guide_manager.py", "public_guides.py"):
         shutil.copy2(ROOT / "desktop" / name, stage / name)
     print(f"Prepared {len(assets)} local UI files and the Python launchers at {stage}")

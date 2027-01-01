@@ -15,6 +15,41 @@ out = Path(__file__).resolve().parents[1] / "screens/desktop"
 out.mkdir(parents=True, exist_ok=True)
 
 
+def check_guide_change(page, server):
+    """Switch guides directly while the first dialog is still open."""
+    for app in ("deckcraft", "wordcraft"):
+        key = app + ".starter"
+        page.goto(server.url + "#prefills/" + key)
+        item = server.items[key]
+        public = page.locator("dialog #instructions")
+        expect(public).to_have_text(item["guide"])
+        native = page.locator("dialog #native-guide")
+        expect(native).to_have_count(1)
+        assert native.text_content() == guides.desktop_text(item)
+    # The old dialog's close event is queued until the next frame. Check the
+    # visible controls once that event has had time to run.
+    page.evaluate("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
+    page.locator('dialog [data-action="tab"][data-id="task"]').click()
+    expect(page.locator("dialog #request")).to_be_visible()
+    link = page.locator('dialog a[href="practice/index.html#wordcraft/first"]')
+    if server.practice:
+        expect(link).to_be_visible()
+        with page.context.expect_page() as opened:
+            link.click()
+        exercise = opened.value
+        try:
+            expect(exercise.locator("#picker")).to_have_value("wordcraft")
+            exercise.locator("#change").click()
+            expect(exercise.locator("#change")).to_have_attribute("aria-pressed", "true")
+            assert exercise.evaluate("window.opener === null")
+        finally:
+            exercise.close()
+    else:
+        expect(link).to_have_count(0)
+    page.keyboard.press("Escape")
+    expect(page.locator("#detail")).not_to_be_visible()
+
+
 def verify(browser, width):
     with (
         tempfile.TemporaryDirectory() as home,
@@ -43,6 +78,8 @@ def verify(browser, width):
                 worker = threading.Thread(target=server.serve_forever, daemon=True)
                 worker.start()
                 try:
+                    if not attempt:
+                        check_guide_change(page, server)
                     page.goto(server.url + "#manage", wait_until="load")
                     expect(page.locator(".manager select")).to_have_count(18)
                     apply = page.locator('[data-action="apply"]')

@@ -3,6 +3,7 @@
 
 import argparse
 import hashlib
+import io
 import json
 import mimetypes
 import secrets
@@ -13,6 +14,7 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote
+from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import public_guides as guides
@@ -36,7 +38,54 @@ def files():
     return paths
 
 
-def app_script(original, profile):
+PRACTICE_ARCHIVE = Path(__file__).resolve().with_name("Craft-Practice.zip")
+PRACTICE_SHA256 = "5f4044d3b272bd70879558375ddbabf528b472057aa98a0b1d94ed146f8adf05"
+
+
+def practice_files(path=PRACTICE_ARCHIVE):
+    """Serve only the bundled examples. Never serve a writable project folder."""
+    try:
+        if not path.is_file() or path.stat().st_size != 459678:
+            return {}
+        data = path.read_bytes()
+    except OSError:
+        return {}
+    if hashlib.sha256(data).hexdigest() != PRACTICE_SHA256:
+        return {}
+    with ZipFile(io.BytesIO(data)) as archive:
+        files = {
+            "practice/" + name.removeprefix("Craft Practice/"): archive.read(name)
+            for name in archive.namelist()
+        }
+    files["Craft-Practice.zip"] = data
+    return files
+
+
+def workshop_script(original, items):
+    """Show the launcher's instructions beside the unmodified public records."""
+    rendered = {key: guides.desktop_text(item) for key, item in items.items()}
+    text = original.decode()
+    start = text.index("function nativeText(")
+    end = text.index("function pairedEnabled()", start)
+    preview = """function nativeExtra(x,p) {
+ const text = desktopGuides[p.id];
+ if (!text || text === p.guide) return '';
+ return '<details class="extra"><summary>Full desktop instructions with this guide</summary>'+
+  '<p>The Linux launcher uses the text below for this selection. The recorded reuse test covers the public guide above. Custom instructions or --no-examples can disable this text.</p>'+
+  copyBlock('native-guide',text,'Copy desktop text')+'</details>';
+}
+
+"""
+    call = "nativeText(task.profile,profile.guide)"
+    if text.count(call) != 1:
+        raise ValueError("Unexpected desktop guide template")
+    return (
+        text[:start] + "const desktopGuides = " + json.dumps(rendered) + ";\n"
+        + preview + text[end:].replace(call, "(desktopGuides[profile.id] || profile.guide)")
+    ).encode()
+
+
+def app_script(original, profile, *, practice=()):
     # The standalone ZIP still supports file://. Only this short-lived, local
     # view has an Apply button and a desktop settings endpoint.
     seed = {
@@ -66,6 +115,28 @@ def app_script(original, profile):
             "case 'export':exportFile('qcodex-guides.json', profileData());break;\n  case 'apply':applyChoices(el);break;",
         ),
     ]
+    # A hash change can open the next guide before the previous dialog's
+    # queued close event runs. Keep the active guide and its focus intact.
+    on_close = "$('detail').addEventListener('close',()=>{"
+    guarded = on_close + "if($('detail').open)return;"
+    if guarded not in text:
+        changes.append((on_close + "current=null;", guarded + "current=null;"))
+    if practice:
+        apps = sorted({
+            path.split("/")[2] for path in practice if path.startswith("practice/files/")
+        })
+        changes.extend([
+            ("return sample(x)+", "return sample(x)+practiceLink(x)+"),
+            ("+nativeExtra(x,p)+", "+nativeExtra(x,p)+practiceLink(x)+"),
+        ])
+        text += "\nfunction practiceLink(x) {\n const practiceApps = " + json.dumps(apps) + ";\n" + """
+ const app=x.name.toLowerCase();
+ if(x.profile!==app+'.starter' || !practiceApps.includes(app)) return '';
+ return '<div class="wrap"><a class="btn" target="_blank" rel="noopener" href="practice/index.html#'+
+  encodeURIComponent(app)+'/first">Try both requests</a>'+
+  '<a class="btn" download href="Craft-Practice.zip">Download practice pack</a></div>';
+}
+"""
     for a, b in changes:
         if text.count(a) != 1:
             raise ValueError("Unexpected manager template")
@@ -124,6 +195,15 @@ class View(BaseHTTPRequestHandler):
 
     def do_GET(self):
         name = self.path_key()
+        if name in self.server.practice:
+            self.server.touched = time.monotonic()
+            media = {
+                ".html": "text/html",
+                ".css": "text/css",
+                ".js": "text/javascript",
+                ".md": "text/plain",
+            }.get(Path(name).suffix, "application/octet-stream")
+            return self.reply(HTTPStatus.OK, self.server.practice[name], media)
         if name not in self.server.allowed:
             return self.reply(HTTPStatus.NOT_FOUND)
         try:
@@ -141,7 +221,11 @@ class View(BaseHTTPRequestHandler):
                     b".intro .wrap{flex-shrink:0;max-width:100%}"
                 )
             if name == "app.js":
-                blob = app_script(blob, guides.load(self.server.items))
+                blob = app_script(
+                    blob, guides.load(self.server.items), practice=self.server.practice
+                )
+            if name == "workshops.js":
+                blob = workshop_script(blob, self.server.items)
         except (OSError, ValueError):
             return self.reply(HTTPStatus.CONFLICT, b"Library or profile changed")
         self.server.touched = time.monotonic()
@@ -185,7 +269,13 @@ class LocalView(ThreadingHTTPServer):
     def __init__(self):
         self.items = guides.catalog()
         self.allowed = files()
-        app_script((guides.SITE / "app.js").read_bytes(), guides.load(self.items))
+        self.practice = practice_files()
+        app_script(
+            (guides.SITE / "app.js").read_bytes(),
+            guides.load(self.items),
+            practice=self.practice,
+        )
+        workshop_script((guides.SITE / "workshops.js").read_bytes(), self.items)
         super().__init__(("127.0.0.1", 0), View)
         self.address = f"127.0.0.1:{self.server_port}"
         self.prefix = "/" + secrets.token_urlsafe(28) + "/"
@@ -203,6 +293,9 @@ def main():
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument(
         "--manage", action="store_true", help="Open desktop guide preferences"
+    )
+    modes.add_argument(
+        "--practice", action="store_true", help="Open the 17 desktop editors’ practice exercises"
     )
     modes.add_argument("--list", action="store_true", help="Show selected guides")
     modes.add_argument(
@@ -225,6 +318,10 @@ def main():
     else:
         with LocalView() as view:
             target = view.url + ("#manage" if args.manage else "#examples")
+            if args.practice:
+                if not view.practice:
+                    raise ValueError("The matching Craft Practice pack is unavailable")
+                target = view.url + "practice/index.html"
             if not webbrowser.open(target):
                 print("Open this temporary address on this machine", target, flush=True)
             view.serve_locally()

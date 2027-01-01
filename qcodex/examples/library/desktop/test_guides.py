@@ -227,13 +227,154 @@ class GuideTest(unittest.TestCase):
                 bad_path.unlink()
                 self.assertEqual(guides.launch_options("solidcraft", []), [])
 
+    def test_solidcraft_example_versions_do_not_identify_the_running_app(self):
+        previous = "You are working in SolidCraft 0.77.0 on the desktop through QCodex."
+        current = "You are working in SolidCraft on the desktop through QCodex. This example was prepared for SolidCraft 0.77.0."
+        for name in ("starter", "dawn", "orbit", "tide", "fold"):
+            key = "solidcraft." + name
+            with self.subTest(key=key), patch.dict(os.environ, {"QCODEX_GUIDE": key}):
+                record = self.items[key]
+                self.assertTrue(record["guide"].startswith(previous + "\n"))
+                options = guides.workflow_options(["solidcraft"], ["exec"])
+                prompt = tomllib.loads(options[1])["developer_instructions"]
+                self.assertNotIn(previous, prompt)
+                self.assertEqual(
+                    prompt,
+                    current + record["guide"][len(previous):] + "\n"
+                    + guides.NATIVE_HINTS["solidcraft"]
+                    + ("\n" + guides.STARTER_TIPS["solidcraft"] if name == "starter" else ""),
+                )
+                self.assertEqual(guides.catalog()[key], record)
+        self.assertEqual(guides.load(self.items), self.profile)
+
+    def test_examples_keep_the_users_target_and_values(self):
+        checks = {
+            "gridcraft": ("list_windows", "never use index", "alreadyOpen", "save_workbook"),
+            "photocraft": ("flipCanvasVertical", "flipCanvasHorizontal"),
+            "anicraft": ("frame count", "last frame", "motion", "95", "96"),
+            "designcraft": ("$0.story", "UTF-8", "completed", "get_story"),
+            "materialcraft": ('"connectFrom":{"node":', "session_inspect", "both dimensions"),
+            "texturecraft": ("viewport", "stamps"),
+            "deckcraft": ("slide count", "cover", "set_text", "inspect_slide", "Blank"),
+            "wordcraft": ("create_document", "paragraphs", "selected"),
+            "soundcraft": ("track.new", "track names"),
+            "effectcraft": ("layer.newText", "add_keyframe"),
+            "solidcraft": ("requested dimensions", "volume_mm3"),
+        }
+        for server, terms in checks.items():
+            with self.subTest(server=server):
+                key = server + ".starter"
+                record = self.items[key]
+                with patch.dict(os.environ, {"QCODEX_GUIDE": key}):
+                    prompt = self.guide(server)
+                    for word in terms:
+                        self.assertIn(word, prompt)
+                    self.assertEqual(guides.catalog()[key], record)
+                    self.assertEqual(guides.launch_options(server, ["resume"]), [])
+                if server != "gridcraft":
+                    self.assertNotIn("never use index", prompt)
+                with patch.dict(os.environ, {"QCODEX_GUIDE": "off"}):
+                    self.assertEqual(guides.launch_options(server, ["exec"]), [])
+        self.assertEqual(guides.load(self.items), self.profile)
+
+    def test_compact_launch_uses_only_tools_in_both_editor_modes(self):
+        expected = {
+            "wordcraft": [
+                "create_document", "inspect_document", "save_document",
+                "render_page", "open_document",
+            ],
+            "deckcraft": [
+                "create_presentation", "inspect_document", "save_presentation",
+                "render_slide", "open_presentation", "go_to_slide", "inspect_slide",
+            ],
+            "pdfcraft": ["doc_open", "tool_call", "doc_inspect", "text_extract"],
+            "photocraft": [
+                "agent_folders", "doc_open", "command_run", "doc_export",
+                "doc_save", "doc_inspect",
+            ],
+        }
+        for app, tools in expected.items():
+            with self.subTest(app=app):
+                key = app + ".starter"
+                original = self.items[key]["guide"]
+                text = self.guide(app)
+                self.assertIn("Tools for this desktop example\n" + ", ".join(tools) + "\n", text)
+                self.assertNotIn("Tools used in the linked example", text)
+                self.assertEqual(guides.catalog()[key]["guide"], original)
+                self.assertIn("Tools used in the linked example", original)
+
+    def test_local_view_uses_the_actual_launch_text(self):
+        source = (guides.SITE / "workshops.js").read_bytes()
+        local = manager.workshop_script(source, self.items).decode()
+        marker = "const desktopGuides = "
+        self.assertNotIn(marker.encode(), source)
+        records, _ = json.JSONDecoder().raw_decode(local.split(marker, 1)[1])
+        self.assertEqual(set(records), set(self.items))
+        for key, item in self.items.items():
+            with self.subTest(key=key):
+                with patch.dict(os.environ, {"QCODEX_GUIDE": key}):
+                    self.assertEqual(records[key], self.guide(item["app"].lower()))
+        self.assertIn("Copy desktop text", local)
+        self.assertIn("public guide", local)
+        self.assertEqual(guides.load(self.items), self.profile)
+
+    def test_a_queued_close_leaves_the_new_guide_active(self):
+        source = (guides.SITE / "app.js").read_bytes()
+        handler = b"$('detail').addEventListener('close',()=>{"
+        guarded = handler + b"if($('detail').open)return;current=null;"
+        legacy = source.replace(guarded, handler + b"current=null;")
+        fixed = legacy.replace(handler + b"current=null;", guarded)
+        self.assertNotEqual(legacy, fixed)
+        for template in (legacy, fixed):
+            script = manager.app_script(template, self.profile)
+            self.assertEqual(script.count(guarded), 1)
+            self.assertNotIn(handler + b"current=null;", script)
+
+    def test_practice_comes_only_from_the_bundled_archive(self):
+        files = manager.practice_files()
+        self.assertEqual(len(files), 54)
+        self.assertEqual(prepare.sha(files["Craft-Practice.zip"]), manager.PRACTICE_SHA256)
+        self.assertIn(b"Craft practice", files["practice/index.html"])
+        self.assertIn("practice/files/solidcraft/change/Plate10.sc", files)
+        pack = self.temp / "Craft-Practice.zip"
+        self.assertEqual(manager.practice_files(pack), {})
+        with ZipFile(pack, "w") as z:
+            z.writestr("Craft Practice/index.html", b"other page")
+        self.assertEqual(manager.practice_files(pack), {})
+        with patch.object(prepare, "PRACTICE_ARCHIVE", pack):
+            with self.assertRaisesRegex(ValueError, "practice pack"):
+                prepare.prepare()
+        with patch("sys.stderr", new=io.StringIO()):
+            self.assertEqual(manager.practice_files(self.temp), {})
+        source = (guides.SITE / "app.js").read_bytes()
+        without = manager.app_script(source, self.profile, practice=False)
+        with_pack = manager.app_script(source, self.profile, practice=files)
+        self.assertNotIn(b"practice/index.html", without)
+        self.assertIn(b"practice/index.html", with_pack)
+        apps, _ = json.JSONDecoder().raw_decode(with_pack.decode().split("const practiceApps = ", 1)[1])
+        self.assertEqual(len(apps), 17)
+        self.assertNotIn("diacraft", apps)
+        self.assertNotIn(b"practice/index.html", source)
+
     def test_selection(self):
         self.assertEqual(len(self.profile["selection"]), 18)
         for item in self.items.values():
             app = item["app"]
             self.profile["selection"][app] = guides.reference(item)
             self.save(self.profile)
-            self.assertTrue(self.guide(app.lower()).startswith(item["guide"]))
+            expected = item["guide"].replace(
+                "You are working in SolidCraft 0.77.0 on the desktop through QCodex.",
+                "You are working in SolidCraft on the desktop through QCodex. This example was prepared for SolidCraft 0.77.0.",
+                1,
+            )
+            if item["id"] in {"wordcraft.starter", "deckcraft.starter", "pdfcraft.starter", "photocraft.starter"}:
+                before, tools = expected.split("Tools used in the linked example\n")
+                rest = tools.split("\n", 1)[1]
+                prompt = self.guide(app.lower())
+                self.assertTrue(prompt.startswith(before))
+                self.assertIn(rest, prompt)
+            else:
+                self.assertTrue(self.guide(app.lower()).startswith(expected))
             self.assertEqual(guides.load(self.items), self.profile)
             self.assertEqual(guides.config_path().stat().st_mode & 0o777, 0o600)
             self.profile["selection"][app] = None
@@ -318,6 +459,11 @@ class GuideTest(unittest.TestCase):
                     "index.html",
                     "catalog.js",
                     "app.js",
+                    "workshops.js",
+                    "practice/index.html",
+                    "practice/verify.js",
+                    "practice/files/wordcraft/change/notes.docx",
+                    "Craft-Practice.zip",
                     "studio/Orbit/Try%20this.txt",
                 ]:
                     self.assertEqual(request(server.prefix + name), 200)
@@ -327,6 +473,8 @@ class GuideTest(unittest.TestCase):
                     server.prefix + "%2e%2e%2fREADME.md",
                     server.prefix + "%2fetc%2fhosts",
                     server.prefix + "preferences",
+                    server.prefix + "practice/files/missing",
+                    server.prefix + "practice/../app.js",
                 ]:
                     self.assertEqual(request(name), 404)
                 uri = server.prefix + "preferences"

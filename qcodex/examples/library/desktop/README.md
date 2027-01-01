@@ -2,6 +2,10 @@
 
 [Download Craft Practice](Craft-Practice.zip) for 17 desktop editors. Extract it and open `Craft Practice/index.html`. Try a request, change one part and check your saved work offline. [Browse the 34 requests](practice) or [compare the direct tests and local model runs](practice/validation.md). To verify a checkout and the archive together, run `python3 -B check_practice.py` from this folder.
 
+In the Linux example profile, run `qcodex-examples --practice` to open the exercises. You can also choose **Try both requests** in a starter example. The local viewer serves a verified copy of the pack. It has no access to your project folder. Only the files you select go into the checker, which runs in your browser.
+
+Under **Prefills**, open a guide and expand **Full desktop instructions with this guide** to see the text for that selection whenever it differs from the public guide. This includes the compact tool names and the notes used by the Linux launcher. The public guide download, version and recorded reuse measurements stay tied to the original text. A full tool menu, a private instruction override or another launcher can change what the model receives.
+
 [Try Sea Glass](texturecraft/Sea-Glass) in TextureCraft 0.7.4 and MaterialCraft 0.5.1. Start with the teal material, soften the reflection and keep both finishes editable. A third project adds an amber layer. [Download the workshop](texturecraft/Sea-Glass.zip), extract it to a new folder and open `index.html`. You can compare the renders and check your own projects offline. See [tested requests and file types](texturecraft) for the native checks, QCodex runs and local model results.
 
 [Convert a PDF into an editable 2D drawing](cadcraft). Compare a vector page with a traced scan, check the actual size and edit a revision label in CADCraft.
@@ -26,6 +30,8 @@ QCODEX_GUIDE=off qcodex-word
 ```
 
 A starter guide is the default for a single Craft app. An explicit choice in the environment takes precedence over the saved selection. The launcher skips these optional guides for `--no-examples`, `--full-tools`, and existing custom developer instructions. The compact menu can add a short tool hint after the chosen guide. A guide cannot install an app. DiaCraft appears in the library even when a launcher has only the 17 primary Craft shortcuts.
+
+The original SolidCraft exercises show the version they were prepared for. You can use them with newer editors. The desktop prompt keeps the example version separate from the version of the connected editor. Your saved selection and the public example files stay the same.
 
 ## Try a SolidCraft workshop
 

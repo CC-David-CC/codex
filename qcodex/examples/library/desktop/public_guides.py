@@ -63,6 +63,90 @@ def workshop_profile(name, text):
     }
 
 
+# The public manager exports NATIVE_HINTS with its release checksums. Keep
+# launcher-specific advice separate from those records and full workshops.
+# The portable examples list the full editor tools. These four starters need
+# different names in the compact menu, or a subset shared by both modes.
+STARTER_TOOLS = {
+    "wordcraft": "create_document, inspect_document, save_document, render_page, open_document",
+    "deckcraft": (
+        "create_presentation, inspect_document, save_presentation, render_slide, "
+        "open_presentation, go_to_slide, inspect_slide"
+    ),
+    "pdfcraft": "doc_open, tool_call, doc_inspect, text_extract",
+    "photocraft": "agent_folders, doc_open, command_run, doc_export, doc_save, doc_inspect",
+}
+
+STARTER_TIPS = {
+    "wordcraft": (
+        "For a new document, create_document accepts the requested paragraphs in order with their styles. "
+        "Use the returned document ID. In an existing document, check the selected range and occurrence "
+        "before editing. Keep the other occurrences intact. Verify the text and styles after saving."
+    ),
+    "soundcraft": (
+        "For an empty session, use new_session once. Send track.new separately for each requested track. "
+        "Use the actual track names in order and check all of them with inspect_session after reopening."
+    ),
+    "gridcraft": (
+        "For a new blank workbook use new_workbook({}). Keep the same workbook through the edit, save and check. "
+        "When working in the active workbook alone, omit doc and window throughout. With multiple workbooks, "
+        "use list_windows to match the active row to the returned index. Read doc or window from that row and "
+        "use the same target for write_range, save_workbook and get_cell. IDs can differ, so never use index "
+        "as either ID. Honor an explicit target. If open_workbook returns alreadyOpen, verify the path and "
+        "the target again. You are reading an open workbook. Check the formula and recalculate the total "
+        "from the requested numbers."
+    ),
+    "photocraft": (
+        "Choose the axis from the request. image.imageRotation.flipCanvasVertical swaps top and bottom. "
+        "image.imageRotation.flipCanvasHorizontal swaps left and right. Check the exported preview against "
+        "the requested direction and keep the original image intact."
+    ),
+    "anicraft": (
+        "Use the requested fps both when creating the file and when setting the stage. For a motion tween "
+        "include the shape, timeline extension, tween and motion key. A new timeline starts with one frame. "
+        "For 96 frames insert 95 more at frame 0. Use the requested frame count minus one for the last frame "
+        "index. Call anicraft_render on that frame when requested. Verify length, fps and motion after reopening."
+    ),
+    "designcraft": (
+        "For the invitation, one batch can create the text frame, select both lines, size and center them, "
+        "select the title and apply its size and weight. In that batch, use \"$0.story\" for the story "
+        "returned by the first command. text.select offsets count UTF-8 bytes. Recompute them for new text. "
+        "Check completed before continuing. All six completed means the frame and styles are ready to render "
+        "and save. After a partial batch, inspect what changed before retrying. After reopening, use "
+        "inspect_document and get_story with the returned story ID to check the text."
+    ),
+    "materialcraft": (
+        "For a fresh material use graph_new with newPackage true and omit document. Set size and height "
+        "to the requested values. Verify both dimensions. Use the integer source ID in an object. "
+        'If node_add returns {"id":13}, pass "connectFrom":{"node":13} on the next node. '
+        "This already connects the input. Check the graph, source, output port, destination and input "
+        "with session_inspect after reopening."
+    ),
+    "texturecraft": (
+        "Use the requested texture resolution for project_new and the actual viewport for paint_stroke. "
+        "Keep coordinates in that viewport and use a quoted hex color for the paint. A reply with zero "
+        "stamps means no mark was made. Check the view before retrying. Render the saved result after reopening."
+    ),
+    "effectcraft": (
+        "Set the requested title directly in layer.newText once. Reuse that layer ID in add_keyframe "
+        "for both position keys. If a call fails, inspect the existing layers before retrying. "
+        "Check the preview when the title should be visible. Verify the layer count, title and keys after reopening."
+    ),
+    "deckcraft": (
+        "For a new deck, create_presentation creates the cover from title. Put only the remaining slides "
+        "in slides. Check the slide count. A Blank layout or empty title can still have text. Inspect the "
+        "target with inspect_slide using its zero-based index. Match the existing text to its shape ID. "
+        "Use go_to_slide with that index before set_text with the ID and requested wording. "
+        "Preserve other labels and the footer. Reopen and inspect the edited slide."
+    ),
+    "solidcraft": (
+        "For a new rectangular plate, use the requested dimensions for the rectangle. Calculate the expected "
+        "volume of a plain plate from its length, width and thickness. Compare the measured bounding box and "
+        "volume_mm3 before saving each result."
+    ),
+}
+
+
 NATIVE_HINTS = {
     "cadcraft": """PDF conversion procedure for CADCraft
 
@@ -330,9 +414,33 @@ def launch_options(server, argv):
     except (OSError, ValueError, KeyError) as exc:
         print(f"QCodex skipped the optional guide. {exc}", file=sys.stderr)
         return []
+    text = desktop_text(record)
+    return ["-c", "developer_instructions=" + json.dumps(text, ensure_ascii=False)]
+
+
+def desktop_text(record):
+    """Render the exact single-app text for a verified record, independent of preferences."""
+    server = record["app"].lower()
     text = record["guide"]
+    if server in STARTER_TOOLS and record["id"] == server + ".starter":
+        before, marker, rest = text.partition("Tools used in the linked example\n")
+        if marker:
+            _, newline, after = rest.partition("\n")
+            text = before + "Tools for this desktop example\n" + STARTER_TOOLS[server] + newline + after
+    if server == "solidcraft" and record["id"] not in WORKSHOP_GUIDES:
+        # The starter and the four original exercises also run on newer editors.
+        release = record["release"]
+        intro = f"You are working in SolidCraft {release} on the desktop through QCodex."
+        if text.startswith(intro + "\n"):
+            text = (
+                "You are working in SolidCraft on the desktop through QCodex. "
+                f"This example was prepared for SolidCraft {release}."
+                + text[len(intro):]
+            )
     if server in NATIVE_HINTS and record["id"] not in WORKSHOP_GUIDES:
         checked = checked_pdf_guides() if server == "cadcraft" else None
         hints = checked["notes"] if checked else NATIVE_HINTS
         text += "\n" + hints[server]
-    return ["-c", "developer_instructions=" + json.dumps(text, ensure_ascii=False)]
+    if server in STARTER_TIPS and record["id"] == server + ".starter":
+        text += "\n" + STARTER_TIPS[server]
+    return text
