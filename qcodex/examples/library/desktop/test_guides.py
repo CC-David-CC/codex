@@ -269,6 +269,10 @@ class GuideTest(unittest.TestCase):
                     prompt = self.guide(server)
                     for word in terms:
                         self.assertIn(word, prompt)
+                    if server == "gridcraft":
+                        self.assertNotIn("omit doc", prompt)
+                        self.assertIn("returned doc", prompt)
+                        self.assertIn("before saving", prompt)
                     self.assertEqual(guides.catalog()[key], record)
                     self.assertEqual(guides.launch_options(server, ["resume"]), [])
                 if server != "gridcraft":
@@ -386,7 +390,18 @@ class GuideTest(unittest.TestCase):
                     arguments = json.loads(params)
                     self.assertIsInstance(arguments, dict)
                     parsed.append((name, arguments))
-                if app == "materialcraft":
+                if app == "gridcraft":
+                    self.assertEqual([name for name, _ in parsed], [
+                        "new_workbook", "list_windows", "write_range", "get_cell", "save_workbook",
+                        "open_workbook", "list_windows", "inspect_workbook", "get_cell",
+                    ])
+                    for i in (2, 3, 4, 7, 8):
+                        self.assertEqual(parsed[i][1]["doc"], "$doc")
+                    self.assertEqual(parsed[4][1]["path"], parsed[5][1]["path"])
+                    self.assertEqual(parsed[3][1]["cell"], parsed[8][1]["cell"])
+                    self.assertIn("never use index", intro)
+                    self.assertIn("alreadyOpen", finish)
+                elif app == "materialcraft":
                     self.assertEqual([name for name, _ in parsed[1:4]], ["node_add", "node_add", "node_connect"])
                     self.assertTrue(all("connectFrom" not in args for _, args in parsed[1:3]))
                     self.assertEqual(parsed[3][1], {"from": "$id", "to": "$levels"})
@@ -444,7 +459,7 @@ class GuideTest(unittest.TestCase):
                     f"{len(calls) + 1}. After step {len(calls)} succeeds, reply in plain text."
                 ))
                 total += len(calls)
-        self.assertEqual(total, 276)
+        self.assertEqual(total, 282)
 
     def test_practice_comes_only_from_the_bundled_archive(self):
         files = manager.practice_files()

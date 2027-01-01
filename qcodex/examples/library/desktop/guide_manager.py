@@ -62,7 +62,7 @@ def practice_files(path=PRACTICE_ARCHIVE):
 
 
 LINKED_STEPS = Path(__file__).resolve().with_name("linked_steps.js")
-LINKED_SHA256 = "338ef45ecb63e6326fd557a2a3d7261eeba2ce2e2ee9a3004e47c99179bec06e"
+LINKED_SHA256 = "b3412c3941cab9f499cc60db73e018fc00fc9b45eccefffd5a71f6f255d2be76"
 
 
 def linked_practice(archive):

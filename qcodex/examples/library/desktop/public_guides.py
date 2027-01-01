@@ -88,13 +88,13 @@ STARTER_TIPS = {
         "Use the actual track names in order and check all of them with inspect_session after reopening."
     ),
     "gridcraft": (
-        "For a new blank workbook use new_workbook({}). Keep the same workbook through the edit, save and check. "
-        "When working in the active workbook alone, omit doc and window throughout. With multiple workbooks, "
-        "use list_windows to match the active row to the returned index. Read doc or window from that row and "
-        "use the same target for write_range, save_workbook and get_cell. IDs can differ, so never use index "
-        "as either ID. Honor an explicit target. If open_workbook returns alreadyOpen, verify the path and "
-        "the target again. You are reading an open workbook. Check the formula and recalculate the total "
-        "from the requested numbers."
+        "Honor an explicit target. For a new blank workbook call new_workbook({}). For a new or opened file, keep "
+        "the returned doc as an integer. If the reply gives only an index, call list_windows immediately and match "
+        "the index and title when given. Take doc from the matching row. IDs can differ, so never use index as an ID. "
+        "Focus can move. Pass the same doc to edits, reads and save_workbook. Confirm the formula and total with "
+        "get_cell before saving. Stop if a target is unclear or the result is wrong. After open_workbook, verify "
+        "the workbook ID and path. If alreadyOpen is true you checked the open workbook. Only a fresh read can "
+        "confirm the saved bytes."
     ),
     "photocraft": (
         "Choose the axis from the request. image.imageRotation.flipCanvasVertical swaps top and bottom. "
