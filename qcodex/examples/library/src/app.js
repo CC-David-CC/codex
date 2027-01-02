@@ -157,10 +157,10 @@ function toolResults(x){
 function content(x,k){
  const p=profile(x);
  if(k==='evidence')return toolResults(x);
- if(k==='guide')return '<div class="row"><h3>'+h(p.title)+'</h3>'+tag('Public text')+'</div><p>'+h(p.platform)+' · '+h(p.app)+' '+h(p.release)+'</p><div class="wrap">'+btn('Copy guide','copy','copyGuide','dark',x.id)+download('Guide text','guides/'+p.id+'.txt')+'</div>'+
- '<pre id="instructions">'+h(p.guide)+'</pre>'+nativeExtra(x,p)+'<p class="small">The guide is a public starting point. Your own files and questions belong in the private conversation that follows.</p>'+
+ if(k==='guide')return '<div class="row"><h3>'+h(p.title)+'</h3>'+tag('Desktop instructions')+'</div><p>Example tested with '+h(p.app)+' '+h(p.release)+' on '+h(p.platform)+'. Check the editor version before you start.</p><div class="wrap">'+btn('Copy desktop text','copy','copyGuide','dark',x.id)+download('Download original guide','guides/'+p.id+'.txt')+'</div>'+
+ '<pre id="instructions">'+h(nativeText(p))+'</pre>'+nativeExtra(x,p)+'<p class="small">The guide is a public starting point. Your own files and questions belong in the private conversation that follows.</p>'+
  (p.live?'<div class="panel"><h3>Last KSU follow-up</h3>'+dl([['Model',p.live.model],['Input tokens',num(p.live.next.input)],['Reused tokens',num(p.live.next.cached)],['New tokens',num(p.live.next.evaluated)],['Test date',p.live.next.time.slice(0,10)]])+'<button class="under" data-action="tab" data-id="evidence">See both turns and retries</button></div>':'')+
- '<h3>Version identity</h3>'+dl([['Guide ID',p.id],['UTF-8 bytes',num(p.bytes)]])+'<p class="small">SHA-256</p><pre>'+h(p.sha256)+'</pre>'+
+ '<h3>Original guide identity</h3>'+dl([['Guide ID',p.id],['UTF-8 bytes',num(p.bytes)]])+'<p class="small">SHA-256</p><pre>'+h(p.sha256)+'</pre>'+
  (DATA.admin?btn(choice(x.name)===x.id?'Selected for this app':'Set as my default','gear','choose','',x.id):'');
  return sample(x)+'<div class="row" style="margin-top:18px"><h3 style="margin:0">Try in QCodex</h3>'+btn('Copy prompt','copy','copyPrompt','dark',x.id)+'</div>'+
  '<p class="prompt" id="request">'+h(x.prompt)+'</p><div class="note"><strong>Check the result</strong><div>'+h(x.expected)+'</div></div>'+
@@ -262,7 +262,7 @@ document.addEventListener('click',e=>{
    persist();chips();draw();
    document.querySelector('[data-action="mark"][data-id="'+id+'"]')?.focus({preventScroll:true});break;
   case 'copyPrompt':copy(x.prompt,'Prompt copied');break;
-  case 'copyGuide':copy(profile(x).guide,'Guide copied');break;
+  case 'copyGuide':copy(nativeText(profile(x)),'Desktop instructions copied');break;
   case 'export':if(DATA.admin)profileExport();break;
   case 'choose':
    if(DATA.admin){prefs[x.name]=id;draw();detail(x,'guide',true);if(persist())toast('Selected for '+x.name)}break;

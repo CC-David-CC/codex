@@ -7,6 +7,8 @@ from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
 
+from desktop.public_guides import desktop_text
+
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "screens/workshops"
 
@@ -15,7 +17,7 @@ def check(browser, name, width, full):
     site = ROOT / "build" / name
     data = json.loads((site / "workshops.json").read_text(encoding="utf-8"))
     catalog = json.loads((site / "records.json").read_text(encoding="utf-8"))
-    examples = {row["id"]: row["guide"] for row in catalog["profiles"]}
+    examples = {row["id"]: desktop_text(row, notes=data["notes"]) for row in catalog["profiles"]}
     fixed = {row["id"]: row for row in data["profiles"]}
     assert len(fixed) == 4
     url = (site / "index.html").as_uri()
@@ -130,11 +132,7 @@ def check(browser, name, width, full):
                 elif profile == "pair":
                     guide = data["paired"]
                 else:
-                    guide = (
-                        examples[profile.lower() + ".starter"]
-                        + "\n"
-                        + data["notes"][profile.lower()]
-                    )
+                    guide = examples[profile.lower() + ".starter"]
                 copy("work-guide", guide)
                 if task["full"]:
                     panel = dlg.locator("#full-menu")
@@ -198,7 +196,7 @@ def check(browser, name, width, full):
         dlg.locator("summary").first.click()
         copy(
             "work-guide",
-            examples["solidcraft.orbit"] + "\n" + data["notes"]["solidcraft"],
+            examples["solidcraft.orbit"],
         )
         close()
         page.locator("#pref-CADCraft").select_option("cadcraft.starter")

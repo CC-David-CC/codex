@@ -1,6 +1,6 @@
 # QCodex examples and public instructions
 
-**Choose Workshops** in the examples viewer to find 23 desktop exercises in nine downloads. Search by app, filename or task. The checks for these exercises are separate from the original 22 project tests. Each download opens into its own folder. You can extract all 30 projects together in a fresh directory.
+**Choose Workshops** in the examples viewer to find 23 desktop exercises in nine downloads. Search by app, filename or task. The checks for these exercises are separate from the original 22 project tests. Each download opens into its own folder. You can extract all 31 projects together in a fresh directory.
 
 | Workshop | What you can do |
 | --- | --- |
@@ -22,7 +22,7 @@ For the two-editor example, open **From PDF to sketch → Both apps**. Copy only
 
 [Download the complete offline library](QCodex-Examples.zip?raw=true) · [Read the 22 original guides](assets/guides) · [Choose a desktop guide](desktop) · [See the four SolidCraft projects](assets/studio) · [Get the desktop apps](https://cli-dl.ksu.codes/#downloads)
 
-Extract the whole ZIP and open `Examples and Prefills/index.html`. Pick an app or a project, read its expected result and download the project. Work in a fresh folder. A **prefill** here is the public text that gives QCodex a worked example before you send a request. You can read the exact text for every project. The desktop launcher may add app instructions. Use **Full desktop instructions** to see the combination. The paired PDF workflow uses its own text. Optional worked examples from a workshop are available to copy separately.
+Extract the whole ZIP and open `Examples and Prefills/index.html`. Pick an app or a project, read its expected result and download the project. Work in a fresh folder. A **prefill** here is the public text that gives QCodex a worked example before you send a request. You can read the exact text for every project. Choose **Copy desktop text** to use the instructions the desktop launcher prepares. The version next to the example identifies the editor used for the original test. Check your editor for its current version. Where the launcher adds tips or changes the tool names, **Original public guide** lets you compare and copy the text used in that test. The guide download keeps both sets under `desktop/` and `guides/`. The paired PDF workflow uses its own text. Optional worked examples from a workshop are available to copy separately.
 
 For an example, choose **SolidCraft → Bearing wheel**. Open a copy of Orbit.sc and increase the bearing clearance to 0.25 mm. The four solids should remain closed. The volume should decrease from 12,360.15 to 12,291.30 mm³. Compare your result with the edited model in the 3D viewer. The SolidCraft examples use 0.77. A 0.77 save can discard saved measurements from 0.78 files. Keep originals with measurements in 0.78.
 
@@ -51,7 +51,7 @@ python3 build.py --manager
 python3 -m unittest -v test_library
 ```
 
-Publish the contents of `build/public/` together, preserving relative paths. The all-project download includes the 22 original projects and the nine desktop ZIPs. The guide download contains the 22 original guides, three SolidCraft 0.78 guides, the SolidCraft 0.79 Prism guide, desktop additions, shared PDF guide and optional worked examples. Keep `build/manager/` local. Each output contains a manifest and has an adjacent ZIP. The distributed archive has SHA-256 `d73e5a12677458ad8d6586cdc07f2f9dbefd2c75d10a51e3c2eb73536806f8d2`. A different zlib release can produce different compressed bytes.
+Publish the contents of `build/public/` together, preserving relative paths. The all-project download includes the 22 original projects and the nine desktop ZIPs. The guide download contains the 22 original guides, three SolidCraft 0.78 guides, the SolidCraft 0.79 Prism guide, desktop additions, shared PDF guide and optional worked examples. Keep `build/manager/` local. Each output contains a manifest and has an adjacent ZIP. The distributed archive has SHA-256 `e4905b734e0cd57df36783ed6a61cd4471ae0f5176ea4a62471f526f25982bdd`. A different zlib release can produce different compressed bytes.
 
 To exercise the interface, run `python3 check_browser.py` and `python3 check_workshops.py` in a Python environment with Playwright and Chromium. Set `CHROMIUM` to an alternate browser executable if needed. The test uses isolated contexts for six viewport sizes and checks navigation, filters, exported choices and download hashes. Use `--quick` to skip the full download checks. Run `python3 check_prism.py` to extract the standalone workshop, try all four prompts, compare the six views and verify the design downloads in an offline browser at seven viewport sizes. This browser check exercises the example viewer. Use the [Prism verifier](desktop/solidcraft/prism/README.md) to check the designs with the SolidCraft CLI.
 

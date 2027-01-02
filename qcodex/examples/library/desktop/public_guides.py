@@ -16,7 +16,7 @@ SITE = (
 # ID but cannot introduce text or supply a path to an instruction file.
 RECORDS_SHA256 = "04f13ba37e5df907b0cb31e3af8709dd1dd07b556bc64c88758449ddb931c6d1"
 CHECKED_PDF_WORKSHOPS = (
-    "77da6495cfb7076fc8237a0a9168c3964887ebf76da4b7bc74fd3bfe9f8295c3"
+    "da8617a557acc62319b3771b190762460cdf3ad20cb77a985d80bbff4f85c239"
 )
 MAX_PROFILE_BYTES = 32768
 MAX_GUIDE_BYTES = 16384
@@ -457,7 +457,7 @@ def launch_options(server, argv):
     return ["-c", "developer_instructions=" + json.dumps(text, ensure_ascii=False)]
 
 
-def desktop_text(record):
+def desktop_text(record, *, notes=None):
     """Render the exact single-app text for a verified record, independent of preferences."""
     server = record["app"].lower()
     text = record["guide"]
@@ -474,9 +474,29 @@ def desktop_text(record):
         if text.startswith(intro + "\n"):
             text = "You are working in SolidCraft on the desktop through QCodex." + text[len(intro):]
     if server in NATIVE_HINTS and record["id"] not in WORKSHOP_GUIDES:
-        checked = checked_pdf_guides() if server == "cadcraft" else None
-        hints = checked["notes"] if checked else NATIVE_HINTS
-        text += "\n" + hints[server]
+        if notes is None:
+            checked = checked_pdf_guides() if server == "cadcraft" else None
+            notes = checked["notes"] if checked else NATIVE_HINTS
+        text += "\n" + notes[server]
     if server in STARTER_TIPS and record["id"] == server + ".starter":
         text += "\n" + STARTER_TIPS[server]
     return text
+
+
+def desktop_guides(profiles, practice):
+    """Render a catalog without reading the builder's own desktop preferences."""
+    return {
+        item["id"]: desktop_text(item, notes=practice["notes"])
+        for item in [*profiles, *practice["profiles"]]
+    }
+
+
+def catalog_script(records, practice):
+    """Keep the measured guide bytes intact and ship the launcher text beside them."""
+    rendered = desktop_guides(json.loads(records)["profiles"], practice)
+    data = {**practice, "desktopGuides": rendered}
+    return (
+        "const RECORDS=" + json.dumps(records, ensure_ascii=False)
+        + ";\nconst DATA=JSON.parse(RECORDS);\nconst PRACTICE="
+        + json.dumps(data, ensure_ascii=False) + ";\n"
+    ).encode()

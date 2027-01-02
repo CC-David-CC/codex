@@ -343,8 +343,22 @@ class GuideTest(unittest.TestCase):
             with self.subTest(key=key):
                 with patch.dict(os.environ, {"QCODEX_GUIDE": key}):
                     self.assertEqual(records[key], self.guide(item["app"].lower()))
-        self.assertIn("Copy desktop text", local)
+        self.assertIn("Copy desktop text", (guides.SITE / "app.js").read_text())
         self.assertIn("public guide", local)
+        self.assertIn("return desktopGuides[profile.id]", local)
+        for checked in (False, True):
+            files = prepare.ui_assets(checked_pdf=checked)
+            script = files["catalog.js"].decode().splitlines()[2]
+            published = json.loads(script.split("=", 1)[1][:-1])["desktopGuides"]
+            with ZipFile(io.BytesIO(files["Guides.zip"])) as archive:
+                for key, entry in self.items.items():
+                    with self.subTest(key=key, checked=checked):
+                        expected = guides.desktop_text(
+                            entry, notes=json.loads(files["workshops.json"])["notes"]
+                        )
+                        self.assertEqual(published[key], expected)
+                        self.assertEqual(archive.read("desktop/" + key + ".txt").decode(), expected)
+                        self.assertEqual(archive.read("guides/" + key + ".txt").decode(), entry["guide"])
         self.assertEqual(guides.load(self.items), self.profile)
 
     def test_a_queued_close_leaves_the_new_guide_active(self):

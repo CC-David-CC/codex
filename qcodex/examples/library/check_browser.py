@@ -8,6 +8,8 @@ from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
 
+from desktop.public_guides import desktop_text
+
 root = Path(__file__).resolve().parent
 out = root / "screens" / "current"
 out.mkdir(parents=True, exist_ok=True)
@@ -23,6 +25,7 @@ def d(x):
 def test(browser, mode, width, proof):
     folder = root / "build" / mode
     data = json.loads((folder / "records.json").read_bytes())
+    practice = json.loads((folder / "workshops.json").read_bytes())
     key = mode + str(width)
     rec = summary[key] = {
         "status": "running",
@@ -153,9 +156,20 @@ def test(browser, mode, width, proof):
             assert downloaded == (folder / x["file"]).read_bytes()
             dlg.locator(".tabs [data-id=guide]").click()
             fit()
-            assert dlg.locator("pre").first.text_content() == p["guide"]
+            current = desktop_text(p, notes=practice["notes"])
+            assert dlg.locator("#instructions").text_content() == current
             dlg.locator("[data-action=copyGuide]").click()
-            assert page.evaluate("window.lastCopy") == p["guide"]
+            assert page.evaluate("window.lastCopy") == current
+            if current != p["guide"]:
+                original = dlg.locator("#recorded-guide")
+                original.locator("xpath=..").locator("summary").click()
+                assert original.text_content() == p["guide"]
+                dlg.locator('[data-id="recorded-guide"]').click()
+                assert page.evaluate("window.lastCopy") == p["guide"]
+                rec["originals"] = rec.get("originals", 0) + 1
+                fit()
+            else:
+                assert dlg.locator("#recorded-guide").count() == 0
             download(dlg.locator("a[download]"), p["sha256"])
             dlg.locator(".tabs [data-id=evidence]").click()
             fit()

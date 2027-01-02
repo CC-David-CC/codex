@@ -9,6 +9,7 @@ from urllib.parse import unquote
 from zipfile import ZipFile
 
 from build import ROOT, build, json_bytes, pack, project_bundle, sha
+from desktop.public_guides import desktop_text
 
 
 def contents(blob):
@@ -192,13 +193,26 @@ class Catalog(unittest.TestCase):
         self.assertEqual(
             guides["desktop/cadcraft-solidcraft.txt"].decode(), practice["paired"]
         )
-        for item in self.records["profiles"]:
-            note = practice["notes"].get(item["app"].lower())
-            if note:
-                self.assertEqual(
-                    guides[f"desktop/{item['id']}.txt"].decode(),
-                    item["guide"] + "\n" + note,
-                )
+        catalog = self.files["catalog.js"].decode().splitlines()
+        self.assertEqual(
+            json.loads(catalog[0].removeprefix("const RECORDS=")[:-1]).encode(),
+            self.files["records.json"],
+        )
+        source = json.loads(catalog[2].removeprefix("const PRACTICE=")[:-1])
+        copies = source.pop("desktopGuides")
+        self.assertEqual(source, practice)
+        profiles = self.records["profiles"] + practice["profiles"]
+        self.assertEqual(set(copies), {item["id"] for item in profiles})
+        for item in profiles:
+            key = item["id"]
+            with self.subTest(guide=key):
+                launched = desktop_text(item, notes=practice["notes"])
+                self.assertEqual(guides[f"desktop/{key}.txt"].decode(), launched)
+                self.assertEqual(copies[key], launched)
+                self.assertEqual(guides[f"guides/{key}.txt"].decode(), item["guide"])
+                if key.startswith("solidcraft.") and "0.77.0" in item["release"]:
+                    self.assertIn("SolidCraft 0.77.0", item["guide"])
+                    self.assertNotIn("SolidCraft 0.77.0", launched)
         for row in practice["workshops"]:
             for task in row["tasks"]:
                 if task["example"]:

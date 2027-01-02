@@ -19,9 +19,9 @@ from zipfile import ZipFile
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import public_guides as guides
 
-MANIFEST = "932d3450da35529d109897c40019f5e1fc71d0f6256406046d576f55ee6b31cd"
+MANIFEST = "5f416e5837c2b7166dd70fe7ed3901cd919b6eea5fd5fc716df1fc99ff01ca9c"
 CHECKED_PDF_MANIFEST = (
-    "b10048159e52d8e047c607ff61f3fe483b606361e86ebc205dc4655a8749d30b"
+    "09d52acde2f8065d2f58304902e9d0900de0fd2eab35f0ed7bc2926894ec8dbe"
 )
 DEFAULT_IDLE = 30 * 60
 
@@ -97,23 +97,12 @@ def workshop_script(original, items):
     """Show the launcher's instructions beside the unmodified public records."""
     rendered = {key: guides.desktop_text(item) for key, item in items.items()}
     text = original.decode()
-    start = text.index("function nativeText(")
-    end = text.index("function pairedEnabled()", start)
-    preview = """function nativeExtra(x,p) {
- const text = desktopGuides[p.id];
- if (!text || text === p.guide) return '';
- return '<details class="extra"><summary>Full desktop instructions with this guide</summary>'+
-  '<p>The Linux launcher uses the text below for this selection. The recorded reuse test covers the public guide above. Custom instructions or --no-examples can disable this text.</p>'+
-  copyBlock('native-guide',text,'Copy desktop text')+'</details>';
-}
-
-"""
-    call = "nativeText(task.profile,profile.guide)"
-    if text.count(call) != 1:
+    marker = "return PRACTICE.desktopGuides[profile.id];"
+    if text.count(marker) != 1:
         raise ValueError("Unexpected desktop guide template")
     return (
-        text[:start] + "const desktopGuides = " + json.dumps(rendered) + ";\n"
-        + preview + text[end:].replace(call, "(desktopGuides[profile.id] || profile.guide)")
+        "const desktopGuides = " + json.dumps(rendered) + ";\n"
+        + text.replace(marker, "return desktopGuides[profile.id];")
     ).encode()
 
 

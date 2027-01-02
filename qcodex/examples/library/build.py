@@ -10,6 +10,7 @@ import unicodedata
 import zipfile
 from pathlib import Path
 
+from desktop.public_guides import catalog_script, desktop_guides
 from workshops import collect
 
 ROOT = Path(__file__).resolve().parent
@@ -210,14 +211,8 @@ def build(manager=False):
         if k in ("public.json", "workshops.json") or k.startswith("guides/")
     }
     instructions["desktop/cadcraft-solidcraft.txt"] = practice["paired"].encode()
-    for item in profiles:
-        note = practice["notes"].get(item["app"].lower())
-        if note:
-            instructions[f"desktop/{item['id']}.txt"] = (
-                item["guide"] + "\n" + note
-            ).encode()
-    for item in practice["profiles"]:
-        instructions[f"desktop/{item['id']}.txt"] = item["guide"].encode()
+    for key, text in desktop_guides(profiles, practice).items():
+        instructions[f"desktop/{key}.txt"] = text.encode()
     for workshop in practice["workshops"]:
         for task in workshop["tasks"]:
             if task["full"]:
@@ -229,13 +224,7 @@ def build(manager=False):
                 instructions[key] = task["example"].encode()
     output["Guides.zip"] = pack(instructions)
     output["records.json"] = json_bytes(data)
-    encoded = json.dumps(output["records.json"].decode(), ensure_ascii=False)
-    output["catalog.js"] = (
-        f"const RECORDS={encoded};\nconst DATA=JSON.parse(RECORDS);\n".encode()
-    )
-    output["catalog.js"] += (
-        "const PRACTICE=" + json.dumps(practice, ensure_ascii=False) + ";\n"
-    ).encode()
+    output["catalog.js"] = catalog_script(output["records.json"].decode(), practice)
     for filename in ("index.html", "app.js", "art.js", "style.css", "workshops.js"):
         output[filename] = (ROOT / "src" / filename).read_bytes()
     output["SHA256SUMS"] = "".join(

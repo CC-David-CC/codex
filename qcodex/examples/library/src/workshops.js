@@ -40,16 +40,15 @@ function copyBlock(id,text,label) {
   '<pre id="'+id+'">'+h(text)+'</pre>';
 }
 
-function nativeText(name,guide) {
- const extra = PRACTICE.notes[name.toLowerCase()];
- return extra ? guide+'\n'+extra : guide;
+function nativeText(profile) {
+ return PRACTICE.desktopGuides[profile.id];
 }
 
 function nativeExtra(x,p) {
- if (!PRACTICE.notes[x.name.toLowerCase()]) return '';
- return '<details class="extra"><summary>Full desktop instructions with this guide</summary>'+
-  '<p>The compact desktop launcher adds app instructions to the guide above. The recorded reuse test covers the original guide.</p>'+
-  copyBlock('native-guide',nativeText(x.name,p.guide),'Copy desktop text')+'</details>';
+ if (nativeText(p) === p.guide) return '';
+ return '<details class="extra"><summary>Original public guide for '+h(x.name)+' '+h(p.release)+'</summary>'+
+  '<p>The reuse results below were measured with this text. The desktop instructions above include the launcher’s current tool guidance.</p>'+
+  copyBlock('recorded-guide',p.guide,'Copy original guide')+'</details>';
 }
 
 function pairedEnabled() {
@@ -82,7 +81,7 @@ function instructionPreview(task) {
   info = on ? 'This combines '+selected+' with the compact desktop instructions.' :
    'This app’s guide is off. No optional desktop instructions will be added.';
  }
- const text = pair ? PRACTICE.paired : !on ? '' : profile.workshop ? profile.guide : nativeText(task.profile,profile.guide);
+ const text = pair ? PRACTICE.paired : !on ? '' : nativeText(profile);
  const label = pair ? 'Shared PDF instructions' : 'Desktop instructions';
  return '<details class="extra"><summary>'+label+'</summary><p>'+h(info)+'</p>'+
   (text?copyBlock('work-guide',text,'Copy instructions'):'')+

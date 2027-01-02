@@ -16,10 +16,10 @@ from guide_manager import (
     PRACTICE_ARCHIVE,
     PRACTICE_SHA256,
 )
-from public_guides import CHECKED_PDF_WORKSHOPS
+from public_guides import CHECKED_PDF_WORKSHOPS, catalog_script
 
 ROOT = Path(__file__).resolve().parents[1]
-RELEASE = "d73e5a12677458ad8d6586cdc07f2f9dbefd2c75d10a51e3c2eb73536806f8d2"
+RELEASE = "e4905b734e0cd57df36783ed6a61cd4471ae0f5176ea4a62471f526f25982bdd"
 
 
 def sha(data):
@@ -93,14 +93,7 @@ def ui_assets(*, checked_pdf=False):
     assets["records.json"] = text.encode()
     if checked_pdf:
         checked_pdf_assets(assets)
-    assets["catalog.js"] = (
-        "const RECORDS="
-        + json.dumps(text, ensure_ascii=False)
-        + ";\nconst DATA=JSON.parse(RECORDS);\n"
-        + "const PRACTICE="
-        + json.dumps(json.loads(assets["workshops.json"]), ensure_ascii=False)
-        + ";\n"
-    ).encode()
+    assets["catalog.js"] = catalog_script(text, json.loads(assets["workshops.json"]))
     assets["SHA256SUMS"] = "".join(
         f"{sha(blob)}  {name}\n"
         for name, blob in sorted(assets.items())
