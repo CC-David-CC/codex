@@ -154,7 +154,34 @@ STARTER_TIPS = {
     "solidcraft": (
         "For a new rectangular plate, use the requested dimensions for the rectangle. Calculate the expected "
         "volume of a plain plate from its length, width and thickness. Compare the measured bounding box and "
-        "volume_mm3 before saving each result."
+        "volume_mm3 before saving each result.\n\n"
+        "Reviewing existing designs for warnings or compatibility\n"
+        "1. For each file read open's warnings and keep its document_id. Call "
+        "inspect_design({\"document\":\"ID\",\"timeline\":\"summary\",\"sketches\":false}) "
+        "with that ID. Match the returned path to the file. Read timeline warnings even when "
+        "errors is zero. Follow any continuation for the same document.\n"
+        "2. Those two results usually suffice. If a detail is missing, use execute with that same "
+        "document and a feature from its timeline. Recheck the target on a missing feature. "
+        "Leave files and history untouched during review.\n"
+        "3. Answer briefly per filename. Use bbox_size_mm_xyz for the body's outer dimensions along "
+        "the world axes. A component parameter may be smaller. Omit guesses. "
+        "Give the current shape, any reported differences and "
+        "the next step before editing. Report a fallback as a warning. Keep internal IDs private unless asked.\n"
+        "If the warning says a saved body was kept, that is what you see. Earlier edits leave the visible saved body unchanged. "
+        "For example, changing the original length updates the rebuild in the background. "
+        "Seeing it requires a separate action such as Use Rebuilt Body (timeline.use_rebuilt). "
+        "Suggest comparing both shapes on a disposable copy. Switching can remove the saved base "
+        "and leave other warnings in place. Never switch during a review.\n"
+        "4. For a fillet whose saved name points elsewhere, resizing can move the round even if "
+        "face counts and volume stay the same. Repeating the old pick can keep the stale name. "
+        "Suggest a fresh pick at a different point on the intended edge in a working copy. "
+        "If the original pick was the midpoint, choose another point. "
+        "Check its location after a trial resize and reopen. Only promise what you verified.\n"
+        "If asked to repair it, use timeline.inspect and model.edges at the preceding feature "
+        "to locate the intended edge. For a confirmed straight edge, a point halfway between "
+        "the midpoint and one endpoint is on that edge. Never interpolate a curved edge this way. "
+        "Confirm the warning cleared, inspect the updated pick and check the actual rounded faces. "
+        "Stop on an ambiguous pick. A review alone never authorizes a repair."
     ),
 }
 
@@ -169,11 +196,11 @@ Apply these instructions only when importing a PDF. The worked example above is 
 4. Save the new drawing once. Reopen it with open, check counts, geometry and editable text. Preserve the PDF. Unless the user gave a scale, finish by reporting measured paper dimensions as uncalibrated, even if a printed label differs. No rescaling, extra files or renders.""",
     "wordcraft": "For this compact menu, prefer create_document when creating a document. Use the available tools for folder and document checks.",
     "deckcraft": "This compact menu uses create_presentation for a new deck. Activate a slide with go_to_slide before editing its content.",
-    "solidcraft": """Use the SolidCraft tools listed for this session. For a named input file, start directly with the open or import tool. The empty-project example only applies to new designs. Open an existing .sc with open({"path":"Review.sc"}), substituting the actual path. A single design is enough. To keep the original, edit that design and save it to a new path once. For an existing .dxf call import_dxf({"path":"Plan.dxf"}) directly. It creates the design and separates geometry and editable text. Report import warnings. In both workflows omit document to keep working on the opened design. A sketch ID or a tab number cannot identify the design.
+    "solidcraft": """Use the SolidCraft tools listed for this session. For a named input file, start directly with the open or import tool. The empty-project example only applies to new designs. Open an existing .sc with open({"path":"Review.sc"}), substituting the actual path. If asked to make an edited copy, work in that design and save it to the new path once. For an existing .dxf call import_dxf({"path":"Plan.dxf"}) directly. It creates the design and separates geometry and editable text. Report import warnings. For a single input you can omit document to stay on the design you opened. With multiple inputs pass the matching document_id as document on every inspection or edit. A sketch ID or a tab number cannot identify the design.
 Use one offset per inspection. Never send both, even when both are zero. Inspect the linework with execute({"command":"sketch.inspect","params":{"sketch":"Drawing"},"curve_offset":0}). Use curve pages only for the linework you need. For labels use execute({"command":"sketch.inspect","params":{"sketch":"Text"},"label_offset":0}). Substitute the actual sketch names. Read additional label pages only when next_offset is a number. Never count letters by their outlines. To change text run sketch.edit on its sketch, sketch.edit_text with {"link":"actual ID","text":"requested words"}, then sketch.finish.
 For a flat profile, use the Drawing sketch's largest_profile.area_mm2, already net of holes. Check opening_count. To change guides, check page_lines_off_outline against the requested dividers, centerlines and dimension marks. Verify every ID and the count. First enter the sketch with execute({"command":"sketch.edit","params":{"sketch":"Drawing"}}). Then use sketch.construction with {"curves":["actual IDs"],"value":true}, then sketch.finish. Keep the outline and circular arcs. Verify construction_count and profile_count.
 To extrude one plate with round holes from a prepared sketch, use execute({"command":"solid.extrude","params":{"sketch":"Drawing","distance":6,"operation":"new","body_name":"Plate"}}). Substitute the actual sketch, thickness and body name. Keep the existing sketches. Omit profiles when the drawing has one outline and nested holes. Setting profiles to "all" fills the holes. For a more complex design select the material by a point away from the holes. For body dimensions and volume call measure({}) and use its bbox and volume_mm3. Omit items. Use inspect.section.measure only for a requested cut through solid bodies. A flat sketch has no such cut.
-Save the requested result once. Reopen that exact file. Verify a flat drawing by reading the saved Drawing curve page and Text label page. For a solid, measure({}) again. Before saving and after reopening a perforated plate, verify net area times thickness against volume. Read plate_check. If the checks disagree, do not claim success. Never infer open holes from the bounding box. For inspection only, open and measure without editing. Answer the question first. A verified plate_check means the measured part agrees with the rectangular outline and circular openings. Report a discrepancy only when a specific check shows one. Finish without more saves.
+Save the requested result once. Reopen that exact file. Verify a flat drawing by reading the saved Drawing curve page and Text label page. For a solid, measure({}) again. Before saving and after reopening a perforated plate, verify net area times thickness against volume. Read plate_check. If the checks disagree, do not claim success. Never infer open holes from the bounding box. For a dimension check, open and measure without editing. Answer the question first. A verified plate_check means the measured part agrees with the rectangular outline and circular openings. Report a discrepancy only when a specific check shows one. Finish without more saves.
 For measurement or inspection only, keep the design and history unchanged. Use read-only calls after opening. For a section at a world coordinate use execute({"command":"inspect.section.measure","params":{"plane":"XY","at":12}}). Substitute the requested plane and coordinate. Review unmeasured on every cut. If any bodies are omitted, name them and label area_mm2 a subtotal. Give a separate estimate only if independent_check supplies estimated_sum_mm2. State the method. Otherwise say the total could not be verified. Do not use bounding boxes, edit geometry, change views, undo, redo or save to measure.
 
 When working on separate parts, keep each new_design result's document_id. Finish the requested geometry in the first design before starting the next one. The title, file path and document ID are separate. Never select a design by name if two have the same title.
@@ -440,15 +467,12 @@ def desktop_text(record):
             _, newline, after = rest.partition("\n")
             text = before + "Tools for this desktop example\n" + STARTER_TOOLS[server] + newline + after
     if server == "solidcraft" and record["id"] not in WORKSHOP_GUIDES:
-        # The starter and the four original exercises also run on newer editors.
+        # Keep the example release in the catalog and out of the model's prompt.
+        # A release number here can be mistaken for the running editor's version.
         release = record["release"]
         intro = f"You are working in SolidCraft {release} on the desktop through QCodex."
         if text.startswith(intro + "\n"):
-            text = (
-                "You are working in SolidCraft on the desktop through QCodex. "
-                f"This example was prepared for SolidCraft {release}."
-                + text[len(intro):]
-            )
+            text = "You are working in SolidCraft on the desktop through QCodex." + text[len(intro):]
     if server in NATIVE_HINTS and record["id"] not in WORKSHOP_GUIDES:
         checked = checked_pdf_guides() if server == "cadcraft" else None
         hints = checked["notes"] if checked else NATIVE_HINTS

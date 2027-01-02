@@ -75,6 +75,25 @@ class GuideTest(unittest.TestCase):
         self.assertNotIn("import_dxf", self.guide("cadcraft"))
         self.assertNotIn("label_offset", self.guide("wordcraft"))
 
+    def test_existing_design_inspections_are_addressed_and_read_only(self):
+        solid = self.guide("solidcraft")
+        self.assertIn('inspect_design({"document":"ID"', solid)
+        self.assertIn("timeline warnings", solid)
+        self.assertIn("saved body", solid)
+        self.assertIn("Earlier edits leave the visible saved body unchanged", solid)
+        self.assertIn("Use Rebuilt Body", solid)
+        self.assertIn("bbox_size_mm_xyz", solid)
+        self.assertIn("timeline.use_rebuilt", solid)
+        self.assertIn("a different point", solid)
+        self.assertIn("original pick was the midpoint", solid)
+        self.assertIn("With multiple inputs pass the matching document_id", solid)
+        self.assertIn("Leave files and history untouched during review", solid)
+        self.assertNotIn("In both workflows omit document", solid)
+        self.assertIn("Repeating the old pick can keep the stale name", solid)
+        self.assertIn("Never interpolate a curved edge", solid)
+        self.assertIn("A review alone never authorizes a repair", solid)
+        self.assertNotIn("timeline warnings", self.guide("cadcraft"))
+
     def test_drawing_workflow_is_opt_in_by_tool_selection(self):
         def joint(*servers):
             return guides.workflow_options(servers, ["exec"])
@@ -229,7 +248,7 @@ class GuideTest(unittest.TestCase):
 
     def test_solidcraft_example_versions_do_not_identify_the_running_app(self):
         previous = "You are working in SolidCraft 0.77.0 on the desktop through QCodex."
-        current = "You are working in SolidCraft on the desktop through QCodex. This example was prepared for SolidCraft 0.77.0."
+        current = "You are working in SolidCraft on the desktop through QCodex."
         for name in ("starter", "dawn", "orbit", "tide", "fold"):
             key = "solidcraft." + name
             with self.subTest(key=key), patch.dict(os.environ, {"QCODEX_GUIDE": key}):
@@ -238,6 +257,8 @@ class GuideTest(unittest.TestCase):
                 options = guides.workflow_options(["solidcraft"], ["exec"])
                 prompt = tomllib.loads(options[1])["developer_instructions"]
                 self.assertNotIn(previous, prompt)
+                self.assertEqual(record["release"], "0.77.0")
+                self.assertNotIn(record["release"], prompt)
                 self.assertEqual(
                     prompt,
                     current + record["guide"][len(previous):] + "\n"
@@ -499,7 +520,7 @@ class GuideTest(unittest.TestCase):
             self.save(self.profile)
             expected = item["guide"].replace(
                 "You are working in SolidCraft 0.77.0 on the desktop through QCodex.",
-                "You are working in SolidCraft on the desktop through QCodex. This example was prepared for SolidCraft 0.77.0.",
+                "You are working in SolidCraft on the desktop through QCodex.",
                 1,
             )
             if item["id"] in {"wordcraft.starter", "deckcraft.starter", "gridcraft.starter", "pdfcraft.starter", "photocraft.starter"}:

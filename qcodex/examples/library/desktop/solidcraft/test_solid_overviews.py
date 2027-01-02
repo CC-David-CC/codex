@@ -92,6 +92,62 @@ class Inspect(unittest.TestCase):
         self.reply = adapter.message("Error: " + "b" * 60000, True)
         self.assertIs(self.view(sketches=True), self.reply)
 
+    def test_measured_extents_are_independent_of_parameters_and_origin(self):
+        bounds = {"min": [-18.35, -37.1, 17.4], "max": [18.35, 72.9, 23.4]}
+        body = {"name": "Lid", "bbox": bounds, "volume_mm3": 23497.937}
+        for tool in ("inspect_design", "measure"):
+            source = {"bodies": [body], "document_id": "exact-ID"}
+            if tool == "inspect_design":
+                source.update(units="mm", params=[{"name": "length", "value": 106}])
+            else:
+                source.update(body_count=1)
+            text = json.dumps(source).replace("23497.937", "23497.937000000000001")
+            self.reply = {
+                "content": [{"type": "text", "text": text, "extra": 1}],
+                "structuredContent": {"result": source, "other": 2},
+                "extra": 3,
+            }
+            result = adapter.dispatch(self.call, tool, {"document": "exact-ID"})
+            field = "bbox_size_mm_xyz"
+            expected = {**source, field: [36.7, 110, 6]}
+            part = result["content"][0]
+            self.assertEqual(json.loads(part["text"]), expected)
+            self.assertIn("23497.937000000000001", part["text"])
+            self.assertEqual(part["extra"], 1)
+            self.assertEqual(result["extra"], 3)
+            self.assertEqual(result["structuredContent"], {"result": expected, "other": 2})
+            self.assertNotIn(field, source)
+            self.assertEqual(self.reply["content"][0]["text"], text)
+        self.assertEqual([r[0] for r in self.reads], ["inspect_design", "measure"])
+
+    def test_size_hint_skips_ambiguous_or_invalid_bounds_and_raw_output(self):
+        bounds = {"min": [0, 0, 0], "max": [4, 5, 0]}
+        body = {"name": "Sheet", "bbox": bounds, "volume_mm3": 0}
+        design = {"units": "mm", "bodies": [body]}
+        for data in (
+            dict(design, units="in"),
+            dict(design, bbox_size_mm_xyz=[1, 2, 3]),
+            dict(design, bodies=[]),
+            dict(design, bodies=[body, body]),
+            dict(design, bodies=["only names"]),
+            dict(design, bodies=[{"bbox": bounds}]),
+            dict(design, body_count=2),
+            *(dict(design, bodies=[dict(body, bbox=dict(bounds, max=value))])
+              for value in ([False, 2, 0], [1, -1, 0], [2], ["2", 3, 4],
+                            [None, 2, 0], [float("inf"), 2, 0], [float("nan"), 0, 0])),
+        ):
+            self.reply = adapter.message(data)
+            self.assertIs(self.view(), self.reply)
+        self.reply = adapter.message(design)
+        with patch.dict("os.environ", SOLIDCRAFT_MCP_COMPACT="off"):
+            self.assertIs(self.view(), self.reply)
+        self.assertEqual(json.loads(self.view()["content"][0]["text"])["bbox_size_mm_xyz"], [4, 5, 0])
+        self.assertIs(adapter.dispatch(self.call, "measure", {"items": ["Sheet"]}), self.reply)
+        self.reply["structuredContent"] = {"result": {}}
+        self.assertIs(self.view(), self.reply)
+        self.reply = adapter.message(design, True)
+        self.assertIs(self.view(), self.reply)
+
     def test_schema_describes_the_selection(self):
         props = {"document": {}, "sketches": {"anyOf": [{"type": "string"}]}}
         with patch.object(sys, "argv", ["wrapper", "--headless"]):

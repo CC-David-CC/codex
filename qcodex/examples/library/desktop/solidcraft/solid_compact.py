@@ -14,13 +14,13 @@ GUIDE = (
     "Use create_part on an empty design for plates, disks, spacers and through holes. "
     "For a flat .dxf use import_dxf directly. Save separately. "
     "For other work inspect_design, then list_commands and describe_command before batch. "
-    "For fillets and chamfers use edge midpoint coordinates. Edge indices change after edits. Measure before saving. Dimensions are in mm."
+    "Only use the midpoint shortcut on new fillets and chamfers. For a stale edge name pick a different point on the intended edge in a copy. When a saved body is kept, earlier edits stay hidden until a separate action such as Use Rebuilt Body. Edge indices change after edits. Measure before saving. Dimensions are in mm."
 )
 TOOLS = {
-    "inspect_design": "Use {} for a design overview. For sketch details use execute sketch.inspect with label_offset or curve_offset set to 0.",
-    "measure": "Use {} for body dimensions, volume and closure. Read bbox and plate_check when present. A mismatch means the solid differs from the perforated sketch.",
+    "inspect_design": "Read a design and its timeline warnings. For multiple files pass document from open. Use execute sketch.inspect with label_offset or curve_offset 0 for sketch details.",
+    "measure": "Use {} for body dimensions, volume and closure. Read bbox_size_mm_xyz for outer size and plate_check for holes when present. A mismatch means the solid differs from the perforated sketch.",
     "body_topology": "Inspect body faces and edges for precise editing.",
-    "open": "Open an existing design or STEP file. Edit it and save to a new path for Save As. Use document.activate to switch tabs.",
+    "open": "Open a design or STEP file. Keep document_id and warnings. Inspect that document even if errors is zero. Save As uses a new path.",
     "save": "Save in place. First save without a path uses an available title.sc in the project directory. A new path is Save As and becomes current. Pass overwrite for a requested replacement.",
     "export": "Export the design, for example to STEP or STL.",
     "screenshot": "Render a view to check the design.",
@@ -675,6 +675,55 @@ def motor_summary(reply, args):
     return {**reply, "content": [{**part, "text": text.replace("{", header, 1)}]}
 
 
+def body_size(reply):
+    """Supply world-axis extents for one measured body. Leave engine values intact."""
+    if not isinstance(reply, dict) or reply.get("isError"):
+        return reply
+    try:
+        (part,) = reply["content"]
+        text = part["text"]
+        if part.get("type") != "text" or not isinstance(text, str):
+            return reply
+        data = json.loads(text)
+        field = "bbox_size_mm_xyz"
+        if (
+            not isinstance(data, dict)
+            or field in data
+            or data.get("units", "mm") != "mm"
+            or data.get("body_count", 1) != 1
+            or not isinstance(data.get("bodies"), list)
+        ):
+            return reply
+        (body,) = data["bodies"]
+        if "volume_mm3" not in body:
+            return reply
+        bounds = body["bbox"]
+        lo, hi = bounds["min"], bounds["max"]
+        if not all(isinstance(p, list) and len(p) == 3 for p in (lo, hi)):
+            return reply
+        if any(type(x) not in (float, int) or not math.isfinite(x) for x in lo + hi):
+            return reply
+        # Subtract the decimal coordinates reported by the editor so 23.4 - 17.4
+        # is presented as 6.0. Keep the original JSON tokens for downstream checks.
+        from decimal import Decimal
+
+        spans = [float(Decimal(str(b)) - Decimal(str(a))) for a, b in zip(lo, hi)]
+        if any(x < 0 or not math.isfinite(x) for x in spans):
+            return reply
+        result = dict(reply)
+        if "structuredContent" in reply:
+            structured = reply["structuredContent"]
+            if not isinstance(structured, dict) or structured.get("result") != data:
+                return reply
+            result["structuredContent"] = dict(structured, result={**data, field: spans})
+        tail = json.dumps({field: spans}, separators=(",", ":"))[1:]
+        before, _, whitespace = text.rpartition("}")
+        result["content"] = [dict(part, text=before + "," + tail + whitespace)]
+        return result
+    except (ValueError, KeyError, TypeError, OverflowError, RecursionError):
+        return reply
+
+
 def dispatch(call, name, arguments=None, **metadata):
     if arguments is not None and not isinstance(arguments, dict):
         raise ValueError("Provide an object with tool arguments.")
@@ -726,11 +775,13 @@ def dispatch(call, name, arguments=None, **metadata):
         and auto_pages()
         and (args.get("sketches") is True or args.get("sketches") in ("all", "full"))
     ):
-        return sketch_overview(reply)
-    if name == "measure" and auto_pages():
+        reply = sketch_overview(reply)
+    if name == "inspect_design" and auto_pages():
+        return body_size(reply)
+    if name == "measure" and auto_pages() and not args.get("items"):
         from solid_plates import describe
 
-        return describe(call, args, reply)
+        return body_size(describe(call, args, reply))
     if name == "execute" and args.get("command") == "motion.motor_check":
         return motor_summary(reply, args)
     if name == "execute" and args.get("command") == "inspect.section.measure":
