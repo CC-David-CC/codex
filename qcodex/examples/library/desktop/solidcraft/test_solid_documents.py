@@ -234,6 +234,61 @@ class SharedEditor(unittest.TestCase):
         self.import_source = "Other.step"
         self.check_blocked(self.step())
 
+    def test_inspection_identifies_the_pinned_design_and_a_one_off_target(self):
+        self.check_link(self.call("open", path=str(self.file)), "doc-a")
+        for args, key in [({}, "doc-a"), ({"document": "doc-b"}, "doc-b"), ({}, "doc-a")]:
+            before = len(self.sent)
+            data = payload(self.call("inspect_design", **args))
+            self.assertEqual(data["target"], key)
+            self.assertEqual(data["document_id"], key)
+            self.assertEqual(self.sent[before:], [("inspect_design", {"document": key})])
+            self.assertEqual(self.link.linked_id, "doc-a")
+
+    def test_headless_inspection_uses_the_id_of_its_private_worker(self):
+        self.link.linked = False
+        self.rows = [self.a]
+        self.visible = "doc-a"
+        data = payload(self.call("inspect_design"))
+        self.assertEqual(data["document_id"], data["target"])
+        self.assertEqual(data["document_id"], "doc-a")
+        self.assertIsNone(self.link.linked_id)
+
+    def test_unbound_inspection_does_not_guess_or_pin_the_foreground_tab(self):
+        data = payload(self.call("inspect_design"))
+        self.assertEqual(data, {"target": "doc-b"})
+        self.assertEqual(self.sent, [("inspect_design", {})])
+        self.assertIsNone(self.link.linked_id)
+
+    def test_inspection_preserves_native_numbers_and_exposes_the_id_first(self):
+        text = '{"timeline":[{"id":45,"warning":"Check this edge"}],"v":1.2300000000000000001}'
+        self.link.linked_id = "doc-b"
+
+        def inspect(req, worker=None):
+            raw = response(req, {})
+            raw["result"]["content"][0]["text"] = text
+            raw["result"]["structuredContent"] = {"result": json.loads(text)}
+            return raw
+
+        self.link.send = inspect
+        result = self.call("inspect_design", document="doc-a")["result"]
+        shown = result["content"][0]["text"]
+        self.assertIn("1.2300000000000000001", shown)
+        self.assertEqual(next(iter(json.loads(shown))), "document_id")
+        self.assertEqual(json.loads(shown), result["structuredContent"]["result"])
+        self.assertEqual(json.loads(shown), dict(json.loads(text), document_id="doc-a"))
+        self.assertEqual(self.link.linked_id, "doc-b")
+
+    def test_inspection_does_not_relabel_a_native_receipt_or_an_error(self):
+        self.link.linked_id = "doc-a"
+        for raw in [
+            response({}, "no such document", True),
+            response({}, {"document_id": "from-native", "timeline": []}),
+            {"result": {"content": [{"type": "text", "text": "No design"}]}},
+        ]:
+            before = json.dumps(raw)
+            self.link.send = lambda req, worker=None: raw
+            self.assertEqual(json.dumps(self.call("inspect_design")), before)
+
     def test_headless_receipt_uses_its_own_worker(self):
         self.link.linked = False
         self.rows = [self.a]

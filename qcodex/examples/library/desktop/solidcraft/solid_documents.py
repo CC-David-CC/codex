@@ -131,6 +131,37 @@ def update_receipt(reply, **fields):
     return reply
 
 
+def inspection_receipt(reply, document):
+    """Label the actual request target without rewriting measured values or changing tabs."""
+    if failed(reply):
+        return reply
+    result = reply["result"]
+    parts = result.get("content")
+    if not isinstance(parts, list) or len(parts) != 1:
+        return reply
+    part = parts[0]
+    if not isinstance(part, dict) or part.get("type") != "text":
+        return reply
+    text = part.get("text")
+    if not isinstance(text, str) or not text.lstrip().startswith("{"):
+        return reply
+    try:
+        data = json.loads(text)
+    except ValueError:
+        return reply
+    if "document_id" in data:
+        return reply
+    if "structuredContent" in result:
+        structured = result["structuredContent"]
+        if not isinstance(structured, dict) or structured.get("result") != data:
+            return reply
+        structured["result"] = {"document_id": document, **data}
+    # The original text can contain more decimal places than a Python float.
+    header = json.dumps({"document_id": document}, separators=(",", ":"))
+    part["text"] = text.replace("{", header[:-1] + ("," if data else ""), 1)
+    return reply
+
+
 class Designs:
     def __init__(self, first, send, argv, base, linked=False):
         self.first = self.active = first
@@ -624,6 +655,15 @@ class Designs:
             if "document" not in args
             else self.find(args["document"])
         )
+        if tool == "inspect_design":
+            # The window can change focus at any time. Use only an explicit target
+            # or our existing link. Each background worker owns a single design.
+            key = args.get("document")
+            if key is None and not self.linked:
+                key = self.one(worker)["document_id"]
+                req = command(req, tool, dict(args, document=key))
+            reply = self.send(req, worker)
+            return inspection_receipt(reply, key) if key else reply
         if (
             tool == "save"
             or cmd == "file.save"
