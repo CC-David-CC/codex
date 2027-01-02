@@ -1,5 +1,7 @@
 # SolidCraft desktop examples
 
+[Check two older designs before resizing](upgrade-review) · [Download the designs and offline checker](Upgrade-review.zip?raw=true). Compare saved and rebuilt shapes, spot a stale fillet pick and verify the rounded edge after a second resize.
+
 [Download Atlas for SolidCraft 0.78](Atlas-0.78.zip?raw=true) or [read the cabinet project](atlas). Use one of two sliders among 100 drawers. Check the saved positions, clearances and motion study. [Desktop and preview checks](atlas-checks.json)
 
 [Download the Meridian workshop](Meridian-0.78.zip?raw=true) or [read the SolidCraft 0.78 lesson](meridian). Stretch a coil, check two saved measurements and compare the result from three angles. Use 0.78 for this project so the measurements survive a save.
